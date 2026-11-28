@@ -122,52 +122,69 @@ Move toward:
 
 ### Philosophy
 
-**Wool & Trail** — cool wool mist backgrounds, moss trail primary, spun-gold yarn accents. Quiet luxury for Yarn Trails; avoids Nestbean terracotta-on-cream.
+**Daybreak** — warm paper, dusk-plum ink and actions, coral and marigold for warmth, and one soft hue per parent job. The plum is the baby book's night sky (`#1a1432` → `#2d1f4e`), so Today and the book read as one product: day on the site, dusk in the book. Replaces Wool & Trail (moss on cool mist), which read as cold and clinical next to a family photo.
 
-**Source of truth:** [`src/styles/global.css`](../src/styles/global.css) `:root` tokens. Plan: [`yarntrails-retheme-plan.md`](yarntrails-retheme-plan.md).
+**Source of truth:** [`src/styles/global.css`](../src/styles/global.css) `:root` tokens. Earlier plan, now superseded: [`yarntrails-retheme-plan.md`](yarntrails-retheme-plan.md).
 
 ### Primary Palette
 
 | Token | Name | Hex | Usage |
 |-------|------|-----|-------|
-| `--coral-primary` / `--brand-trail` | Trail moss | `#3F5E52` | CTAs, active nav, accents |
-| `--coral-primary-light` | Trail tint | `#D5E3DC` | Hero washes, chips |
-| `--coral-primary-dark` | Trail deep | `#2F4A40` | Hover on primary |
+| `--coral-primary` / `--brand-trail` | Dusk plum | `#2D1F4E` | Buttons, links, focus, active nav |
+| `--coral-primary-light` | Plum tint | `#E9E4F3` | Active pills, info notes |
+| `--coral-primary-dark` | Plum deep | `#1A1432` | Hover on primary |
+| `--brand-heart` | Coral | `#FF6F4F` | Logo heart, progress, the yarn underline — never small text |
+| `--brand-heart-deep` | Coral deep | `#C9432A` | Coral as text (eyebrows, the wordmark) |
+| `--brand-gold` | Marigold | `#E5A93B` | Plus, progress end-stop |
 
-### Secondary & Accents
+Filled buttons are plum, not coral: coral bright enough to feel warm fails 4.5:1 under white text, and a page of red-orange buttons reads as alarm at 3am.
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `--brand-gold` / `--gold-dark` | `#C4A35A` / `#9A7D3A` | Yarn accent, dividers, premium spark |
-| `--lavender` / `--lavender-dark` | `#E4E0EA` / `#8B7FA8` | Secondary surfaces, progress |
-| `--mint` / `--mint-dark` | `#D0E6D6` / `#5A9E6C` | Success, milestones checked |
-| `--baby-blue` / `--baby-blue-dark` | `#D2E4F0` / `#5A8FBE` | Physical activity accent |
-| `--rose` / `--rose-dark` | `#E8D5CC` / `#B07860` | Emotional activity accent |
-| `--gold` | `#EDE0C0` | Soft gold wash |
+### Category hues
+
+One soft fill and one deep ink per job. The ink passes 4.5:1 on white. Use them for icon tiles, chips and the tinted cards on Today — not for full-width page bands.
+
+| Tokens | Fill / ink | Job |
+|--------|-----------|-----|
+| `--peach` / `--peach-dark` | `#FFE3D8` / `#C9432A` | Baby, this month |
+| `--mint` / `--mint-dark` | `#D5F2E3` / `#157A56` | Vaccination, success |
+| `--rose` / `--rose-dark` | `#FFDDE7` / `#BF3A66` | Mother's care |
+| `--lavender` / `--lavender-dark` | `#E7DEFB` / `#6B4FC8` | Baby book, memories |
+| `--baby-blue` / `--baby-blue-dark` | `#DCE9FD` / `#2F62C9` | Guides, play |
+| `--gold` / `--gold-dark` | `#FFECC0` / `#8F6200` | Tips, food |
 
 ### Neutrals
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `--cream` | `#F3F5F2` | Page background (wool mist) |
-| `--cream-dark` | `#E4E9E4` | Subtle fills, inputs |
-| `--sand` | `#EBEFEC` | Muted strips |
-| `--mushroom` | `#C5CDC7` | Borders, disabled |
-| `--text-primary` | `#1E2A26` | Headings, body |
-| `--text-secondary` | `#4A5650` | Meta, subtitles |
-| `--text-light` | `#6B756F` | Captions |
+| `--cream` | `#FBF8F4` | Page background (warm paper) |
+| `--cream-dark` | `#F3EDE5` | Subtle fills |
+| `--sand` | `#F7F2EB` | Muted strips |
+| `--mushroom` | `#E4DDD4` | Borders, disabled |
+| `--text-primary` | `#1F1836` | Headings, body |
+| `--text-secondary` | `#4E4763` | Meta, subtitles |
+| `--text-light` | `#6E6883` | Captions |
 | `--white` | `#FFFFFF` | Cards, modals |
+
+Page-band surfaces (`--surface-care`, `--surface-vaccines`, …) are near-white tints. Colour lives in tiles and cards.
 
 ### Semantic
 
 | Token | Hex |
 |-------|-----|
-| `--success` | `#5A9E6C` |
-| `--warning` | `#C49A40` |
-| `--error` | `#C87878` |
-| `--info` | `#5A8FBE` |
+| `--success` | `#157A56` |
+| `--warning` | `#B7791F` |
+| `--error` | `#C93A3A` |
+| `--info` | `#2F62C9` |
 
-Legacy aliases (`--peach`, `--coral-sage`, `--brand-terracotta` → trail) map to the tokens above.
+Legacy aliases (`--coral-sage`, `--brand-terracotta` → primary) map to the tokens above.
+
+### Shape
+
+Radii run 10 / 14 / 18 / 24 / 32px (`--radius-xs` … `--radius-xl`). Cards are 24px, hero cards 32px, buttons and nav links are pills. Shadows are wide, soft and plum-tinted. No square panels.
+
+### Not yet moved
+
+Guide article themes other than the default (`src/data/guideThemes.js` and the matching rules in `global.css`), the DIY image manifest, the `PremiumGate` illustration, the static files in `public/brand/` with the favicons and OG image, and the Expo app in `mobile/` still carry Wool & Trail colours.
 
 ### Dark Mode
 
@@ -186,18 +203,18 @@ Legacy aliases (`--peach`, `--coral-sage`, `--brand-terracotta` → trail) map t
 
 ### Philosophy
 
-Literary **Newsreader** for display (story / trail journal) with **Manrope** for calm UI body — already used in the baby book surfaces.
+**Bricolage Grotesque** for display — a warm, modern grotesque with enough character to carry a headline — and **Manrope** for UI body. **Newsreader** stays inside the baby book, and on the one card on Today that opens the book.
 
 ### Font Stack
 
 | Role | Primary | Fallback |
 |------|---------|----------|
-| Display | **Newsreader** | Georgia, serif |
+| Display | **Bricolage Grotesque** (500–800) | Manrope, system-ui, sans-serif |
 | Body | **Manrope** | system-ui, sans-serif |
-| Monospace | Geist Mono | JetBrains Mono, monospace |
+| Baby book | **Newsreader** | Georgia, serif |
 
 ```css
---font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+--font-display: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
 --font-body: 'Manrope', system-ui, sans-serif;
 ```
 
@@ -216,7 +233,7 @@ Based on a 1.25 ratio with ~15–16px base.
 | `--text-2xl` | 28px | 600 | 1.15 | Page titles |
 | `--text-3xl` | 34px | 600 | 1.15 | Hero headlines |
 
-Display headings use `letter-spacing: -0.02em`.
+Display headings are weight 700 with `letter-spacing: -0.025em`; the Today hero goes to `-0.04em`.
 
 ### Typography Rules
 
@@ -234,7 +251,7 @@ Display headings use `letter-spacing: -0.02em`.
 
 ### Mark
 
-**"Yarn ball and heart trail"** — sage moss yarn (`--coral-primary`) with winding strands; a terracotta thread (`--brand-heart`) forms a heart. Legible at 32px; 16px favicon keeps the circle + heart.
+**"Yarn ball and heart trail"** — plum yarn (`--coral-primary`) with winding strands; a coral thread (`--brand-heart`) forms a heart. In the wordmark "Yarn" is ink and "Trails" is coral deep. Legible at 32px; 16px favicon keeps the circle + heart.
 
 | Asset | Path |
 |-------|------|
@@ -271,29 +288,31 @@ import CoralLogo from './CoralLogo';
 
 One row, 56px tall (`--header-height`). Logo, six journey links, Sign in/Account, and Plus. The page uses the full width under the bar. Phones keep this short logo bar and the bottom nav.
 
-A section with several pages opens a square menu. Each row is the page's own title. The panel has square corners and a 1px border.
+The bar is warm paper at 86% with a backdrop blur. A section with several pages opens a floating menu: white, 18px radius, soft shadow. Each row is the page's own title.
 
 | State | Treatment |
 |-------|-----------|
 | Default | `--text-secondary`, no fill |
-| Hover | `--text-primary`, no chip |
-| Active | `--text-primary` and a **2px trail rule** on the bottom edge of the bar |
-| Menu row, current page | Square wool wash and a 2px trail rule on the left |
-| Plus | Filled square — `.header-cta`, no pill radius |
+| Hover | `--text-primary` on a faint ink pill |
+| Active | Plum text on a `--coral-primary-light` pill |
+| Menu row, current page | Same plum-tint pill |
+| Plus | Filled plum pill — `.header-cta` |
 
-CSS: `.header`, `.header-item`, `.header-menu` in `global.css`. Mobile `.mobile-nav`: color-only active.
+CSS: `.header`, `.header-item`, `.header-menu` in `global.css`. Mobile `.mobile-nav`: blurred white bar; the active item is bold with a filled coral icon. The Book disc keeps the book's plum-to-night gradient with a gold icon.
 
 ---
 
 ## Iconography & Imagery
 
-### Icon Style (shipped — Phosphor Light)
+### Icon Style (shipped — Phosphor Duotone)
 
 | Attribute | Specification |
 |-----------|---------------|
 | Library | **Phosphor Icons** (`@phosphor-icons/react`) |
-| Weight | **Light** — monoline, quiet luxury |
-| Color | `currentColor` — inherits text |
+| Weight | **Duotone** by default — a solid outline with a soft tinted fill, so icons hold their shape on a phone |
+| Small or line glyphs | **Bold** under 16px, and always for arrows, carets, ticks and close |
+| Bottom nav | **Regular**, **Fill** when active |
+| Colour | `currentColor`. On Today, icons sit in a 48–52px rounded tile filled with the job's category hue |
 | Component | `src/components/Icon.jsx` |
 | Map | `src/utils/phosphorIconMap.js` |
 

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Icon from './Icon';
 import ImageWithFallback from './ImageWithFallback';
 import TrustStrip from './TrustStrip';
 import { BRAND_WATERMARK_SRC } from '../constants/brandAssets';
@@ -7,18 +8,72 @@ import { pageImages } from '../data/pageImages';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 
+/** The words in the headline that carry the yarn underline. */
+const HEADLINE_MARK = 'your baby.';
+
+/** Feature tags that sit on the photo. Decorative — the jobs list below is the real nav. */
+const PHOTO_TAGS = [
+  { key: 'month', icon: 'baby', tone: 'peach', label: 'This month', detail: 'A range, not a race' },
+  { key: 'vaccine', icon: 'syringe', tone: 'mint', label: 'Vaccination', detail: 'India IAP / UIP schedule' },
+  { key: 'book', icon: 'books', tone: 'plus', label: 'Baby book', detail: 'Stories and photos' },
+];
+
+function Headline({ text }) {
+  if (!text.endsWith(HEADLINE_MARK)) return text;
+  return (
+    <>
+      {text.slice(0, -HEADLINE_MARK.length)}
+      <span className="td-mark">{HEADLINE_MARK}</span>
+    </>
+  );
+}
+
 /**
- * First-visit hero — dedicated layout (avoids split PageHero mobile conflicts).
+ * First-visit hero: one headline, one action (the birth date), then trust.
  */
 function WelcomeHero({ birthDate, setBirthDate }) {
   const config = pageImages.home;
 
   return (
-    <section className="welcome-hero" aria-labelledby="welcome-hero-title">
-      <div className="welcome-hero__media" aria-hidden="true">
+    <section className="td-wrap td-hero td-hero--welcome" aria-labelledby="welcome-hero-title">
+      <div className="td-hero__copy">
+        <p className="td-chip">
+          <span className="td-chip__dot" aria-hidden="true" />
+          Free · Newborn to 3 years
+        </p>
+        <h1 id="welcome-hero-title" className="td-hero__title">
+          <Headline text={HOMEPAGE_COPY.h1} />
+        </h1>
+        <p className="td-hero__sub">{HOMEPAGE_COPY.subtitle}</p>
+
+        <div className="td-start">
+          <label htmlFor="welcome-birthdate">Baby&apos;s birth date</label>
+          <input
+            type="date"
+            id="welcome-birthdate"
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+            max={new Date().toISOString().split('T')[0]}
+          />
+          <p className="td-start__hint">Opens this month on this phone. Free. No account yet.</p>
+        </div>
+
+        <Link
+          to={ROUTES.signup}
+          className="td-link"
+          onClick={() => interact('tap', 'light')}
+        >
+          Create a free account to keep it
+          <Icon name="arrow-right" size={18} weight="bold" />
+        </Link>
+
+        <TrustStrip className="td-trust" showPrivacyNote />
+      </div>
+
+      <div className="td-visual" aria-hidden="true">
         <ImageWithFallback
-          className="welcome-hero__image-wrap"
-          imgClassName="welcome-hero__image"
+          className="td-visual__photo"
+          imgClassName="td-visual__img"
           src={config.src}
           watermarkSrc={BRAND_WATERMARK_SRC}
           alt=""
@@ -27,42 +82,17 @@ function WelcomeHero({ birthDate, setBirthDate }) {
           fetchPriority="high"
           imgStyle={config.objectPosition ? { objectPosition: config.objectPosition } : undefined}
         />
-        <div className="welcome-hero__scrim" />
-      </div>
-
-      <div className="welcome-hero__body">
-        <div className="welcome-hero__copy">
-          <p className="welcome-hero__eyebrow">{HOMEPAGE_COPY.eyebrow}</p>
-          <h1 id="welcome-hero-title" className="welcome-hero__title font-display">
-            {HOMEPAGE_COPY.h1}
-          </h1>
-          <p className="welcome-hero__subtitle">
-            {HOMEPAGE_COPY.subtitle}
-          </p>
-
-          <div className="welcome-hero__actions">
-            <div className="birth-date-form birth-date-form--welcome">
-              <label htmlFor="welcome-birthdate">Baby&apos;s birth date</label>
-              <input
-                type="date"
-                id="welcome-birthdate"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                max={new Date().toISOString().split('T')[0]}
-              />
-              <p className="welcome-hero__hint">Opens this month on this phone. Free. No account yet.</p>
-            </div>
-            <Link
-              to={ROUTES.signup}
-              className="welcome-hero__account"
-              onClick={() => interact('tap', 'light')}
-            >
-              Create a free account to keep it
-            </Link>
+        {PHOTO_TAGS.map((tag) => (
+          <div key={tag.key} className={`td-float td-float--${tag.key}`}>
+            <span className={`td-tile td-tile--sm td-tone-${tag.tone}`}>
+              <Icon name={tag.icon} size={20} />
+            </span>
+            <span className="td-float__copy">
+              <span className="td-float__label">{tag.label}</span>
+              <span className="td-float__detail">{tag.detail}</span>
+            </span>
           </div>
-
-          <TrustStrip className="trust-strip--welcome" showPrivacyNote />
-        </div>
+        ))}
       </div>
     </section>
   );

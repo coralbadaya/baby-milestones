@@ -4,7 +4,7 @@
 > Companion to [`yarntrails-rebrand-plan.md`](yarntrails-rebrand-plan.md).  
 > **Interactive preview:** [`docs/prototypes/yarntrails-visual-system.html`](prototypes/yarntrails-visual-system.html) (open in a browser).
 
-**Status:** Implemented in code (July 2026)  
+**Status:** Superseded (November 2026) by the Daybreak palette — dusk plum, coral and marigold on warm paper, Bricolage Grotesque display. Current tokens: [`design-system-2026.md`](design-system-2026.md#color-system). Kept for history.  
 **Prerequisite:** Name/logo geometry rebrand shipped  
 **Source of truth after ship:** [`src/styles/global.css`](../src/styles/global.css) · this plan · [`design-system-2026.md`](design-system-2026.md)
 

@@ -23,7 +23,6 @@ function PageSection({
   return (
     <section
       ref={ref}
-      data-scroll-surface={surface}
       className={`page-section page-section--${surface}${visible ? ' is-visible' : ''}${blendClass}${className ? ` ${className}` : ''}`}
       aria-labelledby={ariaLabelledby}
     >

@@ -14,9 +14,9 @@ export const GUIDE_THEMES = {
     id: 'default',
     label: 'Trail',
     tag: null,
-    accent: '#3F5E52',
-    accentDark: '#2E4A40',
-    surface: '#E8EFEC',
+    accent: '#2D1F4E',
+    accentDark: '#1A1432',
+    surface: '#EFEAF7',
     onAccent: '#FFFFFF',
   },
   milestones: {

@@ -7,7 +7,6 @@ import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
 
 export const HOMEPAGE_COPY = {
-  eyebrow: BRAND_NAME,
   h1: 'See this month with your baby.',
   subtitle:
     'Milestones, vaccines, and memories in one place. Free to start. A range, not a race.',
@@ -54,12 +53,12 @@ export const HOMEPAGE_COPY = {
 
 /** One-tap jobs on Today. Welcome intro may list extra crawler links (milestone guide). */
 export const HOME_JOBS = [
-  { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones', icon: 'baby' },
-  { to: ROUTES.babyBook, label: 'Baby book', detail: 'Stories and photos', icon: 'books' },
-  { to: ROUTES.momCare, label: 'My Care', detail: 'Postpartum', icon: 'heart' },
-  { to: ROUTES.vaccination, label: 'Vaccination', detail: 'Schedule and log', icon: 'medical' },
-  { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open' },
-  { to: ROUTES.premium, label: 'Plus', detail: 'Membership', icon: 'sparkles' },
+  { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones', icon: 'baby', tone: 'peach' },
+  { to: ROUTES.vaccination, label: 'Vaccination', detail: 'Schedule and log', icon: 'syringe', tone: 'mint' },
+  { to: ROUTES.momCare, label: 'My Care', detail: 'Postpartum', icon: 'heart', tone: 'rose' },
+  { to: ROUTES.babyBook, label: 'Baby book', detail: 'Stories and photos', icon: 'books', tone: 'lilac' },
+  { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
+  { to: ROUTES.premium, label: 'Plus', detail: 'Membership', icon: 'sparkles', tone: 'plus' },
 ];
 
 /**

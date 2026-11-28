@@ -1,0 +1,1046 @@
+/* Today — the home page. Phone first (390px); widens at 640, 960 and 1100.
+   Palette and type come from :root in global.css. See docs/home-redesign.md */
+
+.td {
+  --td-gutter: 20px;
+  --td-gap: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-gap);
+  padding-bottom: var(--space-12);
+  background:
+    radial-gradient(34rem 22rem at 105% -4rem, color-mix(in srgb, var(--peach) 80%, transparent), transparent 72%),
+    radial-gradient(28rem 20rem at -12% 6rem, color-mix(in srgb, var(--lavender) 70%, transparent), transparent 72%),
+    var(--cream);
+}
+
+.td-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--td-gutter);
+}
+
+/* Colour roles. A tile or card picks one; --tone-ink passes 4.5:1 on white. */
+.td-tone-peach { --tone-bg: var(--peach); --tone-ink: var(--peach-dark); }
+.td-tone-mint { --tone-bg: var(--mint); --tone-ink: var(--mint-dark); }
+.td-tone-rose { --tone-bg: var(--rose); --tone-ink: var(--rose-dark); }
+.td-tone-lilac { --tone-bg: var(--lavender); --tone-ink: var(--lavender-dark); }
+.td-tone-sky { --tone-bg: var(--baby-blue); --tone-ink: var(--baby-blue-dark); }
+.td-tone-butter { --tone-bg: var(--gold); --tone-ink: var(--gold-dark); }
+.td-tone-plus { --tone-bg: var(--coral-primary); --tone-ink: #f3c76a; }
+
+.td-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+.td-tile--sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+}
+
+.td-tile--on-tint {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+/* ---------- Hero ---------- */
+
+.td-hero {
+  display: grid;
+  gap: 28px;
+  padding-top: 28px;
+}
+
+.td-hero__copy,
+.td-hero__meta {
+  min-width: 0;
+}
+
+.td-hero--today {
+  gap: 20px;
+}
+
+/* Phone: headline, this month, then the date row. */
+.td-hero--today .td-month { order: 2; }
+.td-hero--today .td-hero__meta { order: 3; }
+
+.td-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.td-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-heart);
+}
+
+.td-eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-heart-deep);
+}
+
+.td-hero__title {
+  margin: 16px 0 14px;
+  font-size: clamp(2.6rem, 11vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.td-hero__title--today {
+  margin-top: 8px;
+  font-size: clamp(2.1rem, 8.6vw, 3.4rem);
+  line-height: 1.04;
+}
+
+/* Yarn thread under the last words of the headline. */
+.td-mark {
+  padding-bottom: 0.14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 18' preserveAspectRatio='none'%3E%3Cpath d='M3 11 C 32 3 52 15 82 9 S 136 3 164 10 S 204 13 217 6' fill='none' stroke='%23FF6F4F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 0.3em;
+  white-space: nowrap;
+}
+
+.td-hero__sub {
+  max-width: 33rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* The one action: a birth date. */
+.td-start {
+  max-width: 30rem;
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+
+.td-start label,
+.td-dob label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.td-start input,
+.td-dob input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--mushroom);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 600;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.td-start input:focus-visible,
+.td-dob input:focus-visible {
+  border-color: var(--coral-primary);
+  outline: 3px solid color-mix(in srgb, var(--brand-heart) 40%, transparent);
+  outline-offset: 1px;
+}
+
+.td-start__hint {
+  text-wrap: balance;
+  margin-top: 10px;
+  font-size: var(--text-sm);
+  color: var(--text-light);
+}
+
+/* Returning visit: the date is already set, so it is one quiet row. */
+.td-dob {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 26rem;
+  padding: 0 6px 0 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+.td-dob label {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.td-dob input {
+  width: auto;
+  min-width: 0;
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--text-base);
+  text-align: right;
+}
+
+.td-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  margin-top: 4px;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--coral-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--brand-heart);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.td-link:hover {
+  text-decoration-color: var(--coral-primary);
+}
+
+.td .td-trust {
+  max-width: 30rem;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.td .td-trust .trust-strip__line,
+.td .td-trust .trust-strip__links,
+.td .td-trust .trust-strip__note {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.td .td-trust .trust-strip__links a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Photo with feature tags. */
+.td-visual {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.td-visual__photo {
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.td-visual__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.td-float {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--white) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-lg);
+}
+
+.td-float__copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.td-float__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.td-float__detail {
+  font-size: var(--text-xs);
+  color: var(--text-light);
+}
+
+.td-float--month { top: 14px; left: -6px; }
+.td-float--vaccine { right: -6px; bottom: 46px; }
+.td-float--book { left: 18px; bottom: -18px; }
+
+/* This month, as one card. */
+.td-month {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(150deg, #ffe9df 0%, #ffd3c2 100%);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--motion-normal) var(--ease-out);
+}
+
+.td-month:hover {
+  transform: translateY(-2px);
+}
+
+.td-month:focus-visible,
+.td-job:focus-visible,
+.td-focus__card:focus-visible,
+.td-link:focus-visible {
+  outline: 3px solid var(--coral-primary);
+  outline-offset: 3px;
+}
+
+.td-month__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.td-month__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.td-month__label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-heart-deep);
+}
+
+.td-month__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.td-month__summary {
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: #4a3340;
+}
+
+.td-month__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(31, 24, 54, 0.1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #4a3340;
+}
+
+.td-month__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--coral-primary);
+  color: var(--white);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.td-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.td-ring svg {
+  transform: rotate(-90deg);
+}
+
+.td-ring__track,
+.td-ring__fill {
+  fill: none;
+}
+
+.td-ring__track {
+  stroke: rgba(255, 255, 255, 0.75);
+}
+
+.td-ring__fill {
+  stroke: var(--brand-heart);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--motion-surface) var(--ease-out);
+}
+
+.td-ring__count {
+  position: absolute;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #4a3340;
+}
+
+.td-ring__count strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+/* ---------- Jobs ---------- */
+
+.td-jobs__lead {
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 6.4vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.td-jobs__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-job {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  height: 100%;
+  min-height: 136px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  transition: transform var(--motion-normal) var(--ease-out),
+    box-shadow var(--motion-normal) var(--ease-out);
+}
+
+.td-job:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.td-job__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.td-job__label {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.td-job__detail {
+  font-size: var(--text-sm);
+  color: var(--text-light);
+}
+
+/* Returning visit: icon and label only, three across. */
+.td-jobs--compact .td-jobs__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+}
+
+.td-jobs--compact .td-job {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 104px;
+  padding: 14px 6px;
+  border-radius: 22px;
+  text-align: center;
+}
+
+.td-jobs--compact .td-job__label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+}
+
+.td-jobs--compact .td-job__detail {
+  display: none;
+}
+
+/* ---------- Sections ---------- */
+
+.td .section-header {
+  margin-bottom: 18px;
+}
+
+.td .section-header__eyebrow {
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--brand-heart-deep);
+}
+
+.td .section-header__title {
+  font-size: clamp(1.6rem, 6.4vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.td .section-header__subtitle {
+  font-size: var(--text-base);
+}
+
+.td .section-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--coral-primary);
+  font-weight: 700;
+}
+
+/* This week: four tinted cards. */
+.td-focus {
+  display: grid;
+  gap: 12px;
+}
+
+.td-focus__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--tone-bg) 62%, var(--white));
+  color: var(--text-primary);
+  transition: transform var(--motion-normal) var(--ease-out);
+}
+
+.td-focus__card:hover {
+  transform: translateY(-2px);
+}
+
+.td-focus__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.td-focus__label {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone-ink);
+}
+
+.td-focus__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.td-focus__meta {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* A tip is a sentence, not a heading. */
+.td-focus__card--sentence .td-focus__title {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.td-focus__go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--white) 70%, transparent);
+  color: var(--tone-ink);
+}
+
+/* This month's checklist — shared panel, Today's frame. */
+.td .current-month-panel {
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.td .current-month-panel__title {
+  font-size: clamp(1.4rem, 5.6vw, 1.8rem);
+  letter-spacing: -0.03em;
+}
+
+.td .progress-fill-inline {
+  background: linear-gradient(90deg, var(--brand-heart), var(--brand-gold));
+}
+
+@media (min-width: 960px) {
+  /* Room for the whole month: two columns, no inner scroll. */
+  .td .current-month-panel__scroll {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .td .current-month-panel__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+}
+
+/* Welcome copy — the same words crawlers read. */
+.td-intro {
+  display: grid;
+  gap: 20px;
+}
+
+.td-intro__lead {
+  max-width: 46rem;
+  font-size: var(--text-md);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.td-intro__grid {
+  display: grid;
+  gap: 12px;
+}
+
+.td-intro__block {
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.td-intro__block h2 {
+  margin-bottom: 10px;
+  font-size: var(--text-xl);
+}
+
+.td-intro__block p {
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.td-intro__block p + p {
+  margin-top: 10px;
+}
+
+.td-intro__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-intro__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--coral-primary);
+}
+
+.td-intro__links a:hover {
+  border-color: var(--coral-primary);
+}
+
+/* ---------- Baby book: the book's own night sky, on Today ---------- */
+
+.td-portal {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 24px;
+  overflow: hidden;
+  padding: 28px 22px 0;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(165deg, #1a1432 0%, #2d1f4e 38%, #1e1638 72%, #0f0a1a 100%);
+  color: #f5f0eb;
+  box-shadow: 0 24px 56px rgba(26, 20, 50, 0.28);
+}
+
+.td-portal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 28% 68%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 46% 14%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 63% 44%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(1px 1px at 90% 58%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 55% 86%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(22rem 16rem at 92% 100%, rgba(201, 162, 75, 0.28), transparent 70%);
+}
+
+.td-portal__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e3bd6a;
+}
+
+.td-portal__title {
+  margin: 10px 0 12px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(2.1rem, 8.6vw, 3rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.td-portal__text {
+  max-width: 30rem;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: rgba(245, 240, 235, 0.86);
+}
+
+.td-portal__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  margin-top: 20px;
+  padding: 0 24px;
+  border-radius: var(--radius-full);
+  background: #e3bd6a;
+  color: #1a1432;
+  font-weight: 800;
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.td-portal__btn:hover {
+  background: #f0cf85;
+}
+
+.td-portal__btn:focus-visible,
+.td-portal__trial a:focus-visible,
+.td-portal__trial button:focus-visible {
+  outline: 3px solid #f5f0eb;
+  outline-offset: 3px;
+}
+
+.td-portal__trial {
+  max-width: 30rem;
+  margin-top: 16px;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: rgba(245, 240, 235, 0.78);
+}
+
+.td-portal__trial a,
+.td-portal__trial button {
+  display: inline;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: #f3d590;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* A small book rising from the bottom edge. */
+.td-portal__book {
+  position: relative;
+  justify-self: end;
+  width: 132px;
+  height: 118px;
+  margin-right: 12px;
+}
+
+.td-portal__page,
+.td-portal__cover {
+  position: absolute;
+  bottom: -34px;
+  width: 112px;
+  height: 148px;
+  border-radius: 8px 16px 16px 8px;
+}
+
+.td-portal__page {
+  left: 20px;
+  background: #f5f0eb;
+  transform: rotate(9deg);
+  opacity: 0.9;
+}
+
+.td-portal__cover {
+  left: 4px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 34px;
+  background: linear-gradient(150deg, #ffb37a 0%, #ff6f8f 100%);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 8px 0 0 rgba(26, 20, 50, 0.16), 0 18px 34px rgba(0, 0, 0, 0.35);
+  transform: rotate(-7deg);
+}
+
+/* ---------- Journey + sign-up ---------- */
+
+.td .td-cta {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: 24px 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.td .td-cta .conversion-band__text {
+  max-width: 30rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.td .td-cta .conversion-band__actions {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 640px) {
+  .td {
+    --td-gutter: 32px;
+    --td-gap: 56px;
+  }
+
+  .td-jobs__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .td-jobs--compact .td-jobs__list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .td-focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .td-intro__links a {
+    min-height: 40px;
+  }
+
+  .td-portal {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    padding: 40px 40px 0;
+  }
+
+  .td-portal__copy {
+    padding-bottom: 40px;
+  }
+
+  .td-portal__book {
+    width: 190px;
+    height: 200px;
+    margin-right: 24px;
+  }
+
+  .td-portal__page,
+  .td-portal__cover {
+    width: 164px;
+    height: 216px;
+  }
+
+  .td-portal__page { left: 28px; }
+
+  .td .td-cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 32px;
+  }
+
+  .td .td-cta .conversion-band__actions {
+    display: flex;
+    align-items: center;
+    width: auto;
+  }
+}
+
+@media (min-width: 960px) {
+  .td {
+    --td-gap: 72px;
+  }
+
+  .td-hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: 64px;
+    padding-top: 56px;
+  }
+
+  .td-hero--today {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    grid-template-areas:
+      'copy month'
+      'meta month';
+    align-items: start;
+    row-gap: 24px;
+  }
+
+  .td-hero--today .td-hero__copy { grid-area: copy; align-self: end; }
+  .td-hero--today .td-hero__meta { grid-area: meta; }
+  .td-hero--today .td-month { grid-area: month; align-self: center; }
+
+  .td-visual {
+    margin-bottom: 0;
+  }
+
+  .td-visual__photo {
+    aspect-ratio: 4 / 5;
+    max-height: 600px;
+    margin-left: auto;
+  }
+
+  .td-float--month { top: 36px; left: -28px; }
+  .td-float--vaccine { right: -20px; bottom: 96px; }
+  .td-float--book { left: 28px; bottom: -22px; }
+
+  .td-float {
+    padding: 10px 18px 10px 10px;
+  }
+
+  .td-month {
+    padding: 28px;
+  }
+
+  .td-intro__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .td-focus {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Four across: stack each card so the title has room. */
+  .td-focus__card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 18px;
+    min-height: 220px;
+    padding: 20px;
+  }
+
+  .td-focus__card .td-tile {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .td-focus__go {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .td-focus__copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .td-month:hover,
+  .td-job:hover,
+  .td-focus__card:hover {
+    transform: none;
+  }
+}

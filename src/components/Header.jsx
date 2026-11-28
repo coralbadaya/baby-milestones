@@ -101,10 +101,10 @@ function Header() {
           >
             {paid ? (
               <span className="mobile-nav__paid-disc" aria-hidden="true">
-                <Icon name={icon} size={22} />
+                <Icon name={icon} size={24} />
               </span>
             ) : (
-              <Icon name={icon} size={18} />
+              <Icon name={icon} size={24} weight={section === key ? 'fill' : 'regular'} />
             )}
             <span>{mobileLabel}</span>
           </Link>

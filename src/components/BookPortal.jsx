@@ -1,0 +1,47 @@
+import { Link } from 'react-router-dom';
+import Icon from './Icon';
+import { PLANS } from '../constants/premium';
+import { ROUTES } from '../routes';
+import { interact } from '../utils/haptics';
+
+/**
+ * The baby book, shown on Today in its own night-sky colours — a window
+ * into the book rather than a second brand.
+ */
+function BookPortal({ showTrial = false, onLocalPreview }) {
+  const onTap = () => interact('tap', 'light');
+
+  return (
+    <section className="td-wrap" aria-labelledby="td-portal-title">
+      <div className="td-portal">
+        <div className="td-portal__copy">
+          <p className="td-portal__eyebrow">Baby book</p>
+          <h2 id="td-portal-title" className="td-portal__title">A year you can hold.</h2>
+          <p className="td-portal__text">
+            Stories and photos, month by month. Plus adds AI stories, a flip-book, and family viewer seats.
+          </p>
+          <Link to={ROUTES.babyBook} className="td-portal__btn" onClick={onTap}>
+            Open the baby book
+            <Icon name="arrow-right" size={18} weight="bold" />
+          </Link>
+          {showTrial && (
+            <p className="td-portal__trial">
+              Start your {PLANS.premium.trialDays}-day Premium preview — no card required during early access.{' '}
+              <Link to={ROUTES.signup} onClick={onTap}>Create free account</Link>
+              {' · '}
+              <button type="button" onClick={onLocalPreview}>Preview without an account</button>
+            </p>
+          )}
+        </div>
+        <div className="td-portal__book" aria-hidden="true">
+          <span className="td-portal__page" />
+          <span className="td-portal__cover">
+            <Icon name="star" size={30} weight="fill" />
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default BookPortal;

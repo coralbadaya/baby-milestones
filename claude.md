@@ -75,6 +75,9 @@ Full list: [`memory.md`](memory.md#localstorage-keys)
 | File | Role |
 |------|------|
 | `src/pages/Home.jsx` | Today dashboard |
+| `src/components/WelcomeHero.jsx`, `TodayHero.jsx` | Today hero — first visit / returning |
+| `src/components/HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx` | Jobs grid, this week's cards, baby book card |
+| `src/styles/today.css` | Today page styles (`td-` classes) |
 | `src/pages/Baby.jsx` | My Baby hub + life firsts journal |
 | `src/pages/MonthDetail.jsx` | Month detail |
 | `src/components/Timeline.jsx` | Carousel (Home) / grid (Baby) |
@@ -143,7 +146,7 @@ Parents never see Insights. Ingest skips `/admin`. Server secrets: `SUPABASE_SER
 | `src/components/Select.jsx` | All dropdowns |
 | `src/components/Footer.jsx` | Global footer |
 | `src/components/CoralLogo.jsx` | Yarn Trails mark + lockup |
-| `src/components/Icon.jsx` | Phosphor icons |
+| `src/components/Icon.jsx` | Phosphor icons (duotone default) |
 
 ---
 

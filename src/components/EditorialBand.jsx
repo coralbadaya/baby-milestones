@@ -4,7 +4,6 @@ function EditorialBand({ tagline = BRAND_TAGLINE, className = '', children }) {
   return (
     <aside
       className={`editorial-band ${className}`.trim()}
-      data-scroll-surface="ink"
       aria-label="Brand moment"
     >
       <div className="editorial-band__inner page-body">

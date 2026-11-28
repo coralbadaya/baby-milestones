@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { BRAND_NAME, BRAND_TAGLINE } from '../constants/brand';
 
-const SAGE = '#3F5E52';
-const HEART = '#C57A58';
+const PLUM = '#2D1F4E';
+const HEART = '#FF6F4F';
 
 /**
  * Yarn Trails brand mark — yarn ball with a heart-shaped trail thread.
@@ -24,8 +24,8 @@ function CoralMark({ size = 32, className = '' }) {
     >
       <defs>
         <linearGradient id={gradId} x1="28" y1="34" x2="58" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={SAGE} />
-          <stop offset="45%" stopColor="#A88870" />
+          <stop offset="0%" stopColor={PLUM} />
+          <stop offset="45%" stopColor="#B5506B" />
           <stop offset="100%" stopColor={HEART} />
         </linearGradient>
       </defs>

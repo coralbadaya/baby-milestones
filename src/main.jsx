@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { BrowserRouter } from 'react-router-dom';
 import './styles/global.css';
 import './styles/editorial-system.css';
+import './styles/today.css';
 import './styles/baby-book.css';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext';

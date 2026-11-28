@@ -178,9 +178,13 @@ function App() {
               birthDate={birthDate}
               setBirthDate={setBirthDate}
               currentMonth={getCurrentMonth()}
+              currentWeek={getCurrentWeek()}
               checkedItems={checkedItems}
               toggleCheck={toggleCheck}
               onSelectMonth={handleSelectMonth}
+              vaccineScheduleType={vaccineScheduleType}
+              vaccineRecords={vaccineRecords}
+              customVaccines={customVaccines}
             />
           )}
         />

@@ -94,7 +94,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 
 | Area | Key files |
 |------|-----------|
-| Home | `src/pages/Home.jsx`, `src/components/HomeJobs.jsx`, `docs/home-redesign.md` |
+| Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`, `src/styles/today.css`, `docs/home-redesign.md` |
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |
 | Timeline | `src/components/Timeline.jsx` (carousel on Home, grid on Baby) |

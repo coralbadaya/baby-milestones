@@ -37,6 +37,35 @@ export function getVaccineDueState(vaccine, currentMonth, record) {
   return 'upcoming';
 }
 
+/**
+ * What Today says about the schedule: doses in their window now, the next
+ * month that has doses, and how many earlier doses have no record yet.
+ * A missing record is not treated as a missed dose — most are simply unlogged.
+ * @returns {{ dueNow: object[], next: { month: number, items: object[] } | null, unlogged: number, complete: boolean }}
+ */
+export function summarizeNextVaccines(vaccines, records, currentMonth) {
+  const summary = { dueNow: [], next: null, unlogged: 0, complete: false };
+  if (!vaccines?.length) return summary;
+
+  const sorted = vaccines
+    .slice()
+    .sort((a, b) => (a.dueMonth - b.dueMonth) || a.name.localeCompare(b.name));
+
+  let open = 0;
+  for (const vaccine of sorted) {
+    const state = getVaccineDueState(vaccine, currentMonth, records?.[vaccine.id]);
+    if (state === 'done' || state === 'skipped') continue;
+    open += 1;
+    if (state === 'due') summary.dueNow.push(vaccine);
+    else if (state === 'overdue') summary.unlogged += 1;
+    else if (!summary.next) summary.next = { month: vaccine.dueMonth, items: [vaccine] };
+    else if (summary.next.month === vaccine.dueMonth) summary.next.items.push(vaccine);
+  }
+
+  summary.complete = open === 0;
+  return summary;
+}
+
 export function groupVaccinesByMonth(vaccines) {
   const grouped = new Map();
   vaccines

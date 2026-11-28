@@ -1,19 +1,15 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import PageHero from '../components/PageHero';
-import PageSection from '../components/PageSection';
 import SectionHeader from '../components/SectionHeader';
 import TodayFocus from '../components/TodayFocus';
+import TodayHero from '../components/TodayHero';
 import CurrentMonthPanel from '../components/CurrentMonthPanel';
-import EditorialBand from '../components/EditorialBand';
 import ConversionBand from '../components/ConversionBand';
 import WelcomeHero from '../components/WelcomeHero';
 import HomeJobs from '../components/HomeJobs';
+import BookPortal from '../components/BookPortal';
 import Timeline from '../components/Timeline';
 import { HOMEPAGE_COPY } from '../data/homepageCopy';
-import { PLANS } from '../constants/premium';
 import { useAuth } from '../context/AuthContext';
-import useScrollSurface from '../hooks/useScrollSurface';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
@@ -46,14 +42,18 @@ function Home({
   birthDate,
   setBirthDate,
   currentMonth,
+  currentWeek,
   checkedItems,
   toggleCheck,
   onSelectMonth,
+  vaccineScheduleType,
+  vaccineRecords,
+  customVaccines,
 }) {
   const { user, loading, startLocalTrial } = useAuth();
-  const isWelcomeMode = !loading && !user && !birthDate;
-  const showLoggedOutBands = !loading && !user;
-  const showLoggedOutHeroCtas = showLoggedOutBands;
+  const isLoggedOut = !loading && !user;
+  const isWelcomeMode = isLoggedOut && !birthDate;
+  const showPersonalized = Boolean(birthDate && currentMonth);
 
   usePageMeta({ homepage: true, path: ROUTES.home });
 
@@ -65,153 +65,86 @@ function Home({
   const ageLine = birthDate ? formatAge(birthDate) : null;
   const rangeStart = currentMonth ? Math.max(1, currentMonth - 2) : 1;
   const rangeEnd = currentMonth ? Math.min(36, currentMonth + 2) : 5;
-  const showPersonalized = Boolean(birthDate && currentMonth);
-  const homeRef = useRef(null);
-  useScrollSurface(homeRef, { defaultSurface: 'primary', observeKey: birthDate });
-
-  const heroEyebrow = getGreeting();
-  const heroTitle = ageLine || 'Welcome to Yarn Trails';
-  const heroSubtitle = ageLine
-    ? "Here's what matters this week."
-    : 'Set your baby\'s birth date to personalize your journey.';
 
   return (
-    <div ref={homeRef} className={`home home-today${isWelcomeMode ? ' home-today--welcome' : ''}`}>
+    <div className={`home td${isWelcomeMode ? ' td--welcome' : ''}`}>
       {isWelcomeMode ? (
-        <WelcomeHero
+        <WelcomeHero birthDate={birthDate} setBirthDate={setBirthDate} />
+      ) : (
+        <TodayHero
+          greeting={getGreeting()}
+          title={ageLine || 'Welcome to Yarn Trails'}
+          subtitle={ageLine
+            ? "Here's what matters this week."
+            : 'Set your baby\'s birth date to personalize your journey.'}
           birthDate={birthDate}
           setBirthDate={setBirthDate}
+          currentMonth={currentMonth}
+          checkedItems={checkedItems}
+          showAccountCta={isLoggedOut}
         />
-      ) : (
-      <PageHero
-        imageKey="home"
-        layout="split"
-        eyebrow={heroEyebrow}
-        title={heroTitle}
-        subtitle={heroSubtitle}
-        eager
-      >
-          <div className="welcome-hero__actions">
-            <div className="birth-date-form birth-date-form--hero">
-              <label htmlFor="birthdate">Baby&apos;s birth date</label>
-              <input
-                type="date"
-                id="birthdate"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                max={new Date().toISOString().split('T')[0]}
-              />
-            </div>
-            {showLoggedOutHeroCtas && (
-              <Link
-                to={ROUTES.signup}
-                className="btn-primary welcome-hero__cta"
-                onClick={() => interact('tap', 'light')}
-              >
-                Create a free account to keep it
-              </Link>
-            )}
-          </div>
-        </PageHero>
       )}
 
-      <PageSection surface="care" width="wide" blendEdges className="page-section--home-jobs">
-        <HomeJobs />
-      </PageSection>
+      <HomeJobs compact={!isWelcomeMode} />
+
+      {showPersonalized && (
+        <section className="td-wrap td-section" aria-labelledby="today-focus-heading">
+          <SectionHeader
+            id="today-focus-heading"
+            eyebrow="Your week"
+            title="This week's focus"
+            subtitle="A tip, the schedule, your recovery, and play."
+          />
+          <TodayFocus
+            birthDate={birthDate}
+            currentMonth={currentMonth}
+            currentWeek={currentWeek}
+            vaccineScheduleType={vaccineScheduleType}
+            vaccineRecords={vaccineRecords}
+            customVaccines={customVaccines}
+          />
+        </section>
+      )}
+
+      <section className="td-wrap td-section">
+        <CurrentMonthPanel
+          currentMonth={currentMonth}
+          sampleMode={!showPersonalized}
+          checkedItems={checkedItems}
+          toggleCheck={toggleCheck}
+          compact
+        />
+      </section>
 
       {isWelcomeMode && (
-        <PageSection
-          surface="mom"
-          width="narrow"
-          ariaLabelledby="welcome-intro-heading"
-          blendEdges
-          className="page-section--welcome-intro"
-        >
-          <article className="welcome-intro content-page-body">
-            <p className="welcome-intro__lead">{HOMEPAGE_COPY.intro}</p>
+        <section className="td-wrap td-section td-intro" aria-labelledby="welcome-intro-heading">
+          <p className="td-intro__lead">{HOMEPAGE_COPY.intro}</p>
+          <div className="td-intro__grid">
             {HOMEPAGE_COPY.sections.map((block, i) => (
-              <section key={block.heading} className="content-block">
+              <article key={block.heading} className="td-intro__block">
                 <h2 id={i === 0 ? 'welcome-intro-heading' : undefined}>{block.heading}</h2>
                 {block.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-              </section>
+              </article>
             ))}
-            <p className="month-related-links welcome-intro__links">
-              {HOMEPAGE_COPY.links.map((link, i) => (
-                <span key={link.to}>
-                  {i > 0 ? ' · ' : null}
-                  <Link to={link.to} onClick={() => interact('tap', 'light')}>
-                    {link.label}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          </article>
-        </PageSection>
+          </div>
+          <ul className="td-intro__links">
+            {HOMEPAGE_COPY.links.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} onClick={() => interact('tap', 'light')}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      <PageSection surface="play" width="wide" ariaLabelledby="today-focus-heading" blendEdges>
-        <SectionHeader
-          id="today-focus-heading"
-          eyebrow="Your week"
-          title="This week's focus"
-          subtitle="Milestones, recovery, and play — three calm priorities."
-        />
-        <TodayFocus
-          birthDate={birthDate}
-          currentMonth={currentMonth}
-          checkedItems={checkedItems}
-        />
-        {showLoggedOutBands && !isWelcomeMode && (
-          <ConversionBand
-            text="Save your progress across devices — milestones, memories, and routines in one place."
-            primaryLabel="Create free account"
-            primaryTo={ROUTES.signup}
-            secondaryLabel="Explore Premium"
-            secondaryTo={ROUTES.premium}
-          />
-        )}
-      </PageSection>
-
-      <PageSection surface="milestones" width="wide" blendEdges>
-        {showPersonalized ? (
-          <CurrentMonthPanel
-            currentMonth={currentMonth}
-            checkedItems={checkedItems}
-            toggleCheck={toggleCheck}
-            compact
-          />
-        ) : (
-          <CurrentMonthPanel
-            sampleMode
-            checkedItems={checkedItems}
-            toggleCheck={toggleCheck}
-            compact
-          />
-        )}
-        {isWelcomeMode && (
-          <p className="welcome-sample-note">
-            Sample content below — enter birth date or create an account to personalize.
-          </p>
-        )}
-      </PageSection>
-
-      <EditorialBand>
-        {showLoggedOutBands && (
-          <ConversionBand
-            className="conversion-band--on-ink"
-            text={`Start your ${PLANS.premium.trialDays}-day Premium preview — no card required during early access.`}
-            primaryLabel="Create free account"
-            primaryTo={ROUTES.signup}
-            secondaryLabel="Preview without an account"
-            onSecondaryClick={onLocalPreview}
-          />
-        )}
-      </EditorialBand>
+      <BookPortal showTrial={isLoggedOut} onLocalPreview={onLocalPreview} />
 
       {birthDate && (
-        <PageSection surface="memories" width="wide" className="page-section--timeline" blendEdges>
+        <section className="td-wrap td-section td-journey">
           <SectionHeader
             id="timeline-collapsed-heading"
             eyebrow="Journey"
@@ -230,9 +163,21 @@ function Home({
             rangeStart={rangeStart}
             rangeEnd={rangeEnd}
           />
-        </PageSection>
+        </section>
       )}
 
+      {isLoggedOut && !isWelcomeMode && (
+        <section className="td-wrap td-section">
+          <ConversionBand
+            className="td-cta"
+            text="Save your progress across devices — milestones, memories, and routines in one place."
+            primaryLabel="Create free account"
+            primaryTo={ROUTES.signup}
+            secondaryLabel="Explore Premium"
+            secondaryTo={ROUTES.premium}
+          />
+        </section>
+      )}
     </div>
   );
 }

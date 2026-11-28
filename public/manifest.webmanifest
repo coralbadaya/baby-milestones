@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F3F5F2",
-  "theme_color": "#3F5E52",
+  "background_color": "#FBF8F4",
+  "theme_color": "#2D1F4E",
   "orientation": "portrait",
   "categories": ["parenting", "health", "lifestyle"],
   "icons": [
