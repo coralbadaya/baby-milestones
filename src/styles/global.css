@@ -1,6 +1,7 @@
-/* Bricolage Grotesque — display · Manrope — UI body · Newsreader — baby book only (Google Fonts) */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap');
-@import './admin-portal.css';
+/* Bricolage Grotesque — display · Manrope — UI body · Newsreader — baby book story voice.
+   Fonts load from Google Fonts in index.html (non-blocking); no @import here, which would
+   load them twice and only after this file. */
+/* admin-portal.css is imported by AdminLayout, so only staff pages load it. */
 
 :root {
   /* =====================
@@ -9881,4 +9882,45 @@ a {
     grid-column: auto;
     flex-wrap: nowrap;
   }
+}
+
+/* <picture> only chooses the file (AVIF, WebP, JPEG); the <img> inside keeps
+   sizing against its own frame as if the wrapper weren't there. */
+picture {
+  display: contents;
+}
+
+/* A page's code is loading (App.jsx RouteLoading). Skeleton, never the previous page. */
+.route-loading {
+  display: grid;
+  gap: 14px;
+  max-width: 1200px;
+  /* A full screen, so the footer starts below the fold and the page arriving doesn't push it. */
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100dvh - var(--header-height));
+  margin: 0 auto;
+  padding: 32px var(--space-4);
+}
+
+.route-loading__bar,
+.route-loading__block {
+  display: block;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, var(--cream-dark) 0%, var(--sand) 50%, var(--cream-dark) 100%);
+  background-size: 200% 100%;
+  animation: route-loading-shimmer 1.2s ease-in-out infinite;
+}
+
+.route-loading__bar { width: 55%; height: 40px; }
+.route-loading__block { height: 160px; }
+.route-loading__block--short { width: 70%; height: 90px; }
+
+@keyframes route-loading-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading__bar,
+  .route-loading__block { animation: none; }
 }

@@ -17,6 +17,10 @@ import { BRAND_WATERMARK_ALT, BRAND_WATERMARK_SRC } from '../constants/brandAsse
  *   style?: import('react').CSSProperties,
  *   imgStyle?: import('react').CSSProperties,
  *   onError?: () => void,
+ *   sources?: { type: string, srcSet: string }[], // modern formats tried before `src`
+ *   sizes?: string,
+ *   width?: number,   // intrinsic size, so the browser reserves space (no layout shift)
+ *   height?: number,
  * }} props
  */
 function ImageWithFallback({
@@ -33,6 +37,10 @@ function ImageWithFallback({
   style,
   imgStyle,
   onError,
+  sources = [],
+  sizes,
+  width,
+  height,
 }) {
   const initialStage = src ? 'primary' : (watermarkSrc ? 'watermark' : 'gradient');
   const [stage, setStage] = useState(initialStage);
@@ -55,8 +63,7 @@ function ImageWithFallback({
     return <div className={className} style={containerStyle} aria-hidden="true" />;
   }
 
-  return (
-    <div className={className} style={containerStyle}>
+  const img = (
       <img
         className={imgClassName}
         src={activeSrc}
@@ -64,6 +71,9 @@ function ImageWithFallback({
         loading={loading}
         decoding={decoding}
         fetchPriority={fetchPriority}
+        sizes={stage === 'primary' && sources.length ? sizes : undefined}
+        width={width}
+        height={height}
         style={imgStyle}
         onError={() => {
           if (stage === 'primary' && watermarkSrc) {
@@ -74,6 +84,18 @@ function ImageWithFallback({
           }
         }}
       />
+  );
+
+  return (
+    <div className={className} style={containerStyle}>
+      {stage === 'primary' && sources.length ? (
+        <picture>
+          {sources.map((source) => (
+            <source key={source.type} type={source.type} srcSet={source.srcSet} sizes={sizes} />
+          ))}
+          {img}
+        </picture>
+      ) : img}
     </div>
   );
 }

@@ -3,49 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 're
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Baby from './pages/Baby';
-import Essentials from './pages/Essentials';
-import Premium from './pages/Premium';
-import MonthDetail from './pages/MonthDetail';
-import Dashboard from './pages/Dashboard';
-import Sources from './pages/Sources';
-import Shopping from './pages/Shopping';
-import Vaccination from './pages/Vaccination';
-import Travel from './pages/Travel';
-import MomCare from './pages/MomCare';
-import Community from './pages/Community';
-import Guides from './pages/Guides';
-import GuideArticle from './pages/GuideArticle';
-import Faq from './pages/Faq';
-import StaticPage from './pages/StaticPage';
-import Login from './pages/Login';
-import SignUp from './pages/SignUp';
-import VerifyEmail from './pages/VerifyEmail';
-import Account from './pages/Account';
-import Contact from './pages/Contact';
-import Feedback from './pages/Feedback';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminOverview from './pages/admin/AdminOverview';
-import AdminInsights from './pages/admin/AdminInsights';
-import AdminInbox from './pages/admin/AdminInbox';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminUserDetail from './pages/admin/AdminUserDetail';
-import AdminPromos from './pages/admin/AdminPromos';
-import AdminBilling from './pages/admin/AdminBilling';
-import AdminDiyImages from './pages/admin/AdminDiyImages';
-import AdminGuides from './pages/admin/AdminGuides';
-import AdminDiyImageEdit from './pages/admin/AdminDiyImageEdit';
-import AdminNewsletter from './pages/admin/AdminNewsletter';
-import AdminCommunity from './pages/admin/AdminCommunity';
-import AdminCommunityPost from './pages/admin/AdminCommunityPost';
-import NewsletterUnsubscribe from './pages/NewsletterUnsubscribe';
 import NotFound from './pages/NotFound';
-import BabyBook from './pages/BabyBook';
-import VoiceInvite from './pages/VoiceInvite';
-import MilestoneCardsTool from './pages/MilestoneCardsTool';
-import StoryPreview from './pages/StoryPreview';
-import InstallPrompt from './components/book/InstallPrompt';
-import AssistantPanel from './components/AssistantPanel';
 import Analytics from './components/Analytics';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import SaveStatusToast from './components/SaveStatusToast';
@@ -57,6 +15,53 @@ import { useVaccination } from './hooks/useVaccination';
 import { interact } from './utils/haptics';
 import { monthFromBirthDate, weekInMonth } from './utils/birthDate';
 import { ROUTES, isCommunityTab } from './routes';
+
+// Pages load when first visited, so the first download carries only Today.
+// Plan item P1-1. Home and NotFound stay in the main bundle.
+const Baby = lazy(() => import('./pages/Baby'));
+const Essentials = lazy(() => import('./pages/Essentials'));
+const Premium = lazy(() => import('./pages/Premium'));
+const MonthDetail = lazy(() => import('./pages/MonthDetail'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Sources = lazy(() => import('./pages/Sources'));
+const Shopping = lazy(() => import('./pages/Shopping'));
+const Vaccination = lazy(() => import('./pages/Vaccination'));
+const Travel = lazy(() => import('./pages/Travel'));
+const MomCare = lazy(() => import('./pages/MomCare'));
+const Community = lazy(() => import('./pages/Community'));
+const Guides = lazy(() => import('./pages/Guides'));
+const GuideArticle = lazy(() => import('./pages/GuideArticle'));
+const Faq = lazy(() => import('./pages/Faq'));
+const StaticPage = lazy(() => import('./pages/StaticPage'));
+const Login = lazy(() => import('./pages/Login'));
+const SignUp = lazy(() => import('./pages/SignUp'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
+const Account = lazy(() => import('./pages/Account'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Feedback = lazy(() => import('./pages/Feedback'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'));
+const AdminInsights = lazy(() => import('./pages/admin/AdminInsights'));
+const AdminInbox = lazy(() => import('./pages/admin/AdminInbox'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminUserDetail = lazy(() => import('./pages/admin/AdminUserDetail'));
+const AdminPromos = lazy(() => import('./pages/admin/AdminPromos'));
+const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'));
+const AdminDiyImages = lazy(() => import('./pages/admin/AdminDiyImages'));
+const AdminGuides = lazy(() => import('./pages/admin/AdminGuides'));
+const AdminDiyImageEdit = lazy(() => import('./pages/admin/AdminDiyImageEdit'));
+const AdminNewsletter = lazy(() => import('./pages/admin/AdminNewsletter'));
+const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity'));
+const AdminCommunityPost = lazy(() => import('./pages/admin/AdminCommunityPost'));
+const NewsletterUnsubscribe = lazy(() => import('./pages/NewsletterUnsubscribe'));
+const BabyBook = lazy(() => import('./pages/BabyBook'));
+const VoiceInvite = lazy(() => import('./pages/VoiceInvite'));
+const MilestoneCardsTool = lazy(() => import('./pages/MilestoneCardsTool'));
+const StoryPreview = lazy(() => import('./pages/StoryPreview'));
+
+// Floating extras load after the page: neither is needed for first paint.
+const InstallPrompt = lazy(() => import('./components/book/InstallPrompt'));
+const AssistantPanel = lazy(() => import('./components/AssistantPanel'));
 
 const PageTurnPlayground = import.meta.env.DEV
   ? lazy(() => import('./pages/dev/PageTurnPlayground.jsx'))
@@ -88,6 +93,18 @@ function MonthDetailRoute({ checkedItems, toggleCheck, getCurrentWeek }) {
       onNavigate={(m) => navigate(ROUTES.month(m))}
       currentWeek={getCurrentWeek()}
     />
+  );
+}
+
+/** Shown for the moment a page's code is loading. Holds the space so the footer doesn't jump. */
+function RouteLoading() {
+  return (
+    <div className="route-loading" role="status" aria-live="polite">
+      <span className="route-loading__bar" />
+      <span className="route-loading__block" />
+      <span className="route-loading__block route-loading__block--short" />
+      <span className="sr-only">Loading…</span>
+    </div>
   );
 }
 
@@ -155,6 +172,7 @@ function App() {
       <ScrollToTop />
       {!isAdminRoute && !isBabyBookRoute && <Header />}
       <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
+        <Suspense fallback={<RouteLoading />}>
         <Routes>
         <Route
           path={ROUTES.home}
@@ -325,19 +343,26 @@ function App() {
 
         <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       {!isAdminRoute && !isBabyBookRoute && <Footer />}
-      {!isAdminRoute && <InstallPrompt />}
+      {!isAdminRoute && (
+        <Suspense fallback={null}>
+          <InstallPrompt />
+        </Suspense>
+      )}
       <SaveStatusToast />
       {showAssistant && (
-        <AssistantPanel
-          currentMonth={getCurrentMonth()}
-          selectedMonth={
-            location.pathname.startsWith('/month/')
-              ? Number(location.pathname.split('/')[2])
-              : null
-          }
-        />
+        <Suspense fallback={null}>
+          <AssistantPanel
+            currentMonth={getCurrentMonth()}
+            selectedMonth={
+              location.pathname.startsWith('/month/')
+                ? Number(location.pathname.split('/')[2])
+                : null
+            }
+          />
+        </Suspense>
       )}
     </div>
   );

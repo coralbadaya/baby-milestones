@@ -45,10 +45,12 @@
     <meta name="twitter:description" content="See this month with your baby. Free milestone tracking, an India vaccination schedule, and a private place for memories." />
     <meta name="twitter:image" content="https://yarntrails.com/og-default.png" />
 
-    <!-- Fonts — Newsreader display + Manrope body (also used by baby book) -->
+    <!-- Fonts: Bricolage Grotesque (display), Manrope (body), Newsreader (book story voice).
+         Loaded without blocking the first paint. display=optional: used when it arrives at once (fast or cached), otherwise the fallback stays for that visit, so headings never jump. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=optional" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=optional" /></noscript>
 
     <!-- Structured data -->
     <script type="application/ld+json">

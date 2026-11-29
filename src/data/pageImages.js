@@ -1,4 +1,23 @@
 /** Editorial hero images — see docs/imagery-system.md */
+
+/** Widths made by scripts/optimize-hero-images.mjs. */
+export const HERO_WIDTHS = [640, 1024, 1536];
+export const HERO_SIZE = { width: 1536, height: 1024 };
+
+/**
+ * AVIF and WebP `srcset`s for a hero JPEG (`/images/heroes/home.jpg`), or [] for
+ * any other image. The JPEG stays as the fallback `src`.
+ */
+export function heroSources(src) {
+  const match = /^\/images\/heroes\/([a-z-]+)\.jpg$/.exec(src || '');
+  if (!match) return [];
+  const set = (ext) => HERO_WIDTHS.map((w) => `/images/heroes/${match[1]}-${w}.${ext} ${w}w`).join(', ');
+  return [
+    { type: 'image/avif', srcSet: set('avif') },
+    { type: 'image/webp', srcSet: set('webp') },
+  ];
+}
+
 export const pageImages = {
   home: {
     src: '/images/heroes/home.jpg',

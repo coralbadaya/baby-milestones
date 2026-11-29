@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { BRAND_WATERMARK_SRC } from '../constants/brandAssets';
-import { pageImages } from '../data/pageImages';
+import { HERO_SIZE, heroSources, pageImages } from '../data/pageImages';
 import ImageWithFallback from './ImageWithFallback';
 
 const PRELOAD_ID = 'page-hero-preload';
@@ -20,6 +20,8 @@ function PageHero({
 }) {
   const config = pageImages[imageKey] || pageImages.home;
   const isSplit = layout === 'split';
+  // Split heroes show the photo in roughly half the width on wide screens.
+  const heroSizes = isSplit ? '(min-width: 960px) 50vw, 100vw' : '100vw';
 
   useEffect(() => {
     if (!eager || !config.src) return undefined;
@@ -32,12 +34,24 @@ function PageHero({
       link.as = 'image';
       document.head.appendChild(link);
     }
-    link.href = config.src;
+    // Preload the same file the <picture> will pick (AVIF in every current browser).
+    const avif = heroSources(config.src).find((source) => source.type === 'image/avif');
+    if (avif) {
+      link.removeAttribute('href');
+      link.setAttribute('imagesrcset', avif.srcSet);
+      link.setAttribute('imagesizes', heroSizes);
+      link.type = 'image/avif';
+    } else {
+      link.removeAttribute('imagesrcset');
+      link.removeAttribute('imagesizes');
+      link.removeAttribute('type');
+      link.href = config.src;
+    }
 
     return () => {
       link?.remove();
     };
-  }, [eager, config.src]);
+  }, [eager, config.src, heroSizes]);
 
   const imageEl = (
     <ImageWithFallback
@@ -50,6 +64,10 @@ function PageHero({
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}
       imgStyle={config.objectPosition ? { objectPosition: config.objectPosition } : undefined}
+      sources={heroSources(config.src)}
+      sizes={heroSizes}
+      width={HERO_SIZE.width}
+      height={HERO_SIZE.height}
     />
   );
 

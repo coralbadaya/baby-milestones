@@ -10,6 +10,7 @@ import BookPortal from '../components/BookPortal';
 import Timeline from '../components/Timeline';
 import { HOMEPAGE_COPY } from '../data/homepageCopy';
 import { useAuth } from '../context/AuthContext';
+import { hasStoredSession } from '../utils/supabaseClient';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
@@ -57,7 +58,11 @@ function Home({
   const { babyName } = useBabyIdentity();
   const childName = (babyName || '').trim();
   const isLoggedOut = !loading && !user;
-  const isWelcomeMode = isLoggedOut && !birthDate;
+  // While sign-in is still loading, decide from whether this browser holds a
+  // session at all, so a first-time guest gets the welcome hero from the first
+  // frame instead of the returning hero swapping out (a large layout shift).
+  const probablyGuest = loading ? !hasStoredSession() : !user;
+  const isWelcomeMode = probablyGuest && !birthDate;
   const showPersonalized = Boolean(birthDate && currentMonth);
 
   usePageMeta({ homepage: true, path: ROUTES.home });

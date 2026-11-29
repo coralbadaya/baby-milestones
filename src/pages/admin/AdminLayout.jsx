@@ -10,6 +10,7 @@ import { ADMIN_INBOX_UPDATED } from '../../utils/adminEvents';
 import { interact } from '../../utils/haptics';
 import { usePageMeta } from '../../utils/pageMeta';
 import { supabase } from '../../utils/supabaseClient';
+import '../../styles/admin-portal.css';
 
 const ADMIN_NAV = [
   { to: ROUTES.admin, label: 'Overview', end: true, icon: 'squares-four' },

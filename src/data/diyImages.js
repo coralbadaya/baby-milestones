@@ -5,7 +5,8 @@
  */
 import { BRAND_WATERMARK_ALT, BRAND_WATERMARK_SRC } from '../constants/brandAssets';
 import diyActivities from './diyActivities';
-import { diyImageManifest, diyActivityImages } from './diyImageManifest';
+// Lean metadata only (alt + colours); the full manifest with prompts is admin-only.
+import { diyImageMeta as diyImageManifest, diyActivityImageMeta as diyActivityImages } from './diyImageMeta';
 
 const CATEGORY_FALLBACK = {
   sensory: {
@@ -49,7 +50,6 @@ export const diyImages = Object.fromEntries(
     {
       src: `/images/diy/${key}.jpg`,
       alt: entry.alt,
-      prompt: entry.prompt,
       fallbackGradient: gradientFromManifest(entry),
       placeholderColor: entry.gradientFrom,
     },
@@ -99,7 +99,6 @@ export function getDiyImage({ activityId, illustration, category }, overrides = 
       alt: overrides[activityId].alt || defaultAlt,
       fallbackGradient: fallback.fallbackGradient,
       placeholderColor: fallback.placeholderColor,
-      prompt: activityMeta?.prompt,
       watermarkSrc: BRAND_WATERMARK_SRC,
       source: 'override',
     };
@@ -111,7 +110,6 @@ export function getDiyImage({ activityId, illustration, category }, overrides = 
       alt: globalDefault.alt || defaultAlt,
       fallbackGradient: fallback.fallbackGradient,
       placeholderColor: fallback.placeholderColor,
-      prompt: activityMeta?.prompt,
       watermarkSrc: BRAND_WATERMARK_SRC,
       source: 'default',
     };
@@ -122,7 +120,6 @@ export function getDiyImage({ activityId, illustration, category }, overrides = 
     alt: defaultAlt || BRAND_WATERMARK_ALT,
     fallbackGradient: fallback.fallbackGradient,
     placeholderColor: fallback.placeholderColor,
-    prompt: activityMeta?.prompt,
     watermarkSrc: BRAND_WATERMARK_SRC,
     source: 'watermark',
   };

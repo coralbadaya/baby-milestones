@@ -5,7 +5,7 @@ import ImageWithFallback from './ImageWithFallback';
 import TrustStrip from './TrustStrip';
 import { BRAND_WATERMARK_SRC } from '../constants/brandAssets';
 import { HOMEPAGE_COPY } from '../data/homepageCopy';
-import { pageImages } from '../data/pageImages';
+import { HERO_SIZE, heroSources, pageImages } from '../data/pageImages';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 
@@ -81,6 +81,10 @@ function WelcomeHero({ birthDate, setBirthDate }) {
           loading="eager"
           fetchPriority="high"
           imgStyle={config.objectPosition ? { objectPosition: config.objectPosition } : undefined}
+          sources={heroSources(config.src)}
+          sizes="(min-width: 960px) 45vw, 100vw"
+          width={HERO_SIZE.width}
+          height={HERO_SIZE.height}
         />
         {PHOTO_TAGS.map((tag) => (
           <div key={tag.key} className={`td-float td-float--${tag.key}`}>

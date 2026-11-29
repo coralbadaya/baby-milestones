@@ -136,7 +136,15 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 
 ### Big pieces first
 
-**P1-1. Mobile speed.** Size L. Covers YT-16 and SEO issues 2, 5 and 7.
+**🟡 P1-1. Mobile speed.** Size L. Covers YT-16 and SEO issues 2, 5 and 7.
+- **Status: most of it done, tested, pushed. Open: LCP is 3.8–4.3 s against the 2.5 s target.** The rest of LCP comes from P1-3 (the cookie banner text is the largest element) and P1-13 (the page is empty until the JavaScript runs); this item closes after those.
+  - **Hero photos:** AVIF and WebP at 640, 1024 and 1536 px (`scripts/optimize-hero-images.mjs`), served by `<picture>` with `srcset`/`sizes`, fixed width and height, the matching AVIF preloaded, and the JPEG fallback recompressed. The home hero went from 1.87 MB to 11 KB on a phone; all hero files together are now 1.9 MB.
+  - **Code split:** every page except Today loads on first visit (`React.lazy`), with a full-screen skeleton so the footer doesn't jump. The assistant and the install card load after the page. The public site uses a lean DIY image list (22 KB instead of 158 KB with admin prompts), and the admin stylesheet loads only on admin pages. Main JavaScript went from 2.17 MB (476 KB brotli) to 1.30 MB (305 KB brotli); main CSS from 289 KB to 247 KB.
+  - **Fonts:** the duplicate Google Fonts `@import` in `global.css` is gone; fonts load without blocking first paint, with `display=optional` so headings never jump.
+  - **Layout shift:** Today drew the returning-visitor hero for a guest while sign-in loaded, then swapped it (CLS 0.62). It now decides from the saved session at once.
+  - **Caching:** `/assets/*` is cached for a year (`immutable`); hero images for 30 days.
+  - **Measured** (Lighthouse 12 mobile, local production build without compression; review figures in brackets): Home 83 (35), CLS 0 (0.672), LCP 3.8 s (6.7 s); Month 6 78 (58); 6-month guide 80 (60); Vaccination 82; My Baby 81. CLS is 0 on all five.
+  - **Follow-up:** the icon set is the largest library left in the main bundle (every icon ships all six styles); a slimmer icon build is worth doing later.
 - **Evidence.** Home on mobile scores 35: LCP 6.7 s and CLS 0.672. The code file is 586 KB brotli and has grown by 154 KB since Nov 27.
 - **Fix.**
   1. Convert the hero photos to AVIF or WebP with `srcset` (up to about 1600 px wide, about 150 KB each), with fixed width and height. This also removes the layout shift.

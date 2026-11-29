@@ -3,7 +3,7 @@ import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
 import SectionHeader from '../components/SectionHeader';
 import Icon from '../components/Icon';
-import { pageImages } from '../data/pageImages';
+import { HERO_SIZE, heroSources, pageImages } from '../data/pageImages';
 import { interact } from '../utils/haptics';
 import { ROUTES } from '../routes';
 import { usePageMeta } from '../utils/pageMeta';
@@ -73,7 +73,12 @@ function Essentials() {
               >
                 {img?.src && (
                   <div className="hub-card__image" style={{ background: img.fallbackGradient }}>
-                    <img src={img.src} alt="" loading="lazy" decoding="async" />
+                    <picture>
+                      {heroSources(img.src).map((source) => (
+                        <source key={source.type} type={source.type} srcSet={source.srcSet} sizes="(min-width: 768px) 33vw, 100vw" />
+                      ))}
+                      <img src={img.src} alt="" loading="lazy" decoding="async" width={HERO_SIZE.width} height={HERO_SIZE.height} />
+                    </picture>
                   </div>
                 )}
                 <div className="hub-card__body">

@@ -9,3 +9,20 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+/**
+ * True when this browser holds a saved Supabase session (`sb-<project>-auth-token`).
+ * Synchronous, so a first paint can tell a likely guest from a returning member
+ * before the session has been checked with the server.
+ */
+export function hasStoredSession() {
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && /^sb-.+-auth-token$/.test(key) && localStorage.getItem(key)) return true;
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return false;
+}
