@@ -29,16 +29,18 @@ function MomCareTips({ birthDate }) {
   const isTimeline = activeCategory === MOM_CARE_TIMELINE_TAB;
   const primarySection = isTimeline ? 'milestones' : 'guides';
 
+  // No hash means the default tab; only an unknown hash is cleaned away (plan P1-9).
   useEffect(() => {
     const fromHash = location.hash.replace(/^#/, '');
-    if (!fromHash || !MOM_CARE_TAB_IDS.includes(fromHash)) {
-      navigate({ pathname: ROUTES.momCare, hash: DEFAULT_HASH }, { replace: true });
+    if (fromHash && !MOM_CARE_TAB_IDS.includes(fromHash)) {
+      navigate({ pathname: ROUTES.momCare }, { replace: true });
     }
   }, [location.hash, navigate]);
 
+  // Switching tabs replaces the history entry, so Back leaves the page.
   const selectHash = (id) => {
     interact('tap', 'selection');
-    navigate({ pathname: ROUTES.momCare, hash: id });
+    navigate({ pathname: ROUTES.momCare, hash: id === DEFAULT_HASH ? '' : id }, { replace: true });
   };
 
   const selectPrimary = (section) => {

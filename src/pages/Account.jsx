@@ -87,6 +87,7 @@ function AccountContent() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   useEffect(() => {
     if (profile?.display_name) setDisplayName(profile.display_name);
@@ -454,9 +455,27 @@ function AccountContent() {
               <Link to={ROUTES.feedback} onClick={onLink}>Feedback</Link>
             </nav>
 
-            <button type="button" className="btn-ghost account-sign-out" onClick={handleSignOut}>
-              Sign out of {BRAND_NAME}
-            </button>
+            {confirmSignOut ? (
+              <div className="account-sign-out-confirm" role="alertdialog" aria-labelledby="sign-out-title">
+                <p id="sign-out-title" className="account-sign-out-confirm__title">Sign out of {BRAND_NAME}?</p>
+                <p className="account-sign-out-confirm__text">
+                  Everything stays saved to your account. Sign in again on any device to pick up where you left off.
+                </p>
+                <div className="account-sign-out-confirm__actions">
+                  <button type="button" className="btn-primary" onClick={handleSignOut}>Sign out</button>
+                  <button type="button" className="btn-ghost" onClick={() => setConfirmSignOut(false)}>Stay signed in</button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="account-sign-out"
+                onClick={() => { interact('tap', 'light'); setConfirmSignOut(true); }}
+              >
+                <Icon name="sign-out" size={20} />
+                Sign out
+              </button>
+            )}
           </aside>
         </div>
       </PageSection>

@@ -63,7 +63,7 @@ export const PAGES = {
       {
         heading: 'What you will find',
         list: [
-          'Month-by-month baby milestones, activities, and Watch For notes from newborn to three years',
+          'Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years',
           'Postpartum recovery and self-care for the mother, not only the baby',
           'Vaccination tracking, shopping checklists, and age-aware travel notes',
           'Guides on development, recovery, and choosing a baby book — written to answer real questions',

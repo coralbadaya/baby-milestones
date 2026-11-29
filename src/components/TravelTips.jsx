@@ -20,16 +20,18 @@ function TravelTips({ currentMonth }) {
   const location = useLocation();
   const activeType = parseTravelHash(location.hash);
 
+  // No hash means the default type; only an unknown hash is cleaned away (plan P1-9).
   useEffect(() => {
     const fromHash = location.hash.replace(/^#/, '');
-    if (!fromHash || !TRAVEL_TYPES.includes(fromHash)) {
-      navigate({ pathname: ROUTES.travel, hash: DEFAULT_TRAVEL_TYPE }, { replace: true });
+    if (fromHash && !TRAVEL_TYPES.includes(fromHash)) {
+      navigate({ pathname: ROUTES.travel }, { replace: true });
     }
   }, [location.hash, navigate]);
 
+  // Switching types replaces the history entry, so Back leaves the page.
   const selectType = (id) => {
     interact('tap', 'selection');
-    navigate({ pathname: ROUTES.travel, hash: id });
+    navigate({ pathname: ROUTES.travel, hash: id === DEFAULT_TRAVEL_TYPE ? '' : id }, { replace: true });
   };
 
   const tips = useMemo(

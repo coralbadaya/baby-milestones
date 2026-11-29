@@ -132,8 +132,8 @@ function Premium() {
               {isLocalPreview ? 'Create account — save your preview' : 'Start free — Basic is forever'}
             </Link>
             {!isLocalPreview && (
-              <button type="button" className="btn-ghost welcome-hero__cta" onClick={onLocalTrial}>
-                Preview Plus locally
+              <button type="button" className="btn-ghost welcome-hero__cta premium-hero__preview" onClick={onLocalTrial}>
+                Preview Plus on this phone
               </button>
             )}
           </div>
