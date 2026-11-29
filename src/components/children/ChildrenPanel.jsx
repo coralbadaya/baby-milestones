@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import Icon from '../Icon';
 import ChildAvatar from './ChildAvatar';
 import ChildSheet from './ChildSheet';
+import BirthDatePicker from '../BirthDatePicker';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { interact } from '../../utils/haptics';
-import { formatShortDate, parseIsoDate } from '../../utils/birthDate';
 import {
   MAX_CHILDREN,
   childAgeShort,
@@ -13,23 +13,27 @@ import {
   relationInfo,
 } from '../../utils/children';
 
-/** Two short lines: "11 mo · Grandchild" and "Born 2 Dec 2025". */
+/** "11 mo · Grandchild" */
 function rowMeta(child) {
-  const birth = parseIsoDate(child.birthDate);
   const age = childAgeShort(child.birthDate);
   const relation = relationInfo(child.relation).short;
-  return [
-    age ? `${age} · ${relation}` : relation,
-    birth ? `Born ${formatShortDate(birth)}` : 'No birthday yet',
-  ];
+  return age ? `${age} · ${relation}` : relation;
 }
 
 /** Account → Children: every child on the account, which one is open, add / edit / switch. */
 function ChildrenPanel() {
-  const { children, activeChild, selectChild, canAddChild } = useBabyIdentity();
+  const { children, activeChild, selectChild, canAddChild, updateChild } = useBabyIdentity();
+  const [dateError, setDateError] = useState('');
   const { hash } = useLocation();
   const [sheet, setSheet] = useState(null); // null | 'add' | child
   const panelRef = useRef(null);
+
+  const saveBirthday = async (child, iso) => {
+    setDateError('');
+    const result = await updateChild(child.id, { ...child, birthDate: iso });
+    if (!result.ok) setDateError(result.message);
+    else interact('check', 'success');
+  };
 
   // "Manage children" links here.
   useEffect(() => {
@@ -59,12 +63,20 @@ function ChildrenPanel() {
               <ChildAvatar name={child.name} accent={child.accent} />
               <span className="kid-row__copy">
                 <span className="kid-row__name">
-                  <span>{name}</span>
+                  <span id={`kid-row-${child.id}`}>{name}</span>
                   {on && <span className="kid-row__badge">Open</span>}
                 </span>
-                {rowMeta(child).map((line) => (
-                  <span key={line} className="kid-row__meta">{line}</span>
-                ))}
+                <span className="kid-row__meta">{rowMeta(child)}</span>
+                <BirthDatePicker
+                  value={child.birthDate}
+                  onChange={(iso) => saveBirthday(child, iso)}
+                  labelId={`kid-row-${child.id}`}
+                  variant="chip"
+                  prefix="Born"
+                  placeholder="Add birthday"
+                  subjectName={child.name.split(/\s+/)[0]}
+                  confirmLabel="Save birthday"
+                />
               </span>
               <span className="kid-row__actions">
                 {!on && (
@@ -90,6 +102,7 @@ function ChildrenPanel() {
           );
         })}
       </ul>
+      {dateError && <p className="kid-form__error" role="alert">{dateError}</p>}
 
       {canAddChild ? (
         <button type="button" className="kid-add" onClick={() => { interact('tap', 'light'); setSheet('add'); }}>

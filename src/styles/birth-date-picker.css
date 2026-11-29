@@ -64,6 +64,34 @@
   color: var(--brand-heart-deep);
 }
 
+/* Inline: a small button inside a list row (Account → Children). */
+.bdp-trigger--chip {
+  gap: 6px;
+  justify-self: start;
+  min-height: 36px;
+  margin: 2px 0 0 -2px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bdp-trigger--chip:hover {
+  border-color: var(--coral-primary);
+}
+
+.bdp-trigger--chip > .app-icon:first-child {
+  color: var(--brand-heart-deep);
+}
+
+.bdp-trigger__edit {
+  color: var(--text-light);
+}
+
 .bdp-trigger__hint {
   padding-left: 8px;
   border-left: 1px solid var(--mushroom);

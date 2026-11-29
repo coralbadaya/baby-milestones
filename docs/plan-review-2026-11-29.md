@@ -1,0 +1,334 @@
+# Fix plan: Nov 29, 2026 review
+
+Source: *Yarn Trails fresh review, Nov 29, 2026* (14-page PDF), plus the open items left from the Nov 28–29 build sessions.
+
+**Order.** Work goes by priority tier (P0 first). Inside each tier, the big pieces of work come first and the quick wins after. Quick wins may ride along in the same pull request as a big item, but they never jump ahead of a P0.
+
+**Size.** S = under half a day. M = 1–2 days. L = 3 days or more.
+
+**Status.** An item is marked ✅ only once it is fixed, tested and pushed to the working branch (`redesign/modern-today`). Its status line says how it was tested. 🟡 means in progress. Publishing to yarntrails.com (merging into `main`) is a separate step that needs a go-ahead, and is noted when it happens.
+
+**Checked against the code on Nov 29.**
+
+| Review claim | Status |
+|---|---|
+| `/api/billing-region` returns 500 | Confirmed. The live site answers `FUNCTION_INVOCATION_FAILED`, even for guests. |
+| Unknown URLs answer 200 | Confirmed. `vercel.json` rewrites every path to `index.html`. |
+| A 6-month-old is shown Month 7 | Confirmed. `months + 1` appears in `App.jsx`, `utils/vaccines.js` and `utils/birthDate.js`. |
+| Hashed assets have `max-age=0` | Confirmed. The main bundle is 2.1 MB raw. |
+| Page text is hidden from search engines | Confirmed. `index.html` has `#seo-prerender { display: none !important }`. |
+| Hero photos are 1.9–2.7 MB | Confirmed. They are 1.8–2.6 MB JPEGs in `public/images/heroes/`. |
+| `twitter:site` is `@yarntrails` | Confirmed, in `utils/pageMeta.js`. The handle does not exist. |
+| About copy bug | Confirmed, in `data/legalContent.js:66`. |
+| Guides say "reviewed" | Confirmed, in `pages/Guides.jsx`. |
+| Ticks and doses reset after reload, with a 409 on `baby_profiles` | Not yet reproduced. See P0-1. |
+
+---
+
+## Mobile standard: the defaults we hold every screen to
+
+The review is right that phone is where we fall short. These are the defaults; every item below must meet them.
+
+The numbers come from Apple's Human Interface Guidelines (44 pt targets), Material Design (48 dp targets, 3–5 bottom destinations) and Google's Core Web Vitals ("good" thresholds).
+
+| Area | Default |
+|---|---|
+| Speed | Mobile LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms on a mid-range Android over 4G. Lighthouse mobile ≥ 80 on Home, a month page and a guide. |
+| Tap targets | At least 48 × 48 px, with 8 px between targets. Our own rule stays: 56 px for main actions. |
+| Bottom bar | 4–5 tabs, and Today is always one of them. The tab for the current page is always highlighted, and only that one. |
+| Floating things | At most one floating element on screen at a time, so the cookie bar, install card and chat button never stack. Nothing covers content or the bottom bar, and all of it respects safe areas. |
+| Cookie consent | A slim bottom bar, no more than about 20% of the first screen. It must never be the largest thing painted. |
+| Install prompt | Only on a second visit, after a meaningful action such as setting a date or ticking a milestone. Never on the first screen of a first visit. |
+| Scroll | A new page opens at the top. Back returns to where you were. Tapping something never moves the content under your finger. |
+| Loading | A skeleton of the page that is coming, never the previous page. The header and tabs reflect the new route immediately. |
+| Forms | Input text ≥ 16 px (stops iOS from zooming in), the right `inputmode` and `autocomplete`, codes that fill in from SMS or email, and errors shown next to the field. |
+| Feedback | Every save either visibly succeeds or says it failed and offers to retry. Nothing fails silently. |
+| Pickers and menus | Bottom sheets with a grabber, Escape or swipe to close, focus kept inside. The birth-date picker and child switcher already work this way and are the pattern to copy. |
+| Text | Body ≥ 15 px, line length ≤ 70 characters, colour contrast ≥ 4.5:1. |
+
+---
+
+## P0: things that break trust (this week)
+
+### Big pieces first
+
+**P0-1. Signed-in ticks, vaccine doses and firsts must save.** Size L.
+- **Evidence.** Ticks go back to 0/8 and doses to 0 done after a reload, on `/month/7` and `/vaccination`. The review also saw `POST baby_profiles` → 409 (duplicate key 23505).
+- **Likely chain.**
+  1. Creating the primary child fails, so `babyProfileId` stays empty.
+  2. Saves are skipped without telling anyone.
+  3. On the next load, the empty cloud copy overwrites what was on screen.
+- **Fix.**
+  1. Reproduce with a throwaway account against a local Supabase, not the live database, and capture the network calls.
+  2. Create or return the primary child in one database function (`ensure_primary_baby_profile()`, an upsert), so two tabs or calls can never race.
+  3. Never replace local ticks with an empty cloud result while writes are still pending.
+  4. Show a "Couldn't save, retry" message on failure.
+  5. Re-check the new many-children path at the same time.
+- **Done when** an integration test (`npm run test:it`) ticks, reloads and still sees the tick, for a milestone, a dose and a first, on both the first child and a second child.
+
+**P0-2. One month rule everywhere: a 6-month-old opens Month 6.** Size M.
+- **Evidence.** For a baby born 29 May 2026, the picker says "6 months old" and then "See month 7", and Today shows Month 7. Yet `/month/6` is "Half Birthday!".
+- **Fix.**
+  1. Write one helper, `monthForAge(birthDate)` = completed months, kept between 1 and 36, with tests.
+  2. Use it in `App.jsx`, `utils/vaccines.js`, `utils/birthDate.js` (`monthOfLife`), `bookReminders.js`, `albumAge.js` and the Expo app.
+  3. Fix the week calculation that sits on top of it.
+  4. Check month 6 against its guide; they disagree on sitting.
+- **Done when** a 6-month-old sees Month 6 on Today, in the picker, on My Baby, on the vaccination page and in the book.
+
+**P0-3. Real 404s for unknown URLs.** Size M.
+- **Evidence.** `/milestones`, `/book`, `/start` and any made-up path return 200 with `index, follow` and a canonical to the homepage.
+- **Fix.**
+  1. Generate `vercel.json` rewrites from `routes.js` and the list of prerendered pages, so only real routes and real dynamic patterns (`/month/1–36`, `/guides/:slug`, community permalinks) reach the app.
+  2. Everything else gets a static `404.html` with a 404 status and `noindex`.
+  3. The in-app `NotFound` page also sets `noindex`.
+  4. Never enable `cleanUrls`. It breaks `/admin`, `/login` and `/account`.
+- **Done when** `curl -I` on a made-up path returns 404 and every URL in the sitemap still returns 200.
+
+**P0-4. Fix the `/api/billing-region` crash, and never block a page on it.** Size M.
+- **Evidence.** 500 (`FUNCTION_INVOCATION_FAILED`) on the live site. Plus and Account sit on "Loading" while waiting for it.
+- **Fix.**
+  1. Read the Vercel function log and fix the crash. Suspects: the import from `src/utils`, `ws`, or a missing environment variable.
+  2. In the app, if the call fails or takes longer than 1.5 s, use a default (India for an `en-IN` locale or `Asia/Kolkata` time zone, else the rest of the world).
+  3. Show the page straight away and update the prices when the answer arrives.
+- **Done when** the endpoint returns 200, and Account and Plus render in under a second even when the endpoint is down.
+
+### Then the quick wins
+
+**P0-5. Guides copy must match the reviewer page.** Size S.
+- `pages/Guides.jsx` says "Reviewed against trusted medical guidance", while `/medical-reviewers` honestly says no clinician has been appointed yet.
+- Change Guides to say "Written from WHO, IAP and CDC guidance" with links to the sources. Make no "reviewed" claim until a clinician signs off.
+
+**P0-6. Vaccines for a new guest: no red "Overdue", and correct counts.** Size S.
+- **Evidence.** A brand-new guest sees "Overdue 16" in red. Account says 18 vaccines are due for a 6-month-old.
+- **Fix.**
+  1. With no history logged, show "Not logged yet" in a neutral colour and ask "Has your baby had these?", with a one-tap "mark all as given" for each visit.
+  2. Check `readVaccineSnapshot` on Account against the IAP schedule; it should count due vaccines, not all of them.
+
+---
+
+## P1: phone experience up to standard (next 2 weeks)
+
+### Big pieces first
+
+**P1-1. Mobile speed.** Size L. Covers YT-16 and SEO issues 2, 5 and 7.
+- **Evidence.** Home on mobile scores 35: LCP 6.7 s and CLS 0.672. The code file is 586 KB brotli and has grown by 154 KB since Nov 27.
+- **Fix.**
+  1. Convert the hero photos to AVIF or WebP with `srcset` (up to about 1600 px wide, about 150 KB each), with fixed width and height. This also removes the layout shift.
+  2. Load pages lazily (admin, baby book, community, guide articles, 3D viewer) so the first download only carries Today.
+  3. Preload the two fonts, subset them, and use `font-display: swap`.
+  4. Inline the CSS needed for the first screen and defer the rest.
+  5. Cache `/assets/*` for a year (`immutable`) in `vercel.json`.
+- **Done when** the Mobile standard speed numbers are met on Home, `/month/6` and a guide.
+
+**P1-2. Navigation rebuilt for phones.** Size L.
+- **Evidence.** The bottom bar is Baby, Care, Book, Community, Guides. It has no Today and no Vaccination, and the Vaccination page highlights Baby. There is no standalone milestones page. The baby book swaps in its own tabs with no global header.
+- **Default.**
+  - The bottom bar becomes Today · Baby · Vaccines · Book · More.
+  - More holds My Care, Essentials, Travel, Progress, Guides, Community, FAQ and Account.
+  - Each route maps to exactly one tab.
+  - Add `/milestones` (all 36 months at a glance) and point "View all milestones" to it.
+  - The baby book keeps its own section tabs but gets the global header and child switcher, plus a clear way back.
+- **Done when** every route highlights the right tab, and Vaccination is one tap away from anywhere.
+
+**P1-3. Floating elements: one at a time, never over content.** Size M.
+- **Evidence.**
+  - The cookie banner covers about 45% of the first mobile screen.
+  - On Today, the Add to Home Screen card and the chat button cover content.
+  - On the book's Family tab, the Grandparent gift card sits behind the bottom bar.
+- **Fix.**
+  1. The cookie banner becomes a slim bar with Accept, Reject and a link.
+  2. The install card follows the rule above.
+  3. The chat button hides while a bottom sheet, the install card or the cookie bar is showing, and never overlaps the last card on the page.
+  4. Give all page content bottom padding equal to the bottom bar plus the safe area.
+
+**P1-4. Scroll behaviour.** Size M.
+- **Evidence.** `/baby`, `/month/6` and `/month/7` open partway down the page. Ticking an item makes the page jump.
+- **Fix.**
+  1. Scroll to the top on new routes and restore the old position on Back. `ScrollToTop` exists but doesn't handle Back, or content that loads after the page appears.
+  2. Find what causes the jump: a list re-ordering, an animation, or content changing height. Keep the tapped item fixed on screen.
+
+**P1-5. Loading states.** Size M.
+- **Evidence.** While `/guides` loads, it shows the previous page with My Baby highlighted, and an article can be blank.
+- **Fix.** Show page skeletons, highlight the right header and tab as soon as the route changes, and show an error state with a retry instead of a blank article.
+
+### Then the quick wins
+
+- **P1-6. Separate login and sign-up, and fix the copy.** Size S.
+  - `/login` and `/signup` are the same form. It says it will send a code but still asks for a password.
+  - Pick one method per screen and make the words match it.
+  - Also confirm that "signed up with no email code, shown as verified" is intended.
+- **P1-7. Sign-out as a real button.** Size S. Today it is a tiny link at the bottom of Account with no confirmation. Make it a full-width button with a confirmation sheet.
+- **P1-8. "Preview Plus" on the mobile hero.** Size S. It is nearly invisible; give it proper contrast and a 48 px target.
+- **P1-9. Stray `#` on redirects.** Size S. `/mom-care` and `/travel` add a `#` to the URL. Redirect cleanly.
+- **P1-10. About copy bug.** Size S. Fix "activities, and Watch For notes" in `data/legalContent.js:66`.
+- **P1-11. Form audit.** Size S. Inputs at 16 px or more, the right `inputmode` and `autocomplete` everywhere, and the code field filling from SMS or email.
+- **P1-12. Accessibility on `/month/6`.** Size S. It scores 86, while everything else is at 100. Fix what Lighthouse flags.
+
+---
+
+## P1: search foundations (next 30 days)
+
+### Big pieces first
+
+**P1-13. Make page text real and visible to search engines.** Size L. Covers YT-07 and SEO issue 2.
+- The prerendered HTML should be the page people see first, with the app taking over from it, not a hidden block.
+- Remove `#seo-prerender { display:none }`.
+- **Done when** the raw HTML of a hub, a month page and a guide shows its full text without JavaScript.
+
+**P1-14. One indexable page per month, and thicker hubs.** Size L. Covers YT-12 and SEO issue 4.
+- **Evidence.** Months 1–12 compete with their guides. Hubs have 11–26 words and month pages 59–87.
+- **Default.**
+  - Merge each month page and its guide into one canonical URL, or point `/month/N` at the guide with a canonical tag.
+  - Give hubs 150–300 words of real answers.
+  - Fix the month 6 contradiction about sitting (done with P0-2).
+
+**P1-15. A share image for each page.** Size M. Covers YT-09 and SEO issue 9. Generate them at build time from the title and theme colour; today all 95 pages use one image.
+
+### Then the quick wins
+
+- **P1-16. Asset caching.** Size S. One year, `immutable`, for `/assets/*`. Shipped with P1-1.
+- **P1-17. Search markup.** Size M. Covers YT-03, YT-08 and SEO issue 8.
+  - Add `hreflang` (`en-IN` and `x-default`).
+  - Add `dateModified` and citations to the guide markup.
+  - Add the reviewer only once one exists (P0-5).
+- **P1-18. Content polish.** Size S. Covers SEO issue 10.
+  - Raw `**` Markdown shows in 30 guides.
+  - 15 titles run over 60 characters.
+  - Hero alt text is placeholder text.
+  - Home links to `/baby/book`, which robots.txt blocks.
+  - `lastmod` is set on only 33 of 95 sitemap URLs.
+  - Add `llms.txt`.
+- **P1-19. Remove `twitter:site`** until the handle is claimed (`utils/pageMeta.js`). Size S.
+- **P1-20. Your tasks (Mohit).**
+  - Submit the sitemap in Google Search Console and Bing Webmaster Tools, and request indexing for the top 20 URLs.
+  - Claim @yarntrails on X and Instagram, then fill in the `SOCIAL_LINKS` that are still `#`.
+  - Brand clash: a YarnTrail knitting app and a Yarn Trail cat game both launched in Nov 2026. Put "baby" in the home title, e.g. "Yarn Trails: baby milestones & vaccines (India)".
+
+---
+
+## P2: growth and product (30–60 days)
+
+### Big pieces first
+
+- **P2-1. `/start` for clinic QR cards, and an India vaccine schedule page with a PDF.** Size L. Covers YT-15 and YT-10. Both `/start` and the vaccine schedule need their own URLs. Today `/start` is a soft 404, and the schedule exists only as a guide with no PDF.
+- **P2-2. A "What's normal?" page.** Size M. Covers YT-11. It is a soft 404 today; build one page per age band.
+- **P2-3. Install and offline.** Size L. Covers YT-17. The site has a manifest but no service worker. Add one: precache the app shell, cache-first for assets, network-first for data, plus an offline page. Ships with the install-prompt rule from P1-3.
+- **P2-4. Android.** Size L. Covers YT-19.
+  - Publish `assetlinks.json` and a Play listing, using a trusted web activity or the Expo app.
+  - Move the Expo app onto the Daybreak colours and the new month rule.
+- **P2-5. Hindi interface.** Size L. Covers YT-18. Add i18n plumbing and `/hi/` for Today, the month pages and vaccines, with `hreflang` (P1-17).
+- **P2-6. Free family seat.** Size M. Covers YT-13. Decide whether one viewer seat (for example a grandparent) stays free. Plus now has a 7-day trial.
+
+### Then the quick wins
+
+- **P2-7. Show a UPI label at checkout.** Size S. Covers YT-14. Razorpay is live but UPI isn't called out.
+- **P2-8. Homepage hero.** Size S. Covers YT-02. Add a trust strip, "₹399/month", the languages offered, and a WhatsApp line.
+- **P2-9. Community in the main nav.** Size S. With only a handful of posts, move it under More (P1-2) until there are enough.
+- **P2-10. 3D Book paywall.** Size S. Show what the book looks like before the paywall, with a few sample pages, so the lock makes sense.
+
+---
+
+## P3: open items from the build sessions
+
+- [x] ✅ **Account birthday picker.** Each child's row on Account → Children opens the custom picker and saves on confirm. Tested in a browser with a faked sign-in (picked 20 Jan 2026 for a child, saved, row updated, no page errors). Pushed to the branch, not yet published.
+- [ ] **Live checks with a real account.** Add, switch and remove a child. Make one share (it adds permanently to the post's count). Leave a signed-in comment.
+- [ ] **Supabase.** Delete the CLI token `cli_mohittambi@mohits-MacBook-Pro-2.local_1795949776` (Account → Access Tokens).
+- [ ] **Daybreak colours still missing** in the Expo app (P2-4), the DIY image manifest and the 3D album viewer.
+- [ ] **Removing a child** deletes their records but leaves their photo and voice files in storage. Add a storage cleanup step.
+- [ ] **New child's vaccine schedule.** A new child inherits the previous child's schedule choice; default per child to India and let them change it.
+- [ ] **Code health.** Fix the older lint errors (`react-hooks/set-state-in-effect` in several hooks). `mobileEngineSync.test.js` fails without the Expo packages; skip it when they aren't installed.
+
+---
+
+## Measuring product-market fit (alongside, from week 2)
+
+Build in Staff Insights. Each metric uses events we already send:
+
+| Metric | How | Bar |
+|---|---|---|
+| Activation | `birth_date_set` → `milestone_checked` or `first_saved` in the first session | Set a baseline |
+| Week-4 retention | Cohort by `birth_date_set` week, share returning in week 4 | Set a baseline |
+| Organic referral | New users with `utm_source` = `whatsapp` or `share_sheet`, compared with our own outreach | Rising |
+| Trial to paid | `trial_started` → `subscribe_success` | Set a baseline |
+| Sean Ellis test | In-app survey for users active 2+ weeks, once there are about 40 | 40% "very disappointed" |
+
+**Next 100 users (owner: Mohit).**
+1. Finish P0.
+2. Share month cards in WhatsApp mom groups, with a free "check your month" link.
+3. Put QR cards in 3–5 clinics once `/start` exists.
+4. Ask 20 Indian mom creators with 5k–50k followers.
+5. Interview 10–20 mothers to find the job they'd pay for: vaccines, what's normal, the baby book, or recovery.
+6. Run the survey at about 40 active users.
+
+---
+
+## Coverage check
+
+Every point in the review, and where it lives in this plan.
+
+| Review point | Plan item |
+|---|---|
+| Verdict: ticks and doses don't save | P0-1 |
+| Verdict: billing-region error on Plus and Account | P0-4 |
+| Verdict: not indexed | P1-13, P1-20 |
+| Verdict: Home mobile 35 | P1-1 |
+| P0 table: ticks and doses, 409 | P0-1 |
+| P0 table: billing-region 500 | P0-4 |
+| P0 table: soft 404s (`/milestones`, `/book`, `/start`) | P0-3 (`/milestones` also gets built in P1-2, `/start` in P2-1) |
+| P0 table: 6-month-old shown Month 7 | P0-2 |
+| P0 table: reviewer claim contradicts itself | P0-5 |
+| Account waits on billing; 18 vaccines due | P0-4, P0-6 |
+| Mobile cookie banner covers 45% | P1-3 |
+| Picker says 6 months then "See month 7" | P0-2 |
+| Today: Month 7 card; install card and chat cover content | P0-2, P1-3 |
+| `/month/6` opens partway down | P1-4 |
+| Guest sees "Overdue 16" in red | P0-6 |
+| `/guides` shows the previous page while loading; blank article | P1-5 |
+| "Preview Plus" nearly invisible | P1-8 |
+| Baby book has a different nav and no global header | P1-2 |
+| Login and sign-up are one form; code vs password | P1-6 |
+| No standalone milestones page | P1-2 |
+| Bottom bar lacks Vaccination and the rest; Vaccination highlights Baby | P1-2 |
+| Community in the main nav with few posts | P2-9 |
+| New pages keep the old scroll position | P1-4 |
+| `#` added on `/mom-care` and `/travel` | P1-9 |
+| About copy bug | P1-10 |
+| Sign-up with no email code shown as verified | P1-6 |
+| `/baby` and `/month/7` load mid-page | P1-4 |
+| Family gift card behind the bottom bar; 3D Book paywall | P1-3, P2-10 |
+| Page jumps after a tick | P1-4 |
+| Sign-out is a tiny link | P1-7 |
+| Lighthouse: LCP, CLS, cookie banner as LCP, 1.9 MB hero | P1-1, P1-3 |
+| Lighthouse: accessibility 86 on `/month/6` | P1-12 |
+| SEO 1: not indexed; brand clash | P1-20 |
+| SEO 2: hidden server text; 586 KB JavaScript | P1-13, P1-1 |
+| SEO 3: soft 404s | P0-3 |
+| SEO 4: thin hubs and months; month vs guide | P1-14 |
+| SEO 5: slow mobile | P1-1 |
+| SEO 6: cookie banner is the largest element | P1-3 |
+| SEO 7: `max-age=0` | P1-16 |
+| SEO 8: no hreflang, reviewer, citation or date | P1-17 |
+| SEO 9: one share image; `@yarntrails` on X | P1-15, P1-19, P1-20 |
+| SEO 10: Markdown, titles, alt text, robots link, lastmod, `llms.txt` | P1-18 |
+| YT-00 and YT-01 | Done (no action) |
+| YT-02 homepage hero | P2-8 |
+| YT-03 India locale / hreflang | P1-17 |
+| YT-04 analytics | PMF measurement |
+| YT-05 WhatsApp share | Better already; tracked by the organic referral metric |
+| YT-06 technical SEO | P0-3, P1-16, P1-18 |
+| YT-07 readable text | P1-13 |
+| YT-08 search markup | P1-17 |
+| YT-09 share images | P1-15 |
+| YT-10 India vaccine page and PDF | P2-1 |
+| YT-11 What's normal | P2-2 |
+| YT-12 month vs guide | P1-14 |
+| YT-13 free family seat | P2-6 |
+| YT-14 UPI | P2-7 |
+| YT-15 `/start` QR | P2-1 |
+| YT-16 performance | P1-1 |
+| YT-17 install and offline | P2-3 |
+| YT-18 Hindi | P2-5 |
+| YT-19 Android | P2-4 |
+| PMF: metrics and next 100 users | PMF section |
+| Fix list "this week" (9 items) | P0-1 to P0-6, P1-3, P1-4, P1-6 |
+| Fix list "next 30 days" (8 items) | P1-1, P1-2, P1-13 to P1-20, P2-1 |

@@ -950,6 +950,7 @@
 
   .kid-row.is-on .kid-row__copy {
     flex-basis: auto;
+    min-width: 0;
   }
 
   .kid-row.is-on .kid-row__actions {

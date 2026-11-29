@@ -249,10 +249,11 @@ function BirthDateSheet({ initial, onClose, onConfirm, subjectName = '', confirm
  *   value: string,
  *   onChange: (iso: string) => void,
  *   labelId: string,
- *   variant?: 'cta' | 'row',
+ *   variant?: 'cta' | 'row' | 'chip', // chip: a small inline button, e.g. on an Account row
  *   subjectName?: string,  // "When was Mia born?" instead of "your baby"
  *   placeholder?: string,  // trigger text before a date is chosen
  *   confirmLabel?: string, // replaces "See month N" on the confirm button
+ *   prefix?: string,       // shown before the date on the trigger ("Born")
  * }} props
  */
 function BirthDatePicker({
@@ -263,6 +264,7 @@ function BirthDatePicker({
   subjectName = '',
   placeholder = 'Choose the date',
   confirmLabel = '',
+  prefix = '',
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
@@ -291,15 +293,15 @@ function BirthDatePicker({
         aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => { interact('tap', 'light'); setOpen(true); }}
       >
-        <Icon name="calendar" size={22} />
+        <Icon name="calendar" size={variant === 'chip' ? 16 : 22} />
         <span id={valueId} className="bdp-trigger__value">
-          {selected ? formatShortDate(selected) : placeholder}
+          {selected ? `${prefix ? `${prefix} ` : ''}${formatShortDate(selected)}` : placeholder}
         </span>
-        {variant === 'row' ? (
+        {variant === 'row' && (
           <span className="bdp-trigger__hint">{selected ? 'Change' : 'Add'}</span>
-        ) : (
-          <Icon name="arrow-right" size={18} weight="bold" />
         )}
+        {variant === 'cta' && <Icon name="arrow-right" size={18} weight="bold" />}
+        {variant === 'chip' && <Icon name="pencil" size={14} className="bdp-trigger__edit" />}
       </button>
       {open && createPortal(
         <BirthDateSheet
