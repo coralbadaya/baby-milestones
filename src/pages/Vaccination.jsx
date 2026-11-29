@@ -19,8 +19,7 @@ import {
   getVaccineDueState,
   groupVaccinesByMonth,
   monthToDate,
-  toCsv,
-} from '../utils/vaccines';
+  toCsv, getVaccineAgeMonths } from '../utils/vaccines';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
@@ -131,7 +130,7 @@ function VaccineQuickUpdateModal({
 
 function Vaccination({
   birthDate,
-  currentMonth,
+  currentMonth: pageMonth,
   scheduleType,
   onScheduleTypeChange,
   vaccineRecords,
@@ -145,6 +144,11 @@ function Vaccination({
   const [filter, setFilter] = useState('all');
   const [editingVaccine, setEditingVaccine] = useState(null);
   const [selectedVaccineId, setSelectedVaccineId] = useState(null);
+  // Due windows compare exact age with months like 1.5 (6 weeks); pageMonth is the month page.
+  const currentMonth = useMemo(
+    () => (birthDate ? getVaccineAgeMonths(birthDate) : pageMonth ?? null),
+    [birthDate, pageMonth],
+  );
   const importRef = useRef(null);
 
   const baseSchedule = VACCINE_SCHEDULES[scheduleType]?.items ?? [];

@@ -17,7 +17,7 @@ import { membershipExpiry, membershipLabel } from '../utils/membership';
 import { isEmailVerified } from '../utils/auth';
 import { formatBabyAgeLine } from '../utils/babyAge';
 import { checkedIds } from '../utils/cloudMerge';
-import { computeVaccineStats, getCurrentMonthFromBirthDate } from '../utils/vaccines';
+import { computeVaccineStats, getCurrentMonthFromBirthDate, getVaccineAgeMonths } from '../utils/vaccines';
 import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
@@ -47,8 +47,7 @@ function readVaccineSnapshot(birthDate) {
     /* keep defaults */
   }
   const items = VACCINE_SCHEDULES[scheduleType]?.items ?? [];
-  const month = getCurrentMonthFromBirthDate(birthDate);
-  const stats = computeVaccineStats(items, recordsRoot[scheduleType] ?? {}, month);
+  const stats = computeVaccineStats(items, recordsRoot[scheduleType] ?? {}, getVaccineAgeMonths(birthDate));
   return { done: stats.done, total: stats.total, due: stats.due + stats.overdue };
 }
 

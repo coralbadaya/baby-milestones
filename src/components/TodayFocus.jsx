@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import milestones from '../data/milestones';
 import { VACCINE_SCHEDULES, DEFAULT_CUSTOM_VACCINES } from '../data/vaccines';
 import { formatPostpartumAge } from '../utils/momMilestones';
-import { summarizeNextVaccines } from '../utils/vaccines';
+import { summarizeNextVaccines, getVaccineAgeMonths } from '../utils/vaccines';
 import { interact } from '../utils/haptics';
 import { ROUTES } from '../routes';
 import Icon from './Icon';
@@ -90,7 +90,8 @@ function TodayFocus({
     scheduleType: vaccineScheduleType,
     vaccineRecords,
     customVaccines,
-    currentMonth,
+    // Vaccine windows use exact age (6 weeks = month 1.5), not the month page.
+    currentMonth: getVaccineAgeMonths(birthDate),
   });
   const monthPath = currentMonth ? ROUTES.month(currentMonth) : ROUTES.baby;
 

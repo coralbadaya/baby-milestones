@@ -70,7 +70,14 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   5. Re-check the new many-children path at the same time.
 - **Done when** an integration test (`npm run test:it`) ticks, reloads and still sees the tick, for a milestone, a dose and a first, on both the first child and a second child.
 
-**P0-2. One month rule everywhere: a 6-month-old opens Month 6.** Size M.
+**✅ P0-2. One month rule everywhere: a 6-month-old opens Month 6.** Size M.
+- **Status: fixed, tested, pushed.**
+  - **Pages:** one rule in `utils/birthDate.js` (`monthOfLife`, `monthFromBirthDate`), completed months from 1 to 36. Used by Today, My Baby, Month, the birth-date picker, Guides, Account and the book (through `App.jsx`). The week inside a month now counts from the last monthly birthday (`weekInMonth`).
+  - **Vaccines:** due windows now compare the baby's exact age in months (`ageInMonthsExact`, the schedule's own 30.44-day month) instead of the page month, which had been one month too old. Used on Vaccination, Today's vaccine card and Account.
+  - **My Care:** the postpartum month uses completed months too. Week 13 starts "Months 3–4".
+  - **Content:** months 6 and 7 now agree with the 6-month guide and CDC timing. Month 6 is "sits with support", and Month 7 no longer flags "doesn't sit independently". Tick ids are unchanged.
+  - **Expo app:** already used completed months (it shows Month 0 for a newborn; folded into P2-4).
+  - **Tested:** unit tests for the rule (including the review's exact case: born 29 May 2026 → Month 6 on 29 Nov 2026), the postpartum periods, and `verify:data`. Browser check as a guest with that birth date: Today says "6 months old · Month 6: Half Birthday!", the picker says "6 months old · Month 6 · See month 6", and My Care opens "Months 5–6". For that baby with nothing logged, Account's "due" count went from 18 to 17. The 16 doses shown as "overdue" are really unlogged, which is P0-6.
 - **Evidence.** For a baby born 29 May 2026, the picker says "6 months old" and then "See month 7", and Today shows Month 7. Yet `/month/6` is "Half Birthday!".
 - **Fix.**
   1. Write one helper, `monthForAge(birthDate)` = completed months, kept between 1 and 36, with tests.

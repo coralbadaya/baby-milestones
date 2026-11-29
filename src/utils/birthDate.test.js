@@ -6,9 +6,12 @@ import {
   describeAge,
   formatLongDate,
   formatShortDate,
+  ageInMonthsExact,
+  monthFromBirthDate,
   monthOfLife,
   parseIsoDate,
   toIsoDate,
+  weekInMonth,
 } from './birthDate';
 
 const date = (year, month, day) => ({ year, month: month - 1, day });
@@ -78,15 +81,46 @@ describe('describeAge', () => {
 });
 
 describe('monthOfLife', () => {
-  it('opens month 1 for a newborn and the next month after each monthly birthday', () => {
+  it('opens the month page that matches completed months of age', () => {
     expect(monthOfLife(TODAY, TODAY)).toBe(1);
-    expect(monthOfLife(date(2026, 6, 10), TODAY)).toBe(6);
-    expect(monthOfLife(date(2026, 6, 28), TODAY)).toBe(6);
-    expect(monthOfLife(date(2026, 6, 29), TODAY)).toBe(5);
+    expect(monthOfLife(date(2026, 6, 10), TODAY)).toBe(5);
+    expect(monthOfLife(date(2026, 6, 28), TODAY)).toBe(5);
+    expect(monthOfLife(date(2026, 6, 29), TODAY)).toBe(4);
   });
 
-  it('stops at month 36', () => {
+  it('opens Month 6 for a 6-month-old (the Nov 29 review case)', () => {
+    expect(monthOfLife(date(2026, 5, 29), date(2026, 11, 29))).toBe(6);
+    expect(monthOfLife(date(2026, 5, 28), TODAY)).toBe(6);
+  });
+
+  it('opens Month 1 in the first two months and stops at month 36', () => {
+    expect(monthOfLife(date(2026, 10, 30), TODAY)).toBe(1);
     expect(monthOfLife(date(2021, 1, 1), TODAY)).toBe(36);
+  });
+});
+
+describe('monthFromBirthDate / weekInMonth / ageInMonthsExact', () => {
+  const NOW = new Date(2026, 10, 29, 9, 0);
+
+  it('reads a stored date string', () => {
+    expect(monthFromBirthDate('2026-05-29', NOW)).toBe(6);
+    expect(monthFromBirthDate('2027-02-01', NOW)).toBe(1);
+    expect(monthFromBirthDate('', NOW)).toBeNull();
+    expect(monthFromBirthDate('not a date', NOW)).toBeNull();
+  });
+
+  it('counts the week since the last monthly birthday', () => {
+    expect(weekInMonth('2026-05-29', NOW)).toBe(1);
+    expect(weekInMonth('2026-05-15', NOW)).toBe(3);
+    expect(weekInMonth('2026-05-01', NOW)).toBe(4);
+  });
+
+  it('gives exact months for vaccine windows', () => {
+    // 42 days old: past the 6-week (1.5 month) mark? Not quite.
+    expect(ageInMonthsExact('2026-10-18', NOW)).toBeCloseTo(42 / 30.4375, 5);
+    expect(ageInMonthsExact('2026-05-29', NOW)).toBeCloseTo(184 / 30.4375, 5);
+    expect(ageInMonthsExact('2027-01-01', NOW)).toBe(0);
+    expect(ageInMonthsExact('', NOW)).toBeNull();
   });
 });
 

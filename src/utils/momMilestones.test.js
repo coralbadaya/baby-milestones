@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   getPostpartumWeek,
   getPostpartumMonth,
@@ -32,5 +32,25 @@ describe('momMilestones', () => {
   it('returns a default period id', () => {
     const id = getDefaultMomMilestonePeriodId(birth);
     expect(momMilestonePeriods.some((p) => p.id === id)).toBe(true);
+  });
+});
+
+describe('postpartum month follows the one month rule', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const at = (iso) => { vi.useFakeTimers(); vi.setSystemTime(new Date(`${iso}T10:00:00`)); };
+  const current = (birth) => momMilestonePeriods.find((p) => isCurrentPeriod(p, birth))?.label;
+
+  it('counts completed months', () => {
+    at('2026-11-29');
+    expect(getPostpartumMonth('2026-07-29')).toBe(4);
+    expect(getPostpartumMonth('2026-11-20')).toBe(1);
+  });
+
+  it('picks the period a mother is actually in', () => {
+    at('2026-11-29');
+    expect(current('2026-08-25')).toBe('Months 3–4'); // week 13, just past the week periods
+    expect(current('2026-07-29')).toBe('Months 3–4'); // 4 months
+    expect(current('2026-06-29')).toBe('Months 5–6'); // 5 months
+    expect(current('2026-11-20')).toBe('Weeks 0–2');
   });
 });

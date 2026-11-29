@@ -18,7 +18,7 @@ export function getPostpartumWeek(birthDate) {
   return Math.floor(days / 7);
 }
 
-/** 1-based month since birth, aligned with baby timeline month logic */
+/** Completed months since birth, 1 to 12: the same rule as the baby's month pages. */
 export function getPostpartumMonth(birthDate) {
   if (!birthDate) return null;
   const birth = new Date(birthDate);
@@ -27,7 +27,7 @@ export function getPostpartumMonth(birthDate) {
   const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
   const days = now.getDate() - birth.getDate();
   const adjusted = days < 0 ? months - 1 : months;
-  return Math.max(1, Math.min(12, adjusted + 1));
+  return Math.max(1, Math.min(12, adjusted));
 }
 
 export function formatPostpartumAge(birthDate) {
@@ -53,7 +53,9 @@ export function isCurrentPeriod(period, birthDate) {
   if (period.periodType === 'week') {
     return week >= period.periodStart && week <= period.periodEnd;
   }
-  return month >= period.periodStart && month <= period.periodEnd;
+  // Month periods start at "Months 3–4", straight after the week periods end at week 12.
+  const monthForPeriod = week > 12 ? Math.max(3, month) : month;
+  return monthForPeriod >= period.periodStart && monthForPeriod <= period.periodEnd;
 }
 
 export function isValidMomCareTopic(topic) {

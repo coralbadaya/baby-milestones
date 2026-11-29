@@ -55,6 +55,7 @@ import { useMilestoneChecks } from './hooks/useMilestoneChecks';
 import { useShoppingChecks } from './hooks/useShoppingChecks';
 import { useVaccination } from './hooks/useVaccination';
 import { interact } from './utils/haptics';
+import { monthFromBirthDate, weekInMonth } from './utils/birthDate';
 import { ROUTES, isCommunityTab } from './routes';
 
 const PageTurnPlayground = import.meta.env.DEV
@@ -127,26 +128,9 @@ function App() {
     onFirstRemove: removeFirstMedia,
   };
 
-  const getCurrentMonth = () => {
-    if (!birthDate) return null;
-    const birth = new Date(birthDate);
-    const now = new Date();
-    const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
-    const days = now.getDate() - birth.getDate();
-    const adjusted = days < 0 ? months - 1 : months;
-    return Math.max(1, Math.min(36, adjusted + 1));
-  };
-
-  const getCurrentWeek = () => {
-    if (!birthDate) return null;
-    const birth = new Date(birthDate);
-    const now = new Date();
-    const diffDays = Math.floor((now - birth) / (1000 * 60 * 60 * 24));
-    const currentMonth = getCurrentMonth();
-    if (!currentMonth) return null;
-    const daysIntoMonth = diffDays - ((currentMonth - 1) * 30);
-    return Math.max(1, Math.min(4, Math.ceil(daysIntoMonth / 7)));
-  };
+  // One month rule for every page: completed months, 1 to 36 (utils/birthDate.js).
+  const getCurrentMonth = () => monthFromBirthDate(birthDate);
+  const getCurrentWeek = () => weekInMonth(birthDate);
 
   const handleSelectMonth = useCallback((month) => {
     navigate(ROUTES.month(month));

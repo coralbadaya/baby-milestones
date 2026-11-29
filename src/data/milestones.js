@@ -243,9 +243,9 @@ const milestones = [
   {
     month: 6,
     title: "Half Birthday!",
-    summary: "A huge milestone month! Baby may start solids, sits independently, and is becoming wonderfully expressive.",
+    summary: "A huge milestone month! Baby may start solids, sits steadily with support, and is becoming wonderfully expressive.",
     physical: [
-      { id: "p6-1", text: "Sits without support", tip: "Always stay nearby as baby can still topple" },
+      { id: "p6-1", text: "Sits with support, leaning forward on hands", tip: "Many babies sit alone for short moments between 6 and 9 months. Stay close: topples are common" },
       { id: "p6-2", text: "Rocks back and forth on hands and knees", tip: "Encourage this pre-crawling motion!" },
       { id: "p6-3", text: "May begin to scoot or army crawl", tip: "Baby-proof the floor — they'll be moving soon!" },
       { id: "p6-4", text: "First teeth may appear", tip: "Offer cold teething rings and watch for signs of discomfort" }
@@ -271,7 +271,7 @@ const milestones = [
       "Doesn't laugh or squeal"
     ],
     pros: [
-      "Sitting independently opens up so many play options",
+      "Steadier sitting opens up so many play options",
       "Starting solids is exciting and fun (if messy!)",
       "Baby's personality is really shining through",
       "Pre-crawling movement shows growing independence"
@@ -315,7 +315,7 @@ const milestones = [
     watchFor: [
       "No attempts at any form of movement",
       "Cannot bear weight on legs with support",
-      "Doesn't sit independently",
+      "Can't sit even with support",
       "No babbling at all"
     ],
     pros: [

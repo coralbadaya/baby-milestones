@@ -1,13 +1,13 @@
-const DAYS_PER_MONTH = 30.4375;
+import { DAYS_PER_MONTH, ageInMonthsExact, monthFromBirthDate } from './birthDate';
 
+/** The month page for this baby (the one month rule in utils/birthDate.js). */
 export function getCurrentMonthFromBirthDate(birthDate) {
-  if (!birthDate) return null;
-  const birth = new Date(birthDate);
-  const now = new Date();
-  const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
-  const days = now.getDate() - birth.getDate();
-  const adjusted = days < 0 ? months - 1 : months;
-  return Math.max(0, Math.min(36, adjusted + 1));
+  return monthFromBirthDate(birthDate);
+}
+
+/** Exact age in months, for vaccine due windows (which use months like 1.5 for 6 weeks). */
+export function getVaccineAgeMonths(birthDate) {
+  return ageInMonthsExact(birthDate);
 }
 
 export function monthToDate(birthDate, monthValue) {

@@ -117,11 +117,47 @@ export function describeAge(birth, today) {
 }
 
 /**
- * The month of life the app opens for this birth date: 1 for a newborn, capped at 36.
- * Mirrors `getCurrentMonth` in App.jsx.
+ * The month page that matches this baby: completed months of age, 1 to 36.
+ * Month N's content describes a baby N months old ("Month 6: Half Birthday!",
+ * "Month 12: Happy First Birthday!"), so a 6-month-old opens Month 6. A baby
+ * under a month old opens Month 1. This is the one month rule for every page.
  */
 export function monthOfLife(birth, today) {
   const age = describeAge(birth, today);
   if (!age) return null;
-  return Math.max(1, Math.min(36, age.months + 1));
+  return Math.max(1, Math.min(36, age.months));
+}
+
+/** `monthOfLife` for a `YYYY-MM-DD` string. Null with no valid date. A date after today gives Month 1. */
+export function monthFromBirthDate(value, now = new Date()) {
+  const birth = parseIsoDate(value);
+  if (!birth) return null;
+  const today = todayParts(now);
+  if (compareDates(birth, today) > 0) return 1;
+  return monthOfLife(birth, today);
+}
+
+/** Week 1–4 inside the current month page: days since the last monthly birthday. */
+export function weekInMonth(value, now = new Date()) {
+  const birth = parseIsoDate(value);
+  if (!birth) return null;
+  const age = describeAge(birth, todayParts(now));
+  if (!age) return 1;
+  return Math.max(1, Math.min(4, Math.floor(age.days / 7) + 1));
+}
+
+/** The length of an average month in days; vaccine schedules count in these. */
+export const DAYS_PER_MONTH = 30.4375;
+
+/**
+ * Exact age in months (6 weeks is about 1.4), for comparing with vaccine due
+ * months such as 1.5 for "6 weeks". Null with no valid date; 0 before birth.
+ */
+export function ageInMonthsExact(value, now = new Date()) {
+  const birth = parseIsoDate(value);
+  if (!birth) return null;
+  const start = Date.UTC(birth.year, birth.month, birth.day);
+  const today = todayParts(now);
+  const end = Date.UTC(today.year, today.month, today.day);
+  return Math.max(0, (end - start) / 86400000 / DAYS_PER_MONTH);
 }
