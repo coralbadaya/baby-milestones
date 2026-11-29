@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo.mjs",
+    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo.mjs && node scripts/check-routing.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run --exclude 'src/**/*.it.test.js'",
@@ -29,6 +29,7 @@
     "generate:brand": "node scripts/generate-brand-assets.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "prerender:seo": "node scripts/prerender-seo.mjs",
+    "check:routing": "node scripts/check-routing.mjs",
     "audit:seo": "node scripts/audit-seo.mjs",
     "generate:seo-keywords": "node scripts/generate-seo-keyword-matrix.mjs",
     "build:seo": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo.mjs"

@@ -3,21 +3,60 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.yarntrails.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.yarntrails.com"
+        }
+      ],
       "destination": "https://yarntrails.com/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.yarntrails.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.yarntrails.com"
+        }
+      ],
       "destination": "https://yarntrails.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/community",
+      "destination": "/community/feed",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|sitemap\\.xml|robots\\.txt).*)",
-      "destination": "/index.html"
+      "source": "/baby/book/:tab(home|stories|ideas|book|family)",
+      "destination": "/baby/book/index.html"
+    },
+    {
+      "source": "/community/:tab(feed|recipes|tips)/:item",
+      "destination": "/community/:tab/index.html"
+    },
+    {
+      "source": "/admin/users/:id",
+      "destination": "/admin/users/index.html"
+    },
+    {
+      "source": "/admin/diy/:id",
+      "destination": "/admin/diy/index.html"
+    },
+    {
+      "source": "/admin/community/posts/:id",
+      "destination": "/admin/community/index.html"
+    },
+    {
+      "source": "/book/voice-invite/:token",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/story/preview/:token",
+      "destination": "/app-shell.html"
     }
   ],
   "crons": [

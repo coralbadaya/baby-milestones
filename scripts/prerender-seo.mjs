@@ -262,4 +262,23 @@ for (const shell of SPA_SHELL_PAGES) {
   count += 1;
 }
 
-console.log(`Prerendered ${count} SEO pages in dist/`);
+// Unknown URLs: Vercel serves dist/404.html with a real 404 status (vercel.json only
+// rewrites known app routes). The app boots on it and shows its Not Found page.
+writeFileSync(join(dist, '404.html'), applySeoToHtml(indexHtml, {
+  title: 'Page not found',
+  description: 'This page is not available on Yarn Trails.',
+  canonical: buildCanonicalUrl('/'),
+  robots: ROBOTS_NOINDEX,
+  bodyHtml: '<article><h1>Page not found</h1><p>That address is not a page on Yarn Trails. <a href="/">Return home</a> or <a href="/guides">browse guides</a>.</p></article>',
+}));
+
+// Private links with a token (voice invites, story previews): served by a rewrite, never indexed.
+writeFileSync(join(dist, 'app-shell.html'), applySeoToHtml(indexHtml, {
+  title: 'Yarn Trails',
+  description: 'This page loads in the app.',
+  canonical: buildCanonicalUrl('/'),
+  robots: ROBOTS_NOINDEX,
+  bodyHtml: '<article><h1>Yarn Trails</h1><p>This page loads in the app.</p></article>',
+}));
+
+console.log(`Prerendered ${count} SEO pages in dist/ (plus 404.html and app-shell.html)`);
