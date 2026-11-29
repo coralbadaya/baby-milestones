@@ -77,6 +77,7 @@ Full list: [`memory.md`](memory.md#localstorage-keys)
 | `src/pages/Home.jsx` | Today dashboard |
 | `src/components/WelcomeHero.jsx`, `TodayHero.jsx` | Today hero — first visit / returning |
 | `src/components/HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx` | Jobs grid, this week's cards, baby book card |
+| `src/components/BirthDatePicker.jsx` | Birth-date picker sheet on Today (`src/utils/birthDate.js`, `bdp-` styles) |
 | `src/styles/today.css` | Today page styles (`td-` classes) |
 | `src/pages/Baby.jsx` | My Baby hub + life firsts journal |
 | `src/pages/MonthDetail.jsx` | Month detail |

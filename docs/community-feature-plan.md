@@ -312,3 +312,24 @@
 ---
 
 *Last updated: May 31, 2026*
+
+---
+
+## What is stored for each post
+
+Everything the feed shows is in the database. Nothing is kept only in a visitor's browser.
+
+| What | Where | Who can write | Notes |
+|------|-------|---------------|-------|
+| Post | `community_memories` | Signed-in members (goes in as `pending`) | Logged-out visitors are asked to sign in |
+| Comment | `community_memory_comments` | Signed-in members | `author_id` records the account; a comment cannot be filed under someone else |
+| Like | `community_memory_reactions`, one row per person, post and kind | Anyone, through `toggle_community_memory_reaction` | A second tap takes it back. Signed-in people are recorded by account, visitors by an anonymous browser id (`src/utils/visitorId.js`). The total stays in `community_memories.reactions` |
+| Share | `community_memory_shares`, one row per tap on a share control | Anyone, through `record_community_memory_share` | Channel is `native` \| `whatsapp` \| `x` \| `facebook` \| `copy`. The total is `community_memories.share_count` |
+
+Migration: `supabase/migrations/20261129130000_community_engagement_records.sql`. Until it is applied the feed still works: likes fall back to the older counter (no un-like, no record of who), and shares are not stored.
+
+**On the feed.** Resting the pointer on a like, the comment button or the share label says what is on record ("15 people loved this", "You and 14 others · tap to undo", "Shared 3 times"). Your own likes show filled. Posts are paged five at a time (`FEED_PAGE_SIZE` in `src/utils/communityEngagement.js`); filters reset to page 1 and a link to one post opens its page. The feed still loads every published post in one request and pages them in the browser, which is fine at this size and should move to the server when there are hundreds.
+
+**In admin.** Admin → Community lists reactions, comments and shares per post. Opening a post shows the likes on record (members and visitors), shares by channel with the last share time, and for each comment whether an account is on record.
+
+**Limits.** A visitor who clears their browser, or uses another one, can like again. A share is a tap on a share control, not a confirmed send.

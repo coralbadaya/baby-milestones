@@ -1,4 +1,4 @@
-import { SITE_URL, SOCIAL_LINKS, BRAND_NAME, CONTACT_EMAIL } from '../constants/brand';
+import { SITE_URL, SOCIAL_LINKS, BRAND_NAME, CONTACT_EMAIL, isLiveSocialUrl } from '../constants/brand';
 
 export const MERGE_TAGS = ['site_url', 'unsubscribe_url', 'subscriber_email', 'year', 'baby_month', 'feature_name'];
 
@@ -42,10 +42,12 @@ export function htmlToPlainText(html) {
     .trim();
 }
 
+/** Only profiles with a live page go into an email; a `#` link there goes nowhere. */
 function socialLinksHtml() {
-  return SOCIAL_LINKS.map(
+  const links = SOCIAL_LINKS.filter((s) => isLiveSocialUrl(s.url)).map(
     (s) => `<a href="${s.url}" style="color:#8b7355;text-decoration:none;margin:0 8px;">${s.label}</a>`,
   ).join('');
+  return links ? `<div style="margin-bottom:16px;">${links}</div>` : '';
 }
 
 /**
@@ -76,7 +78,7 @@ ${banner}
 ${bodyHtml}
 </td></tr>
 <tr><td style="padding:24px 32px 32px;border-top:1px solid #f0eeeb;text-align:center;">
-<div style="margin-bottom:16px;">${socialLinksHtml()}</div>
+${socialLinksHtml()}
 <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#9a948d;">
 <a href="{{unsubscribe_url}}" style="color:#8b7355;">Unsubscribe</a>
 &nbsp;·&nbsp;${CONTACT_EMAIL}

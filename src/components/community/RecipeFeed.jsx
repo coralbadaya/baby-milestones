@@ -12,6 +12,7 @@ import Icon from '../Icon';
 import ImageWithFallback from '../ImageWithFallback';
 import { BRAND_WATERMARK_SRC } from '../../constants/brandAssets';
 import RecipeDetailModal from './RecipeDetailModal';
+import { trackCommunityReaction } from '../../utils/communityTracking';
 
 function RecipeCard({ recipe, offset = 0, isActive, onTap }) {
   const tapStart = useRef(null);
@@ -218,8 +219,10 @@ function RecipeFeed({ recipes, itemId }) {
   const goNext = useCallback((direction) => {
     if (!current) return;
     interact(direction === 'like' ? 'check' : 'swoosh', 'light');
-    if (direction === 'like') saveRecipe(current.id);
-    else setSkipped((prev) => [...prev, current.id]);
+    if (direction === 'like') {
+      trackCommunityReaction('recipes', current.id, 'save');
+      saveRecipe(current.id);
+    } else setSkipped((prev) => [...prev, current.id]);
   }, [current, saveRecipe]);
 
   const { offset, handlers } = useSwipe(

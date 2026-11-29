@@ -104,6 +104,8 @@ function AdminInsights() {
   const [gates, setGates] = useState([]);
   const [habit, setHabit] = useState(null);
   const [content, setContent] = useState(null);
+  // null until loaded; `false` when the report function is not in the database yet.
+  const [community, setCommunity] = useState(null);
   const [memberships, setMemberships] = useState({ trials: 0, active: 0 });
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupRows, setLookupRows] = useState([]);
@@ -141,6 +143,7 @@ function AdminInsights() {
         gatesRes,
         habitRes,
         contentRes,
+        communityRes,
         membershipsRes,
         timeseriesRes,
       ] = await Promise.all([
@@ -154,6 +157,7 @@ function AdminInsights() {
         supabase.rpc('analytics_gates', { p_from: from, p_to: to }),
         supabase.rpc('analytics_habit', { p_from: from, p_to: to }),
         supabase.rpc('analytics_content', { p_from: from, p_to: to }),
+        supabase.rpc('analytics_community', { p_from: from, p_to: to }),
         supabase.from('memberships').select('status'),
         supabase.rpc('analytics_timeseries', {
           p_from: seriesRange.from,
@@ -172,6 +176,7 @@ function AdminInsights() {
       setGates(gatesRes.data || []);
       setHabit(habitRes.data || null);
       setContent(contentRes.data || null);
+      setCommunity(communityRes.error ? false : (communityRes.data || null));
       const rows = membershipsRes.data || [];
       setMemberships({
         trials: rows.filter((row) => row.status === 'trial').length,
@@ -472,6 +477,46 @@ function AdminInsights() {
                   <AdminEmpty message="No community tab events in this range." />
                 ) : (
                   <BarList rows={content.community_tabs} valueKey="views" labelKey="tab" />
+                )}
+              </AdminPanel>
+              <AdminPanel>
+                <h2 className="admin-panel-title">Community engagement</h2>
+                {community === false ? (
+                  <AdminEmpty message="Not available yet: apply the migration 20261129120000_analytics_community_engagement.sql to the database." />
+                ) : (community?.items || []).length === 0 ? (
+                  <AdminEmpty message="No likes, comments or shares recorded in this range." />
+                ) : (
+                  <>
+                    <p className="admin-muted">
+                      {num(community.totals?.reactions).toLocaleString()} likes ·{' '}
+                      {num(community.totals?.comments).toLocaleString()} comments ·{' '}
+                      {num(community.totals?.shares).toLocaleString()} shares, from visitors who accepted analytics.
+                    </p>
+                    <AdminDataTable
+                      columns={[
+                        { key: 'tab', header: 'Section' },
+                        { key: 'item', header: 'Post' },
+                        { key: 'reactions', header: 'Likes' },
+                        { key: 'comments', header: 'Comments' },
+                        { key: 'shares', header: 'Shares' },
+                      ]}
+                      rows={community.items}
+                      rowKey={(row) => `${row.tab}|${row.item}`}
+                      renderCell={(row, column) => (
+                        ['reactions', 'comments', 'shares'].includes(column.key)
+                          ? num(row[column.key]).toLocaleString()
+                          : (row[column.key] || '—')
+                      )}
+                    />
+                  </>
+                )}
+              </AdminPanel>
+              <AdminPanel>
+                <h2 className="admin-panel-title">Community shares by channel</h2>
+                {(community?.share_channels || []).length === 0 ? (
+                  <AdminEmpty message="No community shares in this range." />
+                ) : (
+                  <BarList rows={community.share_channels} valueKey="shares" labelKey="channel" />
                 )}
               </AdminPanel>
             </div>

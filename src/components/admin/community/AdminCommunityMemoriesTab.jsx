@@ -119,6 +119,7 @@ function AdminCommunityMemoriesTab({
           <span className="admin-engagement">
             {reactions.total > 0 ? `${reactions.total} reactions` : '—'}
             {row.comment_count > 0 ? ` · ${row.comment_count} comments` : ''}
+            {row.share_count > 0 ? ` · ${row.share_count} shares` : ''}
             {row.featured ? (
               <>
                 {' · '}

@@ -18,7 +18,7 @@
 
 ## Logo
 
-**Mark:** A sage yarn ball with winding strands, and a terracotta thread that forms a heart — craft meeting the path of early motherhood.
+**Mark:** A plum yarn ball with winding strands, and a coral thread that forms a heart — craft meeting the path of early motherhood.
 
 | Asset | Path | Use |
 |-------|------|-----|
@@ -28,7 +28,7 @@
 | React | `src/components/CoralLogo.jsx` | In-app header/footer (component name legacy) |
 | favicon.svg | `public/favicon.svg` | Browser tab (vector) |
 
-**Wordmark:** Newsreader (display serif), weight 600, letter-spacing −0.02em. **Yarn** in trail moss, **Trails** in heart terracotta. Lockup SVG tagline: *Little Moments. Big Stories.* Header chrome still uses the compact `for parents` line.
+**Wordmark:** Bricolage Grotesque, weight 700, letter-spacing −0.02em. **Yarn** in ink, **Trails** in coral deep. (Rendered files fall back to Helvetica Neue where the web font is not installed.) Lockup SVG tagline: *Little Moments. Big Stories.* Header chrome still uses the compact `for parents` line.
 
 ### Clear space & sizing
 - Keep clear space ≥ the yarn-ball radius around the mark.
@@ -37,24 +37,26 @@
 
 ---
 
-## Color palette (Wool & Trail)
+## Color palette (Daybreak)
 
 | Token | Hex | Use |
 |-------|-----|-----|
-| `--brand-trail` / `--coral-primary` | `#3F5E52` | Primary CTAs, logo trail, active nav |
-| `--coral-primary-dark` | `#2F4A40` | Hover |
-| `--coral-primary-light` | `#D5E3DC` | Tints, hero washes |
-| `--brand-gold` / `--brand-yarn` | `#C4A35A` | Accents, dividers, premium spark |
-| `--brand-heart` | `#C57A58` | Logo heart thread, **Trails** wordmark |
-| `--gold-dark` | `#9A7D3A` | Gold hover / strokes |
-| `--brand-clay` | `#D2C0A4` | Soft flax accent |
-| `--cream` | `#F3F5F2` | Page background (wool mist) |
-| `--cream-dark` | `#E4E9E4` | Fills |
-| `--sand` | `#EBEFEC` | Subtle surfaces |
-| `--brand-ink` / `--text-primary` | `#1E2A26` | Headings, body |
-| `--text-secondary` | `#4A5650` | Meta |
+| `--brand-trail` / `--coral-primary` | `#2D1F4E` | Primary CTAs, logo yarn, active nav |
+| `--coral-primary-dark` | `#1A1432` | Hover |
+| `--coral-primary-light` | `#E9E4F3` | Tints, active pills |
+| `--brand-heart` | `#FF6F4F` | Logo heart thread, progress, highlights |
+| `--brand-heart-deep` | `#C9432A` | **Trails** wordmark, coral as text |
+| `--brand-gold` / `--brand-yarn` | `#E5A93B` | Plus, dividers |
+| `--gold-dark` | `#8F6200` | Gold as text |
+| `--cream` | `#FBF8F4` | Page background (warm paper) |
+| `--cream-dark` | `#F3EDE5` | Fills |
+| `--sand` | `#F7F2EB` | Subtle surfaces |
+| `--brand-ink` / `--text-primary` | `#1F1836` | Headings, body |
+| `--text-secondary` | `#4E4763` | Meta |
 
-**Typography:** Display **Newsreader**; body/UI **Manrope**. Spec: [`yarntrails-retheme-plan.md`](yarntrails-retheme-plan.md).
+Full palette and category hues: [`design-system-2026.md`](design-system-2026.md#color-system).
+
+**Typography:** Display **Bricolage Grotesque**; body/UI **Manrope**; **Newsreader** only as the baby book's story voice. Spec: [`design-system-2026.md`](design-system-2026.md#typography).
 
 Source of truth: `src/styles/global.css` `:root`.
 

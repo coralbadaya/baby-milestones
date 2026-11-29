@@ -113,6 +113,8 @@ export function rowToMemory(row, comments = []) {
       celebrate: Number(reactions.celebrate) || 0,
       support: Number(reactions.support) || 0,
     },
+    // Absent until the engagement migration adds the column; zero until then.
+    shares: Number(row.share_count) || 0,
     comments: comments.map((c, i) => ({
       id: c.id ?? i,
       text: c.text,

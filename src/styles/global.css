@@ -57,15 +57,15 @@
   --surface-mist: #F1F8F5;
   --surface-ink: var(--brand-ink);
   --surface-primary: var(--cream);
-  /* Same fills as /guides chips + article themes (`GUIDE_THEMES`) */
-  --surface-care: #FFF6F1;
+  /* Paler tints of the guide topic hues (`GUIDE_THEMES`) */
+  --surface-care: #EFF9FB;
   --surface-milestones: #FFF4EE;
   --surface-vaccines: #EFF9F4;
   --surface-food: #FFF8E8;
-  --surface-play: #FFF7E3;
+  --surface-play: #F0F5FE;
   --surface-mom: #FFF1F5;
   --surface-memories: #F5F1FC;
-  --surface-compare: #F0F5FE;
+  --surface-compare: #F4F3F8;
   --surface-elevated: var(--white);
   --surface-card: var(--white);
   --surface-blend-height: 32px;
@@ -434,17 +434,21 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-full);
-  background: var(--coral-sand);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--white);
   color: var(--text-secondary);
-  transition: all var(--motion-fast) var(--ease-out);
+  transition: background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
 }
 
-.site-footer-social-link:hover {
-  background: var(--coral-primary-light);
-  color: var(--text-primary);
+.site-footer-social-link:hover,
+.site-footer-social-link:focus-visible {
+  border-color: var(--coral-primary);
+  background: var(--coral-primary);
+  color: var(--white);
 }
 
 .site-footer-meta {
@@ -813,8 +817,8 @@ a {
   min-height: 22px;
   padding: 0 8px;
   border-radius: var(--radius-full);
-  background: #E8EFEC;
-  color: #2E4A40;
+  background: #EFEAF7;
+  color: #1A1432;
   font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.02em;
@@ -828,67 +832,67 @@ a {
 
 .guides-tag-btn[data-tag="all"],
 .guide-tag[data-tag="all"] {
-  background: #E8EFEC;
-  color: #2E4A40;
+  background: #EFEAF7;
+  color: #1A1432;
 }
 
 .guides-tag-btn[data-tag="milestones"],
 .guide-tag[data-tag="milestones"] {
-  background: #E4ECE9;
-  color: #243D36;
+  background: #FFE9E0;
+  color: #9E2F1B;
 }
 
 .guides-tag-btn[data-tag="vaccines"],
 .guide-tag[data-tag="vaccines"] {
-  background: #E3EEF2;
-  color: #1F3F4B;
+  background: #E0F5EA;
+  color: #0E5A3F;
 }
 
 .guides-tag-btn[data-tag="food"],
 .guide-tag[data-tag="food"] {
-  background: #F0E9DA;
-  color: #4A3A18;
+  background: #FFF1CF;
+  color: #6B4900;
 }
 
 .guides-tag-btn[data-tag="play"],
 .guide-tag[data-tag="play"] {
-  background: #E8EBF4;
-  color: #2A3856;
+  background: #E3EDFD;
+  color: #214896;
 }
 
 .guides-tag-btn[data-tag="care"],
 .guide-tag[data-tag="care"] {
-  background: #E8EFEC;
-  color: #2B4239;
+  background: #DFF3F7;
+  color: #0A5568;
 }
 
 .guides-tag-btn[data-tag="mom"],
 .guide-tag[data-tag="mom"] {
-  background: #F3E8EE;
-  color: #4A2A3F;
+  background: #FFE6EE;
+  color: #8F2548;
 }
 
 .guides-tag-btn[data-tag="memories"],
 .guide-tag[data-tag="memories"] {
-  background: #F0EBE6;
-  color: #3F3027;
+  background: #EDE7FC;
+  color: #4D379A;
 }
 
 .guides-tag-btn[data-tag="compare"],
 .guide-tag[data-tag="compare"] {
-  background: #E6E9EF;
-  color: #2A3340;
+  background: #EDEBF2;
+  color: #332D45;
 }
 
 .guides-tag-btn.is-active[data-tag="all"] { background: #2D1F4E; color: #fff; }
-.guides-tag-btn.is-active[data-tag="milestones"] { background: #35594F; color: #fff; }
-.guides-tag-btn.is-active[data-tag="vaccines"] { background: #2D5A6B; color: #fff; }
-.guides-tag-btn.is-active[data-tag="food"] { background: #6B5424; color: #fff; }
-.guides-tag-btn.is-active[data-tag="play"] { background: #3D4F7A; color: #fff; }
-.guides-tag-btn.is-active[data-tag="care"] { background: #3F5E52; color: #fff; }
-.guides-tag-btn.is-active[data-tag="mom"] { background: #6B3D5C; color: #fff; }
-.guides-tag-btn.is-active[data-tag="memories"] { background: #5C4638; color: #fff; }
-.guides-tag-btn.is-active[data-tag="compare"] { background: #3D4A5C; color: #fff; }
+.guides-tag-btn.is-active[data-tag="milestones"] { background: #C9432A; color: #fff; }
+.guides-tag-btn.is-active[data-tag="vaccines"] { background: #157A56; color: #fff; }
+.guides-tag-btn.is-active[data-tag="food"] { background: #8F6200; color: #fff; }
+.guides-tag-btn.is-active[data-tag="play"] { background: #2F62C9; color: #fff; }
+.guides-tag-btn.is-active[data-tag="care"] { background: #0E7490; color: #fff; }
+.guides-tag-btn.is-active[data-tag="mom"] { background: #BF3A66; color: #fff; }
+.guides-tag-btn.is-active[data-tag="memories"] { background: #6B4FC8; color: #fff; }
+.guides-tag-btn.is-active[data-tag="compare"] { background: #4E4763; color: #fff; }
 
 @media (min-width: 640px) {
   .guides-tag-btn {
@@ -917,14 +921,14 @@ a {
 }
 
 .guide-article--theme-default { --guide-accent: #2D1F4E; --guide-accent-dark: #1A1432; --guide-surface: #EFEAF7; }
-.guide-article--theme-milestones { --guide-accent: #35594F; --guide-accent-dark: #243D36; --guide-surface: #E4ECE9; }
-.guide-article--theme-vaccines { --guide-accent: #2D5A6B; --guide-accent-dark: #1F3F4B; --guide-surface: #E3EEF2; }
-.guide-article--theme-food { --guide-accent: #6B5424; --guide-accent-dark: #4A3A18; --guide-surface: #F0E9DA; }
-.guide-article--theme-play { --guide-accent: #3D4F7A; --guide-accent-dark: #2A3856; --guide-surface: #E8EBF4; }
-.guide-article--theme-care { --guide-accent: #3F5E52; --guide-accent-dark: #2B4239; --guide-surface: #E8EFEC; }
-.guide-article--theme-mom { --guide-accent: #6B3D5C; --guide-accent-dark: #4A2A3F; --guide-surface: #F3E8EE; }
-.guide-article--theme-memories { --guide-accent: #5C4638; --guide-accent-dark: #3F3027; --guide-surface: #F0EBE6; }
-.guide-article--theme-compare { --guide-accent: #3D4A5C; --guide-accent-dark: #2A3340; --guide-surface: #E6E9EF; }
+.guide-article--theme-milestones { --guide-accent: #C9432A; --guide-accent-dark: #9E2F1B; --guide-surface: #FFE9E0; }
+.guide-article--theme-vaccines { --guide-accent: #157A56; --guide-accent-dark: #0E5A3F; --guide-surface: #E0F5EA; }
+.guide-article--theme-food { --guide-accent: #8F6200; --guide-accent-dark: #6B4900; --guide-surface: #FFF1CF; }
+.guide-article--theme-play { --guide-accent: #2F62C9; --guide-accent-dark: #214896; --guide-surface: #E3EDFD; }
+.guide-article--theme-care { --guide-accent: #0E7490; --guide-accent-dark: #0A5568; --guide-surface: #DFF3F7; }
+.guide-article--theme-mom { --guide-accent: #BF3A66; --guide-accent-dark: #8F2548; --guide-surface: #FFE6EE; }
+.guide-article--theme-memories { --guide-accent: #6B4FC8; --guide-accent-dark: #4D379A; --guide-surface: #EDE7FC; }
+.guide-article--theme-compare { --guide-accent: #4E4763; --guide-accent-dark: #332D45; --guide-surface: #EDEBF2; }
 
 .guide-article__hero-band {
   margin: 0 calc(-1 * var(--space-5)) var(--space-8);
@@ -958,14 +962,14 @@ a {
 }
 
 .guide-article .guide-tag[data-tag="all"] { background: #2D1F4E; }
-.guide-article .guide-tag[data-tag="milestones"] { background: #35594F; }
-.guide-article .guide-tag[data-tag="vaccines"] { background: #2D5A6B; }
-.guide-article .guide-tag[data-tag="food"] { background: #6B5424; }
-.guide-article .guide-tag[data-tag="play"] { background: #3D4F7A; }
-.guide-article .guide-tag[data-tag="care"] { background: #3F5E52; }
-.guide-article .guide-tag[data-tag="mom"] { background: #6B3D5C; }
-.guide-article .guide-tag[data-tag="memories"] { background: #5C4638; }
-.guide-article .guide-tag[data-tag="compare"] { background: #3D4A5C; }
+.guide-article .guide-tag[data-tag="milestones"] { background: #C9432A; }
+.guide-article .guide-tag[data-tag="vaccines"] { background: #157A56; }
+.guide-article .guide-tag[data-tag="food"] { background: #8F6200; }
+.guide-article .guide-tag[data-tag="play"] { background: #2F62C9; }
+.guide-article .guide-tag[data-tag="care"] { background: #0E7490; }
+.guide-article .guide-tag[data-tag="mom"] { background: #BF3A66; }
+.guide-article .guide-tag[data-tag="memories"] { background: #6B4FC8; }
+.guide-article .guide-tag[data-tag="compare"] { background: #4E4763; }
 
 .guide-article strong {
   font-weight: 650;
@@ -1563,6 +1567,11 @@ a {
 .header-item:hover .header-menu,
 .header-item:focus-within .header-menu {
   display: flex;
+}
+
+/* Just used: stays shut until the pointer or focus comes back (Header.jsx). */
+.header-item.header-item--dismissed .header-menu {
+  display: none;
 }
 
 .header-menu a {
@@ -5699,23 +5708,259 @@ a {
   border-radius: var(--radius-full);
 }
 
-.memory-card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
 .memory-timestamp {
   font-size: var(--text-xs);
   color: var(--text-light);
 }
 
+.memory-feed__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* One row under the post: likes and comments on the left, share on the right. */
+.memory-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--cream-dark);
+}
+
+.memory-card-when {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .memory-reactions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.memory-react-btn,
+.memory-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A like that is yours: filled, in coral. */
+.memory-react-btn.is-on {
+  background: var(--peach);
+  color: var(--peach-dark);
+  font-weight: 700;
+}
+
+.memory-react-btn.is-on:hover {
+  background: #ffd3c2;
+}
+
+.memory-share {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.memory-share__count {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  border-radius: var(--radius-xs);
+}
+
+/* Share row on a post: small tiles on one line. */
+.share-block--compact {
+  width: auto;
+}
+
+.share-block--compact .share-icon-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.share-block--compact .share-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+/* Hover or focus shows what a control has recorded. */
+.memory-tip {
+  position: relative;
+}
+
+.memory-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  width: max-content;
+  max-width: 15rem;
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--brand-ink);
+  color: var(--white);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-transform: none;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.memory-tip:hover::after,
+.memory-tip:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Keep the first and last tips inside the card. */
+.memory-reactions .memory-tip:first-child::after {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
+.memory-reactions .memory-tip:first-child:hover::after,
+.memory-reactions .memory-tip:first-child:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+.memory-share__count.memory-tip::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+
+.memory-share__count.memory-tip:hover::after,
+.memory-share__count.memory-tip:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+@media (hover: none) {
+  .memory-tip::after {
+    display: none;
+  }
+}
+
+.comment-signin {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.comment-signin a {
+  font-weight: 700;
+  color: var(--coral-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.comment-error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--error);
+}
+
+.community-signin {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.community-signin h3,
+.community-signin p {
+  margin: 0;
+}
+
+.community-signin p {
+  max-width: 34rem;
+  color: var(--text-secondary);
+}
+
+/* Pages of posts */
+.feed-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.feed-pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed-pages__gap {
+  min-width: 24px;
+  text-align: center;
+  color: var(--text-light);
+}
+
+.feed-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.feed-page-btn:hover:not(:disabled) {
+  border-color: var(--coral-primary);
+  color: var(--coral-primary);
+}
+
+.feed-page-btn.is-current {
+  border-color: var(--coral-primary);
+  background: var(--coral-primary);
+  color: var(--white);
+}
+
+.feed-page-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.feed-page-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-heart) 60%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .feed-page-btn--step span {
+    display: none;
+  }
 }
 
 .memory-react-btn,
@@ -5733,13 +5978,6 @@ a {
 .memory-react-btn:hover,
 .memory-action-btn:hover {
   background: var(--cream-dark);
-}
-
-.memory-actions {
-  display: flex;
-  gap: var(--space-2);
-  border-top: 1px solid var(--cream-dark);
-  padding-top: var(--space-3);
 }
 
 /* Comments */
@@ -6333,9 +6571,20 @@ a {
   margin-inline: auto;
 }
 
+/* Five tiles stay on one row: they share the width and shrink together on a narrow card. */
+.share-block--family .share-icon-row {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
 .share-block--family .share-icon-btn {
-  width: 56px;
-  height: 56px;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 44px;
+  max-width: 56px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
 }
 
 .month-header .share-block--family .share-icon-row,
@@ -6346,6 +6595,12 @@ a {
 .month-header .share-block--family .share-block-label,
 .page-hero .share-block--family .share-block-label {
   text-align: center;
+}
+
+/* In a hero the label takes the hero's own text colour: white over a photo, ink beside one. */
+.page-hero .share-block-label {
+  color: inherit;
+  opacity: 0.88;
 }
 
 .share-block-label {
@@ -6364,63 +6619,83 @@ a {
   align-items: center;
 }
 
+/* Each share channel is a rounded tile: a soft fill with the channel's own
+   colour for the glyph (3:1 or better). Share itself is the filled plum one. */
 .share-icon-btn {
+  --share-bg: var(--white);
+  --share-ink: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  border: 1px solid var(--mushroom);
-  border-radius: var(--radius-full);
-  background: var(--white);
-  color: var(--text-secondary);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--share-bg);
+  color: var(--share-ink);
   cursor: pointer;
-  transition: transform var(--motion-instant, 100ms) var(--ease-out),
-    background var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
 }
 
-.share-icon-btn:hover {
-  transform: scale(1.04);
-  background: var(--cream);
-  border-color: var(--cream-dark);
-}
-
-.share-icon-btn:active {
-  transform: scale(0.98);
-}
-
-.share-icon-btn--compact {
-  width: 40px;
-  height: 40px;
-}
-
-.share-icon-btn--native {
-  color: var(--coral-primary-dark);
-}
-
-.share-icon-btn--whatsapp {
-  color: #2E7D32;
-}
-
-.share-icon-btn--x {
-  color: #1A1A1A;
-}
-
-.share-icon-btn--facebook {
-  color: #1877F2;
-}
-
-.share-icon-btn--copy {
-  color: var(--lavender-dark);
-}
-
-.share-icon-btn--copy .app-icon {
+.share-icon-btn .app-icon {
   color: inherit;
 }
 
-.memory-share-row,
+.share-icon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.share-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.share-icon-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-heart) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.share-icon-btn--compact {
+  --share-bg: var(--coral-primary-light);
+  --share-ink: var(--coral-primary);
+  width: 44px;
+  height: 44px;
+}
+
+.share-icon-btn--native {
+  --share-bg: var(--coral-primary);
+  --share-ink: var(--white);
+}
+
+.share-icon-btn--whatsapp {
+  --share-bg: var(--mint);
+  --share-ink: #128C7E;
+}
+
+.share-icon-btn--x {
+  --share-bg: #ECEAF1;
+  --share-ink: var(--text-primary);
+}
+
+.share-icon-btn--facebook {
+  --share-bg: var(--baby-blue);
+  --share-ink: #1877F2;
+}
+
+.share-icon-btn--copy {
+  --share-bg: var(--lavender);
+  --share-ink: var(--lavender-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-icon-btn:hover,
+  .share-icon-btn:active {
+    transform: none;
+  }
+}
+
 .tip-share-row {
   margin-top: var(--space-3);
   padding-top: var(--space-3);

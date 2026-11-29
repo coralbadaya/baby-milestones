@@ -20,6 +20,7 @@ import {
   deleteMemoryComment,
   fetchAdminMemory,
   fetchMemoryComments,
+  fetchMemoryEngagement,
   updateMemory,
   updateMemoryComment,
   updateMemoryFeatured,
@@ -72,6 +73,7 @@ function AdminCommunityPost() {
   const [post, setPost] = useState(null);
   const [form, setForm] = useState(emptyForm());
   const [comments, setComments] = useState([]);
+  const [engagement, setEngagement] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -92,13 +94,15 @@ function AdminCommunityPost() {
     setLoading(true);
     setError(null);
     try {
-      const [row, commentRows] = await Promise.all([
+      const [row, commentRows, engagementSummary] = await Promise.all([
         fetchAdminMemory(postId),
         fetchMemoryComments(postId),
+        fetchMemoryEngagement(postId),
       ]);
       setPost(row);
       setForm(rowToForm(row));
       setComments(commentRows);
+      setEngagement(engagementSummary);
     } catch (err) {
       setError(err.message);
       setPost(null);
@@ -472,6 +476,9 @@ function AdminCommunityPost() {
                       <>
                         <div className="admin-comment-item__head">
                           <strong>{c.author_name || 'Anonymous'}</strong>
+                          <span className="admin-muted">
+                            {c.author_id ? 'Member account on record' : 'No account on record'}
+                          </span>
                           <time dateTime={c.created_at}>{formatDateTime(c.created_at)}</time>
                         </div>
                         <p className="admin-comment-item__body">{c.text}</p>
@@ -570,6 +577,34 @@ function AdminCommunityPost() {
                 </div>
               </div>
             ) : null}
+
+            <div className="admin-detail-section">
+              <h3 className="admin-detail-section-title">Likes and shares on record</h3>
+              {engagement?.available ? (
+                <>
+                  <p className="admin-muted">
+                    {engagement.likes.total} {engagement.likes.total === 1 ? 'like' : 'likes'} recorded
+                    {engagement.likes.total > 0
+                      ? ` — ${engagement.likes.members} by signed-in members, ${engagement.likes.visitors} by visitors`
+                      : ''}
+                    . Totals above also include likes from before each one was recorded.
+                  </p>
+                  <div className="admin-reaction-chips">
+                    <span className="admin-reaction-chip">Shares {engagement.shares.total}</span>
+                    {engagement.shares.byChannel.map((row) => (
+                      <span key={row.channel} className="admin-reaction-chip">{row.label} {row.count}</span>
+                    ))}
+                  </div>
+                  {engagement.shares.lastSharedAt ? (
+                    <p className="admin-muted">Last shared {formatDateTime(engagement.shares.lastSharedAt)}.</p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="admin-muted">
+                  Not available yet: apply the migration 20261129130000_community_engagement_records.sql to the database.
+                </p>
+              )}
+            </div>
           </AdminPanel>
 
           {isAdmin ? (

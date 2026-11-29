@@ -2,6 +2,7 @@ import { interact } from '../../utils/haptics';
 import ShareButton from './ShareButton';
 import Icon from '../Icon';
 import { communityItemUrl } from '../../utils/communityUrls';
+import { trackCommunityReaction, trackCommunityShare } from '../../utils/communityTracking';
 
 const CATEGORY_ICONS = {
   health: 'stethoscope',
@@ -15,6 +16,7 @@ function TipCard({ tip, helpfulCount = 0, onHelpful, expanded = false, highlight
 
   const handleHelpful = () => {
     interact('check', 'light');
+    trackCommunityReaction('tips', tip.id, 'helpful');
     onHelpful?.(tip.id);
   };
 
@@ -74,7 +76,9 @@ function TipCard({ tip, helpfulCount = 0, onHelpful, expanded = false, highlight
             title={tip.title}
             text={`${tip.preview} — ${tip.tagline}`}
             url={communityItemUrl('tips', tip.id)}
+            campaign="community_tips"
             label="Share this tip"
+            onShare={(channel) => trackCommunityShare('tips', tip.id, channel)}
           />
         </div>
       )}

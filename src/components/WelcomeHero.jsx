@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BirthDatePicker from './BirthDatePicker';
 import Icon from './Icon';
 import ImageWithFallback from './ImageWithFallback';
 import TrustStrip from './TrustStrip';
@@ -47,13 +48,12 @@ function WelcomeHero({ birthDate, setBirthDate }) {
         <p className="td-hero__sub">{HOMEPAGE_COPY.subtitle}</p>
 
         <div className="td-start">
-          <label htmlFor="welcome-birthdate">Baby&apos;s birth date</label>
-          <input
-            type="date"
-            id="welcome-birthdate"
+          <p id="welcome-birthdate-label" className="td-start__label">Baby&apos;s birth date</p>
+          <BirthDatePicker
             value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            max={new Date().toISOString().split('T')[0]}
+            onChange={setBirthDate}
+            labelId="welcome-birthdate-label"
+            variant="cta"
           />
           <p className="td-start__hint">Opens this month on this phone. Free. No account yet.</p>
         </div>

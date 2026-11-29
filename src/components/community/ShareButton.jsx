@@ -10,15 +10,30 @@ const HAS_NATIVE_SHARE = typeof navigator !== 'undefined' && Boolean(navigator.s
  *   title: string,
  *   text?: string,
  *   url?: string,
+ *   campaign?: string,
+ *   iconSize?: number,
+ *   groupLabel?: string,
  *   compact?: boolean,
  *   label?: string,
  *   className?: string,
  *   onShare?: (channel: 'native' | 'whatsapp' | 'x' | 'facebook' | 'copy') => void,
  * }} props
  */
-function ShareButton({ title, text, url, compact = false, label, className = '', onShare }) {
+function ShareButton({
+  title,
+  text,
+  url,
+  campaign,
+  iconSize = 24,
+  groupLabel,
+  compact = false,
+  label,
+  className = '',
+  onShare,
+}) {
   const [copied, setCopied] = useState(false);
-  const payload = buildSharePayload({ title, text, url });
+  // `campaign` says what is being shared; each channel's link is tagged with it.
+  const payload = buildSharePayload({ title, text, url, campaign });
 
   const openLink = (href, channel) => {
     interact('tap', 'light');
@@ -41,7 +56,7 @@ function ShareButton({ title, text, url, compact = false, label, className = '',
 
   const handleCopy = async () => {
     try {
-      await copyShareText({ title, text, url });
+      await copyShareText({ title, text, url, campaign });
       interact('check', 'success');
       onShare?.('copy');
       setCopied(true);
@@ -67,7 +82,7 @@ function ShareButton({ title, text, url, compact = false, label, className = '',
         onClick={handleCompact}
         aria-label="Share"
       >
-        <Icon name="share" size={18} />
+        <Icon name="share" size={20} />
       </button>
     );
   }
@@ -113,7 +128,7 @@ function ShareButton({ title, text, url, compact = false, label, className = '',
   return (
     <div className={`share-block ${className}`.trim()}>
       {label && <p className="share-block-label">{label}</p>}
-      <div className="share-icon-row" role="group" aria-label={label || 'Share options'}>
+      <div className="share-icon-row" role="group" aria-label={label || groupLabel || 'Share options'}>
         {actions.map((action) => (
           <button
             key={action.key}
@@ -122,7 +137,12 @@ function ShareButton({ title, text, url, compact = false, label, className = '',
             onClick={action.onClick}
             aria-label={action.label}
           >
-            <Icon name={action.icon} size={20} label={action.label} />
+            <Icon
+              name={action.icon}
+              size={iconSize}
+              label={action.label}
+              weight={action.key === 'native' ? 'fill' : undefined}
+            />
           </button>
         ))}
       </div>

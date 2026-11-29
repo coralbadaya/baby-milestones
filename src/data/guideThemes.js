@@ -1,7 +1,9 @@
 /**
  * Editorial color themes for long-form guides — keyed by primary hub tag.
- * Wool & Trail palette with WCAG-friendly accent contrast on cream/ivory surfaces.
- * Surface hexes are mirrored as `--surface-{id}` in `global.css` for Home bands.
+ * One Daybreak hue per topic, the same hues Today and the baby book use.
+ * White on `accent`, `accentDark` on `surface`, and `accent` on paper all pass 4.5:1.
+ * The same values are written out in `global.css` (guide tags and `.guide-article--theme-*`).
+ * Page bands (`--surface-{id}`) are paler tints of these hues.
  */
 
 import { primaryTag } from './guideTags';
@@ -23,72 +25,72 @@ export const GUIDE_THEMES = {
     id: 'milestones',
     label: 'Milestones',
     tag: 'milestones',
-    accent: '#35594F',
-    accentDark: '#243D36',
-    surface: '#E4ECE9',
+    accent: '#C9432A',
+    accentDark: '#9E2F1B',
+    surface: '#FFE9E0',
     onAccent: '#FFFFFF',
   },
   vaccines: {
     id: 'vaccines',
     label: 'Vaccines',
     tag: 'vaccines',
-    accent: '#2D5A6B',
-    accentDark: '#1F3F4B',
-    surface: '#E3EEF2',
+    accent: '#157A56',
+    accentDark: '#0E5A3F',
+    surface: '#E0F5EA',
     onAccent: '#FFFFFF',
   },
   food: {
     id: 'food',
     label: 'Food',
     tag: 'food',
-    accent: '#6B5424',
-    accentDark: '#4A3A18',
-    surface: '#F0E9DA',
+    accent: '#8F6200',
+    accentDark: '#6B4900',
+    surface: '#FFF1CF',
     onAccent: '#FFFFFF',
   },
   play: {
     id: 'play',
     label: 'Play',
     tag: 'play',
-    accent: '#3D4F7A',
-    accentDark: '#2A3856',
-    surface: '#E8EBF4',
+    accent: '#2F62C9',
+    accentDark: '#214896',
+    surface: '#E3EDFD',
     onAccent: '#FFFFFF',
   },
   care: {
     id: 'care',
     label: 'Care',
     tag: 'care',
-    accent: '#3F5E52',
-    accentDark: '#2B4239',
-    surface: '#E8EFEC',
+    accent: '#0E7490',
+    accentDark: '#0A5568',
+    surface: '#DFF3F7',
     onAccent: '#FFFFFF',
   },
   mom: {
     id: 'mom',
     label: 'Mom',
     tag: 'mom',
-    accent: '#6B3D5C',
-    accentDark: '#4A2A3F',
-    surface: '#F3E8EE',
+    accent: '#BF3A66',
+    accentDark: '#8F2548',
+    surface: '#FFE6EE',
     onAccent: '#FFFFFF',
   },
   memories: {
     id: 'memories',
     label: 'Memories',
     tag: 'memories',
-    accent: '#5C4638',
-    accentDark: '#3F3027',
-    surface: '#F0EBE6',
+    accent: '#6B4FC8',
+    accentDark: '#4D379A',
+    surface: '#EDE7FC',
     onAccent: '#FFFFFF',
   },
   compare: {
     id: 'compare',
     label: 'Compare',
     tag: 'compare',
-    accent: '#3D4A5C',
-    accentDark: '#2A3340',
-    surface: '#E6E9EF',
+    accent: '#4E4763',
+    accentDark: '#332D45',
+    surface: '#EDEBF2',
     onAccent: '#FFFFFF',
   },
 };

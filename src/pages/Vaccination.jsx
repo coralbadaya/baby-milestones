@@ -287,6 +287,7 @@ function Vaccination({
           title={`${scheduleLabel} vaccination schedule`}
           text={shareText}
           url={buildCanonicalUrl(ROUTES.vaccination)}
+          campaign="vaccination"
           onShare={(channel) => trackEvent('content_shared', {
             feature: channel,
             tab: 'vaccination',

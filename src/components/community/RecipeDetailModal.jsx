@@ -2,6 +2,7 @@ import DetailModal from '../DetailModal';
 import ShareButton from './ShareButton';
 import RecipeMetaChips from './RecipeMetaChips';
 import { communityItemUrl } from '../../utils/communityUrls';
+import { trackCommunityShare } from '../../utils/communityTracking';
 
 function RecipeDetailBody({ recipe }) {
   return (
@@ -35,7 +36,9 @@ function RecipeDetailBody({ recipe }) {
           title={recipe.title}
           text={`${recipe.title} — ${recipe.description || ''}`.trim()}
           url={communityItemUrl('recipes', recipe.id)}
+          campaign="community_recipes"
           label="Share this recipe"
+          onShare={(channel) => trackCommunityShare('recipes', recipe.id, channel)}
         />
       </div>
     </>

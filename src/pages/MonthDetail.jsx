@@ -176,6 +176,7 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
           title={`Month ${data.month}: ${data.title}`}
           text={`Month ${data.month} with a baby — ${data.title}. What often shows up, without a deadline.`}
           url={buildCanonicalUrl(ROUTES.month(month))}
+          campaign="month"
           onShare={(channel) => trackEvent('content_shared', {
             feature: channel,
             tab: 'month',

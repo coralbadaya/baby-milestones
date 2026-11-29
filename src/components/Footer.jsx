@@ -6,7 +6,7 @@ import { useCookieConsent } from '../context/CookieConsentContext';
 import { interact } from '../utils/haptics';
 import { subscribeFooter } from '../utils/newsletterAdmin';
 import { ROUTES, FOOTER_SECTIONS } from '../routes';
-import { BRAND_NAME, CONTACT_EMAIL, SOCIAL_LINKS } from '../constants/brand';
+import { BRAND_NAME, CONTACT_EMAIL, SOCIAL_LINKS, isLiveSocialUrl } from '../constants/brand';
 
 function NewsletterSignup() {
   const [email, setEmail] = useState('');
@@ -106,19 +106,26 @@ function Footer() {
       <div className="site-footer-bottom">
         <div className="site-footer-bottom-inner">
           <div className="site-footer-social">
-            {SOCIAL_LINKS.map(({ key, label, icon, url }) => (
-              <a
-                key={key}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="site-footer-social-link"
-                aria-label={label}
-                onClick={() => interact('tap', 'light')}
-              >
-                <Icon name={icon} size={20} label={label} />
-              </a>
-            ))}
+            {SOCIAL_LINKS.map(({ key, label, icon, url }) => {
+              const live = isLiveSocialUrl(url);
+              return (
+                <a
+                  key={key}
+                  href={url}
+                  target={live ? '_blank' : undefined}
+                  rel={live ? 'noopener noreferrer' : undefined}
+                  className="site-footer-social-link"
+                  aria-label={label}
+                  onClick={(event) => {
+                    // A placeholder link stays put instead of jumping to the top of the page.
+                    if (!live) event.preventDefault();
+                    interact('tap', 'light');
+                  }}
+                >
+                  <Icon name={icon} size={22} label={label} />
+                </a>
+              );
+            })}
           </div>
 
           <div className="site-footer-meta">

@@ -51,13 +51,19 @@ Habit: `birth_date_set`, `milestone_checked` (`month` only), `first_saved` (`med
 
 Content: `guide_view` (`guide_slug`), `community_tab` (`tab`)
 
-Sharing: `content_shared` (`feature` = channel `whatsapp` | `native` | `x` | `facebook` | `copy`, `tab` = `month` | `vaccination`, optional `month`). A click on a share control, not a confirmed send. The shared URL is the public page. Do not put vaccine names, due dates, or baby names in props.
+Community engagement: `community_reaction` (`tab` = `feed` | `recipes` | `tips`, `item` = post slug or recipe/tip id, `feature` = `heart` | `celebrate` | `support` on the feed, `helpful` on tips, `save` on recipes) and `community_comment` (`tab`, `item`). The comment text and author are never sent. Helpers: [`src/utils/communityTracking.js`](../src/utils/communityTracking.js).
+
+Sharing: `content_shared` (`feature` = channel `whatsapp` | `native` | `x` | `facebook` | `copy`, `tab` = `month` | `vaccination` | `feed` | `recipes` | `tips`, optional `month`, and `item` for community shares). A click on a share control, not a confirmed send. The shared URL is the public page. Do not put vaccine names, due dates, or baby names in props.
+
+**Tagged share links.** Every link that leaves through a share control carries `utm_source` (`whatsapp` | `x` | `facebook` | `copy_link` | `share_sheet`), `utm_medium=share` and `utm_campaign` (what was shared: `community_feed` | `community_recipes` | `community_tips` | `month` | `vaccination`). A visit that comes back through the link is stored with those values like any other UTM visit and shows under **Insights → Acquisition → UTM / referrer**. Built in [`src/utils/shareLinks.js`](../src/utils/shareLinks.js). Pages keep their canonical URL, so the tags do not create duplicate pages for search.
 
 Baby book ideas: `baby_book_idea` (`tab` = step, `feature` = idea id + creation type)
 
-**Allowed `props` keys:** `month`, `guide_slug`, `sku`, `feature`, `media_type`, `tab`, `billing_region`, `provider`. Unknown keys are dropped. Do not send baby names, notes, photos, vaccine IDs, or birth dates.
+**Allowed `props` keys:** `month`, `guide_slug`, `sku`, `feature`, `media_type`, `tab`, `billing_region`, `provider`, `item` (a community post slug or recipe/tip id). Unknown keys are dropped. Do not send baby names, notes, photos, vaccine IDs, or birth dates.
 
 Unknown `event_name` → `400`. `/admin` paths → skipped (`204`).
+
+**Where staff see community engagement.** Insights → Content → *Community engagement* (likes, comments and shares per post) and *Community shares by channel*, from the `analytics_community(p_from, p_to)` function in migration `20261129120000_analytics_community_engagement.sql`. Until that migration is applied the panel says so. These counts cover only visitors who accepted analytics. The exact records are in the database and need no consent, because they are what the feed itself shows: see [`community-feature-plan.md`](community-feature-plan.md#what-is-stored-for-each-post).
 
 ---
 

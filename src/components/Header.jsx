@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { interact } from '../utils/haptics';
 import { PRIMARY_NAV, MOBILE_NAV, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes';
@@ -25,8 +26,22 @@ function Header() {
   const section = navSectionFromPath(pathname);
   const { user, loading } = useAuth();
 
+  // The section whose menu was just used. Its menu stays shut until the pointer or focus comes back.
+  const [dismissedMenu, setDismissedMenu] = useState(null);
+
   const navClass = (key) => (section === key ? 'active' : '');
   const onNav = () => interact('tap', 'selection');
+
+  /**
+   * A menu opens on hover or focus. Following a link does not reload the page,
+   * so the link would keep focus and hold its menu open over the new page.
+   */
+  const onMenuNav = (key) => (event) => {
+    onNav();
+    event.currentTarget.blur();
+    setDismissedMenu(key);
+  };
+  const reopenMenus = () => setDismissedMenu(null);
 
   return (
     <>
@@ -38,8 +53,14 @@ function Header() {
           <nav className="header-nav" aria-label="Primary">
             <div className="header-nav-links">
               {PRIMARY_NAV.map((item) => (
-                <div key={item.key} className="header-item">
-                  <Link to={item.to} className={navClass(item.key)} onClick={onNav}>
+                <div
+                  key={item.key}
+                  className={`header-item${dismissedMenu === item.key ? ' header-item--dismissed' : ''}`}
+                  onPointerEnter={reopenMenus}
+                  onPointerLeave={reopenMenus}
+                  onFocus={reopenMenus}
+                >
+                  <Link to={item.to} className={navClass(item.key)} onClick={onMenuNav(item.key)}>
                     {item.label}
                   </Link>
                   {item.pages ? (
@@ -49,7 +70,7 @@ function Header() {
                           key={page.to}
                           to={page.to}
                           className={isNamedPage(pathname, page.to) ? 'active' : ''}
-                          onClick={onNav}
+                          onClick={onMenuNav(item.key)}
                         >
                           {page.label}
                         </Link>

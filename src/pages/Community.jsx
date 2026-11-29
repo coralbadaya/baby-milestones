@@ -3,14 +3,16 @@ import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
 import SectionHeader from '../components/SectionHeader';
 import Icon from '../components/Icon';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { interact } from '../utils/haptics';
 import { COMMUNITY_TAGLINE } from '../constants/brand';
 import { usePageMeta } from '../utils/pageMeta';
 import { COMMUNITY_CREATE_META, getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
 import { communityItemPath } from '../utils/communityUrls';
+import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
+import { trackCommunityComment, trackCommunityReaction } from '../utils/communityTracking';
 import { useMemories } from '../hooks/useMemories';
 import { useCommunityRecipes } from '../hooks/useCommunityRecipes';
 import { useCommunityTips } from '../hooks/useCommunityTips';
@@ -66,9 +68,11 @@ function Community({ currentMonth, tab, itemId }) {
     addMemory,
     addComment,
     reactToMemory,
+    recordShare,
     submitStatus,
     clearSubmitStatus,
   } = useMemories();
+  const { user, loading: authLoading } = useAuth();
   const { recipes, loading: recipesLoading } = useCommunityRecipes();
   const { tips, loading: tipsLoading } = useCommunityTips();
 
@@ -84,6 +88,17 @@ function Community({ currentMonth, tab, itemId }) {
     interact('tap', 'selection');
     navigate(ROUTES.communityTab(id));
   }, [navigate]);
+
+  const handleReact = useCallback((memoryId, reaction) => {
+    trackCommunityReaction('feed', memoryId, reaction);
+    return reactToMemory(memoryId, reaction);
+  }, [reactToMemory]);
+
+  const handleComment = useCallback(async (memoryId, text, author) => {
+    const result = await addComment(memoryId, text, author);
+    if (result?.ok) trackCommunityComment('feed', memoryId);
+    return result;
+  }, [addComment]);
 
   const handleCreate = useCallback(async (memory) => {
     const result = await addMemory(memory);
@@ -146,8 +161,10 @@ function Community({ currentMonth, tab, itemId }) {
               <MemoryFeed
                 memories={memories}
                 itemId={itemId}
-                onReact={reactToMemory}
-                onAddComment={addComment}
+                canComment={Boolean(user)}
+                onReact={handleReact}
+                onAddComment={handleComment}
+                onShare={recordShare}
               />
             )
           )}
@@ -178,10 +195,23 @@ function Community({ currentMonth, tab, itemId }) {
               {submitStatus?.type === 'error' && (
                 <p className="community-form-error" role="alert">{submitStatus.message}</p>
               )}
-              <CreateMemory
-                onSubmit={handleCreate}
-                defaultBabyAge={formatBabyAge(currentMonth)}
-              />
+              {!authLoading && !user ? (
+                <div className="community-signin">
+                  <h3>Sign in to post</h3>
+                  <p>
+                    Posts are saved to your account and go to our team for a quick review before they appear
+                    in the feed. Nothing you write here is kept only on this phone.
+                  </p>
+                  <Link to={ROUTES.login} className="btn-primary" onClick={() => interact('tap', 'light')}>
+                    Sign in or create an account
+                  </Link>
+                </div>
+              ) : (
+                <CreateMemory
+                  onSubmit={handleCreate}
+                  defaultBabyAge={formatBabyAge(currentMonth)}
+                />
+              )}
             </>
           )}
         </div>

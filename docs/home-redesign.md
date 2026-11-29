@@ -16,7 +16,7 @@
 - **Title (H1):** age line — e.g. *"Your baby is 5 months old"*
 - **Subtitle:** *"Here's what matters this week."*
 - **This month card:** peach card with `Month {n}`, the month title, its summary, a ring showing checked / total milestones, and **Open month** → `/month/:n`. The whole card is the link.
-- **Birth date:** one quiet row (label left, date right). It is already set, so it does not lead.
+- **Birth date:** one quiet row — label, the date ("10 Jun 2026") and **Change**, which opens the birth-date picker (below). It is already set, so it does not lead.
 - **Logged out:** link **Create a free account to keep it** → `/signup`.
 - **Phone order:** headline → this month → birth date. **≥960px:** copy and birth date left, month card right.
 
@@ -25,9 +25,21 @@
 - **Chip:** "Free · Newborn to 3 years"
 - **Title (H1):** *"See this month with your baby."* (`HOMEPAGE_COPY.h1`). The last two words carry a coral yarn underline (`.td-mark`). The brand tagline stays on the logo and in Organization schema, not as the homepage H1.
 - **Subtitle:** *"Milestones, vaccines, and memories in one place. Free to start. A range, not a race."*
-- **Primary action:** birth-date field in a white card. Hint: *"Opens this month on this phone. Free. No account yet."* Setting a date leaves welcome mode. Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
+- **Primary action:** a plum **Choose the date** button in a white card; it opens the birth-date picker (below). Hint: *"Opens this month on this phone. Free. No account yet."* Confirming a date leaves welcome mode. Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
 - **Photo:** `pageImages.home` in a 32px-radius frame with three feature tags on it (This month · Vaccination · Baby book). The tags are decorative and `aria-hidden`; the jobs grid below is the real nav. Phone: photo after the action. **≥960px:** photo right, 4:5.
 - **SEO:** `usePageMeta` with homepage title/description from `SEO_DEFAULT_TITLE` / `SEO_DEFAULT_DESCRIPTION` (`Baby milestones and vaccines | Yarn Trails`). Visible H1 and prerender H1 are the same sentence. Prerender injects the welcome body into `dist/index.html`. Locale signals are `en-IN` / `en_IN`; the free offer in schema is INR. Operating system in schema is Web until store apps ship.
+
+### Birth-date picker (`BirthDatePicker.jsx`)
+
+Replaces the browser's date field on Today. A sheet that rises from the bottom on a phone and is a centred card from 640px.
+
+- **Year chips** (this year and four back) and **month chips** (all twelve; months after today are disabled). Changing either carries the chosen day along.
+- **Day grid**, Sunday first. Today has a coral ring, the chosen day is plum, days after today are disabled. **Born today** jumps to today.
+- **What the day means**, shown before anything is saved: the weekday and date, the age ("5 months, 19 days old"), and the month it opens ("Month 6: Half Birthday!").
+- **Confirm:** *See month N*. Closing, Escape or tapping outside saves nothing.
+- **Keyboard:** arrow keys move by day and week across month ends, Home and End go to the ends of the month, Tab stays inside the sheet, and focus returns to the button on close.
+
+Date logic is in `src/utils/birthDate.js` (calendar days, never timestamps). Styles: `src/styles/birth-date-picker.css` (`bdp-` classes). The Account page still uses the plain date field.
 
 ### 2. What Yarn Trails does (`HomeJobs.jsx`)
 
@@ -117,7 +129,7 @@ One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-
 
 - `.td` — page wrapper and wash · `.td-wrap` — 1120px column with the page gutter
 - `.td-tone-*` — sets `--tone-bg` / `--tone-ink` for a tile or card · `.td-tile` — icon tile
-- `.td-hero`, `.td-start`, `.td-dob`, `.td-month`, `.td-ring`, `.td-visual`, `.td-float` — hero
+- `.td-hero`, `.td-start`, `.td-dob`, `.td-month`, `.td-ring`, `.td-visual`, `.td-float` — hero (the picker itself is `bdp-` in `birth-date-picker.css`)
 - `.td-jobs`, `.td-job` — jobs grid (`.td-jobs--compact` on Today)
 - `.td-focus` — focus cards · `.td-intro` — welcome copy · `.td-portal` — baby book card · `.td-cta` — sign-up card
 
@@ -127,6 +139,7 @@ One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-
 
 - `src/pages/Home.jsx`
 - `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`
+- `src/components/BirthDatePicker.jsx`, `src/utils/birthDate.js`, `src/styles/birth-date-picker.css`
 - `src/components/CurrentMonthPanel.jsx`, `Timeline.jsx` (`collapsed`, `variant="carousel"`), `SectionHeader.jsx`, `ConversionBand.jsx`, `TrustStrip.jsx`
 - `src/data/homepageCopy.js` — welcome copy and `HOME_JOBS`
 - `src/utils/vaccines.js` — `summarizeNextVaccines()`

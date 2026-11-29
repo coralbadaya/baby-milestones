@@ -38,16 +38,25 @@ export const SHARE_SUFFIX = `— ${BRAND_NAME}`;
 /** Contact email (update to the production inbox before launch). */
 export const CONTACT_EMAIL = 'hello@yarntrails.com';
 
+/** A social profile that has no live page yet. */
+export const SOCIAL_PLACEHOLDER_URL = '#';
+
 /**
- * Social profile URLs. Placeholders — replace with live handles once secured.
+ * Social profile URLs. Each stays `#` until its handle is secured and live,
+ * so the icons never send a parent to somebody else's account.
  * @type {{ key: string, label: string, icon: string, url: string }[]}
  */
 export const SOCIAL_LINKS = [
-  { key: 'instagram', label: 'Instagram', icon: 'instagram', url: 'https://instagram.com/yarntrails' },
-  { key: 'tiktok', label: 'TikTok', icon: 'tiktok', url: 'https://tiktok.com/@yarntrails' },
-  { key: 'pinterest', label: 'Pinterest', icon: 'pinterest', url: 'https://pinterest.com/yarntrails' },
-  { key: 'youtube', label: 'YouTube', icon: 'youtube', url: 'https://youtube.com/@yarntrails' },
+  { key: 'instagram', label: 'Instagram', icon: 'instagram', url: SOCIAL_PLACEHOLDER_URL },
+  { key: 'tiktok', label: 'TikTok', icon: 'tiktok', url: SOCIAL_PLACEHOLDER_URL },
+  { key: 'pinterest', label: 'Pinterest', icon: 'pinterest', url: SOCIAL_PLACEHOLDER_URL },
+  { key: 'youtube', label: 'YouTube', icon: 'youtube', url: SOCIAL_PLACEHOLDER_URL },
 ];
+
+/** @param {string} url */
+export function isLiveSocialUrl(url) {
+  return /^https?:\/\//.test(url || '');
+}
 
 /** Legal entity name for structured data / copyright. */
 export const LEGAL_ENTITY = BRAND_NAME;

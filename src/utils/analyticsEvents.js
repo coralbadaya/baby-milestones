@@ -19,6 +19,8 @@ export const ANALYTICS_EVENT_NAMES = [
   'first_saved',
   'guide_view',
   'community_tab',
+  'community_reaction',
+  'community_comment',
   'baby_book_idea',
   'content_shared',
 ];
@@ -34,6 +36,8 @@ export const ANALYTICS_PROP_KEYS = [
   'tab',
   'billing_region',
   'provider',
+  // What was acted on: a community post slug, recipe id or tip id.
+  'item',
 ];
 
 const PROP_SET = new Set(ANALYTICS_PROP_KEYS);

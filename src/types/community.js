@@ -27,6 +27,8 @@
  * @property {string[]} [tags]
  * @property {string} createdAt
  * @property {MemoryReactions} reactions
+ * @property {Partial<Record<'heart' | 'celebrate' | 'support', boolean>>} [myReactions] which of them are this person's own
+ * @property {number} [shares] times a share control was used on this post
  * @property {MemoryComment[]} comments
  */
 

@@ -184,7 +184,15 @@ Radii run 10 / 14 / 18 / 24 / 32px (`--radius-xs` … `--radius-xl`). Cards are 
 
 ### Not yet moved
 
-Guide article themes other than the default (`src/data/guideThemes.js` and the matching rules in `global.css`), the DIY image manifest, the `PremiumGate` illustration, the static files in `public/brand/` with the favicons and OG image, and the Expo app in `mobile/` still carry Wool & Trail colours.
+The DIY image manifest (`src/data/diyImageManifest.js`), the 3D album document (`src/book/albumHtml.js`) and the Expo app in `mobile/` still carry earlier colours.
+
+### Guide topics
+
+Each guide topic takes one hue: default plum, milestones coral, vaccines mint, food gold, play sky, care teal (`#0E7490`), mom rose, memories lilac, compare slate. White on the accent, the dark shade on the tint, and the accent on paper all pass 4.5:1. Values live in `src/data/guideThemes.js` and are written out again in `global.css` for the guide tags and `.guide-article--theme-*`; change both together.
+
+### Icons and share image
+
+`npm run generate:brand` renders the favicons, app icons, share image and image placeholder from `public/brand/yarntrails-mark.svg`. App icons are the mark on paper. The PNG favicons sit on a rounded paper tile, and `favicon.svg` lightens the yarn under `prefers-color-scheme: dark`, because plum alone disappears on a dark tab bar.
 
 ### Dark Mode
 

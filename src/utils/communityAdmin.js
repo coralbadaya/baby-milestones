@@ -153,6 +153,54 @@ export async function fetchMemoryComments(memoryId) {
   return data || [];
 }
 
+const SHARE_CHANNEL_LABELS = {
+  native: 'Share sheet',
+  whatsapp: 'WhatsApp',
+  x: 'X',
+  facebook: 'Facebook',
+  copy: 'Copied link',
+};
+
+/**
+ * Turn the stored like and share rows for a post into what staff read.
+ * @param {{ reaction: string, user_id: string | null }[]} reactionRows
+ * @param {{ channel: string, created_at: string }[]} shareRows
+ */
+export function summarizeEngagement(reactionRows = [], shareRows = []) {
+  const byKind = { heart: 0, celebrate: 0, support: 0 };
+  let members = 0;
+  for (const row of reactionRows) {
+    if (row.reaction in byKind) byKind[row.reaction] += 1;
+    if (row.user_id) members += 1;
+  }
+  const channelCounts = {};
+  for (const row of shareRows) channelCounts[row.channel] = (channelCounts[row.channel] || 0) + 1;
+  const byChannel = Object.entries(channelCounts)
+    .map(([channel, count]) => ({ channel, label: SHARE_CHANNEL_LABELS[channel] || channel, count }))
+    .sort((a, b) => b.count - a.count);
+  const lastSharedAt = shareRows.reduce(
+    (latest, row) => (!latest || row.created_at > latest ? row.created_at : latest),
+    null,
+  );
+  return {
+    likes: { total: reactionRows.length, members, visitors: reactionRows.length - members, byKind },
+    shares: { total: shareRows.length, byChannel, lastSharedAt },
+  };
+}
+
+/**
+ * Stored likes and shares for one post. `available` is false when the
+ * database does not have those tables yet (migration not applied).
+ */
+export async function fetchMemoryEngagement(memoryId) {
+  const [reactions, shares] = await Promise.all([
+    supabase.from('community_memory_reactions').select('reaction, user_id, created_at').eq('memory_id', memoryId),
+    supabase.from('community_memory_shares').select('channel, user_id, created_at').eq('memory_id', memoryId),
+  ]);
+  if (reactions.error || shares.error) return { available: false };
+  return { available: true, ...summarizeEngagement(reactions.data || [], shares.data || []) };
+}
+
 export async function updateMemoryStatus(id, status) {
   const { data, error } = await supabase
     .from('community_memories')

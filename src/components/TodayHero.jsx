@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BirthDatePicker from './BirthDatePicker';
 import Icon from './Icon';
 import milestones from '../data/milestones';
 import { ROUTES } from '../routes';
@@ -60,13 +61,12 @@ function TodayHero({
 
       <div className="td-hero__meta">
         <div className="td-dob">
-          <label htmlFor="birthdate">Baby&apos;s birth date</label>
-          <input
-            type="date"
-            id="birthdate"
+          <span id="today-birthdate-label" className="td-dob__label">Baby&apos;s birth date</span>
+          <BirthDatePicker
             value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            max={new Date().toISOString().split('T')[0]}
+            onChange={setBirthDate}
+            labelId="today-birthdate-label"
+            variant="row"
           />
         </div>
 

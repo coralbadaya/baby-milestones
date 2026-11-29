@@ -4,11 +4,14 @@ import { supabase } from '../utils/supabaseClient';
 import { rowToMemory } from '../utils/community';
 import {
   COMMUNITY_MEMORIES_STORAGE_KEY,
-  createCommunityMemoryRecord,
   isCommunityMemoryUuid,
   mergeCommunityMemories,
   localOnlyMemories,
 } from '../utils/communityMemories';
+import { isMissingFunctionError } from '../utils/communityEngagement';
+import { getVisitorId, peekVisitorId } from '../utils/visitorId';
+
+const SIGN_IN_REQUIRED = { ok: false, reason: 'signin' };
 
 const STORAGE_KEY = COMMUNITY_MEMORIES_STORAGE_KEY;
 
@@ -95,6 +98,24 @@ async function fetchPublishedMemories() {
   });
 }
 
+/**
+ * Which posts this person has liked, keyed by the post's database id.
+ * Empty when the database has no like records yet, or nobody to look up.
+ * @returns {Promise<Record<string, Record<string, boolean>>>}
+ */
+async function fetchMyReactions(userId) {
+  const visitorId = userId ? null : peekVisitorId();
+  if (!userId && !visitorId) return {};
+  const { data, error } = await supabase.rpc('community_memory_my_reactions', { p_visitor_id: visitorId });
+  if (error || !Array.isArray(data)) return {};
+  const mine = {};
+  for (const row of data) {
+    if (!mine[row.memory_id]) mine[row.memory_id] = {};
+    mine[row.memory_id][row.reaction] = true;
+  }
+  return mine;
+}
+
 export function useMemories() {
   const { user, profile } = useAuth();
   const [memories, setMemories] = useState(loadLocalMemories);
@@ -105,7 +126,11 @@ export function useMemories() {
     let cancelled = false;
 
     async function load() {
-      const remote = await fetchPublishedMemories();
+      const [remote, mine] = await Promise.all([
+        fetchPublishedMemories(),
+        fetchMyReactions(user?.id),
+      ]);
+      for (const memory of remote) memory.myReactions = mine[memory._dbId] || {};
       if (!cancelled) {
         if (remote.length) {
           setMemories(mergeCommunityMemories(remote, user?.id ? [] : loadLocalMemories(), {
@@ -156,47 +181,32 @@ export function useMemories() {
       return { ok: true, pending: true };
     }
 
-    setMemories((prev) => [createCommunityMemoryRecord(memory), ...prev]);
-    setSubmitStatus(null);
-    return { ok: true, pending: false };
+    // Not signed in: a post kept only in this browser would look published to
+    // its writer and be invisible to everyone else, so it is not accepted.
+    return SIGN_IN_REQUIRED;
   }, [user, profile]);
 
-  /** @param {string} memoryId @param {string} text @param {string} [author] */
-  const addComment = useCallback(async (memoryId, text, author = 'You') => {
+  /**
+   * Add a comment. It is written to the database under the signed-in account;
+   * nothing is kept only in the browser.
+   * @param {string} memoryId @param {string} text @param {string} [author]
+   * @returns {Promise<{ ok: boolean, reason?: 'signin' | 'unavailable' | 'error' }>}
+   */
+  const addComment = useCallback(async (memoryId, text, author) => {
+    if (!user?.id) return SIGN_IN_REQUIRED;
     const target = memories.find((m) => m.id === memoryId);
-    if (target?._fromSupabase && target._dbId && user?.id) {
-      const { data, error } = await supabase
-        .from('community_memory_comments')
-        .insert({
-          memory_id: target._dbId,
-          text,
-          author_name: author,
-        })
-        .select()
-        .single();
+    if (!target?._dbId) return { ok: false, reason: 'unavailable' };
 
-      if (!error && data) {
-        setMemories((prev) =>
-          prev.map((m) =>
-            m.id === memoryId
-              ? {
-                  ...m,
-                  comments: [
-                    ...m.comments,
-                    {
-                      id: data.id,
-                      text: data.text,
-                      author: data.author_name,
-                      timestamp: data.created_at,
-                    },
-                  ],
-                }
-              : m,
-          ),
-        );
-      }
-      return;
-    }
+    const { data, error } = await supabase
+      .from('community_memory_comments')
+      .insert({
+        memory_id: target._dbId,
+        text,
+        author_name: author || profile?.display_name || user.email?.split('@')[0] || 'Member',
+      })
+      .select()
+      .single();
+    if (error || !data) return { ok: false, reason: 'error' };
 
     setMemories((prev) =>
       prev.map((m) =>
@@ -205,52 +215,93 @@ export function useMemories() {
               ...m,
               comments: [
                 ...m.comments,
-                {
-                  id: Date.now(),
-                  text,
-                  author,
-                  timestamp: new Date().toISOString(),
-                },
+                { id: data.id, text: data.text, author: data.author_name, timestamp: data.created_at },
               ],
             }
           : m,
       ),
     );
+    return { ok: true };
+  }, [memories, user, profile]);
+
+  /**
+   * Like or un-like a post. One like of each kind per person, stored in the
+   * database; the total comes back from there.
+   * @param {string} memoryId @param {'heart' | 'celebrate' | 'support'} kind
+   */
+  const reactToMemory = useCallback(async (memoryId, kind) => {
+    const target = memories.find((m) => m.id === memoryId);
+    if (!target) return;
+    const wasMine = Boolean(target.myReactions?.[kind]);
+    const next = !wasMine;
+
+    const show = (reacted, reactions) => setMemories((prev) =>
+      prev.map((m) => {
+        if (m.id !== memoryId) return m;
+        const before = Boolean(m.myReactions?.[kind]);
+        const step = reacted === before ? 0 : (reacted ? 1 : -1);
+        return {
+          ...m,
+          reactions: reactions
+            ? {
+                heart: Number(reactions.heart) || 0,
+                celebrate: Number(reactions.celebrate) || 0,
+                support: Number(reactions.support) || 0,
+              }
+            : { ...m.reactions, [kind]: Math.max(0, (m.reactions[kind] || 0) + step) },
+          myReactions: { ...m.myReactions, [kind]: reacted },
+        };
+      }));
+
+    show(next);
+    const dbId = target._dbId || (isCommunityMemoryUuid(memoryId) ? memoryId : null);
+    if (!dbId) return;
+
+    const { data, error } = await supabase.rpc('toggle_community_memory_reaction', {
+      p_memory_id: dbId,
+      p_reaction: kind,
+      p_visitor_id: user?.id ? null : getVisitorId(),
+    });
+    if (!error && data) {
+      show(Boolean(data.reacted), data.reactions);
+      return;
+    }
+    if (isMissingFunctionError(error) && next) {
+      // Database not migrated yet: the older function still counts the like,
+      // it just cannot record whose it is or take it back.
+      await supabase.rpc('react_to_community_memory', { p_memory_id: dbId, p_reaction: kind });
+      return;
+    }
+    show(wasMine);
   }, [memories, user]);
 
-  /** @param {string} memoryId @param {'heart' | 'celebrate' | 'support'} reactionType */
-  const reactToMemory = useCallback(async (memoryId, reactionType) => {
+  /**
+   * Record that a share control was used on a post.
+   * @param {string} memoryId @param {'native' | 'whatsapp' | 'x' | 'facebook' | 'copy'} channel
+   */
+  const recordShare = useCallback(async (memoryId, channel) => {
     const target = memories.find((m) => m.id === memoryId);
     const dbId = target?._dbId || (isCommunityMemoryUuid(memoryId) ? memoryId : null);
-
-    if (dbId) {
-      await supabase.rpc('react_to_community_memory', {
-        p_memory_id: dbId,
-        p_reaction: reactionType,
-      });
-    }
-
-    setMemories((prev) =>
-      prev.map((m) =>
-        m.id === memoryId
-          ? {
-              ...m,
-              reactions: {
-                ...m.reactions,
-                [reactionType]: m.reactions[reactionType] + 1,
-              },
-            }
-          : m,
-      ),
-    );
-  }, [memories]);
+    if (!dbId) return;
+    const { data, error } = await supabase.rpc('record_community_memory_share', {
+      p_memory_id: dbId,
+      p_channel: channel,
+      p_visitor_id: user?.id ? null : getVisitorId(),
+    });
+    if (error || typeof data !== 'number') return;
+    setMemories((prev) => prev.map((m) => (m.id === memoryId ? { ...m, shares: data } : m)));
+  }, [memories, user]);
 
   const deleteMemory = useCallback((memoryId) => {
     setMemories((prev) => prev.filter((m) => m.id !== memoryId && !m._fromSupabase));
   }, []);
 
   const refreshMemories = useCallback(async () => {
-    const remote = await fetchPublishedMemories();
+    const [remote, mine] = await Promise.all([
+      fetchPublishedMemories(),
+      fetchMyReactions(user?.id),
+    ]);
+    for (const memory of remote) memory.myReactions = mine[memory._dbId] || {};
     if (remote.length) {
       setMemories(mergeCommunityMemories(remote, user?.id ? [] : loadLocalMemories(), {
         preferRemote: Boolean(user?.id),
@@ -264,6 +315,7 @@ export function useMemories() {
     addMemory,
     addComment,
     reactToMemory,
+    recordShare,
     deleteMemory,
     submitStatus,
     refreshMemories,

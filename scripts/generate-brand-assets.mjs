@@ -9,7 +9,7 @@
  */
 import sharp from 'sharp';
 import pngToIco from 'png-to-ico';
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -18,13 +18,31 @@ const ROOT = join(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
 const MARK = join(PUBLIC, 'brand/yarntrails-mark.svg');
 
-const IVORY = '#F3F5F2';
-const SAGE = '#3F5E52';
-const HEART = '#C57A58';
-const GOLD = '#C4A35A';
-const MUTED = '#6B756F';
+// Daybreak palette — keep in step with :root in src/styles/global.css.
+const PAPER = '#FBF8F4';
+const INK = '#1F1836';
+const CORAL_DEEP = '#C9432A';
+const GOLD = '#E5A93B';
+const MUTED = '#6E6883';
+/** Yarn colour on a dark browser tab bar, where plum would vanish. */
+const YARN_ON_DARK = '#E7DEFB';
 
 const markSvg = readFileSync(MARK);
+
+function hexToRgb(hex) {
+  const value = parseInt(hex.slice(1), 16);
+  return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255, alpha: 1 };
+}
+
+const PAPER_RGB = hexToRgb(PAPER);
+
+/** The vector favicon is the mark plus one rule that lightens the yarn in dark mode. */
+function faviconSvg() {
+  const style = `<style>@media (prefers-color-scheme: dark) { .yt-yarn { stroke: ${YARN_ON_DARK}; } .yt-yarn-stop { stop-color: ${YARN_ON_DARK}; } }</style>`;
+  const svg = markSvg.toString('utf8');
+  if (!svg.includes('class="yt-yarn"')) throw new Error('yarntrails-mark.svg: yarn strokes need class="yt-yarn"');
+  return svg.replace('<defs>', `${style}\n  <defs>`);
+}
 
 /** Render mark at a given canvas size with optional background + safe-area scale. */
 async function renderIcon(size, { background, scale = 0.78, rounded = false } = {}) {
@@ -61,11 +79,11 @@ async function renderIcon(size, { background, scale = 0.78, rounded = false } = 
 function ogFrameSvg() {
   return Buffer.from(`
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="${IVORY}"/>
+  <rect width="1200" height="630" fill="${PAPER}"/>
   <rect x="40" y="40" width="1120" height="550" rx="28" fill="none" stroke="${GOLD}" stroke-width="2" opacity="0.5"/>
-  <text x="600" y="470" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="600" letter-spacing="-1">
-    <tspan fill="${SAGE}">Yarn</tspan>
-    <tspan fill="${HEART}"> Trails</tspan>
+  <text x="600" y="470" text-anchor="middle" font-family="'Bricolage Grotesque', Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">
+    <tspan fill="${INK}">Yarn</tspan>
+    <tspan fill="${CORAL_DEEP}"> Trails</tspan>
   </text>
   <text x="600" y="520" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" letter-spacing="4" fill="${MUTED}">LITTLE MOMENTS. BIG STORIES.</text>
 </svg>`);
@@ -75,17 +93,17 @@ async function main() {
   mkdirSync(PUBLIC, { recursive: true });
 
   // Favicon SVG (vector)
-  copyFileSync(MARK, join(PUBLIC, 'favicon.svg'));
+  writeFileSync(join(PUBLIC, 'favicon.svg'), faviconSvg());
 
-  // Favicon PNGs (transparent)
+  // Favicon PNGs: a rounded paper tile, so the plum yarn shows on dark tab bars too
   for (const s of [16, 32, 48]) {
-    const buf = await renderIcon(s, { scale: 0.92 });
+    const buf = await renderIcon(s, { scale: 0.84, background: PAPER_RGB, rounded: true });
     writeFileSync(join(PUBLIC, `favicon-${s}.png`), buf);
   }
 
   // favicon.ico (16/32/48)
   const icoSources = await Promise.all(
-    [16, 32, 48].map((s) => renderIcon(s, { scale: 0.92, background: { r: 243, g: 245, b: 242, alpha: 1 } }))
+    [16, 32, 48].map((s) => renderIcon(s, { scale: 0.92, background: PAPER_RGB }))
   );
   const ico = await pngToIco(icoSources);
   writeFileSync(join(PUBLIC, 'favicon.ico'), ico);
@@ -93,27 +111,27 @@ async function main() {
   // Apple touch icon (solid bg, rounded handled by iOS)
   writeFileSync(
     join(PUBLIC, 'apple-touch-icon.png'),
-    await renderIcon(180, { background: { r: 243, g: 245, b: 242, alpha: 1 }, scale: 0.72 })
+    await renderIcon(180, { background: PAPER_RGB, scale: 0.72 })
   );
 
   // Android / PWA icons (solid bg)
   for (const s of [192, 512]) {
     writeFileSync(
       join(PUBLIC, `icon-${s}.png`),
-      await renderIcon(s, { background: { r: 243, g: 245, b: 242, alpha: 1 }, scale: 0.74 })
+      await renderIcon(s, { background: PAPER_RGB, scale: 0.74 })
     );
   }
 
   // Maskable (extra safe zone)
   writeFileSync(
     join(PUBLIC, 'icon-maskable-512.png'),
-    await renderIcon(512, { background: { r: 243, g: 245, b: 242, alpha: 1 }, scale: 0.56 })
+    await renderIcon(512, { background: PAPER_RGB, scale: 0.56 })
   );
 
   // App store icon (1024, no transparency)
   writeFileSync(
     join(PUBLIC, 'icon-store-1024.png'),
-    await renderIcon(1024, { background: { r: 243, g: 245, b: 242, alpha: 1 }, scale: 0.7 })
+    await renderIcon(1024, { background: PAPER_RGB, scale: 0.7 })
   );
 
   // OG / social image — master mark composited onto the framed wordmark
