@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabaseClient';
 
 export function useBabyProfiles() {
   const { user } = useAuth();
+  const userId = user?.id || null;
   const [profiles, setProfiles] = useState([]);
   const [capsules, setCapsules] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,32 +30,12 @@ export function useBabyProfiles() {
     refresh();
   }, [refresh]);
 
-  const ensurePrimaryProfile = useCallback(async (name, birthDate) => {
-    const existing = profiles.find((p) => p.is_primary);
-    if (existing) return existing;
-    if (!user?.id) throw new Error('Sign in required');
-
-    const { data, error } = await supabase
-      .from('baby_profiles')
-      .insert({
-        user_id: user.id,
-        name: name || 'Baby',
-        birth_date: birthDate || null,
-        is_primary: true,
-      })
-      .select()
-      .single();
-    if (error) throw error;
-    setProfiles((prev) => [data, ...prev]);
-    return data;
-  }, [profiles, user?.id]);
-
   const createTimeCapsule = useCallback(async ({ babyProfileId, contentText, unlockAt, sealedForPrint = true }) => {
-    if (!user?.id) throw new Error('Sign in required');
+    if (!userId) throw new Error('Sign in required');
     const { data, error } = await supabase
       .from('time_capsules')
       .insert({
-        user_id: user.id,
+        user_id: userId,
         baby_profile_id: babyProfileId,
         content_text: contentText,
         unlock_at: unlockAt,
@@ -65,7 +46,7 @@ export function useBabyProfiles() {
     if (error) throw error;
     setCapsules((prev) => [data, ...prev]);
     return data;
-  }, [user?.id]);
+  }, [userId]);
 
   const primaryProfile = profiles.find((p) => p.is_primary) || profiles[0] || null;
 
@@ -75,7 +56,6 @@ export function useBabyProfiles() {
     capsules,
     loading,
     refresh,
-    ensurePrimaryProfile,
     createTimeCapsule,
   };
 }

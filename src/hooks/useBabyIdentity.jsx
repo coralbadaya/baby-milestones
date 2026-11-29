@@ -9,6 +9,7 @@ import {
 } from '../utils/cloudMerge';
 import { loadStoredBabyName, saveStoredBabyName } from '../utils/babyName';
 import { trackEvent } from '../utils/analytics';
+import { reportSaveFailure } from '../utils/cloudSave';
 import { isMissingFunctionError } from '../utils/communityEngagement';
 import {
   LOCAL_CHILD_ID,
@@ -55,6 +56,8 @@ function useBabyIdentityState() {
   const [children, setChildren] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Bumped by Retry when the account could not be reached.
+  const [syncAttempt, setSyncAttempt] = useState(0);
 
   useEffect(() => {
     if (birthDate) localStorage.setItem('babyBirthDate', birthDate);
@@ -135,7 +138,13 @@ function useBabyIdentityState() {
         setChildren(list);
         showChild(pickActiveChild(list, storedId));
       } catch {
-        /* keep what this browser has */
+        // Keep what this browser has, and say so: without a child id nothing can sync.
+        if (!cancelled) {
+          reportSaveFailure(
+            "Couldn't reach your account.",
+            () => setSyncAttempt((n) => n + 1),
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -147,7 +156,7 @@ function useBabyIdentityState() {
     };
     // Intentionally run when auth settles / user changes, not on every name keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, authLoading]);
+  }, [userId, authLoading, syncAttempt]);
 
   const babyProfileId = userId ? activeId : null;
 

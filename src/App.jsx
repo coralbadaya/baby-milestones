@@ -48,6 +48,7 @@ import InstallPrompt from './components/book/InstallPrompt';
 import AssistantPanel from './components/AssistantPanel';
 import Analytics from './components/Analytics';
 import CookieConsentBanner from './components/CookieConsentBanner';
+import SaveStatusToast from './components/SaveStatusToast';
 import { useFirstMoments } from './hooks/useFirstMoments';
 import { useBabyIdentity } from './hooks/useBabyIdentity';
 import { useMilestoneChecks } from './hooks/useMilestoneChecks';
@@ -343,6 +344,7 @@ function App() {
       </main>
       {!isAdminRoute && !isBabyBookRoute && <Footer />}
       {!isAdminRoute && <InstallPrompt />}
+      <SaveStatusToast />
       {showAssistant && (
         <AssistantPanel
           currentMonth={getCurrentMonth()}

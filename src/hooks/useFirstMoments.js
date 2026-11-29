@@ -7,6 +7,7 @@ import {
 import { countCapturedMoments } from '../data/firsts';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
+import { runCloudWrite } from '../utils/cloudSave';
 import { isDomainMerged, markDomainMerged } from '../utils/cloudMerge';
 import { createSignedUrl, uploadPrivateObject } from '../utils/storageUrl';
 import { dataUrlToBlob, fileToDataUrl, isImageFile, isVideoFile } from '../utils/firstMomentsStorage';
@@ -156,7 +157,7 @@ export function useFirstMoments(babyProfileId) {
       const ext = mediaType === 'video' ? 'webm' : 'jpg';
       const path = `${user.id}/${profileId}/${firstId}.${ext}`;
       await uploadPrivateObject(supabase, 'first-moments', path, file, file.type);
-      await supabase.from('first_moments').upsert({
+      const { error: saveError } = await supabase.from('first_moments').upsert({
         user_id: user.id,
         baby_profile_id: profileId,
         first_id: firstId,
@@ -166,6 +167,7 @@ export function useFirstMoments(babyProfileId) {
         captured_at: capturedAt,
         updated_at: new Date().toISOString(),
       });
+      if (saveError) throw new Error("Couldn't save this moment. Check your connection and try again.");
       const url = await createSignedUrl(supabase, 'first-moments', path);
       const patch = {
         capturedAt,
@@ -199,11 +201,14 @@ export function useFirstMoments(babyProfileId) {
       return { ...prev, [firstId]: { ...prev[firstId], note: trimmed } };
     });
     if (user?.id && babyProfileId) {
-      supabase
-        .from('first_moments')
-        .update({ note: trimmed || null, updated_at: new Date().toISOString() })
-        .eq('baby_profile_id', babyProfileId)
-        .eq('first_id', firstId);
+      runCloudWrite(
+        () => supabase
+          .from('first_moments')
+          .update({ note: trimmed || null, updated_at: new Date().toISOString() })
+          .eq('baby_profile_id', babyProfileId)
+          .eq('first_id', firstId),
+        { failMessage: "Couldn't save your note." },
+      );
     }
   }, [user, babyProfileId]);
 
@@ -218,11 +223,14 @@ export function useFirstMoments(babyProfileId) {
       if (current?.storagePath) {
         supabase.storage.from('first-moments').remove([current.storagePath]);
       }
-      supabase
-        .from('first_moments')
-        .delete()
-        .eq('baby_profile_id', babyProfileId)
-        .eq('first_id', firstId);
+      runCloudWrite(
+        () => supabase
+          .from('first_moments')
+          .delete()
+          .eq('baby_profile_id', babyProfileId)
+          .eq('first_id', firstId),
+        { failMessage: "Couldn't remove that moment." },
+      );
     }
   }, [user, babyProfileId, firstMoments]);
 

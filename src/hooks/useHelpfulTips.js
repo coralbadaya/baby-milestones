@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
+import { runCloudWrite } from '../utils/cloudSave';
 import { isDomainMerged, markDomainMerged } from '../utils/cloudMerge';
 
 const STORAGE_KEY = 'coral_helpful_tips';
@@ -66,11 +67,14 @@ export function useHelpfulTips() {
     setHelpful((prev) => {
       const nextCount = (prev[tipId] || 0) + 1;
       if (user?.id) {
-        supabase.from('user_helpful_tips').upsert({
-          user_id: user.id,
-          tip_id: tipId,
-          count: nextCount,
-        });
+        runCloudWrite(
+          () => supabase.from('user_helpful_tips').upsert({
+            user_id: user.id,
+            tip_id: tipId,
+            count: nextCount,
+          }),
+          { failMessage: "Couldn't save that." },
+        );
       }
       return { ...prev, [tipId]: nextCount };
     });

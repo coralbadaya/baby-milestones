@@ -52,7 +52,11 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 
 ### Big pieces first
 
-**P0-1. Signed-in ticks, vaccine doses and firsts must save.** Size L.
+**✅ P0-1. Signed-in ticks, vaccine doses and firsts must save.** Size L.
+- **Status: fixed, tested, pushed.**
+  - **Root cause** (different from the guess below): Supabase queries are only sent when awaited. Tick, shopping, dose, vaccine-setting, firsts-note, firsts-remove, helpful-tip and saved-recipe writes were fired without `await`, so they never left the browser. Only the one-time merge after sign-in was awaited, which is why saving seemed to work at first. The 409 came from an old unguarded insert in `useBabyProfiles.ensurePrimaryProfile` (Family tab); it is now deleted.
+  - **Fix:** every write goes through `runCloudWrite` (`src/utils/cloudSave.js`), which sends, checks, retries once, then shows "Couldn't save … Retry" (`SaveStatusToast`). Ticks, shopping and doses wait in an on-device queue (`yarntrailsPendingWrites`) until the database confirms, are laid over what loads, re-sent on the next load, and flushed when the page is hidden. Milestones and shopping share `useCloudChecks`. A failed account load also shows the notice, with Retry.
+  - **Tested:** unit tests (`cloudSave.test.js`, `useVaccination.test.js`), plus an end-to-end browser run against a faked database: tick → saved → still ticked after reload; dose → saved → reloads from the database; forced failure → notice, tick kept across a reload, Retry sends it and empties the queue. The same run against the old code reproduces the review's bug (nothing saved, reset after reload). The `npm run test:it` check against a local Supabase is still to do; there wasn't enough memory for a full local Supabase.
 - **Evidence.** Ticks go back to 0/8 and doses to 0 done after a reload, on `/month/7` and `/vaccination`. The review also saw `POST baby_profiles` → 409 (duplicate key 23505).
 - **Likely chain.**
   1. Creating the primary child fails, so `babyProfileId` stays empty.

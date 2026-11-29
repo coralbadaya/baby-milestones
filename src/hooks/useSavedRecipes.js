@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
+import { runCloudWrite } from '../utils/cloudSave';
 import { isDomainMerged, markDomainMerged } from '../utils/cloudMerge';
 
 const STORAGE_KEY = 'coral_saved_recipes';
@@ -59,14 +60,20 @@ export function useSavedRecipes() {
   const saveRecipe = useCallback((id) => {
     setSavedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     if (user?.id) {
-      supabase.from('user_saved_recipes').upsert({ user_id: user.id, recipe_id: id });
+      runCloudWrite(
+        () => supabase.from('user_saved_recipes').upsert({ user_id: user.id, recipe_id: id }),
+        { failMessage: "Couldn't save the recipe." },
+      );
     }
   }, [user]);
 
   const unsaveRecipe = useCallback((id) => {
     setSavedIds((prev) => prev.filter((x) => x !== id));
     if (user?.id) {
-      supabase.from('user_saved_recipes').delete().eq('user_id', user.id).eq('recipe_id', id);
+      runCloudWrite(
+        () => supabase.from('user_saved_recipes').delete().eq('user_id', user.id).eq('recipe_id', id),
+        { failMessage: "Couldn't remove the recipe." },
+      );
     }
   }, [user]);
 

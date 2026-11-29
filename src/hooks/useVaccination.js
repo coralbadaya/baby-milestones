@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
 import { isDomainMerged, markDomainMerged } from '../utils/cloudMerge';
+import {
+  addPending,
+  clearPending,
+  readPending,
+  runCloudWrite,
+} from '../utils/cloudSave';
 
 const SCHEDULE_KEY = 'babyVaccineScheduleType';
 const RECORDS_KEY = 'babyVaccineRecords';
@@ -43,6 +49,45 @@ function unionRecords(local, cloud) {
   return next;
 }
 
+/** Pending-queue key for one dose. */
+const doseKey = (schedule, vaccineId) => `${schedule}|${vaccineId}`;
+
+/** Doses that differ between two record maps, as pending-queue entries. */
+export function changedDoses(prev, next) {
+  const changed = {};
+  for (const [schedule, items] of Object.entries(next || {})) {
+    for (const [vaccineId, rec] of Object.entries(items || {})) {
+      const before = prev?.[schedule]?.[vaccineId];
+      if (JSON.stringify(before) !== JSON.stringify(rec)) changed[doseKey(schedule, vaccineId)] = rec;
+    }
+  }
+  return changed;
+}
+
+/** Lay queued doses over a record map. */
+export function applyPendingDoses(records, pending) {
+  const next = { ...(records || {}) };
+  for (const [key, rec] of Object.entries(pending || {})) {
+    const [schedule, vaccineId] = key.split('|');
+    next[schedule] = { ...(next[schedule] || {}), [vaccineId]: rec };
+  }
+  return next;
+}
+
+function doseRow(babyProfileId, userId, key, rec) {
+  const [schedule, vaccineId] = key.split('|');
+  return {
+    baby_profile_id: babyProfileId,
+    user_id: userId,
+    schedule_type: schedule,
+    vaccine_id: vaccineId,
+    status: rec?.status || 'pending',
+    given_on: rec?.date || null,
+    notes: rec?.notes || null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
 export function useVaccination(babyProfileId) {
   const { user, loading: authLoading } = useAuth();
   const [scheduleType, setScheduleTypeState] = useState(
@@ -51,11 +96,35 @@ export function useVaccination(babyProfileId) {
   const [vaccineRecords, setVaccineRecordsState] = useState(() => readJson(RECORDS_KEY, {}));
   const [customVaccines, setCustomVaccinesState] = useState(() => readJson(CUSTOM_KEY, []));
   const [reminderDays, setReminderDaysState] = useState(() => readJson(REMINDER_KEY, 7));
+  const recordsRef = useRef(vaccineRecords);
+  const flushRef = useRef(() => {});
+  const userId = user?.id || null;
+
+  /** Send every dose still queued for this child. */
+  const flushDoses = useCallback(async () => {
+    if (!userId || !babyProfileId) return;
+    const pending = readPending('vaccines', babyProfileId);
+    const keys = Object.keys(pending);
+    if (!keys.length) return;
+    const result = await runCloudWrite(
+      () => supabase.from('vaccine_records').upsert(
+        keys.map((key) => doseRow(babyProfileId, userId, key, pending[key])),
+        { onConflict: 'baby_profile_id,schedule_type,vaccine_id' },
+      ),
+      { failMessage: "Couldn't save the vaccine dose.", onRetry: () => { flushRef.current(); } },
+    );
+    if (result.ok) clearPending('vaccines', babyProfileId, pending);
+  }, [userId, babyProfileId]);
+
+  useEffect(() => {
+    flushRef.current = flushDoses;
+  }, [flushDoses]);
 
   useEffect(() => {
     localStorage.setItem(SCHEDULE_KEY, scheduleType);
   }, [scheduleType]);
   useEffect(() => {
+    recordsRef.current = vaccineRecords;
     localStorage.setItem(RECORDS_KEY, JSON.stringify(vaccineRecords));
   }, [vaccineRecords]);
   useEffect(() => {
@@ -82,7 +151,10 @@ export function useVaccination(babyProfileId) {
       const settings = settingsRes.data;
 
       if (!isDomainMerged(user.id, 'vaccines')) {
-        const mergedRecords = unionRecords(readJson(RECORDS_KEY, {}), cloudRecords);
+        const mergedRecords = applyPendingDoses(
+          unionRecords(readJson(RECORDS_KEY, {}), cloudRecords),
+          readPending('vaccines', babyProfileId),
+        );
         const mergedCustom = cloudCustom.length ? cloudCustom : readJson(CUSTOM_KEY, []);
         const mergedSchedule = settings?.schedule_type || localStorage.getItem(SCHEDULE_KEY) || 'india';
         const mergedReminder = settings?.reminder_days ?? readJson(REMINDER_KEY, 7);
@@ -100,26 +172,9 @@ export function useVaccination(babyProfileId) {
           updated_at: new Date().toISOString(),
         });
 
-        const recordRows = [];
-        for (const [sched, items] of Object.entries(mergedRecords)) {
-          for (const [vaccineId, rec] of Object.entries(items || {})) {
-            recordRows.push({
-              baby_profile_id: babyProfileId,
-              user_id: user.id,
-              schedule_type: sched,
-              vaccine_id: vaccineId,
-              status: rec.status || 'pending',
-              given_on: rec.date || null,
-              notes: rec.notes || null,
-              updated_at: new Date().toISOString(),
-            });
-          }
-        }
-        if (recordRows.length) {
-          await supabase.from('vaccine_records').upsert(recordRows, {
-            onConflict: 'baby_profile_id,schedule_type,vaccine_id',
-          });
-        }
+        // Queue everything from before sign-in, then send it.
+        addPending('vaccines', babyProfileId, changedDoses({}, mergedRecords));
+        flushRef.current();
 
         if (mergedCustom.length && !cloudCustom.length) {
           await supabase.from('custom_vaccines').insert(
@@ -135,8 +190,10 @@ export function useVaccination(babyProfileId) {
       } else {
         if (settings?.schedule_type) setScheduleTypeState(settings.schedule_type);
         if (settings?.reminder_days != null) setReminderDaysState(settings.reminder_days);
-        setVaccineRecordsState(cloudRecords);
+        const pending = readPending('vaccines', babyProfileId);
+        setVaccineRecordsState(applyPendingDoses(cloudRecords, pending));
         setCustomVaccinesState(cloudCustom);
+        if (Object.keys(pending).length) flushRef.current();
       }
     }
 
@@ -148,13 +205,16 @@ export function useVaccination(babyProfileId) {
 
   const persistSettings = useCallback((patch) => {
     if (!user?.id || !babyProfileId) return;
-    supabase.from('vaccine_settings').upsert({
-      baby_profile_id: babyProfileId,
-      user_id: user.id,
-      schedule_type: patch.schedule_type ?? scheduleType,
-      reminder_days: patch.reminder_days ?? reminderDays,
-      updated_at: new Date().toISOString(),
-    });
+    runCloudWrite(
+      () => supabase.from('vaccine_settings').upsert({
+        baby_profile_id: babyProfileId,
+        user_id: user.id,
+        schedule_type: patch.schedule_type ?? scheduleType,
+        reminder_days: patch.reminder_days ?? reminderDays,
+        updated_at: new Date().toISOString(),
+      }),
+      { failMessage: "Couldn't save your vaccine settings." },
+    );
   }, [user, babyProfileId, scheduleType, reminderDays]);
 
   const setScheduleType = useCallback((value) => {
@@ -168,54 +228,35 @@ export function useVaccination(babyProfileId) {
   }, [persistSettings]);
 
   const setVaccineRecords = useCallback((updater) => {
-    setVaccineRecordsState((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      if (user?.id && babyProfileId) {
-        const rows = [];
-        for (const [sched, items] of Object.entries(next || {})) {
-          for (const [vaccineId, rec] of Object.entries(items || {})) {
-            rows.push({
-              baby_profile_id: babyProfileId,
-              user_id: user.id,
-              schedule_type: sched,
-              vaccine_id: vaccineId,
-              status: rec.status || 'pending',
-              given_on: rec.date || null,
-              notes: rec.notes || null,
-              updated_at: new Date().toISOString(),
-            });
-          }
-        }
-        if (rows.length) {
-          supabase.from('vaccine_records').upsert(rows, {
-            onConflict: 'baby_profile_id,schedule_type,vaccine_id',
-          });
-        }
-      }
-      return next;
-    });
-  }, [user, babyProfileId]);
+    const prev = recordsRef.current;
+    const next = typeof updater === 'function' ? updater(prev) : updater;
+    recordsRef.current = next;
+    setVaccineRecordsState(next);
+    if (userId && babyProfileId) {
+      addPending('vaccines', babyProfileId, changedDoses(prev, next));
+      flushRef.current();
+    }
+  }, [userId, babyProfileId]);
+
+  const customRef = useRef(customVaccines);
+  useEffect(() => {
+    customRef.current = customVaccines;
+  }, [customVaccines]);
 
   const setCustomVaccines = useCallback((updater) => {
-    setCustomVaccinesState((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      if (user?.id && babyProfileId) {
-        (async () => {
-          await supabase.from('custom_vaccines').delete().eq('baby_profile_id', babyProfileId);
-          if (next.length) {
-            await supabase.from('custom_vaccines').insert(
-              next.map((payload) => ({
-                baby_profile_id: babyProfileId,
-                user_id: user.id,
-                payload,
-              })),
-            );
-          }
-        })();
-      }
-      return next;
-    });
-  }, [user, babyProfileId]);
+    const next = typeof updater === 'function' ? updater(customRef.current) : updater;
+    customRef.current = next;
+    setCustomVaccinesState(next);
+    if (!userId || !babyProfileId) return;
+    // Replace this child's custom list: delete, then insert the new one.
+    runCloudWrite(async () => {
+      const removed = await supabase.from('custom_vaccines').delete().eq('baby_profile_id', babyProfileId);
+      if (removed.error || !next.length) return removed;
+      return supabase.from('custom_vaccines').insert(
+        next.map((payload) => ({ baby_profile_id: babyProfileId, user_id: userId, payload })),
+      );
+    }, { failMessage: "Couldn't save your custom vaccines." });
+  }, [userId, babyProfileId]);
 
   return {
     scheduleType,

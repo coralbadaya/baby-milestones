@@ -9738,3 +9738,87 @@ a {
   color: var(--coral-primary-dark);
 }
 
+
+/* Save failure notice (SaveStatusToast.jsx). Sits above the phone tab bar. */
+.save-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(30rem, calc(100vw - 32px));
+  padding: 10px 8px 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--brand-ink);
+  color: var(--white);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+  animation: save-toast-in 200ms var(--ease-out);
+}
+
+.save-toast__icon {
+  flex-shrink: 0;
+  color: var(--brand-gold);
+}
+
+.save-toast__copy {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.save-toast__copy span {
+  color: color-mix(in srgb, var(--white) 75%, transparent);
+}
+
+.save-toast__retry {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--brand-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.save-toast__close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.save-toast__retry:focus-visible,
+.save-toast__close:focus-visible {
+  outline: 3px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+@keyframes save-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+@media (max-width: 768px) {
+  .save-toast {
+    bottom: calc(var(--mobile-nav-height) + 12px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-toast { animation: none; }
+}
