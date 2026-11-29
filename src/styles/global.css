@@ -10343,3 +10343,34 @@ body:has(.more-backdrop) .assistant-fab {
   .ms-page { padding-bottom: 64px; }
   .ms-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* A page failed to load (RouteErrorBoundary.jsx). */
+.route-error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 34rem;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 48px var(--space-4);
+  align-content: center;
+}
+
+.route-error__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.route-error__text {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.route-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

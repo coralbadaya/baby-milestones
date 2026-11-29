@@ -8,6 +8,7 @@ import Analytics from './components/Analytics';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import SaveStatusToast from './components/SaveStatusToast';
 import ScrollManager from './components/ScrollManager';
+import RouteErrorBoundary from './components/RouteErrorBoundary';
 import { useFirstMoments } from './hooks/useFirstMoments';
 import { useBabyIdentity } from './hooks/useBabyIdentity';
 import { useMilestoneChecks } from './hooks/useMilestoneChecks';
@@ -60,6 +61,30 @@ const BabyBook = lazy(() => import('./pages/BabyBook'));
 const VoiceInvite = lazy(() => import('./pages/VoiceInvite'));
 const MilestoneCardsTool = lazy(() => import('./pages/MilestoneCardsTool'));
 const StoryPreview = lazy(() => import('./pages/StoryPreview'));
+
+// Once the first page has settled, fetch the main pages' code in idle time, so
+// moving between tabs is instant instead of showing the old page while the new
+// one downloads (plan P1-5).
+const PREFETCH_PAGES = [
+  () => import('./pages/Baby'),
+  () => import('./pages/MonthDetail'),
+  () => import('./pages/Vaccination'),
+  () => import('./pages/BabyBook'),
+  () => import('./pages/Milestones'),
+  () => import('./pages/Guides'),
+  () => import('./pages/GuideArticle'),
+  () => import('./pages/MomCare'),
+];
+if (typeof window !== 'undefined') {
+  const prefetch = () => {
+    const connection = navigator.connection;
+    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
+    PREFETCH_PAGES.forEach((load, i) => setTimeout(() => load().catch(() => {}), i * 300));
+  };
+  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(prefetch, { timeout: 8000 }) : setTimeout(prefetch, 3000));
+  if (document.readyState === 'complete') setTimeout(whenIdle, 2500);
+  else window.addEventListener('load', () => setTimeout(whenIdle, 2500), { once: true });
+}
 
 // Floating extras load after the page: neither is needed for first paint.
 const InstallPrompt = lazy(() => import('./components/book/InstallPrompt'));
@@ -167,6 +192,7 @@ function App() {
       {/* The book keeps the global header and phone tab bar (plan P1-2); only the footer steps aside. */}
       {!isAdminRoute && <Header />}
       <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
+        <RouteErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<RouteLoading />}>
         <Routes>
         <Route
@@ -343,6 +369,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </main>
       {!isAdminRoute && !isBabyBookRoute && <Footer />}
       {!isAdminRoute && (

@@ -206,7 +206,13 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   1. Scroll to the top on new routes and restore the old position on Back. `ScrollToTop` exists but doesn't handle Back, or content that loads after the page appears.
   2. Find what causes the jump: a list re-ordering, an animation, or content changing height. Keep the tapped item fixed on screen.
 
-**P1-5. Loading states.** Size M.
+**✅ P1-5. Loading states.** Size M.
+- **Status: fixed, tested, pushed.**
+  - **No stale page:** after the first page settles, the main pages' code (Baby, Month, Vaccination, Book, All milestones, Guides, guide articles, My Care) is fetched in idle time, skipped on Data Saver or 2G, so moving between them is instant. A first visit straight to any page shows the full-screen skeleton from P1-1, never the previous page.
+  - **Highlight at once:** a tapped phone tab lights immediately, before its page has loaded.
+  - **Error state with retry:** `RouteErrorBoundary` catches a page that fails to load or render. A missing code file, which happens to anyone with the site open when a new version goes live, reloads once onto the new version; anything else shows "Couldn't load this page" with Try again and Back to Today. Before this, either case left a blank screen.
+  - **Blank guide article:** guide pages render from bundled data, so the review's blank article was the stale-page case above.
+  - **Tested:** phone run on the production build: all 8 pages prefetched after idle; tapping Vaccines showed the page in 40 ms; with a page file forced to 404, the app reloaded once and then showed the error screen with Reload. Unit test for spotting a missing page file in Chrome, Safari and Firefox wording.
 - **Evidence.** While `/guides` loads, it shows the previous page with My Baby highlighted, and an article can be blank.
 - **Fix.** Show page skeletons, highlight the right header and tab as soon as the route changes, and show an error state with a retry instead of a blank article.
 

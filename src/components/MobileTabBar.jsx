@@ -89,7 +89,9 @@ function MoreSheet({ onClose, pathname }) {
  */
 function MobileTabBar() {
   const { pathname } = useLocation();
-  const current = mobileTabFromPath(pathname);
+  const [pendingTab, setPendingTab] = useState(null);
+  // A tapped tab lights at once, before its page has finished loading.
+  const current = pendingTab || mobileTabFromPath(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
 
@@ -98,6 +100,7 @@ function MobileTabBar() {
   if (sheetPath !== pathname) {
     setSheetPath(pathname);
     if (moreOpen) setMoreOpen(false);
+    if (pendingTab) setPendingTab(null);
   }
 
   const closeMore = () => {
@@ -137,7 +140,10 @@ function MobileTabBar() {
               to={tab.to}
               className={on ? 'active' : ''}
               aria-current={on ? 'page' : undefined}
-              onClick={() => interact('tap', 'selection')}
+              onClick={() => {
+                interact('tap', 'selection');
+                if (mobileTabFromPath(pathname) !== tab.key) setPendingTab(tab.key);
+              }}
             >
               {inner}
             </Link>
