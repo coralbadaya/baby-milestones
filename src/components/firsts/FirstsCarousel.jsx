@@ -3,6 +3,7 @@ import { FIRSTS } from '../../data/firsts';
 import Icon from '../Icon';
 import { interact } from '../../utils/haptics';
 import FirstMomentSlot from './FirstMomentSlot';
+import { centerInTrack } from '../../utils/scrollTrack';
 
 function FirstsCarousel({
   firstMoments,
@@ -18,7 +19,7 @@ function FirstsCarousel({
   const scrollToId = useCallback((id, behavior = 'smooth') => {
     const el = cardRefs.current.get(id);
     if (el) {
-      el.scrollIntoView({ inline: 'center', block: 'nearest', behavior });
+      centerInTrack(el, behavior);
     }
     setActiveId(id);
   }, []);

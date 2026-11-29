@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import { interact } from '../utils/haptics';
+import { centerInTrack } from '../utils/scrollTrack';
 
 /**
  * Horizontal snap carousel with centered active slide, arrows, and dots.
@@ -41,7 +42,7 @@ function SmartCarousel({
   const scrollToId = useCallback((id, behavior = 'smooth') => {
     const el = cardRefs.current.get(id);
     if (el) {
-      el.scrollIntoView({ inline: 'center', block: 'nearest', behavior });
+      centerInTrack(el, behavior);
     }
     setActiveId(id);
   }, []);

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound';
 import Analytics from './components/Analytics';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import SaveStatusToast from './components/SaveStatusToast';
+import ScrollManager from './components/ScrollManager';
 import { useFirstMoments } from './hooks/useFirstMoments';
 import { useBabyIdentity } from './hooks/useBabyIdentity';
 import { useMilestoneChecks } from './hooks/useMilestoneChecks';
@@ -67,14 +68,6 @@ const AssistantPanel = lazy(() => import('./components/AssistantPanel'));
 const PageTurnPlayground = import.meta.env.DEV
   ? lazy(() => import('./pages/dev/PageTurnPlayground.jsx'))
   : null;
-
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
-}
 
 function MonthDetailRoute({ checkedItems, toggleCheck, getCurrentWeek }) {
   const { month: monthParam } = useParams();
@@ -170,7 +163,7 @@ function App() {
     <div className={`app${isAdminRoute ? ' app--admin' : ''}${isBabyBookRoute ? ' app--baby-book' : ''}`}>
       <Analytics />
       {!isAdminRoute ? <CookieConsentBanner /> : null}
-      <ScrollToTop />
+      <ScrollManager />
       {/* The book keeps the global header and phone tab bar (plan P1-2); only the footer steps aside. */}
       {!isAdminRoute && <Header />}
       <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>

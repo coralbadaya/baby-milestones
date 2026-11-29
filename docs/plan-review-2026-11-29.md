@@ -188,7 +188,19 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   3. The chat button hides while a bottom sheet, the install card or the cookie bar is showing, and never overlaps the last card on the page.
   4. Give all page content bottom padding equal to the bottom bar plus the safe area.
 
-**P1-4. Scroll behaviour.** Size M.
+**✅ P1-4. Scroll behaviour.** Size M.
+- **Status: fixed, tested, pushed.**
+  - **Root cause:** the sideways carousels on month and baby pages centred a card with `scrollIntoView`, which also scrolls the window, both on load and whenever their items changed (after a tick). `centerInTrack` (`utils/scrollTrack.js`) now scrolls only the carousel's track (`SmartCarousel`, `FirstsCarousel`; the month timeline already did this).
+  - **ScrollManager** replaces `ScrollToTop`: a new page opens at the top (or its `#section`), Back and Forward restore the position (waiting for a lazily loaded page to grow tall enough), and the browser's own restoration is off.
+  - **Tested** on a phone-sized browser against the old and new code:
+
+    | | Old | New |
+    |---|---|---|
+    | Open `/month/6` | 4,699 px down | top |
+    | Open `/baby` | 2,390 px down | top |
+    | Tick a milestone | moved 4,705 px | moved 0 px |
+    | Open a new page from 900 px | top | top |
+    | Back to `/month/6` | 5,159 px (wrong) | 900 px |
 - **Evidence.** `/baby`, `/month/6` and `/month/7` open partway down the page. Ticking an item makes the page jump.
 - **Fix.**
   1. Scroll to the top on new routes and restore the old position on Back. `ScrollToTop` exists but doesn't handle Back, or content that loads after the page appears.
