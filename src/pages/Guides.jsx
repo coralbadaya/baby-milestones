@@ -100,7 +100,7 @@ function Guides() {
           id="guides-list-heading"
           eyebrow="Library"
           title="Curated reading"
-          subtitle="Reviewed against trusted medical guidance — calm, never alarmist."
+          subtitle="Written from WHO, CDC, AAP and IAP guidance, with the sources on every guide. Calm, never alarmist."
         />
         <div className="guides-tag-tabs" role="tablist" aria-label="Guide topics">
           {GUIDE_TAGS.map((tag) => (

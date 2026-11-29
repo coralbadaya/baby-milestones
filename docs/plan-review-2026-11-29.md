@@ -114,7 +114,8 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 
 ### Then the quick wins
 
-**P0-5. Guides copy must match the reviewer page.** Size S.
+**✅ P0-5. Guides copy must match the reviewer page.** Size S.
+- **Status: fixed, tested, pushed.** The Guides library subtitle now reads "Written from WHO, CDC, AAP and IAP guidance, with the sources on every guide. Calm, never alarmist." A search of the source and the built site finds no other "reviewed" claim: guide bylines already say "Sources checked …" until a named reviewer exists, and the structured data only adds `reviewedBy` for a named person. The rebuilt site has no "reviewed against" text.
 - `pages/Guides.jsx` says "Reviewed against trusted medical guidance", while `/medical-reviewers` honestly says no clinician has been appointed yet.
 - Change Guides to say "Written from WHO, IAP and CDC guidance" with links to the sources. Make no "reviewed" claim until a clinician signs off.
 
