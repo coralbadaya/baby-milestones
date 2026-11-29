@@ -157,7 +157,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **Done when** the Mobile standard speed numbers are met on Home, `/month/6` and a guide.
 
 **✅ P1-2. Navigation rebuilt for phones.** Size L.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 30; the same phone checks pass on yarntrails.com).**
   - **Phone tab bar:** Today · Baby · Vaccines · Book · More (`MOBILE_TABS` in `routes.js`, `MobileTabBar.jsx`). More opens a sheet with My Care, All milestones, Progress, Essentials, Shopping, Travel, Guides, Community, FAQ, plus Account or Sign in and Plus. `mobileTabFromPath` maps every route to exactly one tab; Vaccination now lights Vaccines, not Baby. The raised "paid" Book disc is gone; Book is an ordinary tab.
   - **`/milestones`:** all 36 months by year, each with its progress and "This month" on the baby's month; indexable, prerendered and in the sitemap. "View all milestones" on Today points here.
   - **Baby book:** keeps the global header (with the child switcher) and the phone tab bar; its sections (Home, Stories, Ideas, 3D Book, Family) are a sticky row of pills under the header that keeps the open one in view. Desktop highlights My Baby on book pages.
@@ -189,7 +189,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   4. Give all page content bottom padding equal to the bottom bar plus the safe area.
 
 **✅ P1-4. Scroll behaviour.** Size M.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 30; the same phone checks pass on yarntrails.com).**
   - **Root cause:** the sideways carousels on month and baby pages centred a card with `scrollIntoView`, which also scrolls the window, both on load and whenever their items changed (after a tick). `centerInTrack` (`utils/scrollTrack.js`) now scrolls only the carousel's track (`SmartCarousel`, `FirstsCarousel`; the month timeline already did this).
   - **ScrollManager** replaces `ScrollToTop`: a new page opens at the top (or its `#section`), Back and Forward restore the position (waiting for a lazily loaded page to grow tall enough), and the browser's own restoration is off.
   - **Tested** on a phone-sized browser against the old and new code:
@@ -207,7 +207,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   2. Find what causes the jump: a list re-ordering, an animation, or content changing height. Keep the tapped item fixed on screen.
 
 **✅ P1-5. Loading states.** Size M.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 30; the same phone checks pass on yarntrails.com).**
   - **No stale page:** after the first page settles, the main pages' code (Baby, Month, Vaccination, Book, All milestones, Guides, guide articles, My Care) is fetched in idle time, skipped on Data Saver or 2G, so moving between them is instant. A first visit straight to any page shows the full-screen skeleton from P1-1, never the previous page.
   - **Highlight at once:** a tapped phone tab lights immediately, before its page has loaded.
   - **Error state with retry:** `RouteErrorBoundary` catches a page that fails to load or render. A missing code file, which happens to anyone with the site open when a new version goes live, reloads once onto the new version; anything else shows "Couldn't load this page" with Try again and Back to Today. Before this, either case left a blank screen.
