@@ -137,7 +137,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 ### Big pieces first
 
 **🟡 P1-1. Mobile speed.** Size L. Covers YT-16 and SEO issues 2, 5 and 7.
-- **Status: most of it done, tested, pushed. Open: LCP is 3.8–4.3 s against the 2.5 s target.** The rest of LCP comes from P1-3 (the cookie banner text is the largest element) and P1-13 (the page is empty until the JavaScript runs); this item closes after those.
+- **Status: most of it done, tested, pushed, published (Nov 30). Open: LCP is 4.0–5.4 s on the live site against the 2.5 s target.** The rest of LCP comes from P1-3 (the cookie banner text is the largest element) and P1-13 (the page is empty until the JavaScript runs); this item closes after those.
   - **Hero photos:** AVIF and WebP at 640, 1024 and 1536 px (`scripts/optimize-hero-images.mjs`), served by `<picture>` with `srcset`/`sizes`, fixed width and height, the matching AVIF preloaded, and the JPEG fallback recompressed. The home hero went from 1.87 MB to 11 KB on a phone; all hero files together are now 1.9 MB.
   - **Code split:** every page except Today loads on first visit (`React.lazy`), with a full-screen skeleton so the footer doesn't jump. The assistant and the install card load after the page. The public site uses a lean DIY image list (22 KB instead of 158 KB with admin prompts), and the admin stylesheet loads only on admin pages. Main JavaScript went from 2.17 MB (476 KB brotli) to 1.30 MB (305 KB brotli); main CSS from 289 KB to 247 KB.
   - **Fonts:** the duplicate Google Fonts `@import` in `global.css` is gone; fonts load without blocking first paint, with `display=optional` so headings never jump.
@@ -145,6 +145,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - **Caching:** `/assets/*` is cached for a year (`immutable`); hero images for 30 days.
   - **Measured** (Lighthouse 12 mobile, local production build without compression; review figures in brackets): Home 83 (35), CLS 0 (0.672), LCP 3.8 s (6.7 s); Month 6 78 (58); 6-month guide 80 (60); Vaccination 82; My Baby 81. CLS is 0 on all five.
   - **Follow-up:** the icon set is the largest library left in the main bundle (every icon ships all six styles); a slimmer icon build is worth doing later.
+  - **Live, Nov 30** (Lighthouse 12 mobile on yarntrails.com; review figures in brackets): Home 80 (35), LCP 4.0 s (6.7 s), CLS 0 (0.672); Month 6 76 (58), LCP 4.6 s; 6-month guide 74 (60), LCP 4.9 s; Vaccination 77, LCP 4.7 s; My Baby 73, LCP 5.4 s (a DIY activity photo). CLS is 0 and SEO 100 on all five. First paint is about 3 s everywhere because pages are empty until the JavaScript runs, so P1-13 is the next big LCP lever. Assets are served brotli with a one-year immutable cache; hero AVIFs with a 30-day cache.
   - **Since then:** each prerendered page preloads its own code chunk (`modulepreload` from the Vite manifest, which is then removed from `dist`), and page heroes now load eagerly with high priority. Decorative images keep an empty alt instead of being named "Yarn Trails editorial placeholder". The local build can't settle LCP (it isn't compressed, so Lighthouse's slow-phone model spends most of its time on the uncompressed 1.3 MB main file); measure on the live site after publishing.
 - **Evidence.** Home on mobile scores 35: LCP 6.7 s and CLS 0.672. The code file is 586 KB brotli and has grown by 154 KB since Nov 27.
 - **Fix.**
@@ -203,7 +204,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **P1-9. Stray `#` on redirects.** Size S. `/mom-care` and `/travel` add a `#` to the URL. Redirect cleanly.
 - **P1-10. About copy bug.** Size S. Fix "activities, and Watch For notes" in `data/legalContent.js:66`.
 - **P1-11. Form audit.** Size S. Inputs at 16 px or more, the right `inputmode` and `autocomplete` everywhere, and the code field filling from SMS or email.
-- **P1-12. Accessibility on `/month/6`.** Size S. It scores 86, while everything else is at 100. Fix what Lighthouse flags.
+- **P1-12. Accessibility.** Size S. `/month/6` scores 86. The Nov 30 live run also flags My Baby (91) and Vaccination (95); Home and the guide are at 100. Fix what Lighthouse flags on all three.
 
 ---
 
