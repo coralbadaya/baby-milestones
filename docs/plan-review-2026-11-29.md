@@ -145,6 +145,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - **Caching:** `/assets/*` is cached for a year (`immutable`); hero images for 30 days.
   - **Measured** (Lighthouse 12 mobile, local production build without compression; review figures in brackets): Home 83 (35), CLS 0 (0.672), LCP 3.8 s (6.7 s); Month 6 78 (58); 6-month guide 80 (60); Vaccination 82; My Baby 81. CLS is 0 on all five.
   - **Follow-up:** the icon set is the largest library left in the main bundle (every icon ships all six styles); a slimmer icon build is worth doing later.
+  - **Since then:** each prerendered page preloads its own code chunk (`modulepreload` from the Vite manifest, which is then removed from `dist`), and page heroes now load eagerly with high priority. Decorative images keep an empty alt instead of being named "Yarn Trails editorial placeholder". The local build can't settle LCP (it isn't compressed, so Lighthouse's slow-phone model spends most of its time on the uncompressed 1.3 MB main file); measure on the live site after publishing.
 - **Evidence.** Home on mobile scores 35: LCP 6.7 s and CLS 0.672. The code file is 586 KB brotli and has grown by 154 KB since Nov 27.
 - **Fix.**
   1. Convert the hero photos to AVIF or WebP with `srcset` (up to about 1600 px wide, about 150 KB each), with fixed width and height. This also removes the layout shift.
@@ -164,7 +165,13 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - The baby book keeps its own section tabs but gets the global header and child switcher, plus a clear way back.
 - **Done when** every route highlights the right tab, and Vaccination is one tap away from anywhere.
 
-**P1-3. Floating elements: one at a time, never over content.** Size M.
+**✅ P1-3. Floating elements: one at a time, never over content.** Size M.
+- **Status: fixed, tested, pushed.**
+  - **Cookie bar:** first visits get a slim card above the phone tab bar ("Your privacy. Essential storage keeps the app working. May we also count visits to improve Yarn Trails? Never sold. Details" with Allow / No thanks). It takes 16% of a 390 × 844 screen, down from about 45%, and is no longer the largest element painted. The full wording stays in the preferences view people open themselves.
+  - **Install card:** only on a phone, on a second visit, after a birth date or a ticked milestone, 4 s after the page settles, never once dismissed. Android gets the browser's real install prompt; iPhone gets "tap Share, then Add to Home Screen". The old card sent people to sign-up under an "app" label.
+  - **One at a time:** the chat button hides while the cookie bar, install card, a save notice or any bottom sheet is on screen, and the install card waits for the cookie bar (CSS `:has`, no extra JavaScript).
+  - **Baby book:** content clears the floating tab bar plus the phone's home bar; the Family tab's last card ends 154 px above the bar.
+  - **Tested:** phone run (390 × 844): cookie bar 137 px tall with the chat button hidden; after "No thanks" the chat button returns; on a second visit with a birth date the install card appears at about 6 s with the chat button hidden; Family tab clearance measured.
 - **Evidence.**
   - The cookie banner covers about 45% of the first mobile screen.
   - On Today, the Add to Home Screen card and the chat button cover content.

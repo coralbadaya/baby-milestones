@@ -9924,3 +9924,84 @@ picture {
   .route-loading__bar,
   .route-loading__block { animation: none; }
 }
+
+/* ---------- Floating elements: one at a time, never over content (plan P1-3) ---------- */
+
+/* Cookie consent, first visit: a slim bar above the phone tab bar, not a wall of text. */
+.cookie-consent {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.cookie-consent-inner {
+  align-items: center;
+  gap: 10px 14px;
+  max-width: 46rem;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+}
+
+.cookie-consent-desc--short {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.cookie-consent-desc--short strong {
+  color: var(--text-primary);
+}
+
+.cookie-consent:not(.cookie-consent--full) .cookie-consent-copy {
+  flex: 1 1 16rem;
+}
+
+.cookie-consent:not(.cookie-consent--full) .cookie-consent-actions {
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+
+.cookie-consent:not(.cookie-consent--full) .cookie-consent-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 768px) {
+  .cookie-consent {
+    bottom: var(--mobile-nav-height);
+    padding-bottom: 8px;
+  }
+}
+
+/* Only one floating thing at a time. The chat button steps aside for the cookie
+   bar, the install card, a save notice and any bottom sheet; the install card
+   waits for the cookie bar. */
+body:has(.cookie-consent) .assistant-fab,
+body:has(.install-prompt) .assistant-fab,
+body:has(.save-toast) .assistant-fab,
+body:has(.kid-backdrop) .assistant-fab,
+body:has(.bdp-backdrop) .assistant-fab,
+body:has(.kid-menu--sheet) .assistant-fab,
+body:has(.cookie-consent) .install-prompt {
+  display: none;
+}
+
+/* Baby book: the last card clears the floating tab bar and the phone's home bar. */
+/* (baby-book.css loads later, so these carry the shell class to win.) */
+.baby-book-shell .baby-book-shell__inner {
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 960px) {
+  .baby-book-shell .baby-book-shell__inner {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}

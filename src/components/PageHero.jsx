@@ -13,7 +13,8 @@ function PageHero({
   children,
   size = 'lg',
   overlay = 'dark',
-  eager = false,
+  // Heroes sit at the top of the page, so they load first unless a page says otherwise.
+  eager = true,
   layout = 'stack',
   imagePosition = 'right',
   className = '',

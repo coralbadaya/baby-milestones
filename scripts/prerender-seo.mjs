@@ -5,7 +5,7 @@
  *
  * Run via npm run build (after vite build).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homepageBodyHtml } from '../src/data/homepageCopy.js';
@@ -31,6 +31,73 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
 const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
+
+// ---------------------------------------------------------------------------
+// Preload each page's own code chunk (plan P1-1). Pages are lazy-loaded, so
+// without a hint the browser only learns of a page's chunk after the main
+// bundle has run. A <link rel="modulepreload"> lets both download together.
+// ---------------------------------------------------------------------------
+const manifestPath = join(dist, '.vite', 'manifest.json');
+const viteManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+
+const PAGE_MODULES = [
+  [/^\/month\/\d+$/, 'MonthDetail'],
+  [/^\/guides$/, 'Guides'],
+  [/^\/guides\/.+/, 'GuideArticle'],
+  [/^\/baby$/, 'Baby'],
+  [/^\/baby\/book/, 'BabyBook'],
+  [/^\/mom-care$/, 'MomCare'],
+  [/^\/essentials$/, 'Essentials'],
+  [/^\/shopping$/, 'Shopping'],
+  [/^\/travel$/, 'Travel'],
+  [/^\/vaccination$/, 'Vaccination'],
+  [/^\/progress$/, 'Dashboard'],
+  [/^\/sources$/, 'Sources'],
+  [/^\/faq$/, 'Faq'],
+  [/^\/premium$/, 'Premium'],
+  [/^\/community\//, 'Community'],
+  [/^\/(about|editorial-policy|medical-reviewers|privacy|terms|cookies|medical-disclaimer|accessibility)$/, 'StaticPage'],
+  [/^\/contact$/, 'Contact'],
+  [/^\/feedback$/, 'Feedback'],
+  [/^\/login$/, 'Login'],
+  [/^\/signup$/, 'SignUp'],
+  [/^\/verify-email$/, 'VerifyEmail'],
+  [/^\/account$/, 'Account'],
+  [/^\/admin/, 'admin/AdminLayout'],
+  [/^\/tools\/milestone-cards$/, 'MilestoneCardsTool'],
+  [/^\/newsletter\/unsubscribe$/, 'NewsletterUnsubscribe'],
+];
+
+const entryKey = Object.keys(viteManifest).find((k) => viteManifest[k].isEntry);
+const loadedByEntry = new Set();
+(function walkEntry(k) {
+  for (const i of viteManifest[k]?.imports || []) {
+    if (!loadedByEntry.has(i)) { loadedByEntry.add(i); walkEntry(i); }
+  }
+}(entryKey));
+
+/** The page's chunk plus the shared chunks it imports that the entry doesn't already load. */
+function pageChunks(path) {
+  const page = PAGE_MODULES.find(([re]) => re.test(path))?.[1];
+  const key = page ? `src/pages/${page}.jsx` : null;
+  if (!key || !viteManifest[key]) return [];
+  const files = [];
+  const seen = new Set();
+  (function walk(k) {
+    if (seen.has(k) || loadedByEntry.has(k) || k === entryKey) return;
+    seen.add(k);
+    if (viteManifest[k]?.file) files.push(viteManifest[k].file);
+    for (const i of viteManifest[k]?.imports || []) walk(i);
+  }(key));
+  return files;
+}
+
+function withPagePreloads(html, path) {
+  const files = pageChunks(path);
+  if (!files.length) return html;
+  const links = files.map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`).join('\n    ');
+  return html.replace('</head>', `    ${links}\n  </head>`);
+}
 
 const STATIC_PAGE_BY_PATH = {
   [ROUTES.about]: PAGES.about,
@@ -243,7 +310,7 @@ for (const entry of entries) {
   const rel = entry.path.replace(/^\//, '');
   const outDir = join(dist, ...rel.split('/'));
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'index.html'), html);
+  writeFileSync(join(outDir, 'index.html'), withPagePreloads(html, entry.path));
   count += 1;
 }
 
@@ -258,7 +325,7 @@ for (const shell of SPA_SHELL_PAGES) {
   const rel = shell.path.replace(/^\//, '');
   const outDir = join(dist, ...rel.split('/'));
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'index.html'), html);
+  writeFileSync(join(outDir, 'index.html'), withPagePreloads(html, shell.path));
   count += 1;
 }
 
@@ -280,5 +347,8 @@ writeFileSync(join(dist, 'app-shell.html'), applySeoToHtml(indexHtml, {
   robots: ROBOTS_NOINDEX,
   bodyHtml: '<article><h1>Yarn Trails</h1><p>This page loads in the app.</p></article>',
 }));
+
+// The manifest was only needed here; don't publish it.
+rmSync(join(dist, '.vite'), { recursive: true, force: true });
 
 console.log(`Prerendered ${count} SEO pages in dist/ (plus 404.html and app-shell.html)`);

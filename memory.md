@@ -56,6 +56,7 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 |-----|---------|
 | `babyBirthDate` | DOB of the child being worked on (ISO date string) — cache; signed-in source is `baby_profiles` |
 | `babyName` | Name of the child being worked on — cache; signed-in source is `baby_profiles` |
+| `yarntrailsVisits` | Visit count (one per browser session); the install card waits for a second visit (`InstallPrompt.jsx`) |
 | `yarntrailsPendingWrites` | Ticks, shopping checks and vaccine doses not yet confirmed by the database, per child (`src/utils/cloudSave.js`). Laid over cloud data on load and re-sent |
 | `yarntrailsActiveChildId` | `baby_profiles.id` of the child picked in the switcher on this browser (`src/utils/children.js`) |
 | `babyMilestoneChecks` | `{ [milestoneId]: boolean }` — cache; signed-in source is `milestone_checks` (shop-* ids migrated out) |

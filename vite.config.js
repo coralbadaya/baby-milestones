@@ -8,6 +8,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), viteDevApiPlugin(env)],
+    // The prerender reads the manifest to preload each page's own chunk
+    // (scripts/prerender-seo.mjs), then deletes it from dist.
+    build: { manifest: true },
     server: {
       port: 5173,
       strictPort: true,

@@ -18,7 +18,7 @@ function CookieConsentBanner() {
 
   return (
     <div
-      className="cookie-consent"
+      className={`cookie-consent${isUpdating ? ' cookie-consent--full' : ''}`}
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-consent-title"
@@ -26,27 +26,25 @@ function CookieConsentBanner() {
     >
       <div className="cookie-consent-inner">
         <div className="cookie-consent-copy">
-          <p id="cookie-consent-title" className="cookie-consent-title">
-            {isUpdating ? 'Cookie preferences' : 'We respect your privacy'}
-          </p>
-          <p id="cookie-consent-desc" className="cookie-consent-desc">
-            {isUpdating ? (
-              <>
+          {isUpdating ? (
+            <>
+              <p id="cookie-consent-title" className="cookie-consent-title">Cookie preferences</p>
+              <p id="cookie-consent-desc" className="cookie-consent-desc">
                 Choose whether Yarn Trails may collect first-party usage analytics (and optional
                 Google Analytics, when configured) to understand aggregate product use. Essential
                 storage for your entries always stays on your device. We do not sell this data.
-              </>
-            ) : (
-              <>
-                We use essential storage so the app works on your device. Public pages also send
-                cookieless page counts to Vercel. With your permission, we collect first-party
-                operational analytics for staff (page views and key product events; IP kept 30 days
-                then hashed). Google Analytics may load as well when configured. We do not sell this data.
-                {' '}
-                <Link to={ROUTES.cookies} className="cookie-consent-link">Cookie Policy</Link>
-              </>
-            )}
-          </p>
+              </p>
+            </>
+          ) : (
+            // First visit: two short lines, the detail one tap away. A slim bar, not a wall of text.
+            <p id="cookie-consent-desc" className="cookie-consent-desc cookie-consent-desc--short">
+              <strong id="cookie-consent-title">Your privacy.</strong>
+              {' '}Essential storage keeps the app working. May we also count visits to improve
+              Yarn Trails? Never sold.
+              {' '}
+              <Link to={ROUTES.cookies} className="cookie-consent-link">Details</Link>
+            </p>
+          )}
         </div>
         <div className="cookie-consent-actions">
           <button
@@ -57,7 +55,7 @@ function CookieConsentBanner() {
               acceptAnalytics();
             }}
           >
-            Accept analytics
+            {isUpdating ? 'Accept analytics' : 'Allow'}
           </button>
           <button
             type="button"
@@ -67,7 +65,7 @@ function CookieConsentBanner() {
               rejectAnalytics();
             }}
           >
-            Essential only
+            {isUpdating ? 'Essential only' : 'No thanks'}
           </button>
           {isUpdating ? (
             <button

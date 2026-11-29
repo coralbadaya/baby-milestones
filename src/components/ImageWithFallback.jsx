@@ -50,7 +50,8 @@ function ImageWithFallback({
   }, [src, watermarkSrc]);
 
   const activeSrc = stage === 'primary' ? src : stage === 'watermark' ? watermarkSrc : null;
-  const resolvedAlt = stage === 'watermark' && alt ? alt : (alt || BRAND_WATERMARK_ALT);
+  // alt="" marks a decorative image: keep it empty rather than naming the placeholder.
+  const resolvedAlt = alt === '' ? '' : (alt || BRAND_WATERMARK_ALT);
 
   const containerStyle = {
     ...style,
