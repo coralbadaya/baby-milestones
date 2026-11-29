@@ -15,7 +15,7 @@ function VaccineStatusDonutChart({ stats }) {
 
   return (
     <section className="vaccine-status-chart card-accent-top" style={{ '--cat-color': 'var(--mint-dark)' }}>
-      <h3>Status split</h3>
+      <h2 className="vaccine-chart-title">Status split</h2>
       <div className="vaccine-donut-wrap">
         <svg viewBox="0 0 160 160" className="vaccine-donut" role="img" aria-label="Vaccination status distribution">
           <circle cx="80" cy="80" r={radius} fill="none" stroke="#F5EDE5" strokeWidth="16" />

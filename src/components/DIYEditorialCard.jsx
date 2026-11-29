@@ -5,6 +5,7 @@ import DiyActivityModalBody from './DiyActivityModalBody';
 import { diyCategoryConfig, difficultyDots } from './diyCategoryConfig';
 import { interact } from '../utils/haptics';
 import Icon from './Icon';
+import { badgeInk } from '../utils/badgeInk';
 
 function DiyEditorialImage({ activity, variant = 'split', loading = 'lazy' }) {
   return (
@@ -44,14 +45,14 @@ function DIYEditorialCard({
 
   const body = (
     <div className="diy-editorial-card__body">
-      <span className="diy-cat-badge" style={{ background: cat.bg, color: cat.color }}>
+      <span className="diy-cat-badge" style={{ background: cat.bg, color: badgeInk(cat.color) }}>
         <Icon name={cat.icon} size={14} /> {cat.label}
       </span>
       <h3 className="diy-editorial-card__title font-display">{activity.name}</h3>
       <div className="diy-editorial-card__meta">
         <span className="diy-duration"><Icon name="stopwatch" size={14} /> {activity.duration}</span>
         {variant === 'stack' && (
-          <span className="diy-difficulty" aria-label={`Difficulty: ${activity.difficulty}`}>
+          <span className="diy-difficulty" role="img" aria-label={`Difficulty: ${activity.difficulty}`}>
             {Array.from({ length: 3 }).map((_, i) => (
               <span
                 key={i}

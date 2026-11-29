@@ -5,6 +5,7 @@ import DiyActivityModalBody from './DiyActivityModalBody';
 import { diyCategoryConfig, difficultyDots } from './diyCategoryConfig';
 import { interact } from '../utils/haptics';
 import Icon from './Icon';
+import { badgeInk } from '../utils/badgeInk';
 
 function DIYActivityCard({ activity, onOpen, onClose, isOpen, compact = false }) {
   const cat = diyCategoryConfig[activity.category] || diyCategoryConfig.sensory;
@@ -37,7 +38,7 @@ function DIYActivityCard({ activity, onOpen, onClose, isOpen, compact = false })
           style={{ '--cat-color': cat.color, '--cat-bg': cat.bg }}
         >
           <div className="content-card-body">
-            <span className="diy-cat-badge" style={{ background: cat.bg, color: cat.color }}>
+            <span className="diy-cat-badge" style={{ background: cat.bg, color: badgeInk(cat.color) }}>
               <Icon name={cat.icon} size={14} /> {cat.label}
             </span>
             <h4 className="content-card-title">{activity.name}</h4>
@@ -67,13 +68,13 @@ function DIYActivityCard({ activity, onOpen, onClose, isOpen, compact = false })
           <DiyCardImage activity={activity} />
         </div>
         <div className="content-card-body">
-          <span className="diy-cat-badge" style={{ background: cat.bg, color: cat.color }}>
+          <span className="diy-cat-badge" style={{ background: cat.bg, color: badgeInk(cat.color) }}>
             <Icon name={cat.icon} size={16} /> {cat.label}
           </span>
           <h4 className="content-card-title">{activity.name}</h4>
           <div className="content-card-meta">
             <span className="diy-duration"><Icon name="stopwatch" size={14} /> {activity.duration}</span>
-            <span className="diy-difficulty" aria-label={`Difficulty: ${activity.difficulty}`}>
+            <span className="diy-difficulty" role="img" aria-label={`Difficulty: ${activity.difficulty}`}>
               {Array.from({ length: 3 }).map((_, i) => (
                 <span
                   key={i}

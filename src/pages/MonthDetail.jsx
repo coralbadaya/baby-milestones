@@ -19,10 +19,10 @@ import { ROUTES } from '../routes';
 
 function SectionHeading({ icon, children }) {
   return (
-    <h3 className="section-heading-with-icon">
+    <h2 className="section-heading-with-icon">
       <Icon name={icon} size={22} />
       <span>{children}</span>
-    </h3>
+    </h2>
   );
 }
 
@@ -238,6 +238,7 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
                 onClick={() => handleCheck(item.id)}
                 role="checkbox"
                 aria-checked={!!checkedItems[item.id]}
+                aria-label={item.text}
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleCheck(item.id)}
               >
@@ -273,6 +274,7 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
                 onClick={() => handleCheck(item.id)}
                 role="checkbox"
                 aria-checked={!!checkedItems[item.id]}
+                aria-label={item.text}
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleCheck(item.id)}
               >
@@ -316,7 +318,7 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
             >
               <div className="activity-icon"><Icon name={activity.icon} size={36} /></div>
               <div className="activity-type">{activity.type}</div>
-              <h4>{activity.name}</h4>
+              <h3 className="activity-card__title">{activity.name}</h3>
               <p>{activity.description}</p>
             </div>
           ))}

@@ -229,7 +229,13 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **✅ P1-9. Stray `#` on redirects.** Size S. **Status: fixed, tested, pushed.** No hash now means the default tab, so `/mom-care` and `/travel` stay clean; only an unknown hash is removed (`/travel#nope` → `/travel`). Switching tabs replaces the history entry, so Back leaves the page instead of stepping through tabs. Tested in a browser.
 - **✅ P1-10. About copy bug.** Size S. **Status: fixed, pushed.** Now "Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years". Other uses of "Watch For notes" in guide prose read correctly and are unchanged.
 - **✅ P1-11. Form audit.** Size S. **Status: fixed, tested, pushed.** An audit of every field on `/login`, `/signup`, `/verify-email`, `/contact`, `/feedback`, `/vaccination`, `/community/create`, `/shopping`, `/` and `/guides` at 390 px found the footer newsletter email (on every page) at 13 px and 34 px tall, and selects, text areas and the number field at 15 px. All of these made iOS zoom on tap. Phones now have a 16 px floor for every text field and a 48 px newsletter field; the reminder-days field gets a numeric keypad. The auth email fields got `inputmode`, `autocomplete` and no autocapitalise in P1-6, and the verify code already uses `one-time-code` with a numeric keypad. The re-audit passes on all ten pages (the hidden anti-spam field excepted).
-- **P1-12. Accessibility.** Size S. `/month/6` scores 86. The Nov 30 live run also flags My Baby (91) and Vaccination (95); Home and the guide are at 100. Fix what Lighthouse flags on all three.
+- **✅ P1-12. Accessibility.** Size S. **Status: fixed, tested, pushed.** Lighthouse accessibility is now 100 on Month 6 (was 86), My Baby (91), Vaccination (95), Home, All milestones and the 6-month guide.
+  - Milestone checkboxes are named after their milestone.
+  - Difficulty dots are `role="img"` with their label (`aria-label` on a bare span was prohibited).
+  - Category badges use a dark ink per colour (`utils/badgeInk.js`, each at least 4.5:1 on its tint; about 2:1 before) on DIY, care and shop cards.
+  - Headings no longer skip levels (month sections h2, activities h3, vaccine chart titles h2), with styles unchanged.
+  - Carousel dots keep their look but each gets its own 24 px tap area, 18 px apart.
+  - Vaccination's last failure was the old raised Book tab, which P1-2 removed.
 
 ---
 

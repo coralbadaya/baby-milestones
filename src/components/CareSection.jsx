@@ -6,6 +6,7 @@ import shoppingAndCare from '../data/shoppingAndCare';
 import { interact } from '../utils/haptics';
 import Icon from './Icon';
 import { currentRangeItems, orderForCarousel } from '../utils/smartCarouselOrder';
+import { badgeInk } from '../utils/badgeInk';
 
 const FILTER_TABS = [
   { id: 'all', label: 'All', icon: "target" },
@@ -81,7 +82,7 @@ function CareGuideCard({ guide, type, isOpen, onOpen, onClose }) {
           <Icon name={cfg.icon} size={40} className="care-guide-icon" />
         </div>
         <div className="content-card-body">
-          <span className="diy-cat-badge" style={{ background: cfg.bg, color: cfg.color }}>
+          <span className="diy-cat-badge" style={{ background: cfg.bg, color: badgeInk(cfg.color) }}>
             {cfg.label}
           </span>
           <h4 className="content-card-title">{guide.title}</h4>
@@ -126,7 +127,7 @@ function HoldingCard({ game, isOpen, onOpen, onClose }) {
           <Icon name={game.icon} size={40} className="care-guide-icon" />
         </div>
         <div className="content-card-body">
-          <span className="diy-cat-badge" style={{ background: cfg.bg, color: cfg.color }}>
+          <span className="diy-cat-badge" style={{ background: cfg.bg, color: badgeInk(cfg.color) }}>
             Hold & Play
           </span>
           <h4 className="content-card-title">{game.name}</h4>
@@ -161,7 +162,7 @@ function ClothesCard({ clothes }) {
         <Icon name={cfg.icon} size={40} className="care-guide-icon" />
       </div>
       <div className="content-card-body">
-        <span className="diy-cat-badge" style={{ background: cfg.bg, color: cfg.color }}>
+        <span className="diy-cat-badge" style={{ background: cfg.bg, color: badgeInk(cfg.color) }}>
           Clothes · {clothes.size}
         </span>
         <h4 className="content-card-title">What to have ready</h4>

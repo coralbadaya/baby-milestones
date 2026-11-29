@@ -11,7 +11,7 @@ function VaccineStatusBarChart({ stats }) {
   const max = Math.max(1, ...STATE_ORDER.map((s) => stats[s.key] || 0));
   return (
     <section className="vaccine-status-chart card-accent-top" style={{ '--cat-color': 'var(--baby-blue-dark)' }}>
-      <h3>Status counts</h3>
+      <h2 className="vaccine-chart-title">Status counts</h2>
       <div className="vaccine-bar-chart">
         {STATE_ORDER.map((s) => {
           const value = stats[s.key] || 0;

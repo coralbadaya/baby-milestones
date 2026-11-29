@@ -2,6 +2,7 @@ import { interact } from '../utils/haptics';
 import { categoryConfig } from './shopCategoryConfig';
 import ShopProductImage from './ShopProductImage';
 import Icon from './Icon';
+import { badgeInk } from '../utils/badgeInk';
 
 function ShopItemCard({ item, checked, onToggleCheck, introMonth }) {
   const cat = categoryConfig[item.category] || categoryConfig.gear;
@@ -33,7 +34,7 @@ function ShopItemCard({ item, checked, onToggleCheck, introMonth }) {
 
       <div className="shop-product-content">
         <div className="shop-card-title-row">
-          <span className="diy-cat-badge" style={{ background: cat.bg, color: cat.color }}>
+          <span className="diy-cat-badge" style={{ background: cat.bg, color: badgeInk(cat.color) }}>
             <Icon name={cat.icon} size={16} /> {cat.label}
           </span>
           {introMonth != null && (

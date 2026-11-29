@@ -2117,6 +2117,7 @@ a {
   box-shadow: var(--shadow-sm);
 }
 
+.detail-section h2,
 .detail-section h3 {
   font-size: 18px;
   margin-bottom: 16px;
@@ -2239,6 +2240,7 @@ a {
   margin-bottom: 8px;
 }
 
+.activity-card h3,
 .activity-card h4 {
   font-size: 16px;
   margin-bottom: 6px;
@@ -7223,6 +7225,7 @@ a {
   padding: var(--space-4);
 }
 
+.vaccine-status-chart h2,
 .vaccine-status-chart h3 {
   margin: 0 0 var(--space-3);
   font-size: var(--text-md);
@@ -10513,4 +10516,19 @@ body:has(.more-backdrop) .assistant-fab {
   .site-footer-newsletter-input {
     min-height: 48px;
   }
+}
+
+/* Carousel dots: same look, but a 24 px tap area each (WCAG 2.2 target size; plan P1-12). */
+.smart-carousel__dot {
+  position: relative;
+  background-clip: content-box;
+}
+
+.smart-carousel__dot::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+.smart-carousel .smart-carousel__dots {
+  gap: 18px;
 }
