@@ -122,7 +122,7 @@ Move toward:
 
 ### Philosophy
 
-**Daybreak** — warm paper, dusk-plum ink and actions, coral and marigold for warmth, and one soft hue per parent job. The plum is the baby book's night sky (`#1a1432` → `#2d1f4e`), so Today and the book read as one product: day on the site, dusk in the book. Replaces Wool & Trail (moss on cool mist), which read as cold and clinical next to a family photo.
+**Daybreak** — warm paper, dusk-plum ink and actions, coral and marigold for warmth, and one soft hue per parent job. The baby book uses the same palette with lilac as its own hue; it is no longer a separate dark "twilight" product. Replaces Wool & Trail (moss on cool mist), which read as cold and clinical next to a family photo.
 
 **Source of truth:** [`src/styles/global.css`](../src/styles/global.css) `:root` tokens. Earlier plan, now superseded: [`yarntrails-retheme-plan.md`](yarntrails-retheme-plan.md).
 
@@ -203,7 +203,7 @@ Guide article themes other than the default (`src/data/guideThemes.js` and the m
 
 ### Philosophy
 
-**Bricolage Grotesque** for display — a warm, modern grotesque with enough character to carry a headline — and **Manrope** for UI body. **Newsreader** stays inside the baby book, and on the one card on Today that opens the book.
+**Bricolage Grotesque** for display — a warm, modern grotesque with enough character to carry a headline — and **Manrope** for UI body. **Newsreader** is the baby book's story voice only: story text, chapter quotes, blessings, and the album title (also on the card on Today that opens the book).
 
 ### Font Stack
 
@@ -211,7 +211,7 @@ Guide article themes other than the default (`src/data/guideThemes.js` and the m
 |------|---------|----------|
 | Display | **Bricolage Grotesque** (500–800) | Manrope, system-ui, sans-serif |
 | Body | **Manrope** | system-ui, sans-serif |
-| Baby book | **Newsreader** | Georgia, serif |
+| Story voice (baby book) | **Newsreader** | Georgia, serif |
 
 ```css
 --font-display: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
@@ -298,7 +298,7 @@ The bar is warm paper at 86% with a backdrop blur. A section with several pages 
 | Menu row, current page | Same plum-tint pill |
 | Plus | Filled plum pill — `.header-cta` |
 
-CSS: `.header`, `.header-item`, `.header-menu` in `global.css`. Mobile `.mobile-nav`: blurred white bar; the active item is bold with a filled coral icon. The Book disc keeps the book's plum-to-night gradient with a gold icon.
+CSS: `.header`, `.header-item`, `.header-menu` in `global.css`. Mobile `.mobile-nav`: blurred white bar; the active item is bold with a filled coral icon. The Book disc is a plum gradient with a gold icon.
 
 ---
 

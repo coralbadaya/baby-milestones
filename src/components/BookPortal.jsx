@@ -5,8 +5,8 @@ import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 
 /**
- * The baby book, shown on Today in its own night-sky colours — a window
- * into the book rather than a second brand.
+ * The baby book on Today: the page's one plum card, with the book's pink
+ * cover and its serif "story voice" for the title.
  */
 function BookPortal({ showTrial = false, onLocalPreview }) {
   const onTap = () => interact('tap', 'light');

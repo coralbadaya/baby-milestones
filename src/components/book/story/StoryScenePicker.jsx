@@ -1,3 +1,4 @@
+import Icon from '../../Icon';
 import { STORY_SCENES } from '../../../data/storyScenes';
 
 function StoryScenePicker({ sceneId, onSceneChange }) {
@@ -14,8 +15,11 @@ function StoryScenePicker({ sceneId, onSceneChange }) {
             type="button"
             className={`baby-book-scene-card baby-book-glass${sceneId === scene.id ? ' baby-book-scene-card--active' : ''}`}
             onClick={() => onSceneChange(scene.id)}
+            aria-pressed={sceneId === scene.id}
           >
-            <span className="baby-book-scene-card__emoji">{scene.emoji}</span>
+            <span className={`baby-book-tile baby-book-tile--${scene.tone}`} aria-hidden="true">
+              <Icon name={scene.icon} size={22} />
+            </span>
             <strong>{scene.title}</strong>
             <span>{scene.sub}</span>
           </button>

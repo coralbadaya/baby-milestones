@@ -8,6 +8,7 @@ import { generateDemoStory } from '../../utils/storyGeneration';
 import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
 import { PREMIUM_FEATURES } from '../../constants/premium';
 import { ROUTES } from '../../routes';
+import Icon from '../Icon';
 import LanguageSwitchDemo from './LanguageSwitchDemo';
 import FolkTaleToggle from './FolkTaleToggle';
 import AnnualTrialOffer from './AnnualTrialOffer';
@@ -225,7 +226,8 @@ function StoryStudio({ birthDate, babyName = 'little one', babyAgeMonths = 6 }) 
           disabled={!canReadAloud}
           title={canReadAloud ? 'Read story aloud' : 'Record your voice or use storyteller mode'}
         >
-          {narrating ? '■ Stop' : '▶ Read it aloud'}
+          <Icon name={narrating ? 'stop' : 'play'} size={16} weight="fill" />
+          {narrating ? 'Stop' : 'Read it aloud'}
         </button>
       </div>
 

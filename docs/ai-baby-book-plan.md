@@ -16,19 +16,26 @@ Editorial/travel/shopping/assistant perks remain bundled in **Plus** (layered mo
 
 ---
 
-## Twilight sub-brand
+## Look (Daybreak, in lilac)
 
-The baby book is a **nested twilight product** inside the ivory Yarn Trails app — intentional contrast for paid “magic rendering.”
+The baby book uses the site's Daybreak look — warm paper, white cards, plum ink and buttons — with **lilac** as its own hue for labels, links and the selected thing. The earlier dark "twilight" shell with a starfield is gone: it read as a different product. Today links to the book through its one plum card (`BookPortal.jsx`).
 
 | Element | Spec |
 |---------|------|
 | Route | `/baby/book/:tab` — tabs: `home`, `stories`, `ideas`, `book`, `family` |
 | Prototype | [`docs/prototypes/baby-book.html`](prototypes/baby-book.html) (self-contained stakeholder demo) |
 | Styles | [`src/styles/baby-book.css`](../src/styles/baby-book.css) — scoped under `.baby-book-shell` |
-| Display type | **Newsreader** italic |
-| Body type | **Manrope** |
-| Background | Twilight gradient + canvas starfield |
-| Cards | Glass (`backdrop-filter`), gold rim glow |
+| Headings | **Bricolage Grotesque** 700, upright (`--book-font-heading`) — the site's display face |
+| Story voice | **Newsreader**, often italic (`--book-font-display`) — story text, chapter quotes, blessings, the album title and the book's own pages only |
+| Body type | **Manrope**, 14px minimum for anything a parent has to read |
+| Background | Warm paper with a soft lilac and peach wash at the top. No starfield |
+| Cards | White, 24px radius, hairline border, soft shadow (`.baby-book-glass`). Lilac tint marks the selected or current thing |
+| Icons | Phosphor in a 44px tile in a job's hue (`.baby-book-tile--gold/coral/lilac/mint/rose/sky`). No emoji |
+| Buttons | Pills, 48px tall; primary is plum with white text, secondary is lilac tint. Gold marks Plus |
+| Tab bar | Home · Stories · Ideas · 3D Book · Family. Phone: a white bar; the active tab has a lilac pill behind a filled icon. From 960px: a floating pill dock at the bottom centre |
+| Wide screens | Content column widens to 960px; months go four across |
+| Plus gate | The site's paper card. On the 3D Book tab it fills the page. Locked idea cards stay readable; only their button asks for Plus |
+| 3D album | The viewer in `src/book/albumHtml.js` is its own document (also the downloadable copy) and keeps its dark stage; it sits in a rounded frame |
 
 Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
 
@@ -62,7 +69,7 @@ Three layers (Stories tab):
 
 ### Stories tab layout (Story Studio)
 
-Full studio lives at `/baby/book/stories` inside the twilight shell — **not** on My Baby (ivory surfaces). My Baby shows a sand-band teaser linking to the Stories tab.
+Full studio lives at `/baby/book/stories` inside the book shell — **not** on My Baby (ivory surfaces). My Baby shows a sand-band teaser linking to the Stories tab.
 
 Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-book.css)):
 
@@ -202,7 +209,7 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 
 ## Acceptance criteria (v2)
 
-- [x] `/baby/book` twilight shell with 5 tabs
+- [x] `/baby/book` shell with 5 tabs
 - [x] Stories: EN → हिन्दी → Español live switch (demo + Edge Function)
 - [x] Folk-tale toggle with original templates
 - [x] Voice recorder + grandparent invite + approval flow

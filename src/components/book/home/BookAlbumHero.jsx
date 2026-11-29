@@ -12,7 +12,7 @@ function BookAlbumHero({ currentMonth = 1, onOpenBook }) {
           <p className="baby-book-album-hero__eyebrow">Your 3D Album</p>
           <p className="baby-book-album-hero__title">A year you can hold</p>
           <p className="baby-book-album-hero__meta">
-            Tap to open · {filled} of 12 pages glowing
+            Tap to open · {filled} of 12 chapters
           </p>
         </div>
       </div>

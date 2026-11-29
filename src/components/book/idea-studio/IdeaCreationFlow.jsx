@@ -5,6 +5,7 @@ import { detectFestivalFromDate } from '../../../data/festivalCalendar';
 import { getTimeCapsuleUnlockYear } from '../../../utils/bookReminders';
 import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { ROUTES } from '../../../routes';
+import Icon from '../../Icon';
 import PhotoSelection from './PhotoSelection';
 import { trackIdeaStudio } from './trackIdeaStudio';
 
@@ -302,7 +303,10 @@ function IdeaCreationFlow({
     <div className="baby-book-modal-backdrop idea-creation-backdrop" role="dialog" aria-modal="true" aria-labelledby="idea-flow-title">
       <div className="baby-book-modal baby-book-glass idea-creation-modal">
         <header className="idea-creation-modal__head">
-          <button type="button" className="baby-book-shell__back" onClick={onClose}>← Back</button>
+          <button type="button" className="baby-book-shell__back" onClick={onClose}>
+            <Icon name="caret-left" size={18} />
+            Back
+          </button>
           <h2 id="idea-flow-title" className="baby-book-section-title">{idea?.title}</h2>
         </header>
 

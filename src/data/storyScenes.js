@@ -1,10 +1,10 @@
 /** Dream scenes — v2 prototype; culturally retold per language (not translated). */
 
 export const STORY_SCENES = [
-  { id: 'astronaut', emoji: '🚀', title: 'Astronaut', sub: 'Among the stars' },
-  { id: 'artist', emoji: '🎨', title: 'Artist', sub: 'Painter of worlds' },
-  { id: 'explorer', emoji: '🌿', title: 'Explorer', sub: 'Wild & curious' },
-  { id: 'musician', emoji: '🎻', title: 'Musician', sub: 'Maker of melodies' },
+  { id: 'astronaut', emoji: '🚀', icon: 'rocket', tone: 'sky', title: 'Astronaut', sub: 'Among the stars' },
+  { id: 'artist', emoji: '🎨', icon: 'palette', tone: 'coral', title: 'Artist', sub: 'Painter of worlds' },
+  { id: 'explorer', emoji: '🌿', icon: 'tree', tone: 'mint', title: 'Explorer', sub: 'Wild & curious' },
+  { id: 'musician', emoji: '🎻', icon: 'music-notes', tone: 'lilac', title: 'Musician', sub: 'Maker of melodies' },
 ];
 
 const SCENE_INDEX = { astronaut: 0, artist: 1, explorer: 2, musician: 3 };

@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { getMonthlyChapterReminder } from '../../utils/bookReminders';
+import Icon from '../Icon';
 import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import BookHomeHero from './home/BookHomeHero';
 import BookAlbumHero from './home/BookAlbumHero';
 import BookMonthList from './home/BookMonthList';
 
 const FEATURE_CAROUSEL = [
-  { title: 'Live language stories', tab: 'stories', desc: 'EN → हिन्दी → Español in one tap' },
-  { title: '10 AI book ideas', tab: 'ideas', desc: 'From photos you already have' },
-  { title: '3D parallax book', tab: 'book', desc: 'Depth planes with camera drift' },
-  { title: 'Family Circle', tab: 'family', desc: 'Voice blessings from grandparents' },
-  { title: 'Time Capsule', tab: 'family', desc: 'Sealed until age 18' },
+  { title: 'Live language stories', tab: 'stories', desc: 'EN → हिन्दी → Español in one tap', icon: 'globe', tone: 'sky' },
+  { title: '10 AI book ideas', tab: 'ideas', desc: 'From photos you already have', icon: 'sparkles', tone: 'gold' },
+  { title: '3D parallax book', tab: 'book', desc: 'Depth planes with camera drift', icon: 'books', tone: 'coral' },
+  { title: 'Family Circle', tab: 'family', desc: 'Voice blessings from grandparents', icon: 'users', tone: 'rose' },
+  { title: 'Time Capsule', tab: 'family', desc: 'Sealed until age 18', icon: 'envelope', tone: 'lilac' },
 ];
 
 function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab }) {
@@ -28,6 +29,9 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab }) {
       />
 
       <div className="baby-book-banner baby-book-glass baby-book-home__reminder">
+        <span className="baby-book-tile baby-book-tile--gold" aria-hidden="true">
+          <Icon name="calendar" size={22} />
+        </span>
         <p className="baby-book-banner__text">{reminder.message}</p>
         <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={() => onNavigateTab('stories')}>
           Add this chapter
@@ -45,6 +49,9 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab }) {
             className="baby-book-carousel__item baby-book-glass"
             onClick={() => onNavigateTab(item.tab)}
           >
+            <span className={`baby-book-tile baby-book-tile--${item.tone}`} aria-hidden="true">
+              <Icon name={item.icon} size={22} />
+            </span>
             <p className="baby-book-idea-card__title">{item.title}</p>
             <p className="baby-book-idea-card__desc">{item.desc}</p>
           </button>

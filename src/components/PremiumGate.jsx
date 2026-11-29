@@ -15,19 +15,19 @@ function FlipBookArt() {
       role="img"
       aria-hidden="true"
     >
-      <ellipse cx="110" cy="136" rx="72" ry="7" fill="#1E2A26" opacity="0.12" />
-      <path d="M30 30h160a10 10 0 0 1 10 10v78a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#3F5E52" />
+      <ellipse cx="110" cy="136" rx="72" ry="7" fill="#1A1432" opacity="0.12" />
+      <path d="M30 30h160a10 10 0 0 1 10 10v78a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#6B4FC8" />
       <path d="M36 38h74v84H44a8 8 0 0 1-8-8V38z" fill="#F6F0E6" />
       <path d="M110 38h74v76a8 8 0 0 1-8 8h-66V38z" fill="#FFFBF7" />
       <rect x="106" y="38" width="8" height="84" fill="#E4D3B0" />
-      <rect x="188" y="46" width="3" height="68" rx="1.5" fill="#C4A35A" />
-      <path d="M50 54h46M50 66h38M50 78h42" stroke="#C4A35A" strokeWidth="2" strokeLinecap="round" />
+      <rect x="188" y="46" width="3" height="68" rx="1.5" fill="#E3BD6A" />
+      <path d="M50 54h46M50 66h38M50 78h42" stroke="#E3BD6A" strokeWidth="2" strokeLinecap="round" />
       <circle cx="62" cy="100" r="7" fill="#E4D3B0" />
-      <path d="M62 96a4 4 0 1 0 0 8 3.2 3.2 0 1 1 0-8z" fill="#3F5E52" />
+      <path d="M62 96a4 4 0 1 0 0 8 3.2 3.2 0 1 1 0-8z" fill="#6B4FC8" />
       <rect x="126" y="50" width="46" height="34" rx="4" fill="#E7D4C2" />
-      <circle cx="138" cy="61" r="4" fill="#C4A35A" />
-      <path d="M126 84l12-11 9 7 7-5 18 9v0H126z" fill="#3F5E52" opacity="0.45" />
-      <path d="M126 96h38M126 106h26" stroke="#1E2A26" strokeWidth="1.6" strokeLinecap="round" opacity="0.28" />
+      <circle cx="138" cy="61" r="4" fill="#E3BD6A" />
+      <path d="M126 84l12-11 9 7 7-5 18 9v0H126z" fill="#6B4FC8" opacity="0.45" />
+      <path d="M126 96h38M126 106h26" stroke="#1A1432" strokeWidth="1.6" strokeLinecap="round" opacity="0.28" />
     </svg>
   );
 }

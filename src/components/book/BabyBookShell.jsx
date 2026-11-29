@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import Icon from '../Icon';
 import { ROUTES } from '../../routes';
-import StarfieldCanvas from './StarfieldCanvas';
 import BookHomeTab from './BookHomeTab';
 import StoryStudio from './StoryStudio';
 import IdeaStudio from './idea-studio/IdeaStudio';
@@ -18,8 +17,8 @@ const TABS = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'stories', label: 'Stories', icon: 'book-open' },
   { id: 'ideas', label: 'Ideas', icon: 'sparkles' },
-  { id: 'book', label: '3D Book', icon: 'image' },
-  { id: 'family', label: 'Family', icon: 'heart' },
+  { id: 'book', label: '3D Book', icon: 'books' },
+  { id: 'family', label: 'Family', icon: 'users' },
 ];
 
 function BabyBookShell({
@@ -48,8 +47,6 @@ function BabyBookShell({
 
   return (
     <div className="baby-book-shell">
-      <StarfieldCanvas />
-
       <div className={`baby-book-shell__inner${activeTab === 'book' ? ' baby-book-shell__inner--book' : ''}`}>
         <header className="baby-book-shell__topbar">
           <button
@@ -57,7 +54,8 @@ function BabyBookShell({
             className="baby-book-shell__back"
             onClick={() => navigate(ROUTES.baby)}
           >
-            ← My Baby
+            <Icon name="caret-left" size={18} />
+            My Baby
           </button>
           <h1 className="baby-book-shell__title">Baby Book</h1>
           <span className="baby-book-shell__end" ref={setDownloadSlot} />
@@ -123,8 +121,14 @@ function BabyBookShell({
             className={({ isActive }) => `baby-book-tabbar__btn${isActive ? ' baby-book-tabbar__btn--active' : ''}`}
             end={tab.id === 'home'}
           >
-            <Icon name={tab.icon} size={20} />
-            {tab.label}
+            {({ isActive }) => (
+              <>
+                <span className="baby-book-tabbar__icon">
+                  <Icon name={tab.icon} size={24} weight={isActive ? 'fill' : 'regular'} />
+                </span>
+                {tab.label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

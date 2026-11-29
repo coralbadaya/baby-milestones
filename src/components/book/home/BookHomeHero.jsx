@@ -13,12 +13,12 @@ function BookHomeHero({ babyName, currentMonth, memoryCount = 0 }) {
         <h1 className="baby-book-home-hero__title">{yearLabel}</h1>
       </div>
       {currentMonth && (
-        <div className="baby-book-home-hero__stats">
-          <span>{currentMonth} months old</span>
-          <span className="baby-book-home-hero__stats-accent">
+        <p className="baby-book-home-hero__stats">
+          <span className="baby-book-home-hero__stat">Month {currentMonth}</span>
+          <span className="baby-book-home-hero__stat baby-book-home-hero__stat--accent">
             {memoryCount} {memoryCount === 1 ? 'memory' : 'memories'}
           </span>
-        </div>
+        </p>
       )}
     </header>
   );

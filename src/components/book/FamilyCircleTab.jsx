@@ -4,7 +4,9 @@ import { useBabyProfiles } from '../../hooks/useBabyProfiles';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
 import { getTimeCapsuleUnlockYear } from '../../utils/bookReminders';
 import { ROUTES } from '../../routes';
-import { PLANS } from '../../constants/premium';
+import { useBillingRegion } from '../../hooks/useBillingRegion';
+import { formatPremiumRateLineForRegion } from '../../utils/premiumPricing';
+import Icon from '../Icon';
 import FamilyCirclePanel from './FamilyCirclePanel';
 import PrintTierCards from './PrintTierCards';
 
@@ -40,7 +42,9 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
   if (existing) {
     return (
       <div className="baby-book-capsule baby-book-glass">
-        <div className="baby-book-capsule__seal" aria-hidden="true">🔒</div>
+        <div className="baby-book-capsule__seal baby-book-tile baby-book-tile--gold" aria-hidden="true">
+          <Icon name="lock" size={24} />
+        </div>
         <h3 className="baby-book-section-title baby-book-capsule__title">
           A letter for {unlockYear}
         </h3>
@@ -110,6 +114,8 @@ function FamilyCircleTab({ birthDate }) {
   const navigate = useNavigate();
   const { primaryProfile, ensurePrimaryProfile } = useBabyProfiles();
   const { blessings } = useVoiceProfiles();
+  const { region } = useBillingRegion();
+  const giftPrice = formatPremiumRateLineForRegion(region || 'IN').gift;
   const [profileId, setProfileId] = useState(primaryProfile?.id);
 
   useEffect(() => {
@@ -140,10 +146,10 @@ function FamilyCircleTab({ birthDate }) {
       <div className="baby-book-glass baby-book-family__gift">
         <h3 className="baby-book-section-title baby-book-family__gift-title">Grandparent gift</h3>
         <p className="baby-book-section-sub">
-          Give the first year — ${PLANS.plus.priceGift} one-time. View-only feed plus voice blessings.
+          Give the first year — {giftPrice} one-time. View-only feed plus voice blessings.
         </p>
         <Link to={ROUTES.premium} className="baby-book-btn baby-book-btn--primary">
-          Gift Yarn Trails Plus · ${PLANS.plus.priceGift}
+          Gift Yarn Trails Plus · {giftPrice}
         </Link>
       </div>
     </div>

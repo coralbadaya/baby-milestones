@@ -47,9 +47,9 @@ function GrandparentInviteFlow() {
             minWidth: '120px',
             padding: '0.5rem 0.75rem',
             borderRadius: '0.5rem',
-            border: '1px solid var(--book-twilight-border)',
+            border: '1px solid var(--book-border)',
             background: 'rgba(0,0,0,0.2)',
-            color: 'var(--book-twilight-text)',
+            color: 'var(--book-text)',
             fontFamily: 'inherit',
           }}
         />
@@ -60,9 +60,9 @@ function GrandparentInviteFlow() {
           style={{
             padding: '0.5rem',
             borderRadius: '0.5rem',
-            border: '1px solid var(--book-twilight-border)',
+            border: '1px solid var(--book-border)',
             background: 'rgba(0,0,0,0.2)',
-            color: 'var(--book-twilight-text)',
+            color: 'var(--book-text)',
             fontFamily: 'inherit',
           }}
         >
@@ -93,7 +93,7 @@ function GrandparentInviteFlow() {
 
       {pendingGrandparents.length > 0 && (
         <div style={{ marginTop: '1rem' }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--book-twilight-text-muted)', margin: '0 0 0.5rem' }}>
+          <p style={{ fontSize: '0.8rem', color: 'var(--book-text-muted)', margin: '0 0 0.5rem' }}>
             Pending approval
           </p>
           {pendingGrandparents.map((p) => (

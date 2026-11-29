@@ -66,7 +66,7 @@ Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yar
 
 ### 6. Baby book (`BookPortal.jsx`)
 
-A card in the baby book's own night sky — plum gradient, stars, gold, Newsreader italic. It is the one place Today uses the book's look, so the book reads as part of the product. *"A year you can hold."* · **Open the baby book** → `/baby/book`.
+The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* · **Open the baby book** → `/baby/book`.
 
 Logged out, the card also carries the only trial line on the page: *"Start your 7-day Premium preview — no card required during early access."* with **Create free account** and **Preview without an account**. It replaces the ink quote band (`EditorialBand`, still used on `/premium`).
 
@@ -107,7 +107,7 @@ Unchanged — floating on home.
 
 ## Visual rhythm
 
-One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-width colour bands and no scroll-synced background. Sections are separated by space (44px on a phone, 72px on desktop) and by the cards themselves: white for lists, a category tint for the focus cards, peach for this month, night sky for the book.
+One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-width colour bands and no scroll-synced background. Sections are separated by space (44px on a phone, 72px on desktop) and by the cards themselves: white for lists, a category tint for the focus cards, peach for this month, plum for the book.
 
 ---
 

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEntitlements } from '../../../hooks/useEntitlements';
 import { getBookIdeaDefinition } from '../../../data/bookIdeasConfig';
 import { ROUTES } from '../../../routes';
+import Icon from '../../Icon';
 
 function IdeaPreviewArt({ idea, definition }) {
   const previewClass = definition?.previewClass || 'idea-preview--default';
@@ -45,11 +46,12 @@ function IdeaCard({
   };
 
   const body = (
-    <div className={`idea-card baby-book-glass${compact ? ' idea-card--compact' : ''}`}>
+    <div className={`idea-card baby-book-glass${compact ? ' idea-card--compact' : ''}${plusRequired ? ' idea-card--locked' : ''}`}>
       <IdeaPreviewArt idea={idea} definition={definition} />
       <div className="idea-card__body">
         <div className="idea-card__meta">
           <span className="idea-card__category">{definition.category || idea.tagLine}</span>
+          {plusRequired && <span className="baby-book-plus-tag">Plus</span>}
           {idea.autoDetected && (
             <span className="idea-card__badge">Suggested</span>
           )}
@@ -70,24 +72,21 @@ function IdeaCard({
 
         <p className="idea-card__requirements">{photoLabel}</p>
 
-        <span className="idea-card__cta baby-book-btn baby-book-btn--primary" role="presentation">
-          {generating === idea.id ? 'Working…' : cta}
-        </span>
+        {plusRequired ? (
+          <Link to={ROUTES.premium} className="idea-card__cta idea-card__cta--locked baby-book-btn">
+            <Icon name="lock" size={18} />
+            AI layouts on Plus · Upgrade
+          </Link>
+        ) : (
+          <span className="idea-card__cta baby-book-btn baby-book-btn--primary" role="presentation">
+            {generating === idea.id ? 'Working…' : cta}
+          </span>
+        )}
       </div>
     </div>
   );
 
-  if (plusRequired) {
-    return (
-      <div className="baby-book-gate idea-card-gate">
-        <div className="baby-book-gate__blur">{body}</div>
-        <div className="baby-book-gate__overlay">
-          <p>AI layouts on Plus</p>
-          <Link to={ROUTES.premium} className="baby-book-btn">Upgrade</Link>
-        </div>
-      </div>
-    );
-  }
+  if (plusRequired) return body;
 
   return (
     <button

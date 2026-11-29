@@ -720,7 +720,7 @@
   border-color: var(--coral-primary);
 }
 
-/* ---------- Baby book: the book's own night sky, on Today ---------- */
+/* ---------- Baby book: the one plum card on Today ---------- */
 
 .td-portal {
   position: relative;
@@ -730,7 +730,7 @@
   overflow: hidden;
   padding: 28px 22px 0;
   border-radius: var(--radius-xl);
-  background: linear-gradient(165deg, #1a1432 0%, #2d1f4e 38%, #1e1638 72%, #0f0a1a 100%);
+  background: linear-gradient(165deg, #2d1f4e 0%, #241a42 60%, #1a1432 100%);
   color: #f5f0eb;
   box-shadow: 0 24px 56px rgba(26, 20, 50, 0.28);
 }
@@ -741,14 +741,8 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1px 1px at 28% 68%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1.5px 1.5px at 46% 14%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 63% 44%, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255, 255, 255, 0.75), transparent 60%),
-    radial-gradient(1px 1px at 90% 58%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1px 1px at 55% 86%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(22rem 16rem at 92% 100%, rgba(201, 162, 75, 0.28), transparent 70%);
+    radial-gradient(22rem 16rem at 92% 100%, rgba(255, 111, 143, 0.26), transparent 70%),
+    radial-gradient(18rem 14rem at 0% 0%, rgba(107, 79, 200, 0.4), transparent 70%);
 }
 
 .td-portal__eyebrow {
