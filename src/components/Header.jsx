@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { interact } from '../utils/haptics';
-import { PRIMARY_NAV, MOBILE_NAV, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes';
+import { PRIMARY_NAV, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes';
 import { useAuth } from '../context/AuthContext';
-import Icon from './Icon';
 import CoralLogo from './CoralLogo';
 import HeaderMobileActions from './HeaderMobileActions';
 import ChildSwitcher from './children/ChildSwitcher';
+import MobileTabBar from './MobileTabBar';
 
 function pagePath(to) {
   return String(to).split('#')[0];
@@ -30,7 +30,8 @@ function Header() {
   // The section whose menu was just used. Its menu stays shut until the pointer or focus comes back.
   const [dismissedMenu, setDismissedMenu] = useState(null);
 
-  const navClass = (key) => (section === key ? 'active' : '');
+  // The baby book sits in the My Baby menu on desktop.
+  const navClass = (key) => (section === key || (section === 'book' && key === 'baby') ? 'active' : '');
   const onNav = () => interact('tap', 'selection');
 
   /**
@@ -114,25 +115,7 @@ function Header() {
           <HeaderMobileActions />
         </div>
       </header>
-      <nav className="mobile-nav" aria-label="Primary">
-        {MOBILE_NAV.map(({ key, to, mobileLabel, icon, paid }) => (
-          <Link
-            key={key}
-            to={to}
-            className={`${navClass(key)}${paid ? ' mobile-nav__paid' : ''}`}
-            onClick={onNav}
-          >
-            {paid ? (
-              <span className="mobile-nav__paid-disc" aria-hidden="true">
-                <Icon name={icon} size={24} />
-              </span>
-            ) : (
-              <Icon name={icon} size={24} weight={section === key ? 'fill' : 'regular'} />
-            )}
-            <span>{mobileLabel}</span>
-          </Link>
-        ))}
-      </nav>
+      <MobileTabBar />
     </>
   );
 }

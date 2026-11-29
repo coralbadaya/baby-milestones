@@ -14,6 +14,7 @@ export const ROUTES = {
   milestoneCardsTool: '/tools/milestone-cards',
   /** Vite `import.meta.env.DEV` only — not in production builds */
   devPageTurnPlayground: '/dev/page-turn-playground',
+  milestones: '/milestones',
   month: (n) => `/month/${n}`,
   shopping: '/shopping',
   vaccination: '/vaccination',
@@ -131,27 +132,50 @@ export const PRIMARY_NAV = [
   { key: 'guides', to: ROUTES.guides, label: 'Guides', mobileLabel: 'Guides', icon: 'book-open' },
 ];
 
-/** Paid baby book — raised center control on the mobile bottom bar. */
-export const MOBILE_BOOK_NAV = {
-  key: 'book',
-  to: ROUTES.babyBook,
-  label: 'Baby book',
-  mobileLabel: 'Book',
-  icon: 'books',
-  paid: true,
-};
 
 /**
- * Compact mobile bottom bar (5 items, Book in the center).
- * Today stays on the logo. Essentials stays in the desktop top bar + footer.
+ * Phone bottom bar: the four jobs a parent comes back for, plus More.
+ * Every route lights exactly one tab (mobileTabFromPath). Plan item P1-2.
  */
-export const MOBILE_NAV = [
-  PRIMARY_NAV.find((item) => item.key === 'baby'),
-  PRIMARY_NAV.find((item) => item.key === 'momCare'),
-  MOBILE_BOOK_NAV,
-  PRIMARY_NAV.find((item) => item.key === 'community'),
-  PRIMARY_NAV.find((item) => item.key === 'guides'),
+export const MOBILE_TABS = [
+  { key: 'today', to: ROUTES.home, label: 'Today', icon: 'home' },
+  { key: 'baby', to: ROUTES.baby, label: 'Baby', icon: 'baby' },
+  { key: 'vaccines', to: ROUTES.vaccination, label: 'Vaccines', icon: 'syringe' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Book', icon: 'books' },
+  { key: 'more', to: null, label: 'More', icon: 'list' },
 ];
+
+/** What the More sheet holds, in groups. */
+export const MORE_MENU = [
+  {
+    heading: 'Care and everyday',
+    links: [
+      { to: ROUTES.momCare, label: 'My Care', icon: 'heart', meta: 'Your recovery, week by week' },
+      { to: ROUTES.milestones, label: 'All milestones', icon: 'calendar', meta: 'Every month, newborn to 3 years' },
+      { to: ROUTES.progress, label: 'Progress', icon: 'bar-chart', meta: 'What you have ticked so far' },
+      { to: ROUTES.essentials, label: 'Essentials', icon: 'shopping-cart', meta: 'Shopping and travel' },
+      { to: ROUTES.shopping, label: 'Shopping checklist', icon: 'clipboard' },
+      { to: ROUTES.travel, label: 'Travel with baby', icon: 'airplane' },
+    ],
+  },
+  {
+    heading: 'Read and share',
+    links: [
+      { to: ROUTES.guides, label: 'Guides', icon: 'book-open', meta: 'Calm answers, with sources' },
+      { to: ROUTES.communityTab('feed'), label: 'Community', icon: 'speech-bubble', meta: 'Moments, recipes and tips' },
+      { to: ROUTES.faq, label: 'FAQ', icon: 'question' },
+    ],
+  },
+];
+
+/** The phone tab for a route. Each route belongs to exactly one tab. */
+export function mobileTabFromPath(pathname) {
+  if (pathname === ROUTES.home) return 'today';
+  if (pathname.startsWith(ROUTES.babyBook) || pathname.startsWith('/book/')) return 'book';
+  if (pathname.startsWith(ROUTES.vaccination)) return 'vaccines';
+  if (pathname === ROUTES.baby || pathname.startsWith('/month/') || pathname === ROUTES.milestones) return 'baby';
+  return 'more';
+}
 
 /** Premium upsell — rendered as a distinct CTA button, not a plain nav link. */
 export const PREMIUM_NAV = { key: 'premium', to: ROUTES.premium, label: 'Plus', icon: 'sparkles' };
@@ -232,7 +256,7 @@ export const FOOTER_SECTIONS = [
 export function navSectionFromPath(pathname) {
   if (pathname === ROUTES.home) return 'today';
   if (pathname.startsWith(ROUTES.babyBook) || pathname.startsWith('/book/')) return 'book';
-  if (pathname.startsWith('/month/') || pathname.startsWith('/baby') || pathname.startsWith('/vaccination')) {
+  if (pathname.startsWith('/month/') || pathname.startsWith('/baby') || pathname.startsWith('/vaccination') || pathname === ROUTES.milestones) {
     return 'baby';
   }
   if (pathname.startsWith('/mom-care')) return 'momCare';

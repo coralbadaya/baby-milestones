@@ -52,6 +52,7 @@ const PAGE_MODULES = [
   [/^\/travel$/, 'Travel'],
   [/^\/vaccination$/, 'Vaccination'],
   [/^\/progress$/, 'Dashboard'],
+  [/^\/milestones$/, 'Milestones'],
   [/^\/sources$/, 'Sources'],
   [/^\/faq$/, 'Faq'],
   [/^\/premium$/, 'Premium'],

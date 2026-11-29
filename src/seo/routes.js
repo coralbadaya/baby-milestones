@@ -60,6 +60,13 @@ export const INDEXABLE_STATIC_PAGES = [
     priority: 0.8,
   },
   {
+    path: ROUTES.milestones,
+    title: 'Baby milestones month by month (newborn to 3 years)',
+    description: 'Every month from newborn to three years on one page: what often shows up, as a range not a deadline, with a checklist for each month.',
+    changefreq: 'monthly',
+    priority: 0.8,
+  },
+  {
     path: ROUTES.progress,
     title: 'Progress',
     description: 'See milestone progress across physical and emotional development from newborn to three years.',

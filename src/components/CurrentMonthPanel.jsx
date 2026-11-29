@@ -133,7 +133,7 @@ function CurrentMonthPanel({
 
       <p className="current-month-panel__footer">
         <Link
-          to={ROUTES.month(month)}
+          to={ROUTES.milestones}
           className="current-month-panel__cta"
           onClick={() => interact('tap', 'light')}
         >

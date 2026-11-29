@@ -23,6 +23,7 @@ const Essentials = lazy(() => import('./pages/Essentials'));
 const Premium = lazy(() => import('./pages/Premium'));
 const MonthDetail = lazy(() => import('./pages/MonthDetail'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Milestones = lazy(() => import('./pages/Milestones'));
 const Sources = lazy(() => import('./pages/Sources'));
 const Shopping = lazy(() => import('./pages/Shopping'));
 const Vaccination = lazy(() => import('./pages/Vaccination'));
@@ -170,7 +171,8 @@ function App() {
       <Analytics />
       {!isAdminRoute ? <CookieConsentBanner /> : null}
       <ScrollToTop />
-      {!isAdminRoute && !isBabyBookRoute && <Header />}
+      {/* The book keeps the global header and phone tab bar (plan P1-2); only the footer steps aside. */}
+      {!isAdminRoute && <Header />}
       <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
         <Suspense fallback={<RouteLoading />}>
         <Routes>
@@ -289,6 +291,10 @@ function App() {
               onSelectMonth={handleSelectMonth}
             />
           )}
+        />
+        <Route
+          path={ROUTES.milestones}
+          element={<Milestones currentMonth={getCurrentMonth()} checkedItems={checkedItems} />}
         />
         <Route path={ROUTES.sources} element={<Sources />} />
 

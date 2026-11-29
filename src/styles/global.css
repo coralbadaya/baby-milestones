@@ -232,8 +232,7 @@ a {
   flex-direction: column;
 }
 
-.app--admin,
-.app--baby-book {
+.app--admin {
   --header-height: 0px;
 }
 
@@ -10004,4 +10003,343 @@ body:has(.cookie-consent) .install-prompt {
   .baby-book-shell .baby-book-shell__inner {
     padding-bottom: calc(8rem + env(safe-area-inset-bottom));
   }
+}
+
+/* ---------- Phone tab bar: Today · Baby · Vaccines · Book · More (plan P1-2) ---------- */
+@media (max-width: 768px) {
+  .mobile-nav {
+    align-items: stretch;
+  }
+
+  .mobile-nav a,
+  .mobile-nav button {
+    justify-content: center;
+    min-height: 56px;
+    font-family: var(--font-body);
+  }
+}
+
+.more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 560;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(31, 24, 54, 0.42);
+  animation: kid-fade 160ms var(--ease-out);
+}
+
+.more-sheet {
+  width: 100%;
+  max-height: 86dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--cream);
+  box-shadow: 0 -18px 48px rgba(31, 24, 54, 0.22);
+  animation: kid-rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.more-sheet__grabber {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 8px;
+  border-radius: 999px;
+  background: var(--mushroom);
+}
+
+.more-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.more-sheet__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.more-sheet__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.more-sheet__group {
+  margin-top: 12px;
+}
+
+.more-sheet__heading {
+  margin: 0 4px 6px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.more-sheet__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+
+.more-sheet__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.more-sheet__link:hover,
+.more-sheet__link.is-here {
+  background: var(--coral-primary-light);
+}
+
+.more-sheet__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--brand-heart-deep);
+}
+
+.more-sheet__copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.more-sheet__label {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.more-sheet__meta {
+  font-size: var(--text-sm);
+  color: var(--text-light);
+}
+
+.more-sheet__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.more-sheet__account,
+.more-sheet__plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.more-sheet__account {
+  border: 1px solid var(--border-subtle);
+  background: var(--white);
+  color: var(--text-primary);
+}
+
+.more-sheet__plus {
+  background: var(--coral-primary);
+  color: var(--white);
+}
+
+.more-sheet__link:focus-visible,
+.more-sheet__close:focus-visible,
+.more-sheet__account:focus-visible,
+.more-sheet__plus:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-heart) 55%, transparent);
+  outline-offset: 2px;
+}
+
+body:has(.more-backdrop) .assistant-fab {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .more-backdrop { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-backdrop,
+  .more-sheet { animation: none; }
+}
+
+/* ---------- All milestones (/milestones, Milestones.jsx) ---------- */
+.ms-page {
+  padding: 24px var(--space-4) calc(var(--mobile-nav-height) + 32px + env(safe-area-inset-bottom));
+}
+
+.ms-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.ms-head {
+  max-width: 44rem;
+  margin: 12px 0 28px;
+}
+
+.ms-eyebrow {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--brand-heart-deep);
+}
+
+.ms-title {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.ms-sub {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ms-year + .ms-year {
+  margin-top: 28px;
+}
+
+.ms-year__title {
+  margin: 0 0 12px;
+  font-size: var(--text-lg);
+}
+
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-card {
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  min-height: 112px;
+  padding: 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.ms-card:hover {
+  border-color: color-mix(in srgb, var(--coral-primary) 35%, transparent);
+  box-shadow: var(--shadow-md);
+}
+
+.ms-card.is-now {
+  border-color: var(--brand-heart);
+  background: color-mix(in srgb, var(--peach) 45%, var(--white));
+}
+
+.ms-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ms-card__month {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-heart-deep);
+}
+
+.ms-card__now {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--brand-heart-deep);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ms-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.ms-card__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ms-card__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--cream-dark);
+}
+
+.ms-card__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mint-dark);
+}
+
+.ms-card__count {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.ms-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-heart) 55%, transparent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .ms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .ms-page { padding-bottom: 64px; }
+  .ms-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

@@ -156,7 +156,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   5. Cache `/assets/*` for a year (`immutable`) in `vercel.json`.
 - **Done when** the Mobile standard speed numbers are met on Home, `/month/6` and a guide.
 
-**P1-2. Navigation rebuilt for phones.** Size L.
+**✅ P1-2. Navigation rebuilt for phones.** Size L.
+- **Status: fixed, tested, pushed.**
+  - **Phone tab bar:** Today · Baby · Vaccines · Book · More (`MOBILE_TABS` in `routes.js`, `MobileTabBar.jsx`). More opens a sheet with My Care, All milestones, Progress, Essentials, Shopping, Travel, Guides, Community, FAQ, plus Account or Sign in and Plus. `mobileTabFromPath` maps every route to exactly one tab; Vaccination now lights Vaccines, not Baby. The raised "paid" Book disc is gone; Book is an ordinary tab.
+  - **`/milestones`:** all 36 months by year, each with its progress and "This month" on the baby's month; indexable, prerendered and in the sitemap. "View all milestones" on Today points here.
+  - **Baby book:** keeps the global header (with the child switcher) and the phone tab bar; its sections (Home, Stories, Ideas, 3D Book, Family) are a sticky row of pills under the header that keeps the open one in view. Desktop highlights My Baby on book pages.
+  - **Tested:** unit tests for the tab mapping; phone run: `/` → Today, `/vaccination` → Vaccines, `/month/6` and `/milestones` → Baby, `/mom-care` → More, `/baby/book/family` → Book (with the Family pill in view); `/milestones` shows 36 cards with Month 6 marked; the More sheet lists all nine pages; no page errors. The build's routing check now covers `/milestones` (122 URLs load).
 - **Evidence.** The bottom bar is Baby, Care, Book, Community, Guides. It has no Today and no Vaccination, and the Vaccination page highlights Baby. There is no standalone milestones page. The baby book swaps in its own tabs with no global header.
 - **Default.**
   - The bottom bar becomes Today · Baby · Vaccines · Book · More.

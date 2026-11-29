@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import Icon from '../Icon';
-import ChildSwitcher from '../children/ChildSwitcher';
 import { ROUTES } from '../../routes';
 import BookHomeTab from './BookHomeTab';
 import StoryStudio from './StoryStudio';
@@ -40,6 +39,16 @@ function BabyBookShell({
   );
 
   const [downloadSlot, setDownloadSlot] = useState(null);
+  const tabsRef = useRef(null);
+
+  // On a phone the section tabs scroll sideways; keep the open one in view.
+  useEffect(() => {
+    const active = tabsRef.current?.querySelector('[aria-current="page"]');
+    if (!active || !tabsRef.current) return;
+    const row = tabsRef.current;
+    const left = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+  }, [activeTab]);
   const goTab = (tabId) => {
     navigate(ROUTES.babyBookTab(tabId));
   };
@@ -50,20 +59,29 @@ function BabyBookShell({
     <div className="baby-book-shell">
       <div className={`baby-book-shell__inner${activeTab === 'book' ? ' baby-book-shell__inner--book' : ''}`}>
         <header className="baby-book-shell__topbar">
-          <button
-            type="button"
-            className="baby-book-shell__back"
-            onClick={() => navigate(ROUTES.baby)}
-          >
-            <Icon name="caret-left" size={18} />
-            <span className="baby-book-shell__back-label">My Baby</span>
-          </button>
-          <div className="baby-book-shell__title">
-            <h1 className="sr-only">Baby book</h1>
-            <ChildSwitcher variant="book" fallback={<span aria-hidden="true">Baby Book</span>} />
-          </div>
+          <h1 className="baby-book-shell__title">Baby book</h1>
           <span className="baby-book-shell__end" ref={setDownloadSlot} />
         </header>
+
+        <nav ref={tabsRef} className="baby-book-tabbar" aria-label="Baby book sections">
+          {TABS.map((tab) => (
+            <NavLink
+              key={tab.id}
+              to={ROUTES.babyBookTab(tab.id)}
+              className={() => `baby-book-tabbar__btn${tab.id === activeTab ? ' baby-book-tabbar__btn--active' : ''}`}
+              aria-current={tab.id === activeTab ? 'page' : undefined}
+            >
+              {() => (
+                <>
+                  <span className="baby-book-tabbar__icon">
+                    <Icon name={tab.icon} size={18} weight={tab.id === activeTab ? 'fill' : 'regular'} />
+                  </span>
+                  {tab.label}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
 
         {activeTab === 'home' && (
           <BookHomeTab
@@ -117,25 +135,6 @@ function BabyBookShell({
         )}
       </div>
 
-      <nav className="baby-book-tabbar" aria-label="Baby book sections">
-        {TABS.map((tab) => (
-          <NavLink
-            key={tab.id}
-            to={ROUTES.babyBookTab(tab.id)}
-            className={({ isActive }) => `baby-book-tabbar__btn${isActive ? ' baby-book-tabbar__btn--active' : ''}`}
-            end={tab.id === 'home'}
-          >
-            {({ isActive }) => (
-              <>
-                <span className="baby-book-tabbar__icon">
-                  <Icon name={tab.icon} size={24} weight={isActive ? 'fill' : 'regular'} />
-                </span>
-                {tab.label}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 }

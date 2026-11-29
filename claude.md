@@ -44,7 +44,8 @@ Before merge: `npm test` · `npm run verify:data` (if data changed) · `npm run 
 
 ## Routes (summary)
 
-Primary nav: Today · My Baby · My Care · Essentials · Community · Guides
+Primary nav (desktop): Today · My Baby · My Care · Essentials · Community · Guides
+Phone tab bar: Today · Baby · Vaccines · Book · More (`MOBILE_TABS`, `MORE_MENU`, `mobileTabFromPath` in `src/routes.js`; `src/components/MobileTabBar.jsx`). All 36 months: `/milestones`.
 
 Source of truth: `src/routes.js` · Spec: `docs/information-architecture.md`
 
