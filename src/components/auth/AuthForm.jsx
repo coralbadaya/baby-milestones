@@ -5,15 +5,18 @@ import DevAuthAssist from './DevAuthAssist';
 import { CONTACT_EMAIL } from '../../constants/brand';
 
 /**
- * Common sign-in / create-account form. One email + password continues:
- * existing members are signed in; new emails get an account.
+ * Sign-in or create-account form (plan P1-6): one job per screen.
  *
  * @param {{
+ *   mode?: 'signin' | 'signup',
  *   onSubmit: (values: { email: string, password: string, displayName?: string }) => Promise<void>,
  *   error?: string|null,
+ *   errorAction?: import('react').ReactNode, // e.g. a link to the other screen
  * }} props
  */
-function AuthForm({ onSubmit, error: externalError }) {
+function AuthForm({ mode = 'signin', onSubmit, error: externalError, errorAction }) {
+  const signup = mode === 'signup';
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -28,7 +31,7 @@ function AuthForm({ onSubmit, error: externalError }) {
     try {
       await onSubmit({ email, password, displayName });
     } catch (err) {
-      setError(err.message || 'Something went wrong');
+      setError(err.message || 'Something went wrong. Please try again.');
       interact('tap', 'error');
     } finally {
       setSubmitting(false);
@@ -39,24 +42,30 @@ function AuthForm({ onSubmit, error: externalError }) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
-      <div className="auth-field">
-        <label htmlFor="auth-display-name">Display name (optional)</label>
-        <input
-          id="auth-display-name"
-          type="text"
-          autoComplete="name"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="How we greet you"
-        />
-      </div>
+      {signup && (
+        <div className="auth-field">
+          <label htmlFor="auth-display-name">Your name (optional)</label>
+          <input
+            id="auth-display-name"
+            type="text"
+            autoComplete="name"
+            autoCapitalize="words"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="How we greet you"
+          />
+        </div>
+      )}
 
       <div className="auth-field">
         <label htmlFor="auth-email">Email</label>
         <input
           id="auth-email"
           type="email"
+          inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -66,27 +75,41 @@ function AuthForm({ onSubmit, error: externalError }) {
 
       <div className="auth-field">
         <label htmlFor="auth-password">Password</label>
-        <input
-          id="auth-password"
-          type="password"
-          autoComplete="current-password"
-          required
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="At least 8 characters"
-        />
+        <div className="auth-password">
+          <input
+            id="auth-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete={signup ? 'new-password' : 'current-password'}
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={signup ? 'At least 8 characters' : 'Your password'}
+          />
+          <button
+            type="button"
+            className="auth-password__toggle"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((v) => !v)}
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
       </div>
 
       {displayError && (
         <p className="auth-error" role="alert">
           <Icon name="warning" size={16} />
-          {displayError}
+          <span>
+            {displayError}
+            {errorAction ? <> {errorAction}</> : null}
+          </span>
         </p>
       )}
 
       <button type="submit" className="btn-primary auth-submit" disabled={submitting}>
-        {submitting ? 'Please wait…' : 'Continue'}
+        {submitting ? 'Please wait…' : signup ? 'Create free account' : 'Sign in'}
       </button>
 
       <DevAuthAssist

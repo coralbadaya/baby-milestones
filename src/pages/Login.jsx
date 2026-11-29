@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import AuthForm, { AuthPageShell } from '../components/auth/AuthForm';
 import { useAuth } from '../context/AuthContext';
@@ -6,44 +6,42 @@ import { trackEvent } from '../utils/analytics';
 import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
 
+/** Sign in (plan P1-6). Creating an account has its own screen. */
 function Login() {
-  const location = useLocation();
-  const isSignupPath = location.pathname === ROUTES.signup;
   usePageMeta({
-    title: isSignupPath ? 'Create Account' : 'Sign In',
-    description: 'Sign in or create a Yarn Trails account with your email.',
+    title: 'Sign In',
+    description: 'Sign in to your Yarn Trails account.',
     robots: 'noindex, nofollow',
   });
-  const { continueWithPassword, user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
+  const { signInWithEmail, user } = useAuth();
   const from = location.state?.from || ROUTES.account;
+  const [errorCode, setErrorCode] = useState(null);
 
-  useEffect(() => {
-    if (isSignupPath) trackEvent('signup_view');
-  }, [isSignupPath]);
+  if (user) return <Navigate to={from} replace />;
 
-  if (user) {
-    return <Navigate to={from} replace />;
-  }
-
-  const handleSubmit = async ({ email, password, displayName }) => {
-    const result = await continueWithPassword({ email, password, displayName });
-    trackEvent(result.action === 'signup' ? 'signup_completed' : 'login_completed');
-    if (!result.session) {
-      navigate(ROUTES.verifyEmail, { replace: true, state: { email, from } });
-      return;
+  const handleSubmit = async (values) => {
+    setErrorCode(null);
+    try {
+      await signInWithEmail(values);
+      trackEvent('login_completed');
+      navigate(from, { replace: true });
+    } catch (error) {
+      setErrorCode(error.code || null);
+      throw error;
     }
-    navigate(from, { replace: true });
   };
 
   return (
-    <AuthPageShell
-      title="Welcome"
-      intro="Sign in or create an account with your email. We’ll send a code you can use later to verify — you can start now."
-    >
-      <AuthForm onSubmit={handleSubmit} />
-      <p className="auth-forgot">
-        <Link to={ROUTES.premium}>Explore membership</Link>
+    <AuthPageShell title="Welcome back" intro="Sign in with the email and password you used before.">
+      <AuthForm
+        mode="signin"
+        onSubmit={handleSubmit}
+        errorAction={errorCode === 'invalid_credentials' ? <Link to={ROUTES.signup} state={{ from }}>New here? Create an account</Link> : null}
+      />
+      <p className="auth-switch">
+        New to Yarn Trails? <Link to={ROUTES.signup} state={{ from }}>Create a free account</Link>
       </p>
     </AuthPageShell>
   );

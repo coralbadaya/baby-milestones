@@ -119,12 +119,14 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const continueWithPassword = useCallback(async ({ email, password, displayName }) => {
+  /**
+   * Sign in only (plan P1-6). The old single form fell through to creating an
+   * account, so a mistyped email silently made a second account.
+   */
+  const signInWithEmail = useCallback(async ({ email, password }) => {
     const trimmed = email.trim();
     const first = await supabase.auth.signInWithPassword({ email: trimmed, password });
-    if (!first.error) {
-      return { action: 'signin', ...first.data };
-    }
+    if (!first.error) return { action: 'signin', ...first.data };
 
     if (isEmailNotConfirmedError(first.error)) {
       await confirmEmailForLogin(trimmed, password);
@@ -132,23 +134,38 @@ export function AuthProvider({ children }) {
       if (retry.error) throw retry.error;
       return { action: 'signin', ...retry.data };
     }
-
-    if (!isInvalidCredentialsError(first.error)) {
-      throw first.error;
+    if (isInvalidCredentialsError(first.error)) {
+      // Same wording whether or not the email exists, so accounts can't be probed.
+      const error = new Error('That email and password don’t match an account.');
+      error.code = 'invalid_credentials';
+      throw error;
     }
+    throw first.error;
+  }, [confirmEmailForLogin]);
 
+  /** Create an account only; an email already in use is told to sign in. */
+  const createAccountWithEmail = useCallback(async ({ email, password, displayName }) => {
+    const trimmed = email.trim();
     const { data: signedUp, error: signUpError } = await supabase.auth.signUp({
       email: trimmed,
       password,
       options: { data: { display_name: displayName || undefined } },
     });
-    if (signUpError) throw signUpError;
-    if (signedUp.session) {
-      return { action: 'signup', ...signedUp };
+    if (signUpError) {
+      if (/already registered|already exists/i.test(signUpError.message || '')) {
+        const error = new Error('You already have an account with this email.');
+        error.code = 'account_exists';
+        throw error;
+      }
+      throw signUpError;
     }
-    const created = (signedUp.user?.identities?.length ?? 0) > 0;
-    if (!created) {
-      throw new Error('Invalid email or password.');
+    if (signedUp.session) return { action: 'signup', ...signedUp };
+
+    // Supabase answers an existing email with a user that has no identities.
+    if ((signedUp.user?.identities?.length ?? 0) === 0) {
+      const error = new Error('You already have an account with this email.');
+      error.code = 'account_exists';
+      throw error;
     }
 
     try {
@@ -243,7 +260,8 @@ export function AuthProvider({ children }) {
     isStaff,
     signUp,
     signIn,
-    continueWithPassword,
+    signInWithEmail,
+    createAccountWithEmail,
     verifyEmailOtp,
     resendSignupOtp,
     signOut,
@@ -253,7 +271,7 @@ export function AuthProvider({ children }) {
     startLocalTrial,
   }), [
     session, profile, membership, loading, profileLoading, isPremium, isPlus, isAdmin, isStaff,
-    signUp, signIn, continueWithPassword, verifyEmailOtp, resendSignupOtp, signOut,
+    signUp, signIn, signInWithEmail, createAccountWithEmail, verifyEmailOtp, resendSignupOtp, signOut,
     updateDisplayName, redeemPromoCode, refreshProfile, startLocalTrial,
   ]);
 

@@ -10374,3 +10374,51 @@ body:has(.more-backdrop) .assistant-fab {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Auth screens (plan P1-6): show/hide password, switch link. */
+.auth-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password input {
+  flex: 1;
+  padding-right: 72px;
+}
+
+.auth-password__toggle {
+  position: absolute;
+  right: 6px;
+  min-width: 56px;
+  min-height: 40px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--lavender-dark);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-password__toggle:focus-visible {
+  outline: 2px solid var(--coral-primary);
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  font-size: var(--text-base);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.auth-switch a,
+.auth-error a {
+  color: var(--coral-primary);
+  font-weight: 800;
+}
+
+.auth-field input {
+  font-size: max(16px, var(--text-base));
+}

@@ -218,10 +218,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 
 ### Then the quick wins
 
-- **P1-6. Separate login and sign-up, and fix the copy.** Size S.
-  - `/login` and `/signup` are the same form. It says it will send a code but still asks for a password.
-  - Pick one method per screen and make the words match it.
-  - Also confirm that "signed up with no email code, shown as verified" is intended.
+- **✅ P1-6. Separate login and sign-up, and fix the copy.** Size S.
+  - **Status: fixed, tested, pushed.**
+  - **Before:** `/login` and `/signup` were one form that tried to sign in and, on a wrong password, fell through to creating an account (a mistyped email made a second account). It also promised a code while asking for a password.
+  - **Now:** "Welcome back" (`/login`: email and password, Sign in) and "Create your free account" (`/signup`: optional name, email, password, Create free account), each linking to the other. A wrong password says "That email and password don't match an account. New here? Create an account" (the same wording whether or not the email exists, so accounts can't be probed); an email in use says "You already have an account with this email. Sign in instead". No mention of codes. Show/hide password; email fields use `inputmode="email"`, no autocapitalise, and `new-password` or `current-password` autocomplete; inputs are at least 16 px.
+  - **Tested** against a faked auth server: wrong password → error with the create link and only a sign-in call; email in use → error with the sign-in link; new account → lands on Account.
+  - **Your decision (Mohit):** new accounts are confirmed automatically by `/api/auth-confirm-email`, so nobody has to prove they own the email, which is why the review saw "verified" without a code. That's easy, but anyone can sign up with someone else's address. Keep it, or require the emailed code?
 - **P1-7. Sign-out as a real button.** Size S. Today it is a tiny link at the bottom of Account with no confirmation. Make it a full-width button with a confirmation sheet.
 - **P1-8. "Preview Plus" on the mobile hero.** Size S. It is nearly invisible; give it proper contrast and a 48 px target.
 - **P1-9. Stray `#` on redirects.** Size S. `/mom-care` and `/travel` add a `#` to the URL. Redirect cleanly.
