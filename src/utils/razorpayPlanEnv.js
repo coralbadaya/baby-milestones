@@ -1,4 +1,4 @@
-import { PLUS_SKUS } from '../constants/premium';
+import { PLUS_SKUS } from '../constants/premium.js';
 
 const SKU_ENV_KEYS = {
   plus_monthly: ['RAZORPAY_PLAN_PLUS_MONTHLY', 'RAZORPAY_PLAN_MONTHLY'],

@@ -98,7 +98,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   4. Never enable `cleanUrls`. It breaks `/admin`, `/login` and `/account`.
 - **Done when** `curl -I` on a made-up path returns 404 and every URL in the sitemap still returns 200.
 
-**P0-4. Fix the `/api/billing-region` crash, and never block a page on it.** Size M.
+**✅ P0-4. Fix the `/api/billing-region` crash, and never block a page on it.** Size M.
+- **Status: fixed, tested, pushed. Not yet published.**
+  - **Root cause:** three helpers the API imports (`billingRegion.js`, `razorpayPlanEnv.js`, `stripePriceEnv.js`) imported `../constants/premium` without `.js`. Vite fills extensions in; Vercel's plain Node does not, so the functions crashed on load. **This also broke `/api/razorpay-checkout` and `/api/checkout`, so no one could start a payment** (all three return 500 `FUNCTION_INVOCATION_FAILED` on the live site).
+  - **Fix:** add the extensions. `scripts/check-api-imports.mjs` now loads every API function in plain Node during each build and fails it on a crash; against the old code it reports exactly these three.
+  - **Never block:** the region now starts from a guess (India for an Indian time zone or locale, else international) and the server lookup has a 2 s timeout, so there is no loading state. Signed-in pages (Account) render as soon as the session is known instead of also waiting for profile and membership, and a 2.5 s safety limit ends "Loading…" if those reads are slow.
+  - **Tested:** all 10 API functions load in plain Node; billing-region returns 200 (`IN / INR / razorpay`) when run locally with an Indian IP header; unit test for the region guess; full test suite and build. Still to do once published: check the live endpoints return 200 and start one Razorpay checkout.
 - **Evidence.** 500 (`FUNCTION_INVOCATION_FAILED`) on the live site. Plus and Account sit on "Loading" while waiting for it.
 - **Fix.**
   1. Read the Vercel function log and fix the crash. Suspects: the import from `src/utils`, `ws`, or a missing environment variable.

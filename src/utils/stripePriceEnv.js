@@ -1,4 +1,4 @@
-import { STRIPE_PRICE_ENV } from '../constants/premium';
+import { STRIPE_PRICE_ENV } from '../constants/premium.js';
 
 /**
  * Resolve Stripe Price ID from process.env (Vercel) or import.meta.env (Vite dev).

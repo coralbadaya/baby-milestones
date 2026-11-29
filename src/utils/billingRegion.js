@@ -1,4 +1,4 @@
-import { BILLING_REGIONS } from '../constants/premium';
+import { BILLING_REGIONS } from '../constants/premium.js';
 
 /** @typedef {'IN' | 'ROW'} BillingRegion */
 

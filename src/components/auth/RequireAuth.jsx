@@ -6,7 +6,8 @@ function RequireAuth({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  // The session is enough to show a signed-in page; profile and membership fill in after.
+  if (loading && !user) {
     return <div className="auth-loading">Loading…</div>;
   }
 

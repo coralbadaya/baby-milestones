@@ -62,7 +62,13 @@ export function AuthProvider({ children }) {
       if (!mounted) return;
       setSession(s);
       if (s?.user) {
-        refreshProfile(s.user.id).finally(() => mounted && setLoading(false));
+        // Membership normally arrives in well under a second. If it doesn't,
+        // stop the "Loading…" anyway; it fills in when it arrives.
+        const giveUp = setTimeout(() => mounted && setLoading(false), 2500);
+        refreshProfile(s.user.id).finally(() => {
+          clearTimeout(giveUp);
+          if (mounted) setLoading(false);
+        });
       } else {
         setLoading(false);
       }
