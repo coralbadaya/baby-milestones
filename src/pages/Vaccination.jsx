@@ -328,6 +328,7 @@ function Vaccination({
             <span className="coral-select-wrap">
               <input
                 type="number"
+                inputMode="numeric"
                 min="1"
                 max="60"
                 className="coral-select-native"
