@@ -99,11 +99,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **Done when** `curl -I` on a made-up path returns 404 and every URL in the sitemap still returns 200.
 
 **✅ P0-4. Fix the `/api/billing-region` crash, and never block a page on it.** Size M.
-- **Status: fixed, tested, pushed. Not yet published.**
+- **Status: fixed, tested, pushed, published (Nov 29).**
   - **Root cause:** three helpers the API imports (`billingRegion.js`, `razorpayPlanEnv.js`, `stripePriceEnv.js`) imported `../constants/premium` without `.js`. Vite fills extensions in; Vercel's plain Node does not, so the functions crashed on load. **This also broke `/api/razorpay-checkout` and `/api/checkout`, so no one could start a payment** (all three return 500 `FUNCTION_INVOCATION_FAILED` on the live site).
   - **Fix:** add the extensions. `scripts/check-api-imports.mjs` now loads every API function in plain Node during each build and fails it on a crash; against the old code it reports exactly these three.
   - **Never block:** the region now starts from a guess (India for an Indian time zone or locale, else international) and the server lookup has a 2 s timeout, so there is no loading state. Signed-in pages (Account) render as soon as the session is known instead of also waiting for profile and membership, and a 2.5 s safety limit ends "Loading…" if those reads are slow.
-  - **Tested:** all 10 API functions load in plain Node; billing-region returns 200 (`IN / INR / razorpay`) when run locally with an Indian IP header; unit test for the region guess; full test suite and build. Still to do once published: check the live endpoints return 200 and start one Razorpay checkout.
+  - **Tested:** all 10 API functions load in plain Node; unit test for the region guess; full test suite and build. **Live:** `/api/billing-region` returns 200 (`IN / INR / razorpay`, source `ip`); `/`, `/premium`, `/account` and `/month/6` return 200; the checkout functions no longer crash.
+  - **⚠️ Found while checking (your task, Mohit):** the live checkout functions now answer 503 "Razorpay not configured" and "Stripe not configured". Production on Vercel has no payment keys, so Plus still cannot be bought (only promo codes work). In Vercel → baby-milestones → Settings → Environment Variables (Production), add at least `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` and the plan ids `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PLUS_ANNUAL` (plus `RAZORPAY_PLAN_GIFT` and `RAZORPAY_PLAN_FIRST_YEAR_BUNDLE` if those are sold). For international sales: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the `STRIPE_PRICE_*_USD` ids. Then redeploy and start one test checkout.
 - **Evidence.** 500 (`FUNCTION_INVOCATION_FAILED`) on the live site. Plus and Account sit on "Loading" while waiting for it.
 - **Fix.**
   1. Read the Vercel function log and fix the crash. Suspects: the import from `src/utils`, `ws`, or a missing environment variable.
