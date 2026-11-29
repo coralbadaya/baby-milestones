@@ -115,12 +115,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 ### Then the quick wins
 
 **✅ P0-5. Guides copy must match the reviewer page.** Size S.
-- **Status: fixed, tested, pushed.** The Guides library subtitle now reads "Written from WHO, CDC, AAP and IAP guidance, with the sources on every guide. Calm, never alarmist." A search of the source and the built site finds no other "reviewed" claim: guide bylines already say "Sources checked …" until a named reviewer exists, and the structured data only adds `reviewedBy` for a named person. The rebuilt site has no "reviewed against" text.
+- **Status: fixed, tested, pushed, published (Nov 29).** The Guides library subtitle now reads "Written from WHO, CDC, AAP and IAP guidance, with the sources on every guide. Calm, never alarmist." A search of the source and the built site finds no other "reviewed" claim: guide bylines already say "Sources checked …" until a named reviewer exists, and the structured data only adds `reviewedBy` for a named person. The rebuilt site has no "reviewed against" text.
 - `pages/Guides.jsx` says "Reviewed against trusted medical guidance", while `/medical-reviewers` honestly says no clinician has been appointed yet.
 - Change Guides to say "Written from WHO, IAP and CDC guidance" with links to the sources. Make no "reviewed" claim until a clinician signs off.
 
 **✅ P0-6. Vaccines for a new guest: no red "Overdue", and correct counts.** Size S.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 29).**
   - **New state "Not logged":** a dose whose window has passed is "Overdue" (red) only when the parent has logged a dose at that point in the schedule or later, so the gap is real (`loggedThroughMonth` in `utils/vaccines.js`). Otherwise it is "Not logged" in lavender, on the chart, the timeline, the card and as its own filter.
   - **Catch-up prompt:** "16 earlier doses aren't logged yet. Has your baby already had these?" with "Yes, all given" (asks to confirm, then marks them done) or "Review one by one" (filters to them).
   - **Counts:** Account's "due" counts only doses due now plus real gaps. With P0-2's exact age, the review's 6-month-old with nothing logged goes from 18 due to 1 due.
