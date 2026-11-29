@@ -15,6 +15,8 @@ export const ANALYTICS_EVENT_NAMES = [
   'trial_started',
   'gate_hit',
   'birth_date_set',
+  'child_added',
+  'child_switched',
   'milestone_checked',
   'first_saved',
   'guide_view',

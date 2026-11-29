@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import Icon from '../Icon';
+import ChildSwitcher from '../children/ChildSwitcher';
 import { ROUTES } from '../../routes';
 import BookHomeTab from './BookHomeTab';
 import StoryStudio from './StoryStudio';
@@ -55,9 +56,12 @@ function BabyBookShell({
             onClick={() => navigate(ROUTES.baby)}
           >
             <Icon name="caret-left" size={18} />
-            My Baby
+            <span className="baby-book-shell__back-label">My Baby</span>
           </button>
-          <h1 className="baby-book-shell__title">Baby Book</h1>
+          <div className="baby-book-shell__title">
+            <h1 className="sr-only">Baby book</h1>
+            <ChildSwitcher variant="book" fallback={<span aria-hidden="true">Baby Book</span>} />
+          </div>
           <span className="baby-book-shell__end" ref={setDownloadSlot} />
         </header>
 

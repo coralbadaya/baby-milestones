@@ -140,6 +140,10 @@ import {
   XLogo,
   ShareNetwork,
   SignOut,
+  CaretDown,
+  Plus,
+  Trash,
+  UserPlus,
 } from '@phosphor-icons/react';
 
 /** @type {Record<string, import('@phosphor-icons/react').Icon>} */
@@ -237,6 +241,12 @@ export const PHOSPHOR_ICON_MAP = {
   'share-network': ShareNetwork,
   copy: Link,
   timer: Timer,
+  gift: Gift,
+  pencil: Pencil,
+  plus: Plus,
+  trash: Trash,
+  'caret-down': CaretDown,
+  'user-plus': UserPlus,
 
   '1f300': Sparkle,
   '1f308': Sun,

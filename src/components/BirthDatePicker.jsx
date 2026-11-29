@@ -31,7 +31,7 @@ function lastAllowedDay(year, month, today) {
   return year === today.year && month === today.month ? Math.min(end, today.day) : end;
 }
 
-function BirthDateSheet({ initial, onClose, onConfirm }) {
+function BirthDateSheet({ initial, onClose, onConfirm, subjectName = '', confirmLabel = '' }) {
   const today = useMemo(() => todayParts(), []);
   const start = initial && compareDates(initial, today) <= 0 ? initial : null;
   const [draft, setDraft] = useState(start);
@@ -139,7 +139,7 @@ function BirthDateSheet({ initial, onClose, onConfirm }) {
       >
         <span className="bdp-sheet__grabber" aria-hidden="true" />
         <header className="bdp-sheet__head">
-          <h2 id={titleId} className="bdp-sheet__title">When was your baby born?</h2>
+          <h2 id={titleId} className="bdp-sheet__title">When was {subjectName || 'your baby'} born?</h2>
           <button type="button" className="bdp-sheet__close" onClick={onClose} aria-label="Close">
             <Icon name="close" size={18} />
           </button>
@@ -225,14 +225,14 @@ function BirthDateSheet({ initial, onClose, onConfirm }) {
             </p>
           ) : (
             <p className="bdp-result__copy">
-              <span className="bdp-result__date">Tap the day your baby arrived</span>
+              <span className="bdp-result__date">Tap the day {subjectName || 'your baby'} arrived</span>
               <span className="bdp-result__age">You will see their age and this month before anything is saved.</span>
             </p>
           )}
         </div>
 
         <button type="button" className="btn-primary bdp-confirm" onClick={confirm} disabled={!draft}>
-          {draft ? `See month ${month}` : 'Choose a day'}
+          {draft ? (confirmLabel || `See month ${month}`) : 'Choose a day'}
           {draft && <Icon name="arrow-right" size={18} weight="bold" />}
         </button>
       </div>
@@ -250,9 +250,20 @@ function BirthDateSheet({ initial, onClose, onConfirm }) {
  *   onChange: (iso: string) => void,
  *   labelId: string,
  *   variant?: 'cta' | 'row',
+ *   subjectName?: string,  // "When was Mia born?" instead of "your baby"
+ *   placeholder?: string,  // trigger text before a date is chosen
+ *   confirmLabel?: string, // replaces "See month N" on the confirm button
  * }} props
  */
-function BirthDatePicker({ value, onChange, labelId, variant = 'cta' }) {
+function BirthDatePicker({
+  value,
+  onChange,
+  labelId,
+  variant = 'cta',
+  subjectName = '',
+  placeholder = 'Choose the date',
+  confirmLabel = '',
+}) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
   const valueId = useId();
@@ -282,16 +293,22 @@ function BirthDatePicker({ value, onChange, labelId, variant = 'cta' }) {
       >
         <Icon name="calendar" size={22} />
         <span id={valueId} className="bdp-trigger__value">
-          {selected ? formatShortDate(selected) : 'Choose the date'}
+          {selected ? formatShortDate(selected) : placeholder}
         </span>
         {variant === 'row' ? (
-          <span className="bdp-trigger__hint">Change</span>
+          <span className="bdp-trigger__hint">{selected ? 'Change' : 'Add'}</span>
         ) : (
           <Icon name="arrow-right" size={18} weight="bold" />
         )}
       </button>
       {open && createPortal(
-        <BirthDateSheet initial={selected} onClose={close} onConfirm={confirm} />,
+        <BirthDateSheet
+          initial={selected}
+          onClose={close}
+          onConfirm={confirm}
+          subjectName={subjectName}
+          confirmLabel={confirmLabel}
+        />,
         document.body,
       )}
     </>

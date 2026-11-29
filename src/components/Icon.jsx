@@ -15,6 +15,8 @@ const LINE_ICON_NAMES = new Set([
   'arrow-right',
   'caret-left',
   'caret-right',
+  'caret-down',
+  'plus',
   'check',
   'check-mark',
   'close',

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useBabyIdentity } from './useBabyIdentity';
 import useEntitlements from './useEntitlements';
 import { supabase } from '../utils/supabaseClient';
 import { fileToDataUrl } from '../utils/firstMomentsStorage';
@@ -31,6 +32,7 @@ async function hydratePhoto(row) {
 
 export function useMonthlyAlbum(currentMonth = 1) {
   const { user } = useAuth();
+  const { babyProfileId } = useBabyIdentity();
   const { state, isPlus, checkPhotoUpload, refreshUsage } = useEntitlements();
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,11 +50,13 @@ export function useMonthlyAlbum(currentMonth = 1) {
     setError(null);
     try {
       if (user) {
-        const { data, error: fetchErr } = await supabase
+        let query = supabase
           .from('album_photos')
           .select('*')
-          .eq('user_id', user.id)
-          .order('captured_at', { ascending: false });
+          .eq('user_id', user.id);
+        // Each child has their own album.
+        if (babyProfileId) query = query.eq('baby_profile_id', babyProfileId);
+        const { data, error: fetchErr } = await query.order('captured_at', { ascending: false });
         if (fetchErr) throw fetchErr;
         const hydrated = await Promise.all((data || []).map(hydratePhoto));
         setPhotos(hydrated);
@@ -65,7 +69,7 @@ export function useMonthlyAlbum(currentMonth = 1) {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, babyProfileId]);
 
   useEffect(() => {
     refresh();
@@ -88,7 +92,7 @@ export function useMonthlyAlbum(currentMonth = 1) {
         throw new Error('Monthly photo limit reached — upgrade to Plus for unlimited HD uploads.');
       }
 
-      const profile = await ensurePrimaryBabyProfile(user.id);
+      const profileId = babyProfileId || (await ensurePrimaryBabyProfile(user.id))?.id || null;
       const id = crypto.randomUUID();
       const ext = file.type.includes('png') ? 'png' : 'jpg';
       const path = `${user.id}/${id}.${ext}`;
@@ -99,7 +103,7 @@ export function useMonthlyAlbum(currentMonth = 1) {
         .insert({
           id,
           user_id: user.id,
-          baby_profile_id: profile?.id || null,
+          baby_profile_id: profileId,
           storage_path: path,
           caption: caption.trim() || null,
           photo_month: currentMonth,
@@ -132,7 +136,7 @@ export function useMonthlyAlbum(currentMonth = 1) {
     saveLocal(local);
     setPhotos(local);
     return entry;
-  }, [user, currentMonth, isPlus, state.photos.canUpload, checkPhotoUpload, refreshUsage]);
+  }, [user, babyProfileId, currentMonth, isPlus, state.photos.canUpload, checkPhotoUpload, refreshUsage]);
 
   return {
     photos,

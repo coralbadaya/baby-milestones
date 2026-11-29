@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/editorial-system.css';
 import './styles/today.css';
 import './styles/birth-date-picker.css';
+import './styles/children.css';
 import './styles/baby-book.css';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext';

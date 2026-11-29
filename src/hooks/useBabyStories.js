@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
+import { useBabyIdentity } from './useBabyIdentity';
 import { generateDemoStory } from '../utils/storyGeneration';
 
 export function useBabyStories() {
+  const { babyProfileId } = useBabyIdentity();
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -10,10 +12,10 @@ export function useBabyStories() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('baby_stories')
-        .select('*')
-        .order('created_at', { ascending: false });
+      let query = supabase.from('baby_stories').select('*');
+      // Each child has their own stories.
+      if (babyProfileId) query = query.eq('baby_profile_id', babyProfileId);
+      const { data, error } = await query.order('created_at', { ascending: false });
       if (error) throw error;
       setStories(data || []);
     } catch {
@@ -21,7 +23,7 @@ export function useBabyStories() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [babyProfileId]);
 
   useEffect(() => {
     refresh();
@@ -59,6 +61,7 @@ export function useBabyStories() {
           .from('baby_stories')
           .insert({
             title: storyPayload.title,
+            baby_profile_id: babyProfileId || null,
             pages: storyPayload.pages,
             language: opts.language || 'en',
             language_variants: storyPayload.languageVariants,
@@ -81,7 +84,7 @@ export function useBabyStories() {
     } finally {
       setGenerating(false);
     }
-  }, []);
+  }, [babyProfileId]);
 
   return { stories, loading, generating, refresh, generateStory };
 }

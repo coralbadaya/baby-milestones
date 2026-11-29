@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import { useAuth } from '../context/AuthContext';
+import { useBabyIdentity } from './useBabyIdentity';
 import useEntitlements from './useEntitlements';
 import { ENTITLEMENT_LIMITS } from '../constants/premium';
 import { ensurePrimaryBabyProfile } from '../utils/babyCloud';
@@ -30,6 +31,7 @@ async function hydrateNote(row) {
 
 export function useVoiceNotes() {
   const { user } = useAuth();
+  const { babyProfileId } = useBabyIdentity();
   const { state, checkVoiceQuota, refreshUsage } = useEntitlements();
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,18 +39,19 @@ export function useVoiceNotes() {
   const loadNotes = useCallback(async () => {
     setLoading(true);
     if (user) {
-      const { data } = await supabase
+      let query = supabase
         .from('voice_notes')
         .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
+        .eq('user_id', user.id);
+      if (babyProfileId) query = query.eq('baby_profile_id', babyProfileId);
+      const { data } = await query.order('created_at', { ascending: false });
       const hydrated = await Promise.all((data || []).map(hydrateNote));
       setNotes(hydrated);
     } else {
       setNotes(loadLocal());
     }
     setLoading(false);
-  }, [user]);
+  }, [user, babyProfileId]);
 
   useEffect(() => {
     loadNotes();
@@ -66,7 +69,7 @@ export function useVoiceNotes() {
         throw new Error('Voice note limit reached — upgrade to Plus for unlimited notes.');
       }
 
-      const profile = await ensurePrimaryBabyProfile(user.id);
+      const profileId = babyProfileId || (await ensurePrimaryBabyProfile(user.id))?.id || null;
       const id = crypto.randomUUID();
       const path = `${user.id}/${id}.webm`;
       await uploadPrivateObject(supabase, 'voice-notes', path, blob, blob.type || 'audio/webm');
@@ -76,7 +79,7 @@ export function useVoiceNotes() {
         .insert({
           id,
           user_id: user.id,
-          baby_profile_id: profile?.id || null,
+          baby_profile_id: profileId,
           storage_path: path,
           duration_seconds: durationSeconds,
           attach_type: attachType || null,
@@ -115,7 +118,7 @@ export function useVoiceNotes() {
     saveLocal(local);
     setNotes(local);
     return entry;
-  }, [user, state, checkVoiceQuota, refreshUsage]);
+  }, [user, babyProfileId, state, checkVoiceQuota, refreshUsage]);
 
   const removeNote = useCallback(async (id) => {
     if (user) {

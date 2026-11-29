@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { IDEA_COLLECTIONS } from '../../../data/bookIdeasConfig';
 import { buildSelectablePhotos } from '../../../utils/ideaStudioPhotos';
-import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
+import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../../hooks/useVoiceProfiles';
 import useMonthlyAlbum from '../../../hooks/useMonthlyAlbum';
 import IdeaStudioHero from './IdeaStudioHero';
@@ -21,7 +21,7 @@ function IdeaStudio({
   onGenerate,
 }) {
   const { uploadPhoto } = useMonthlyAlbum(currentMonth);
-  const { profiles } = useBabyProfiles();
+  const { babyProfileId } = useBabyIdentity();
   const { blessings } = useVoiceProfiles();
   const [activeIdea, setActiveIdea] = useState(null);
 
@@ -33,7 +33,6 @@ function IdeaStudio({
   const albumCount = selectablePhotos.length;
   const heroPhotoUrl = selectablePhotos[0]?.dataUrl || null;
   const hasFirstMoments = Object.keys(firstMoments || {}).length > 0;
-  const babyProfileId = profiles.find((p) => p.is_primary)?.id;
 
   const ideasById = useMemo(() => {
     const map = {};

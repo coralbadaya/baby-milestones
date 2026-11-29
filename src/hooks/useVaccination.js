@@ -136,7 +136,7 @@ export function useVaccination(babyProfileId) {
         if (settings?.schedule_type) setScheduleTypeState(settings.schedule_type);
         if (settings?.reminder_days != null) setReminderDaysState(settings.reminder_days);
         setVaccineRecordsState(cloudRecords);
-        if (cloudCustom.length) setCustomVaccinesState(cloudCustom);
+        setCustomVaccinesState(cloudCustom);
       }
     }
 

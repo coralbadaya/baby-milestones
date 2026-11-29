@@ -10,6 +10,7 @@ import BookPortal from '../components/BookPortal';
 import Timeline from '../components/Timeline';
 import { HOMEPAGE_COPY } from '../data/homepageCopy';
 import { useAuth } from '../context/AuthContext';
+import { useBabyIdentity } from '../hooks/useBabyIdentity';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
@@ -21,21 +22,23 @@ function getGreeting() {
   return 'Good evening';
 }
 
-function formatAge(birthDate) {
+/** "Mia is 5 months old", or "Your baby is…" before they have a name. */
+function formatAge(birthDate, name = '') {
   if (!birthDate) return null;
+  const who = name.trim().split(/\s+/)[0];
   const birth = new Date(birthDate);
   const now = new Date();
   const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
   const days = now.getDate() - birth.getDate();
   const adjustedMonths = days < 0 ? months - 1 : months;
 
-  if (adjustedMonths < 0) return "Your baby hasn't arrived yet";
-  if (adjustedMonths === 0) return 'Your newborn is less than a month old';
-  if (adjustedMonths === 1) return 'Your baby is 1 month old';
-  if (adjustedMonths <= 36) return `Your baby is ${adjustedMonths} months old`;
+  if (adjustedMonths < 0) return `${who || 'Your baby'} hasn't arrived yet`;
+  if (adjustedMonths === 0) return `${who || 'Your newborn'} is less than a month old`;
+  if (adjustedMonths === 1) return `${who || 'Your baby'} is 1 month old`;
+  if (adjustedMonths <= 36) return `${who || 'Your baby'} is ${adjustedMonths} months old`;
   const years = Math.floor(adjustedMonths / 12);
   const rem = adjustedMonths % 12;
-  return `Your child is ${years} year${years === 1 ? '' : 's'}${rem ? ` and ${rem} months` : ''} old`;
+  return `${who || 'Your child'} is ${years} year${years === 1 ? '' : 's'}${rem ? ` and ${rem} months` : ''} old`;
 }
 
 function Home({
@@ -51,6 +54,8 @@ function Home({
   customVaccines,
 }) {
   const { user, loading, startLocalTrial } = useAuth();
+  const { babyName } = useBabyIdentity();
+  const childName = (babyName || '').trim();
   const isLoggedOut = !loading && !user;
   const isWelcomeMode = isLoggedOut && !birthDate;
   const showPersonalized = Boolean(birthDate && currentMonth);
@@ -62,7 +67,7 @@ function Home({
     startLocalTrial();
   };
 
-  const ageLine = birthDate ? formatAge(birthDate) : null;
+  const ageLine = birthDate ? formatAge(birthDate, childName) : null;
   const rangeStart = currentMonth ? Math.max(1, currentMonth - 2) : 1;
   const rangeEnd = currentMonth ? Math.min(36, currentMonth + 2) : 5;
 
@@ -76,12 +81,13 @@ function Home({
           title={ageLine || 'Welcome to Yarn Trails'}
           subtitle={ageLine
             ? "Here's what matters this week."
-            : 'Set your baby\'s birth date to personalize your journey.'}
+            : `Set ${childName ? `${childName.split(/\s+/)[0]}'s` : "your baby's"} birth date to personalize your journey.`}
           birthDate={birthDate}
           setBirthDate={setBirthDate}
           currentMonth={currentMonth}
           checkedItems={checkedItems}
           showAccountCta={isLoggedOut}
+          childName={childName}
         />
       )}
 

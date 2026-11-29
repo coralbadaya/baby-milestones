@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import Icon from './Icon';
 import CoralLogo from './CoralLogo';
 import HeaderMobileActions from './HeaderMobileActions';
+import ChildSwitcher from './children/ChildSwitcher';
 
 function pagePath(to) {
   return String(to).split('#')[0];
@@ -50,6 +51,7 @@ function Header() {
           <Link to={PRIMARY_NAV[0].to} className="header-logo" onClick={onNav}>
             <CoralLogo variant="lockup" size={24} tagline={null} />
           </Link>
+          <ChildSwitcher variant="header" />
           <nav className="header-nav" aria-label="Primary">
             <div className="header-nav-links">
               {PRIMARY_NAV.map((item) => (

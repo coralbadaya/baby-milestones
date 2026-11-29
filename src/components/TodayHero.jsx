@@ -46,7 +46,9 @@ function TodayHero({
   currentMonth,
   checkedItems,
   showAccountCta,
+  childName = '',
 }) {
+  const firstName = childName.split(/\s+/)[0];
   const monthData = currentMonth ? milestones.find((m) => m.month === currentMonth) : null;
   const ids = monthData ? [...monthData.physical, ...monthData.emotional].map((item) => item.id) : [];
   const checked = ids.filter((id) => checkedItems[id]).length;
@@ -61,12 +63,15 @@ function TodayHero({
 
       <div className="td-hero__meta">
         <div className="td-dob">
-          <span id="today-birthdate-label" className="td-dob__label">Baby&apos;s birth date</span>
+          <span id="today-birthdate-label" className="td-dob__label">
+            {firstName ? `${firstName}'s birth date` : 'Baby\u2019s birth date'}
+          </span>
           <BirthDatePicker
             value={birthDate}
             onChange={setBirthDate}
             labelId="today-birthdate-label"
             variant="row"
+            subjectName={firstName}
           />
         </div>
 

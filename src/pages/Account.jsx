@@ -7,6 +7,7 @@ import PageSection from '../components/PageSection';
 import SectionHeader from '../components/SectionHeader';
 import { useAuth } from '../context/AuthContext';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
+import ChildrenPanel from '../components/children/ChildrenPanel';
 import { useFirstMoments } from '../hooks/useFirstMoments';
 import { useMilestoneChecks } from '../hooks/useMilestoneChecks';
 import { countCapturedMoments } from '../data/firsts';
@@ -77,13 +78,11 @@ function AccountContent() {
     user, profile, membership, isPremium, isAdmin, isStaff,
     signOut, updateDisplayName, redeemPromoCode, refreshProfile,
   } = useAuth();
-  const { birthDate, setBirthDate, babyName, setBabyName, babyProfileId } = useBabyIdentity();
+  const { birthDate, babyName, babyProfileId, children } = useBabyIdentity();
   const { checkedItems } = useMilestoneChecks(babyProfileId);
   const { firstMoments } = useFirstMoments(babyProfileId);
 
   const [displayName, setDisplayName] = useState(profile?.display_name || '');
-  const [babyNameDraft, setBabyNameDraft] = useState(babyName || '');
-  const [babyBirthDraft, setBabyBirthDraft] = useState(birthDate || '');
   const [promoCode, setPromoCode] = useState('');
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
@@ -93,11 +92,6 @@ function AccountContent() {
   useEffect(() => {
     if (profile?.display_name) setDisplayName(profile.display_name);
   }, [profile?.display_name]);
-
-  useEffect(() => {
-    setBabyNameDraft(babyName || '');
-    setBabyBirthDraft(birthDate || '');
-  }, [babyName, birthDate]);
 
   const expiry = membershipExpiry(membership);
   const label = membershipLabel(membership);
@@ -124,7 +118,9 @@ function AccountContent() {
         icon: 'baby',
         label: babyName?.trim() ? babyName.trim() : 'Baby profile',
         value: ageLine || 'Add birth date',
-        hint: currentMonth ? `Tracking month ${currentMonth}` : 'Syncs across devices when signed in',
+        hint: children.length > 1
+          ? `${children.length} children on this account`
+          : (currentMonth ? `Tracking month ${currentMonth}` : 'Syncs across devices when signed in'),
       },
       {
         icon: 'check',
@@ -142,7 +138,7 @@ function AccountContent() {
       },
     ];
   }, [
-    ageLine, babyName, currentMonth, expiry, firstsDone, isPremium, label,
+    ageLine, babyName, children.length, currentMonth, expiry, firstsDone, isPremium, label,
     membership?.status, milestonesDone, vaccineSnap.done, vaccineSnap.total,
   ]);
 
@@ -179,22 +175,6 @@ function AccountContent() {
     } catch (err) {
       setError(err.message);
       interact('tap', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSaveBaby = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    clearFeedback();
-    try {
-      setBabyName(babyNameDraft.trim());
-      setBirthDate(babyBirthDraft);
-      interact('check', 'success');
-      setMessage('Baby profile saved — Today and My Baby will personalize.');
-    } catch (err) {
-      setError(err.message);
     } finally {
       setBusy(false);
     }
@@ -258,7 +238,7 @@ function AccountContent() {
         size="md"
         eyebrow="Your space"
         title={`Hello, ${greetingName}`}
-        subtitle="Membership, baby details, and one tap to anywhere in Yarn Trails."
+        subtitle="Membership, your children, and one tap to anywhere in Yarn Trails."
       />
 
       <PageSection surface="ivory" width="wide" className="page-body--with-mobile-nav account-hub">
@@ -338,35 +318,7 @@ function AccountContent() {
                 </form>
               </section>
 
-              <section className="account-panel card-accent-top">
-                <h2 className="account-panel__title">Baby on this account</h2>
-                <p className="account-panel__meta">
-                  Used on Today, milestones, vaccination, and your baby book.
-                </p>
-                <form className="account-panel__form" onSubmit={handleSaveBaby}>
-                  <label htmlFor="account-baby-name" className="auth-field-label">Name</label>
-                  <input
-                    id="account-baby-name"
-                    type="text"
-                    value={babyNameDraft}
-                    onChange={(e) => setBabyNameDraft(e.target.value)}
-                    className="account-input"
-                    autoComplete="off"
-                    placeholder="Optional"
-                  />
-                  <label htmlFor="account-baby-birth" className="auth-field-label">Birth date</label>
-                  <input
-                    id="account-baby-birth"
-                    type="date"
-                    value={babyBirthDraft}
-                    onChange={(e) => setBabyBirthDraft(e.target.value)}
-                    className="account-input"
-                  />
-                  <button type="submit" className="btn-primary account-panel__submit" disabled={busy}>
-                    Save baby
-                  </button>
-                </form>
-              </section>
+              <ChildrenPanel />
 
               <section className="account-panel card-accent-top">
                 <h2 className="account-panel__title">Privacy & data</h2>

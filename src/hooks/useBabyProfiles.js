@@ -65,7 +65,7 @@ export function useBabyProfiles() {
     if (error) throw error;
     setCapsules((prev) => [data, ...prev]);
     return data;
-  }, []);
+  }, [user?.id]);
 
   const primaryProfile = profiles.find((p) => p.is_primary) || profiles[0] || null;
 

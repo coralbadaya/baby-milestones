@@ -54,8 +54,9 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 
 | Key | Purpose |
 |-----|---------|
-| `babyBirthDate` | Baby DOB (ISO date string) — cache; signed-in source is `baby_profiles` |
-| `babyName` | Optional baby display name — cache; signed-in source is `baby_profiles` |
+| `babyBirthDate` | DOB of the child being worked on (ISO date string) — cache; signed-in source is `baby_profiles` |
+| `babyName` | Name of the child being worked on — cache; signed-in source is `baby_profiles` |
+| `yarntrailsActiveChildId` | `baby_profiles.id` of the child picked in the switcher on this browser (`src/utils/children.js`) |
 | `babyMilestoneChecks` | `{ [milestoneId]: boolean }` — cache; signed-in source is `milestone_checks` (shop-* ids migrated out) |
 | `yarntrailsShoppingChecks` | Shopping checklist checks — cache; signed-in source is `shopping_checks` |
 | `yarntrailsShoppingSplit` | One-time flag after splitting shop-* ids from `babyMilestoneChecks` |
@@ -98,6 +99,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |
 | Timeline | `src/components/Timeline.jsx` (carousel on Home, grid on Baby) |
+| Children | `src/hooks/useBabyIdentity.jsx` (children, active child, add / edit / remove), `src/utils/children.js`, `src/components/children/` (`ChildSwitcher` in header + book top bar, `ChildSheet` add / edit, `ChildrenPanel` on Account), `src/styles/children.css` (`kid-` classes), migration `20261130120000_baby_profiles_many_children.sql` |
 | Life firsts | `src/data/firsts.js`, `src/hooks/useFirstMoments.js`, `src/components/firsts/*`, `docs/first-moments-ui-design.md` |
 | DIY | `src/data/diyActivities.js`, `src/data/diyImages.js`, `docs/diy-images-admin.md` |
 
@@ -338,6 +340,7 @@ Quality gate before merge: `npm test` · `npm run verify:data` (if data changed)
 
 | Date | Change |
 |------|--------|
+| Nov 2026 | Many children per account (up to 12), each with a relation (own child, grandchild, niece/nephew, friend's baby, someone else — gifts) and a colour. Switcher in the header and baby book; every tracker and the baby book follow the picked child. Adding a second child needs sign-in. |
 | Sep 2026 | `/feedback` product feedback page (topic cards → admin Inbox) |
 | Sep 2026 | Technical SEO: SPA rewrite, canonical helpers, dynamic sitemap/robots, prerender of all public URLs |
 | Jul 2026 | Expanded memory: project snapshot, file map, localStorage, life firsts, updated nav/IA |

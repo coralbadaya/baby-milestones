@@ -132,7 +132,8 @@ function LetterFlow({ birthDate, babyProfileId, onDone }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const unlockYear = getTimeCapsuleUnlockYear(birthDate);
-  const existing = capsules[0];
+  // One sealed letter per child.
+  const existing = capsules.find((c) => c.baby_profile_id === babyProfileId);
 
   const handleSave = async () => {
     if (!letter.trim() || !babyProfileId) return;

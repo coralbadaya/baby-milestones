@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useBabyProfiles } from '../../hooks/useBabyProfiles';
+import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
 import { getTimeCapsuleUnlockYear } from '../../utils/bookReminders';
 import { ROUTES } from '../../routes';
@@ -17,7 +18,8 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
   const [saving, setSaving] = useState(false);
 
   const unlockYear = getTimeCapsuleUnlockYear(birthDate);
-  const existing = capsules[0];
+  // One sealed letter per child.
+  const existing = capsules.find((c) => c.baby_profile_id === babyProfileId);
 
   const handleSave = async () => {
     if (!letter.trim() || !babyProfileId) return;
@@ -112,21 +114,10 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
 
 function FamilyCircleTab({ birthDate }) {
   const navigate = useNavigate();
-  const { primaryProfile, ensurePrimaryProfile } = useBabyProfiles();
+  const { babyProfileId: activeProfileId } = useBabyIdentity();
   const { blessings } = useVoiceProfiles();
   const { region } = useBillingRegion();
   const giftPrice = formatPremiumRateLineForRegion(region || 'IN').gift;
-  const [profileId, setProfileId] = useState(primaryProfile?.id);
-
-  useEffect(() => {
-    if (!primaryProfile && birthDate) {
-      ensurePrimaryProfile('Baby', birthDate).then((p) => setProfileId(p.id));
-    } else if (primaryProfile) {
-      setProfileId(primaryProfile.id);
-    }
-  }, [primaryProfile, birthDate, ensurePrimaryProfile]);
-
-  const activeProfileId = profileId || primaryProfile?.id;
 
   return (
     <div className="baby-book-family">
