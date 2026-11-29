@@ -53,7 +53,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 ### Big pieces first
 
 **✅ P0-1. Signed-in ticks, vaccine doses and firsts must save.** Size L.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 29, with P0-3).**
   - **Root cause** (different from the guess below): Supabase queries are only sent when awaited. Tick, shopping, dose, vaccine-setting, firsts-note, firsts-remove, helpful-tip and saved-recipe writes were fired without `await`, so they never left the browser. Only the one-time merge after sign-in was awaited, which is why saving seemed to work at first. The 409 came from an old unguarded insert in `useBabyProfiles.ensurePrimaryProfile` (Family tab); it is now deleted.
   - **Fix:** every write goes through `runCloudWrite` (`src/utils/cloudSave.js`), which sends, checks, retries once, then shows "Couldn't save … Retry" (`SaveStatusToast`). Ticks, shopping and doses wait in an on-device queue (`yarntrailsPendingWrites`) until the database confirms, are laid over what loads, re-sent on the next load, and flushed when the page is hidden. Milestones and shopping share `useCloudChecks`. A failed account load also shows the notice, with Retry.
   - **Tested:** unit tests (`cloudSave.test.js`, `useVaccination.test.js`), plus an end-to-end browser run against a faked database: tick → saved → still ticked after reload; dose → saved → reloads from the database; forced failure → notice, tick kept across a reload, Retry sends it and empties the queue. The same run against the old code reproduces the review's bug (nothing saved, reset after reload). The `npm run test:it` check against a local Supabase is still to do; there wasn't enough memory for a full local Supabase.
@@ -71,7 +71,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **Done when** an integration test (`npm run test:it`) ticks, reloads and still sees the tick, for a milestone, a dose and a first, on both the first child and a second child.
 
 **✅ P0-2. One month rule everywhere: a 6-month-old opens Month 6.** Size M.
-- **Status: fixed, tested, pushed.**
+- **Status: fixed, tested, pushed, published (Nov 29, with P0-3).**
   - **Pages:** one rule in `utils/birthDate.js` (`monthOfLife`, `monthFromBirthDate`), completed months from 1 to 36. Used by Today, My Baby, Month, the birth-date picker, Guides, Account and the book (through `App.jsx`). The week inside a month now counts from the last monthly birthday (`weekInMonth`).
   - **Vaccines:** due windows now compare the baby's exact age in months (`ageInMonthsExact`, the schedule's own 30.44-day month) instead of the page month, which had been one month too old. Used on Vaccination, Today's vaccine card and Account.
   - **My Care:** the postpartum month uses completed months too. Week 13 starts "Months 3–4".
@@ -86,7 +86,10 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   4. Check month 6 against its guide; they disagree on sitting.
 - **Done when** a 6-month-old sees Month 6 on Today, in the picker, on My Baby, on the vaccination page and in the book.
 
-**P0-3. Real 404s for unknown URLs.** Size M.
+**✅ P0-3. Real 404s for unknown URLs.** Size M.
+- **Status: fixed, tested, pushed, published (Nov 29).**
+  - **Fix:** `vercel.json` rewrites only app routes that have no prerendered file (book tabs, community permalinks, admin detail pages, invite and preview tokens). `/community` redirects to `/community/feed`. The prerender writes `dist/404.html` (noindex), which Vercel serves with a 404, and `app-shell.html` (noindex) for token links. `scripts/check-routing.mjs` runs in every build and fails it if a sitemap URL or app route would not load, or a made-up URL would answer 200; run against the old config, it reports the 14 soft 404s.
+  - **Tested live on yarntrails.com:** all 95 sitemap URLs plus 18 app routes return 200; `/community` → 307 to the feed; `/milestones`, `/book`, `/start`, `/month/0`, `/month/37`, an unknown guide, an unknown book tab and a random path return 404 with `noindex, nofollow`. The preview build couldn't be checked because it sits behind a Vercel team login.
 - **Evidence.** `/milestones`, `/book`, `/start` and any made-up path return 200 with `index, follow` and a canonical to the homepage.
 - **Fix.**
   1. Generate `vercel.json` rewrites from `routes.js` and the list of prerendered pages, so only real routes and real dynamic patterns (`/month/1–36`, `/guides/:slug`, community permalinks) reach the app.
