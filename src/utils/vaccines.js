@@ -24,7 +24,28 @@ export function formatMonthLabel(monthValue) {
   return `Month ${monthValue}`;
 }
 
-export function getVaccineDueState(vaccine, currentMonth, record) {
+/**
+ * The latest due month the parent has logged (done or skipped) on a schedule,
+ * or -1 when nothing is logged. Doses before it with no record are real gaps.
+ */
+export function loggedThroughMonth(vaccines, records) {
+  let through = -1;
+  for (const v of vaccines || []) {
+    const status = records?.[v.id]?.status;
+    if (status === 'done' || status === 'skipped') through = Math.max(through, v.dueMonth ?? 0);
+  }
+  return through;
+}
+
+/**
+ * done · skipped · due · upcoming · overdue · unlogged.
+ *
+ * A dose whose window has passed is "overdue" only when the parent has logged a
+ * dose at or after it (`loggedThrough`): then the gap is real. Otherwise it is
+ * "unlogged" (not logged yet), shown in a calm colour. Most of these were given
+ * and simply never recorded, so a new visitor never sees a wall of red.
+ */
+export function getVaccineDueState(vaccine, currentMonth, record, loggedThrough = Infinity) {
   const status = record?.status ?? 'pending';
   if (status === 'done') return 'done';
   if (status === 'skipped') return 'skipped';
@@ -32,7 +53,7 @@ export function getVaccineDueState(vaccine, currentMonth, record) {
 
   const due = vaccine?.dueMonth ?? 0;
   const max = vaccine?.maxMonth ?? due;
-  if (currentMonth > max) return 'overdue';
+  if (currentMonth > max) return due <= loggedThrough ? 'overdue' : 'unlogged';
   if (currentMonth >= due && currentMonth <= max) return 'due';
   return 'upcoming';
 }
@@ -57,7 +78,7 @@ export function summarizeNextVaccines(vaccines, records, currentMonth) {
     if (state === 'done' || state === 'skipped') continue;
     open += 1;
     if (state === 'due') summary.dueNow.push(vaccine);
-    else if (state === 'overdue') summary.unlogged += 1;
+    else if (state === 'overdue' || state === 'unlogged') summary.unlogged += 1;
     else if (!summary.next) summary.next = { month: vaccine.dueMonth, items: [vaccine] };
     else if (summary.next.month === vaccine.dueMonth) summary.next.items.push(vaccine);
   }
@@ -81,14 +102,11 @@ export function groupVaccinesByMonth(vaccines) {
 }
 
 export function computeVaccineStats(vaccines, records, currentMonth) {
-  const stats = { total: vaccines.length, done: 0, due: 0, upcoming: 0, overdue: 0, skipped: 0 };
+  const stats = { total: vaccines.length, done: 0, due: 0, upcoming: 0, overdue: 0, unlogged: 0, skipped: 0 };
+  const through = loggedThroughMonth(vaccines, records);
   vaccines.forEach((v) => {
-    const state = getVaccineDueState(v, currentMonth, records?.[v.id]);
-    if (state === 'done') stats.done += 1;
-    else if (state === 'due') stats.due += 1;
-    else if (state === 'upcoming') stats.upcoming += 1;
-    else if (state === 'overdue') stats.overdue += 1;
-    else if (state === 'skipped') stats.skipped += 1;
+    const state = getVaccineDueState(v, currentMonth, records?.[v.id], through);
+    stats[state] += 1;
   });
   return stats;
 }

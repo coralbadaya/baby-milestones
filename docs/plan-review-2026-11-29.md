@@ -119,7 +119,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - `pages/Guides.jsx` says "Reviewed against trusted medical guidance", while `/medical-reviewers` honestly says no clinician has been appointed yet.
 - Change Guides to say "Written from WHO, IAP and CDC guidance" with links to the sources. Make no "reviewed" claim until a clinician signs off.
 
-**P0-6. Vaccines for a new guest: no red "Overdue", and correct counts.** Size S.
+**✅ P0-6. Vaccines for a new guest: no red "Overdue", and correct counts.** Size S.
+- **Status: fixed, tested, pushed.**
+  - **New state "Not logged":** a dose whose window has passed is "Overdue" (red) only when the parent has logged a dose at that point in the schedule or later, so the gap is real (`loggedThroughMonth` in `utils/vaccines.js`). Otherwise it is "Not logged" in lavender, on the chart, the timeline, the card and as its own filter.
+  - **Catch-up prompt:** "16 earlier doses aren't logged yet. Has your baby already had these?" with "Yes, all given" (asks to confirm, then marks them done) or "Review one by one" (filters to them).
+  - **Counts:** Account's "due" counts only doses due now plus real gaps. With P0-2's exact age, the review's 6-month-old with nothing logged goes from 18 due to 1 due.
+  - **Tested:** unit tests (nothing logged → not logged; a later dose logged → the gap is overdue). Browser run as that guest: no red chips, chart "Not logged 16 · Due now 1 · Overdue 0", the prompt asks to confirm, and confirming saves 16 doses as done and hides the prompt.
 - **Evidence.** A brand-new guest sees "Overdue 16" in red. Account says 18 vaccines are due for a 6-month-old.
 - **Fix.**
   1. With no history logged, show "Not logged yet" in a neutral colour and ask "Has your baby had these?", with a one-tap "mark all as given" for each visit.

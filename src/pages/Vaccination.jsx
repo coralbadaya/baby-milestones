@@ -17,9 +17,13 @@ import {
   downloadTextFile,
   formatDateInputValue,
   getVaccineDueState,
+  getVaccineAgeMonths,
   groupVaccinesByMonth,
+  loggedThroughMonth,
   monthToDate,
-  toCsv, getVaccineAgeMonths } from '../utils/vaccines';
+  toCsv,
+} from '../utils/vaccines';
+import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
@@ -30,7 +34,8 @@ import { getProductPageFaqs } from '../data/productPageFaqs';
 import { buildCanonicalUrl } from '../seo/urls';
 import { trackEvent } from '../utils/analytics';
 
-const FILTERS = ['all', 'due', 'upcoming', 'overdue', 'done', 'skipped'];
+const FILTERS = ['all', 'due', 'upcoming', 'unlogged', 'overdue', 'done', 'skipped'];
+const FILTER_LABELS = { unlogged: 'Not logged' };
 
 function VaccineQuickUpdateModal({
   vaccine,
@@ -162,14 +167,27 @@ function Vaccination({
     [vaccines, recordsForSchedule, currentMonth]
   );
 
-  const processed = useMemo(
-    () => vaccines.map((v) => ({
+  const processed = useMemo(() => {
+    const through = loggedThroughMonth(vaccines, recordsForSchedule);
+    return vaccines.map((v) => ({
       ...v,
-      dueState: getVaccineDueState(v, currentMonth, recordsForSchedule[v.id]),
+      dueState: getVaccineDueState(v, currentMonth, recordsForSchedule[v.id], through),
       record: recordsForSchedule[v.id],
-    })),
-    [vaccines, currentMonth, recordsForSchedule]
-  );
+    }));
+  }, [vaccines, currentMonth, recordsForSchedule]);
+
+  // Earlier doses with no record: ask, rather than calling them overdue.
+  const unloggedDoses = processed.filter((v) => v.dueState === 'unlogged');
+  const [confirmCatchUp, setConfirmCatchUp] = useState(false);
+  const markUnloggedGiven = () => {
+    setVaccineRecords((prev) => {
+      const forSchedule = { ...(prev[scheduleType] ?? {}) };
+      for (const v of unloggedDoses) forSchedule[v.id] = { ...(forSchedule[v.id] ?? {}), status: 'done' };
+      return { ...prev, [scheduleType]: forSchedule };
+    });
+    setConfirmCatchUp(false);
+    interact('check', 'success');
+  };
 
   const filtered = filter === 'all' ? processed : processed.filter((v) => v.dueState === filter);
   const groups = groupVaccinesByMonth(filtered);
@@ -349,6 +367,35 @@ function Vaccination({
 
       <p className="vaccination-reminder-banner">{reminderText}</p>
 
+      {unloggedDoses.length > 0 && (
+        <section className="vaccine-catchup" aria-labelledby="vaccine-catchup-title">
+          <span className="vaccine-catchup__icon" aria-hidden="true"><Icon name="syringe" size={22} /></span>
+          <div className="vaccine-catchup__copy">
+            <h2 id="vaccine-catchup-title" className="vaccine-catchup__title">
+              {unloggedDoses.length === 1 ? '1 earlier dose isn’t logged yet' : `${unloggedDoses.length} earlier doses aren’t logged yet`}
+            </h2>
+            <p className="vaccine-catchup__text">
+              {confirmCatchUp
+                ? `Mark ${unloggedDoses.length === 1 ? 'it' : `all ${unloggedDoses.length}`} as given? You can change any dose later.`
+                : 'Has your baby already had these? Most are given at routine visits and just never written down.'}
+            </p>
+          </div>
+          <div className="vaccine-catchup__actions">
+            {confirmCatchUp ? (
+              <>
+                <button type="button" className="content-card-cta" onClick={markUnloggedGiven}>Yes, mark as given</button>
+                <button type="button" className="content-card-cta secondary" onClick={() => setConfirmCatchUp(false)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="content-card-cta" onClick={() => { interact('tap', 'light'); setConfirmCatchUp(true); }}>Yes, all given</button>
+                <button type="button" className="content-card-cta secondary" onClick={() => { interact('tap', 'selection'); setFilter('unlogged'); }}>Review one by one</button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="vaccination-chart-layout">
         <VaccineStatusDonutChart stats={stats} />
         <VaccineStatusBarChart stats={stats} />
@@ -363,7 +410,7 @@ function Vaccination({
               className={`diy-filter-btn ${filter === f ? 'active' : ''}`}
               onClick={() => setFilter(f)}
             >
-              {f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}
+              {FILTER_LABELS[f] || (f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1))}
             </button>
           ))}
         </div>

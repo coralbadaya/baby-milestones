@@ -5,6 +5,7 @@ const STATE_COLORS = {
   done: '#5FB878',
   due: '#C8A840',
   upcoming: '#5A9FD8',
+  unlogged: '#C9C2D6',
   overdue: '#D88090',
   skipped: '#8A8585',
 };

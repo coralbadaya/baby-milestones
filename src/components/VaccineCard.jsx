@@ -7,6 +7,7 @@ const STATE_META = {
   done: { label: 'Done', className: 'state-done', icon: 'check' },
   due: { label: 'Due now', className: 'state-due', icon: 'warning' },
   upcoming: { label: 'Upcoming', className: 'state-upcoming', icon: 'calendar' },
+  unlogged: { label: 'Not logged', className: 'state-unlogged', icon: 'question' },
   overdue: { label: 'Overdue', className: 'state-overdue', icon: 'warning' },
   skipped: { label: 'Skipped', className: 'state-skipped', icon: 'close' },
 };

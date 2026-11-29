@@ -7038,6 +7038,7 @@ a {
 .vaccine-state-chip.state-due { background: var(--gold); color: var(--gold-dark); }
 .vaccine-state-chip.state-upcoming { background: var(--baby-blue); color: var(--baby-blue-dark); }
 .vaccine-state-chip.state-overdue { background: var(--rose); color: var(--rose-dark); }
+.vaccine-state-chip.state-unlogged { background: var(--lavender); color: var(--lavender-dark); }
 .vaccine-state-chip.state-skipped { background: var(--cream-dark); color: var(--text-secondary); }
 
 .vaccine-meta-line {
@@ -9821,4 +9822,63 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .save-toast { animation: none; }
+}
+
+/* Vaccination: earlier doses with no record (Vaccination.jsx). A question, not an alarm. */
+.vaccine-catchup {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 14px;
+  align-items: start;
+  margin: var(--space-4) 0;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--lavender-dark) 22%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--lavender) 55%, var(--white));
+}
+
+.vaccine-catchup__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--lavender-dark);
+}
+
+.vaccine-catchup__title {
+  margin: 0 0 4px;
+  font-size: var(--text-md);
+  line-height: 1.3;
+}
+
+.vaccine-catchup__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.vaccine-catchup__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vaccine-catchup__actions .content-card-cta {
+  min-height: 48px;
+}
+
+@media (min-width: 768px) {
+  .vaccine-catchup {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .vaccine-catchup__actions {
+    grid-column: auto;
+    flex-wrap: nowrap;
+  }
 }

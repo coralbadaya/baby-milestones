@@ -2,6 +2,7 @@ const STATE_ORDER = [
   { key: 'done', label: 'Done', color: '#5FB878' },
   { key: 'due', label: 'Due', color: '#C8A840' },
   { key: 'upcoming', label: 'Upcoming', color: '#5A9FD8' },
+  { key: 'unlogged', label: 'Not logged', color: '#C9C2D6' },
   { key: 'overdue', label: 'Overdue', color: '#D88090' },
   { key: 'skipped', label: 'Skipped', color: '#8A8585' },
 ];

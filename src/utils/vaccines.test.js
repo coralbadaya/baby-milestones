@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeNextVaccines } from './vaccines';
+import { computeVaccineStats, getVaccineDueState, loggedThroughMonth, summarizeNextVaccines } from './vaccines';
 
 const SCHEDULE = [
   { id: 'birth', name: 'BCG', dueMonth: 0 },
@@ -36,5 +36,33 @@ describe('summarizeNextVaccines', () => {
 
   it('handles an empty schedule', () => {
     expect(summarizeNextVaccines([], {}, 3)).toEqual({ dueNow: [], next: null, unlogged: 0, complete: false });
+  });
+});
+
+describe('unlogged vs overdue (plan P0-6)', () => {
+  // dueMonth: 0 birth, 1.5 six weeks, 6 six months; maxMonth = due unless given
+  const schedule = [
+    { id: 'birth', name: 'Birth', dueMonth: 0 },
+    { id: 'w6', name: 'Six weeks', dueMonth: 1.5 },
+    { id: 'm6', name: 'Six months', dueMonth: 6, maxMonth: 7 },
+    { id: 'm9', name: 'Nine months', dueMonth: 9 },
+  ];
+
+  it('calls past doses "not logged" when nothing has been logged', () => {
+    expect(computeVaccineStats(schedule, {}, 6.05)).toMatchObject({ unlogged: 2, overdue: 0, due: 1, upcoming: 1 });
+  });
+
+  it('calls a gap overdue once a later dose is logged', () => {
+    const records = { w6: { status: 'done' } };
+    expect(computeVaccineStats(schedule, records, 6.05)).toMatchObject({ done: 1, overdue: 1, unlogged: 0, due: 1 });
+  });
+
+  it('knows how far the parent has logged', () => {
+    expect(loggedThroughMonth(schedule, {})).toBe(-1);
+    expect(loggedThroughMonth(schedule, { m6: { status: 'skipped' } })).toBe(6);
+  });
+
+  it('keeps the old meaning when no logging context is given', () => {
+    expect(getVaccineDueState(schedule[0], 6, undefined)).toBe('overdue');
   });
 });
