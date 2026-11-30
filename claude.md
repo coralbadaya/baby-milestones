@@ -34,7 +34,7 @@ npm run dev              # local dev (Vite also serves POST /api/analytics)
 npm test                 # unit tests (excludes integration)
 npm run test:it          # Supabase integration (migration + seed required)
 npm run verify:data      # milestone + mom-milestone integrity
-npm run build            # production build
+npm run build            # production build: client, dist-ssr render, prerender with real page HTML, routing + API checks
 npm run seed:test-users  # test admin/user accounts
 ```
 
