@@ -40,14 +40,14 @@ export const PAGES = {
     layout: 'brief',
     portrait: { src: '/coral.jpg', alt: 'Coral, founder of Yarn Trails' },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
-    intro: 'Coral is a mother who built Yarn Trails for the mothers a few months behind her.',
+    intro: 'Coral left a customer-facing baking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
     body: [
       {
         heading: 'From Coral',
         paragraphs: [
-          'I’m Coral. I built Yarn Trails as a mother, for mothers who are in the thick of it right now.',
+          'I’m Coral. I used to spend my days face to face with customers in a bakery. Then I became a full-time mother, and the days changed shape.',
           'The first months ask a lot at the same time. You are learning your baby, finding your own feet again, and trying not to miss the ordinary moments. I wanted one calm place for all of that. Something you can open with one hand when the house is quiet and you are tired.',
-          'If your baby is still new, you are who I had in mind. Take the month you are in. Keep a few memories. Look after yourself on the same path.',
+          'I built Yarn Trails from that life, for mothers who are in it now. Take the month you are in. Keep a few memories. Look after yourself on the same path.',
         ],
       },
       {

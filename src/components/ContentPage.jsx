@@ -46,36 +46,41 @@ function ContentPage({ page, breadcrumb }) {
     >
       {page.note && <p className="trust-note">{page.note}</p>}
       <div className={`trust-blocks trust-blocks--${layout}`}>
-        {page.body.map((block, i) => (
-          <section
-            key={block.heading || i}
-            className={`trust-block${block.tone === 'boundary' ? ' trust-block--boundary' : ''}`}
-          >
-            {i === 0 && page.portrait ? <TrustPortrait portrait={page.portrait} /> : null}
-            {block.heading && <h2>{block.heading}</h2>}
-            {block.sources?.length > 0 && (
-              <ul className="trust-chips">
-                {block.sources.map((source) => (
-                  <li key={source.label}>
-                    <Link to={source.to} onClick={() => interact('tap', 'light')}>
-                      {source.label}
-                    </Link>
-                  </li>
+        {page.body.map((block, i) => {
+          const showPortrait = i === 0 && page.portrait;
+          return (
+            <section
+              key={block.heading || i}
+              className={`trust-block${block.tone === 'boundary' ? ' trust-block--boundary' : ''}${showPortrait ? ' trust-block--with-portrait' : ''}`}
+            >
+              <div className={showPortrait ? 'trust-block__copy' : undefined}>
+                {block.heading && <h2>{block.heading}</h2>}
+                {block.sources?.length > 0 && (
+                  <ul className="trust-chips">
+                    {block.sources.map((source) => (
+                      <li key={source.label}>
+                        <Link to={source.to} onClick={() => interact('tap', 'light')}>
+                          {source.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {block.paragraphs?.map((p) => (
+                  <p key={p}>{p}</p>
                 ))}
-              </ul>
-            )}
-            {block.paragraphs?.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            {block.list && (
-              <ul>
-                {block.list.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
+                {block.list && (
+                  <ul>
+                    {block.list.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {showPortrait ? <TrustPortrait portrait={page.portrait} /> : null}
+            </section>
+          );
+        })}
       </div>
     </TrustShell>
   );
