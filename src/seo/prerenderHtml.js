@@ -63,9 +63,10 @@ export function applySeoToHtml(html, page) {
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
   out = upsertMeta(out, 'name', 'description', description);
   out = upsertMeta(out, 'name', 'robots', robots);
+  // One language for now (India English): hreflang names it, with x-default (plan P1-17).
   out = out.replace(
     /<link rel="canonical"[^>]*>/,
-    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />\n    <link rel="alternate" hreflang="en-IN" href="${escapeHtml(canonical)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}" />`,
   );
   out = upsertMeta(out, 'property', 'og:title', title);
   out = upsertMeta(out, 'property', 'og:description', description);

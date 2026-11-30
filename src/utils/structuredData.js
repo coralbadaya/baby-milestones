@@ -12,8 +12,28 @@ import {
 } from '../constants/brand.js';
 import { buildCanonicalUrl } from '../seo/urls.js';
 import { stripGuideMarks } from './guideRichText.js';
+import sources from '../data/sources.js';
 
 const MEDICAL_CATEGORIES = new Set(['Baby Development', 'Mom Care', 'Health & Safety']);
+
+/** Sources each kind of guide is written from, by id in data/sources.js. */
+const CITATION_IDS_BY_CATEGORY = {
+  'Baby Development': ['cdc', 'aap', 'who'],
+  'Health & Safety': ['iap', 'cdc', 'aap', 'who'],
+  'Mom Care': ['who', 'aap'],
+  feeding: ['who', 'iap', 'aap'],
+  'Early Years': ['cdc', 'aap', 'unicef'],
+};
+
+const SOURCE_BY_ID = new Map((sources.global || []).map((s) => [s.id, s]));
+
+function citationsFor(guide) {
+  const ids = CITATION_IDS_BY_CATEGORY[guide.category] || [];
+  return ids
+    .map((id) => SOURCE_BY_ID.get(id))
+    .filter(Boolean)
+    .map((s) => ({ '@type': 'CreativeWork', name: s.name, url: s.url }));
+}
 
 function isPendingAttribution(value) {
   return !value || /^pending/i.test(String(value).trim());
@@ -90,6 +110,10 @@ export function articleSchema(guide, pathname) {
     },
   };
   if (guide.updated) schema.dateModified = guide.updated;
+  // The bodies the guide is written from (plan P1-17). A reviewer is added only
+  // once a named clinician has reviewed it.
+  const citation = citationsFor(guide);
+  if (citation.length) schema.citation = citation;
   if (!isPendingAttribution(guide.reviewedBy)) {
     schema.reviewedBy = { '@type': 'Person', name: guide.reviewedBy };
   }

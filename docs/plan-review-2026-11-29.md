@@ -270,10 +270,8 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 ### Then the quick wins
 
 - **✅ P1-16. Asset caching.** Size S. **Status: done and live with P1-1 (Nov 30):** `/assets/*` returns `public, max-age=31536000, immutable`, hero images 30 days.
-- **P1-17. Search markup.** Size M. Covers YT-03, YT-08 and SEO issue 8.
-  - Add `hreflang` (`en-IN` and `x-default`).
-  - Add `dateModified` and citations to the guide markup.
-  - Add the reviewer only once one exists (P0-5).
+- **✅ P1-17. Search markup.** Size M. Covers YT-03, YT-08 and SEO issue 8.
+  - **Status: fixed, tested, pushed. Not yet published.** Every prerendered page now has `hreflang="en-IN"` and `hreflang="x-default"` pointing at its canonical (one language for now; `/hi/` comes with P2-5). Guide markup gains `citation` (the bodies each guide is written from, matched by topic from `data/sources.js`, e.g. CDC, AAP and WHO for development guides; IAP added for health and feeding) alongside the existing `dateModified`. `reviewedBy` is still added only for a named reviewer (P0-5). Checked in the built HTML for `/month/6` and the starting solids guide.
 - **P1-18. Content polish.** Size S. Covers SEO issue 10.
   - Raw `**` Markdown shows in 30 guides.
   - 15 titles run over 60 characters.
