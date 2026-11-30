@@ -18,17 +18,21 @@ import { articleSchema, breadcrumbSchema, faqSchema } from '../utils/structuredD
 import { trackEvent } from '../utils/analytics';
 import { guideRichText } from '../utils/guideRichText';
 import NotFound from './NotFound';
+import { buildCanonicalUrl, monthCanonicalForGuide } from '../seo/urls';
 
 function GuideArticle() {
   const { slug } = useParams();
   const guide = getGuideBySlug(slug);
   const pathname = guide ? ROUTES.guide(guide.slug) : undefined;
 
+  // Months 1–12: the month page is canonical for this search (plan P1-14).
+  const monthCanonical = monthCanonicalForGuide(pathname);
   usePageMeta({
     title: guide?.title,
     description: guide?.description,
     type: 'article',
     path: pathname,
+    ...(monthCanonical ? { canonical: buildCanonicalUrl(monthCanonical) } : {}),
   });
 
   const { overrides } = useGuideTagOverrides();

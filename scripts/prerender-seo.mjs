@@ -14,6 +14,7 @@ import { hubSeoHeading, hubSeoIntroHtml } from '../src/data/hubSeoIntros.js';
 import guides from '../src/data/guides.js';
 import { PAGES, FAQS } from '../src/data/legalContent.js';
 import milestones from '../src/data/milestones.js';
+import { milestoneGuideSeoExtra } from '../src/data/milestoneGuideSeo.js';
 import { ROUTES } from '../src/routes.js';
 import { applySeoToHtml, escapeHtml } from '../src/seo/prerenderHtml.js';
 import { getIndexableEntries, SPA_SHELL_PAGES } from '../src/seo/routes.js';
@@ -319,6 +320,9 @@ for (const entry of entries) {
       { name: `Month ${monthData.month}`, path: entry.path },
     ]));
     bodyHtml = monthBodyHtml(monthData);
+    // Months 1–12 carry their milestone guide's questions (plan P1-14).
+    const monthFaqs = monthData.month <= 12 ? milestoneGuideSeoExtra(monthData.month).faqs : [];
+    if (monthFaqs?.length) jsonLd['@graph'].push(faqSchema(monthFaqs));
   } else if (PRODUCT_PAGE_FAQS[entry.path]) {
     const productFaq = PRODUCT_PAGE_FAQS[entry.path];
     jsonLd = pageGraph(breadcrumbSchema([
@@ -341,7 +345,7 @@ for (const entry of entries) {
   const html = applySeoToHtml(indexHtml, {
     title: entry.title,
     description: entry.description,
-    canonical: buildCanonicalUrl(entry.path),
+    canonical: buildCanonicalUrl(entry.canonicalPath || entry.path),
     type: entry.type || 'website',
     homepage: Boolean(entry.homepage),
     jsonLd,

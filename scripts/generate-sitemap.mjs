@@ -16,7 +16,8 @@ import { buildSitemapDocuments } from '../src/seo/sitemap.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(__dirname, '..', 'public');
 
-const entries = getIndexableEntries(guides, milestones);
+// Pages that name another URL as canonical stay out of the sitemap (plan P1-14).
+const entries = getIndexableEntries(guides, milestones).filter((entry) => entry.inSitemap !== false);
 const { files, urls } = buildSitemapDocuments(entries);
 
 for (const file of files) {

@@ -16,6 +16,8 @@ import { breadcrumbSchema } from '../utils/structuredData';
 import { buildCanonicalUrl } from '../seo/urls';
 import { trackEvent } from '../utils/analytics';
 import { ROUTES } from '../routes';
+import GuideFaqSection from '../components/GuideFaqSection';
+import { milestoneGuideSeoExtra } from '../data/milestoneGuideSeo';
 
 function SectionHeading({ icon, children }) {
   return (
@@ -392,6 +394,14 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
         </div>
       </div>
       </PageSection>
+      {data.month <= 12 && (
+        <PageSection surface="white" width="wide" reveal={false} className="month-faq-section">
+          <GuideFaqSection
+            faqs={milestoneGuideSeoExtra(data.month).faqs}
+            heading={`Common questions at ${data.month} month${data.month === 1 ? '' : 's'}`}
+          />
+        </PageSection>
+      )}
       <StructuredData
         id={`month-breadcrumb-${data.month}`}
         data={breadcrumbSchema([

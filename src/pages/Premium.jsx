@@ -16,6 +16,7 @@ import { ROUTES } from '../routes';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { trackEvent } from '../utils/analytics';
+import { hasStoredSession } from '../utils/supabaseClient';
 
 function PlanLimits({ tier }) {
   return (
@@ -144,7 +145,9 @@ function Premium() {
 
       <PageSection surface="white" width="wide" className="page-body--with-mobile-nav">
         <section className="premium-pricing">
-          {loading ? (
+          {/* A guest sees the plans at once, including in the build-time HTML (plan P1-14);
+              only a browser with a saved session waits for its membership. */}
+          {loading && hasStoredSession() ? (
             <p className="premium-loading">Loading membership…</p>
           ) : isMember ? (
             <div className="premium-status card-accent-top">

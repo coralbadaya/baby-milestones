@@ -24,6 +24,13 @@ export const HUB_SEO_INTROS = {
       { text: ' before you buy a full nursery.' },
     ],
   },
+  [ROUTES.essentials]: {
+    parts: [
+      { text: 'What to buy, month by month, and how to travel with a baby: a shopping checklist that skips the clutter, the India and CDC vaccine schedules, and age-aware travel tips. ' },
+      { to: ROUTES.guide('newborn-essentials-checklist'), label: 'Start with the newborn essentials checklist' },
+      { text: '.' },
+    ],
+  },
   [ROUTES.momCare]: {
     h1: 'My Care',
     parts: [

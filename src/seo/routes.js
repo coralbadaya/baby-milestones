@@ -4,7 +4,7 @@
  */
 import { SEO_DEFAULT_DESCRIPTION } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
-import { normalizePath } from './urls.js';
+import { monthCanonicalForGuide, normalizePath } from './urls.js';
 import { ROBOTS_NOINDEX } from './metadata.js';
 
 /** Static marketing / product pages that should be indexed. */
@@ -319,8 +319,11 @@ export function getIndexableEntries(guides = [], milestones = []) {
 
   for (const guide of guides) {
     if (!guide?.slug) continue;
+    const canonicalPath = monthCanonicalForGuide(ROUTES.guide(guide.slug));
     push({
       path: ROUTES.guide(guide.slug),
+      // Month milestone guides point at their month page (plan P1-14).
+      ...(canonicalPath ? { canonicalPath, inSitemap: false } : {}),
       title: guide.title,
       description: guide.description,
       lastModified: isIsoDate(guide.updated) ? guide.updated : undefined,

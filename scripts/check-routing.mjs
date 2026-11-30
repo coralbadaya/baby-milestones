@@ -73,6 +73,7 @@ const mustLoad = [
   '/story/preview/tok123', '/community/feed', '/community/create', '/community/feed/first-smile',
   '/community/recipes/42', '/community/tips/7', '/month/1', '/month/36', '/newsletter/unsubscribe',
   '/tools/milestone-cards', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest',
+  '/guides/1-month-old-milestones', '/guides/6-month-old-milestones', '/guides/12-month-old-milestones', '/milestones',
 ];
 const mustRedirect = [['/community', '/community/feed']];
 const must404 = [

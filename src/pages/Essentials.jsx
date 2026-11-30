@@ -8,6 +8,7 @@ import { interact } from '../utils/haptics';
 import { ROUTES } from '../routes';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
+import HubSeoBanner from '../components/HubSeoBanner';
 
 const ESSENTIALS_CARDS = [
   {
@@ -54,6 +55,7 @@ function Essentials() {
       />
 
       <PageSection surface="sand" width="wide">
+        <HubSeoBanner pathname={ROUTES.essentials} />
         <SectionHeader
           id="essentials-hub-heading"
           eyebrow="Curated for you"

@@ -253,7 +253,11 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - Remove `#seo-prerender { display:none }`.
 - **Done when** the raw HTML of a hub, a month page and a guide shows its full text without JavaScript.
 
-**P1-14. One indexable page per month, and thicker hubs.** Size L. Covers YT-12 and SEO issue 4.
+**✅ P1-14. One indexable page per month, and thicker hubs.** Size L. Covers YT-12 and SEO issue 4.
+- **Status: fixed, tested, pushed. Not yet published (held with P1-13, which it builds on).**
+  - **One page per month:** with P1-13, each month page carries 750–1,040 words of real content against about 430 for its milestone guide, so `/month/N` is the page for "N month old milestones". For months 1–12, `/guides/N-month-old-milestones` now names `/month/N` as canonical (in the build HTML and in the app) and is left out of the sitemap (84 URLs, down from 96). Month pages 1–12 gained the guide's "Common questions at N months" with FAQ markup. Guides still load, and the routing check now includes three of them by name.
+  - **Thicker pages** (main-content words in the build HTML, navigation and footer excluded): hubs went from 11–26 (review) to Baby 323, My Care 258, Vaccination 358, Shopping 891, Travel 267, Guides 708, All milestones 155. Plus went from 36 to 180 (its plans no longer hide behind "Loading membership…" for guests), and Essentials from 66 to 100 with an intro. The month 6 sitting contradiction was fixed in P0-2.
+  - **Still thin:** the community tabs (about 25 words), whose posts load after the page. Folded into P2-9.
 - **Evidence.** Months 1–12 compete with their guides. Hubs have 11–26 words and month pages 59–87.
 - **Default.**
   - Merge each month page and its guide into one canonical URL, or point `/month/N` at the guide with a canonical tag.

@@ -56,3 +56,16 @@ export function isCanonicalProductionUrl(url) {
     return false;
   }
 }
+
+/**
+ * Months 1–12 have both a month page (/month/N, the checklist, with the guide's
+ * questions) and a milestone guide (/guides/N-month-old-milestones). They answer
+ * the same search, so the guide names the month page as canonical and stays out
+ * of the sitemap (plan P1-14). Returns the month page path, or null.
+ */
+export function monthCanonicalForGuide(path) {
+  const match = /^\/guides\/(\d{1,2})-month-old-milestones$/.exec(path || '');
+  if (!match) return null;
+  const month = Number(match[1]);
+  return month >= 1 && month <= 12 ? `/month/${month}` : null;
+}
