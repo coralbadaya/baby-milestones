@@ -9,7 +9,7 @@
  * @typedef {{ heading?: string, paragraphs?: string[], list?: string[], tone?: 'boundary', sources?: ContentLink[] }} ContentBlock
  * @typedef {{ src: string, alt: string }} ContentPortrait
  * @typedef {{ heading: string, list: string[] }} ContentOfferings
- * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
+ * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', surface?: 'ivory' | 'sand' | 'white', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
 import { BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
@@ -36,9 +36,10 @@ const EFFECTIVE = 'June 29, 2026';
 /** @type {Record<string, ContentPage>} */
 export const PAGES = {
   about: {
-    title: 'About Coral',
-    icon: 'info',
+    title: 'About Us',
+    icon: '',
     layout: 'brief',
+    surface: 'sand',
     portrait: { src: '/coral.jpg', alt: 'Coral, founder of Yarn Trails' },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
     intro: 'Coral left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',

@@ -42,7 +42,8 @@ function ContentPage({ page, breadcrumb }) {
       updated={page.updated}
       breadcrumb={breadcrumb}
       related={page.related}
-      bodySurface={layout === 'brief' ? 'ivory' : 'white'}
+      heroSurface={page.surface || 'ivory'}
+      bodySurface={page.surface || (layout === 'brief' ? 'ivory' : 'white')}
     >
       {page.note && <p className="trust-note">{page.note}</p>}
       <div className={`trust-blocks trust-blocks--${layout}`}>

@@ -14,7 +14,8 @@ import { interact } from '../utils/haptics';
  *   children?: import('react').ReactNode,
  *   related?: { to: string, label: string }[],
  *   bodyWidth?: 'narrow' | 'wide',
- *   bodySurface?: 'white' | 'ivory',
+ *   heroSurface?: 'ivory' | 'sand' | 'white',
+ *   bodySurface?: 'white' | 'ivory' | 'sand',
  *   className?: string,
  * }} props
  */
@@ -26,13 +27,14 @@ function TrustShell({
   children,
   related,
   bodyWidth = 'narrow',
+  heroSurface = 'ivory',
   bodySurface = 'white',
   className = '',
 }) {
   return (
     <div className={`trust-page fade-in${className ? ` ${className}` : ''}`}>
       <PageSection
-        surface="ivory"
+        surface={heroSurface}
         width={bodyWidth}
         reveal={false}
         className="trust-page__hero-band"
