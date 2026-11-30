@@ -81,9 +81,13 @@ export function applySeoToHtml(html, page) {
     out = upsertJsonLd(out, JSON.stringify(page.jsonLd, null, 2));
   }
 
-  if (page.bodyHtml) {
-    // Keep #root empty so humans never see the crawler stub. Hidden sibling is
-    // for HTML-only crawlers; CSS also forces it off-screen.
+  if (page.appHtml) {
+    // The real page, rendered at build time (plan P1-13): visible at first
+    // paint and to every crawler. The app replaces it on start.
+    out = out.replace(/<div id="root">\s*<\/div>/, `<div id="root">${page.appHtml}</div>`);
+  } else if (page.bodyHtml) {
+    // Fallback when the build render fails: keep #root empty and give
+    // HTML-only crawlers a hidden summary.
     out = out.replace(
       /<div id="root">\s*<\/div>/,
       `<div id="root"></div>\n    <div id="seo-prerender" hidden>${page.bodyHtml}</div>`,

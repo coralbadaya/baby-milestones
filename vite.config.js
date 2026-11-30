@@ -3,14 +3,15 @@ import react from '@vitejs/plugin-react';
 import { viteDevApiPlugin } from './scripts/vite-dev-api.mjs';
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
     plugins: [react(), viteDevApiPlugin(env)],
     // The prerender reads the manifest to preload each page's own chunk
     // (scripts/prerender-seo.mjs), then deletes it from dist.
-    build: { manifest: true },
+    // The server build (dist-ssr, plan P1-13) only renders HTML; it doesn't need public/.
+    build: { manifest: !isSsrBuild, copyPublicDir: !isSsrBuild },
     server: {
       port: 5173,
       strictPort: true,

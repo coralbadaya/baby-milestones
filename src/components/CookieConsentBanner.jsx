@@ -1,7 +1,10 @@
+import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useCookieConsent } from '../context/CookieConsentContext';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
+
+const subscribeNothing = () => () => {};
 
 function CookieConsentBanner() {
   const {
@@ -12,7 +15,11 @@ function CookieConsentBanner() {
     closePreferences,
   } = useCookieConsent();
 
-  if (!showBanner) return null;
+  // Not part of the build-time HTML (plan P1-13): crawlers shouldn't read it
+  // first, and visitors who already chose shouldn't see it flash.
+  const inBrowser = useSyncExternalStore(subscribeNothing, () => true, () => false);
+
+  if (!inBrowser || !showBanner) return null;
 
   const isUpdating = consent !== null;
 

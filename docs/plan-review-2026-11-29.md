@@ -243,7 +243,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 
 ### Big pieces first
 
-**P1-13. Make page text real and visible to search engines.** Size L. Covers YT-07 and SEO issue 2.
+**✅ P1-13. Make page text real and visible to search engines.** Size L. Covers YT-07 and SEO issue 2.
+- **Status: fixed, tested, pushed.**
+  - **How:** the build renders each page with the real app as a first-time guest sees it (`src/entry-server.jsx`, built to `dist-ssr/` with `vite build --ssr`) and writes that HTML into `#root` of all 113 prerendered pages. The hidden `#seo-prerender` summary is now only a fallback if the render fails, and the build reports how many pages got real HTML.
+  - **No flash:** pages are `lazyPage`s (`src/utils/lazyPage.js`, `src/routePages.js`). The browser loads the current page's code before its first render (`preloadRoute` in `main.jsx`), so that render replaces the HTML with the same page instead of a loading skeleton. A page already in use never remounts when a later preload finishes.
+  - **Personal content:** returning visitors' own data (their child, ticks) appears on the app's first render; the build HTML is always the guest view. The cookie banner isn't in the build HTML, so crawlers don't read it first and people who already chose don't see it flash.
+  - **Tested:** all 113 pages render at build time. `/month/6` HTML now has 1,206 words of visible text (the review counted 59–87 for month pages before JavaScript). With JavaScript off, `/month/6` shows "Month 6: Half Birthday!" with all 8 milestone checks and the tab bar. With JavaScript on, `/`, `/month/6`, a guide, `/vaccination` and `/baby/book` start with no skeleton and no errors, and CLS stays 0. The routing and API checks and the full test suite pass.
 - The prerendered HTML should be the page people see first, with the app taking over from it, not a hidden block.
 - Remove `#seo-prerender { display:none }`.
 - **Done when** the raw HTML of a hub, a month page and a guide shows its full text without JavaScript.

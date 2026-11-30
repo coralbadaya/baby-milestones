@@ -7,7 +7,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homepageBodyHtml } from '../src/data/homepageCopy.js';
 import { PRODUCT_PAGE_FAQS } from '../src/data/productPageFaqs.js';
 import { hubSeoHeading, hubSeoIntroHtml } from '../src/data/hubSeoIntros.js';
@@ -31,6 +31,45 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
 const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
+
+// ---------------------------------------------------------------------------
+// The real page HTML (plan P1-13): dist-ssr/entry-server.js renders each page as
+// a first-time guest sees it. Browser storage doesn't exist in Node, so empty
+// stand-ins are provided (a guest has nothing stored).
+// ---------------------------------------------------------------------------
+function memoryStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); },
+    clear: () => m.clear(),
+    key: (i) => [...m.keys()][i] ?? null,
+    get length() { return m.size; },
+  };
+}
+globalThis.localStorage = globalThis.localStorage || memoryStorage();
+globalThis.sessionStorage = globalThis.sessionStorage || memoryStorage();
+
+let renderPage = null;
+try {
+  ({ render: renderPage } = await import(pathToFileURL(join(__dirname, '..', 'dist-ssr', 'entry-server.js')).href));
+} catch (error) {
+  console.warn(`Build render unavailable, pages keep the hidden summary only: ${error.message}`);
+}
+const renderFailures = [];
+
+async function appHtmlFor(path) {
+  if (!renderPage) return null;
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+    return await renderPage(path);
+  } catch (error) {
+    renderFailures.push(`${path}: ${String(error?.message || error).split('\n')[0]}`);
+    return null;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Preload each page's own code chunk (plan P1-1). Pages are lazy-loaded, so
@@ -232,6 +271,7 @@ for (const entry of entries) {
       canonical: buildCanonicalUrl('/'),
       jsonLd: homepageGraph(),
       bodyHtml: homepageBodyHtml(),
+      appHtml: await appHtmlFor('/'),
     });
     writeFileSync(join(dist, 'index.html'), homeHtml);
     count += 1;
@@ -306,6 +346,7 @@ for (const entry of entries) {
     homepage: Boolean(entry.homepage),
     jsonLd,
     bodyHtml,
+    appHtml: await appHtmlFor(entry.path),
   });
 
   const rel = entry.path.replace(/^\//, '');
@@ -322,6 +363,7 @@ for (const shell of SPA_SHELL_PAGES) {
     canonical: buildCanonicalUrl(shell.path),
     robots: ROBOTS_NOINDEX,
     bodyHtml: `<article><h1>${escapeHtml(shell.title)}</h1><p>This page loads in the app.</p></article>`,
+    appHtml: await appHtmlFor(shell.path),
   });
   const rel = shell.path.replace(/^\//, '');
   const outDir = join(dist, ...rel.split('/'));
@@ -352,4 +394,7 @@ writeFileSync(join(dist, 'app-shell.html'), applySeoToHtml(indexHtml, {
 // The manifest was only needed here; don't publish it.
 rmSync(join(dist, '.vite'), { recursive: true, force: true });
 
-console.log(`Prerendered ${count} SEO pages in dist/ (plus 404.html and app-shell.html)`);
+if (renderFailures.length) {
+  console.warn(`Build render failed for ${renderFailures.length} page(s); they keep the hidden summary:\n  ${renderFailures.join('\n  ')}`);
+}
+console.log(`Prerendered ${count} SEO pages in dist/ (plus 404.html and app-shell.html); ${renderPage ? count - renderFailures.length : 0} with the real page HTML`);

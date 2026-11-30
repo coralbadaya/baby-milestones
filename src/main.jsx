@@ -9,32 +9,29 @@ import './styles/birth-date-picker.css';
 import './styles/children.css';
 import './styles/baby-book.css';
 import App from './App.jsx';
-import { AuthProvider } from './context/AuthContext';
-import { CookieConsentProvider } from './context/CookieConsentContext';
-import { DiyActivitiesProvider } from './context/DiyActivitiesContext';
-import { DiyImagesProvider } from './context/DiyImagesContext';
-import { BabyIdentityProvider } from './hooks/useBabyIdentity.jsx';
+import AppProviders from './AppProviders';
+import { preloadRoute } from './routePages';
 
 const rootEl = document.getElementById('root');
-rootEl.replaceChildren();
-const root = createRoot(rootEl);
-flushSync(() => {
-  root.render(
-    <StrictMode>
-      <BrowserRouter>
-        <AuthProvider>
-          <BabyIdentityProvider>
-          <CookieConsentProvider>
-            <DiyImagesProvider>
-              <DiyActivitiesProvider>
-                <App />
-              </DiyActivitiesProvider>
-            </DiyImagesProvider>
-          </CookieConsentProvider>
-          </BabyIdentityProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </StrictMode>,
-  );
-});
-rootEl.setAttribute('data-ready', '');
+
+function start() {
+  // #root holds the page's HTML from the build (plan P1-13). The app's first
+  // render replaces it in one synchronous step; the current page's code is
+  // already loaded, so that render is the real page, not a loading skeleton.
+  rootEl.replaceChildren();
+  const root = createRoot(rootEl);
+  flushSync(() => {
+    root.render(
+      <StrictMode>
+        <BrowserRouter>
+          <AppProviders>
+            <App />
+          </AppProviders>
+        </BrowserRouter>
+      </StrictMode>,
+    );
+  });
+  rootEl.setAttribute('data-ready', '');
+}
+
+preloadRoute(window.location.pathname).finally(start);

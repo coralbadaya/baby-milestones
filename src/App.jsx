@@ -17,69 +17,61 @@ import { useVaccination } from './hooks/useVaccination';
 import { interact } from './utils/haptics';
 import { monthFromBirthDate, weekInMonth } from './utils/birthDate';
 import { ROUTES, isCommunityTab } from './routes';
+import {
+  Baby,
+  Essentials,
+  Premium,
+  MonthDetail,
+  Dashboard,
+  Milestones,
+  Sources,
+  Shopping,
+  Vaccination,
+  Travel,
+  MomCare,
+  Community,
+  Guides,
+  GuideArticle,
+  Faq,
+  StaticPage,
+  Login,
+  SignUp,
+  VerifyEmail,
+  Account,
+  Contact,
+  Feedback,
+  AdminLayout,
+  AdminOverview,
+  AdminInsights,
+  AdminInbox,
+  AdminUsers,
+  AdminUserDetail,
+  AdminPromos,
+  AdminBilling,
+  AdminDiyImages,
+  AdminGuides,
+  AdminDiyImageEdit,
+  AdminNewsletter,
+  AdminCommunity,
+  AdminCommunityPost,
+  NewsletterUnsubscribe,
+  BabyBook,
+  VoiceInvite,
+  MilestoneCardsTool,
+  StoryPreview,
+} from './routePages';
 
-// Pages load when first visited, so the first download carries only Today.
-// Plan item P1-1. Home and NotFound stay in the main bundle.
-const Baby = lazy(() => import('./pages/Baby'));
-const Essentials = lazy(() => import('./pages/Essentials'));
-const Premium = lazy(() => import('./pages/Premium'));
-const MonthDetail = lazy(() => import('./pages/MonthDetail'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Milestones = lazy(() => import('./pages/Milestones'));
-const Sources = lazy(() => import('./pages/Sources'));
-const Shopping = lazy(() => import('./pages/Shopping'));
-const Vaccination = lazy(() => import('./pages/Vaccination'));
-const Travel = lazy(() => import('./pages/Travel'));
-const MomCare = lazy(() => import('./pages/MomCare'));
-const Community = lazy(() => import('./pages/Community'));
-const Guides = lazy(() => import('./pages/Guides'));
-const GuideArticle = lazy(() => import('./pages/GuideArticle'));
-const Faq = lazy(() => import('./pages/Faq'));
-const StaticPage = lazy(() => import('./pages/StaticPage'));
-const Login = lazy(() => import('./pages/Login'));
-const SignUp = lazy(() => import('./pages/SignUp'));
-const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
-const Account = lazy(() => import('./pages/Account'));
-const Contact = lazy(() => import('./pages/Contact'));
-const Feedback = lazy(() => import('./pages/Feedback'));
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
-const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'));
-const AdminInsights = lazy(() => import('./pages/admin/AdminInsights'));
-const AdminInbox = lazy(() => import('./pages/admin/AdminInbox'));
-const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
-const AdminUserDetail = lazy(() => import('./pages/admin/AdminUserDetail'));
-const AdminPromos = lazy(() => import('./pages/admin/AdminPromos'));
-const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'));
-const AdminDiyImages = lazy(() => import('./pages/admin/AdminDiyImages'));
-const AdminGuides = lazy(() => import('./pages/admin/AdminGuides'));
-const AdminDiyImageEdit = lazy(() => import('./pages/admin/AdminDiyImageEdit'));
-const AdminNewsletter = lazy(() => import('./pages/admin/AdminNewsletter'));
-const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity'));
-const AdminCommunityPost = lazy(() => import('./pages/admin/AdminCommunityPost'));
-const NewsletterUnsubscribe = lazy(() => import('./pages/NewsletterUnsubscribe'));
-const BabyBook = lazy(() => import('./pages/BabyBook'));
-const VoiceInvite = lazy(() => import('./pages/VoiceInvite'));
-const MilestoneCardsTool = lazy(() => import('./pages/MilestoneCardsTool'));
-const StoryPreview = lazy(() => import('./pages/StoryPreview'));
+// Pages load when first visited (src/routePages.js); Home and NotFound stay in the main bundle.
 
 // Once the first page has settled, fetch the main pages' code in idle time, so
 // moving between tabs is instant instead of showing the old page while the new
 // one downloads (plan P1-5).
-const PREFETCH_PAGES = [
-  () => import('./pages/Baby'),
-  () => import('./pages/MonthDetail'),
-  () => import('./pages/Vaccination'),
-  () => import('./pages/BabyBook'),
-  () => import('./pages/Milestones'),
-  () => import('./pages/Guides'),
-  () => import('./pages/GuideArticle'),
-  () => import('./pages/MomCare'),
-];
+const PREFETCH_PAGES = [Baby, MonthDetail, Vaccination, BabyBook, Milestones, Guides, GuideArticle, MomCare];
 if (typeof window !== 'undefined') {
   const prefetch = () => {
     const connection = navigator.connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
-    PREFETCH_PAGES.forEach((load, i) => setTimeout(() => load().catch(() => {}), i * 300));
+    PREFETCH_PAGES.forEach((page, i) => setTimeout(() => page.preload().catch(() => {}), i * 300));
   };
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(prefetch, { timeout: 8000 }) : setTimeout(prefetch, 3000));
   if (document.readyState === 'complete') setTimeout(whenIdle, 2500);
