@@ -74,7 +74,7 @@ export function applyPageMeta(meta = {}) {
   setMeta('property', 'og:image:height', '630');
   setMeta('property', 'og:locale', 'en_IN');
   setMeta('name', 'twitter:card', 'summary_large_image');
-  setMeta('name', 'twitter:site', '@yarntrails');
+  // No twitter:site until the @yarntrails handle exists on X (plan P1-19).
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
   setMeta('name', 'twitter:image', image);

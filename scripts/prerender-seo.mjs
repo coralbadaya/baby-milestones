@@ -33,6 +33,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
 const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
 
+// A share image per page (plan P1-15), made by scripts/generate-og-images.mjs.
+const ogIndexPath = join(__dirname, '..', 'public', 'og', 'index.json');
+const ogKeys = new Set(existsSync(ogIndexPath) ? JSON.parse(readFileSync(ogIndexPath, 'utf8')) : []);
+function ogImageFor(path) {
+  const key = path === '/' ? 'home' : path.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '').toLowerCase();
+  return ogKeys.has(key) ? `${buildCanonicalUrl('/')}og/${key}.jpg` : undefined;
+}
+
 // ---------------------------------------------------------------------------
 // The real page HTML (plan P1-13): dist-ssr/entry-server.js renders each page as
 // a first-time guest sees it. Browser storage doesn't exist in Node, so empty
@@ -271,6 +279,7 @@ for (const entry of entries) {
       description: entry.description,
       canonical: buildCanonicalUrl('/'),
       jsonLd: homepageGraph(),
+      image: ogImageFor('/'),
       bodyHtml: homepageBodyHtml(),
       appHtml: await appHtmlFor('/'),
     });
@@ -349,6 +358,7 @@ for (const entry of entries) {
     type: entry.type || 'website',
     homepage: Boolean(entry.homepage),
     jsonLd,
+    image: ogImageFor(entry.path),
     bodyHtml,
     appHtml: await appHtmlFor(entry.path),
   });

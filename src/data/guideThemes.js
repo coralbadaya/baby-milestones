@@ -6,7 +6,7 @@
  * Page bands (`--surface-{id}`) are paler tints of these hues.
  */
 
-import { primaryTag } from './guideTags';
+import { primaryTag } from './guideTags.js';
 
 /** @typedef {{ id: string, label: string, tag: string | null, accent: string, accentDark: string, surface: string, onAccent: string }} GuideTheme */
 

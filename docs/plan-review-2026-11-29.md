@@ -264,11 +264,12 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - Give hubs 150–300 words of real answers.
   - Fix the month 6 contradiction about sitting (done with P0-2).
 
-**P1-15. A share image for each page.** Size M. Covers YT-09 and SEO issue 9. Generate them at build time from the title and theme colour; today all 95 pages use one image.
+**✅ P1-15. A share image for each page.** Size M. Covers YT-09 and SEO issue 9.
+- **Status: fixed, tested, pushed. Not yet published.** `scripts/generate-og-images.mjs` draws a 1200×630 image for each of the 96 public pages in headless Chrome with the brand fonts (Bricolage Grotesque and Manrope, OFL, in `scripts/og-fonts/`). Each shows the logo, an eyebrow ("Month 6 · Baby milestones", "Guide", "Vaccines"), the page title, and the page's colour (milestones peach, vaccines mint, My Care rose, guides their topic hue). The images are committed in `public/og/` (3.7 MB) and each prerendered page's `og:image` / `twitter:image` points at its own file. Images are made locally and committed rather than at build, because Vercel's build machines may lack the fonts. Rerun the script after adding pages or changing titles.
 
 ### Then the quick wins
 
-- **P1-16. Asset caching.** Size S. One year, `immutable`, for `/assets/*`. Shipped with P1-1.
+- **✅ P1-16. Asset caching.** Size S. **Status: done and live with P1-1 (Nov 30):** `/assets/*` returns `public, max-age=31536000, immutable`, hero images 30 days.
 - **P1-17. Search markup.** Size M. Covers YT-03, YT-08 and SEO issue 8.
   - Add `hreflang` (`en-IN` and `x-default`).
   - Add `dateModified` and citations to the guide markup.
@@ -280,7 +281,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - Home links to `/baby/book`, which robots.txt blocks.
   - `lastmod` is set on only 33 of 95 sitemap URLs.
   - Add `llms.txt`.
-- **P1-19. Remove `twitter:site`** until the handle is claimed (`utils/pageMeta.js`). Size S.
+- **✅ P1-19. Remove `twitter:site`** until the handle is claimed. Size S. **Status: fixed, pushed, not yet published.** Removed from `index.html` and `utils/pageMeta.js`; restore it once @yarntrails exists on X (P1-20).
 - **P1-20. Your tasks (Mohit).**
   - Submit the sitemap in Google Search Console and Bing Webmaster Tools, and request indexing for the top 20 URLs.
   - Claim @yarntrails on X and Instagram, then fill in the `SOCIAL_LINKS` that are still `#`.
