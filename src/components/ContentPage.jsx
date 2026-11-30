@@ -82,6 +82,16 @@ function ContentPage({ page, breadcrumb }) {
           );
         })}
       </div>
+      {page.offerings?.list?.length ? (
+        <section className="trust-offerings" aria-labelledby="trust-offerings-title">
+          <h2 id="trust-offerings-title">{page.offerings.heading}</h2>
+          <ul>
+            {page.offerings.list.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </TrustShell>
   );
 }

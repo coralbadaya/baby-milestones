@@ -8,7 +8,8 @@
  * @typedef {{ label: string, to: string }} ContentLink
  * @typedef {{ heading?: string, paragraphs?: string[], list?: string[], tone?: 'boundary', sources?: ContentLink[] }} ContentBlock
  * @typedef {{ src: string, alt: string }} ContentPortrait
- * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, related?: ContentLink[], body: ContentBlock[] }} ContentPage
+ * @typedef {{ heading: string, list: string[] }} ContentOfferings
+ * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
 import { BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
@@ -40,34 +41,27 @@ export const PAGES = {
     layout: 'brief',
     portrait: { src: '/coral.jpg', alt: 'Coral, founder of Yarn Trails' },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
-    intro: 'Coral left a customer-facing baking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
+    intro: 'Coral left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
     body: [
       {
         heading: 'From Coral',
         paragraphs: [
-          'I’m Coral. I used to spend my days face to face with customers in a bakery. Then I became a full-time mother, and the days changed shape.',
-          'The first months ask a lot at the same time. You are learning your baby, finding your own feet again, and trying not to miss the ordinary moments. I wanted one calm place for all of that. Something you can open with one hand when the house is quiet and you are tired.',
-          'I built Yarn Trails from that life, for mothers who are in it now. Take the month you are in. Keep a few memories. Look after yourself on the same path.',
-        ],
-      },
-      {
-        heading: 'What you’ll find here',
-        list: [
-          'Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years',
-          'Postpartum recovery and self-care for the mother, not only the baby',
-          'Vaccination tracking, shopping checklists, and age-aware travel notes',
-          'Guides on development, recovery, and choosing a baby book — written to answer real questions',
-          'A private baby book on Plus: stories and a flip-book from the photos and milestones you already keep',
-        ],
-      },
-      {
-        heading: 'The name, and a boundary',
-        paragraphs: [
-          'Yarn Trails is two words. yarntrails.com and @yarntrails are the same place. The yarn is the thread through the first years.',
-          'These pages are educational. Health decisions belong with your pediatrician or obstetrician.',
+          'I’m Coral. I spent my days face to face with customers in banking. Then I became a full-time mother, and the days changed shape.',
+          'The first months hold a great deal at once. You are learning your baby, finding your own feet again, and trying not to miss what is ordinary and dear. I wanted one calm place for all of that. Something you can open with one hand, when the house is quiet and you are tired.',
+          'Yarn Trails comes from that life, for mothers who are in it now. Take the month you are in. Keep a few memories. Look after yourself along the same path.',
         ],
       },
     ],
+    offerings: {
+      heading: 'What you’ll find here',
+      list: [
+        'Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years',
+        'Postpartum recovery and self-care for the mother, not only the baby',
+        'Vaccination tracking, shopping checklists, and age-aware travel notes',
+        'Guides on development, recovery, and choosing a baby book — written to answer real questions',
+        'A private baby book on Plus: stories and a flip-book from the photos and milestones you already keep',
+      ],
+    },
   },
 
   contact: {
@@ -324,7 +318,7 @@ export const FAQS = [
   },
   {
     q: 'Is it Yarn Trails or yarntrails?',
-    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website and handle are ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')} and @${BRAND_SLUG}.`,
+    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website and handle are ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')} and @${BRAND_SLUG}. The yarn is the thread through the first years.`,
   },
   {
     q: `Who is ${BRAND_NAME} for?`,

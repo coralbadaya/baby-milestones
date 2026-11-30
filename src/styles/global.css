@@ -691,7 +691,38 @@ a {
 .trust-block--with-portrait {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.trust-block--with-portrait h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.trust-offerings {
+  margin-top: var(--space-8);
+}
+
+.trust-offerings h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+
+.trust-offerings ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trust-offerings li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid color-mix(in srgb, var(--mushroom) 70%, transparent);
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 
 .trust-block__copy {

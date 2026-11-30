@@ -185,7 +185,7 @@ Separator is Phosphor `caret-right`. Current page (item without `to`) uses `aria
 | Hero | Ivory, narrow, left-aligned | Breadcrumb, 56px sand icon disc, title, date |
 | Body | White for long policies and FAQ; ivory for short pages so card gaps show the page mist | Brief pages: one white card per block, 1px mushroom border. Policy pages: hairline sections. A `tone: 'boundary'` block keeps the trail rule. No lead status panel |
 
-Source organization marks on `/sources` use one trail disc. They do not take a color from the organization record. Authority names on Medical Reviewers are underlined text links, not capsules. About may include a founder portrait on the right of the first card: a 4:5 frame, about 112px wide on a phone and 220px from tablet width, with a sand letter disc until the photo file is present.
+Source organization marks on `/sources` use one trail disc. They do not take a color from the organization record. Authority names on Medical Reviewers are underlined text links, not capsules. About may include a founder portrait on the right of the first card: a 4:5 frame, about 112px wide on a phone and 220px from tablet width, with a sand letter disc until the photo file is present. What the product holds sits below that letter as hairline lines, not a second card. The name spelling lives on FAQ. The educational boundary lives on the medical disclaimer.
 
 ---
 

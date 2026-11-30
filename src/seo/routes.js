@@ -111,7 +111,7 @@ export const INDEXABLE_STATIC_PAGES = [
   {
     path: ROUTES.about,
     title: 'About Coral',
-    description: 'Coral left a customer-facing baking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
+    description: 'Coral left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
     changefreq: 'monthly',
     priority: 0.7,
   },

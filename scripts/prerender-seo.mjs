@@ -188,6 +188,12 @@ function portraitHtml(portrait) {
   return `<figure class="trust-portrait"><img src="${escapeHtml(portrait.src)}" alt="${escapeHtml(portrait.alt || 'Coral')}" width="220" height="275"></figure>`;
 }
 
+function offeringsHtml(offerings) {
+  if (!offerings?.list?.length) return '';
+  const items = offerings.list.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  return `<section><h2>${escapeHtml(offerings.heading || '')}</h2><ul>${items}</ul></section>`;
+}
+
 function legalBodyHtml(page) {
   const related = page.related?.length
     ? `<p>${page.related.map((link) => `<a href="${link.to}">${escapeHtml(link.label)}</a>`).join(' · ')}</p>`
@@ -196,6 +202,7 @@ function legalBodyHtml(page) {
     <h1>${escapeHtml(page.title)}</h1>
     ${portraitHtml(page.portrait)}
     ${blocksToHtml(page.body)}
+    ${offeringsHtml(page.offerings)}
     ${related}
   </article>`;
 }
