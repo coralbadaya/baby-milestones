@@ -16,6 +16,7 @@ import { PAGES, FAQS } from '../src/data/legalContent.js';
 import milestones from '../src/data/milestones.js';
 import { ROUTES } from '../src/routes.js';
 import { applySeoToHtml, escapeHtml } from '../src/seo/prerenderHtml.js';
+import { monthPrerenderHtml } from '../src/seo/monthPrerender.js';
 import { getIndexableEntries, SPA_SHELL_PAGES } from '../src/seo/routes.js';
 import { ROBOTS_NOINDEX } from '../src/seo/metadata.js';
 import { buildCanonicalUrl } from '../src/seo/urls.js';
@@ -199,16 +200,7 @@ function faqBodyHtml() {
 }
 
 function monthBodyHtml(data) {
-  if (!data) return '';
-  const physical = (data.physical || []).map((i) => `<li>${escapeHtml(i.text)}</li>`).join('');
-  const emotional = (data.emotional || []).map((i) => `<li>${escapeHtml(i.text)}</li>`).join('');
-  return `<article>
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/baby">My Baby</a> / Month ${data.month}</nav>
-    <h1>Month ${data.month}: ${escapeHtml(data.title)}</h1>
-    <p>${escapeHtml(data.summary || '')}</p>
-    <h2>Physical milestones</h2><ul>${physical}</ul>
-    <h2>Emotional and cognitive milestones</h2><ul>${emotional}</ul>
-  </article>`;
+  return monthPrerenderHtml(data);
 }
 
 function pageGraph(extra) {

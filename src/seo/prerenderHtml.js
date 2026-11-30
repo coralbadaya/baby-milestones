@@ -82,11 +82,10 @@ export function applySeoToHtml(html, page) {
   }
 
   if (page.bodyHtml) {
-    // Keep #root empty so humans never see the crawler stub. Hidden sibling is
-    // for HTML-only crawlers; CSS also forces it off-screen.
+    // Visible until React sets data-ready on #root, then CSS hides this sibling.
     out = out.replace(
       /<div id="root">\s*<\/div>/,
-      `<div id="root"></div>\n    <div id="seo-prerender" hidden>${page.bodyHtml}</div>`,
+      `<div id="root"></div>\n    <main id="seo-prerender">${page.bodyHtml}</main>`,
     );
   }
 

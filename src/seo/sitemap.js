@@ -39,12 +39,31 @@ export function sanitizeSitemapEntries(entries) {
     if (entry.lastModified && /^\d{4}-\d{2}-\d{2}/.test(entry.lastModified)) {
       row.lastModified = entry.lastModified.slice(0, 10);
     }
-    if (entry.changefreq) row.changefreq = entry.changefreq;
-    if (typeof entry.priority === 'number') row.priority = entry.priority;
     out.push(row);
   }
 
   return out;
+}
+
+/**
+ * Fill missing lastmod from an explicit build date (git commit day). Does not invent a date when fallback is absent.
+ * @param {SitemapEntry[]} entries
+ * @param {string} [fallbackLastModified]
+ */
+export function withSitemapLastmod(entries, fallbackLastModified) {
+  const fallback = /^\d{4}-\d{2}-\d{2}/.test(fallbackLastModified || '')
+    ? fallbackLastModified.slice(0, 10)
+    : '';
+  return (entries || []).map((entry) => {
+    const lastModified = entry.lastModified && /^\d{4}-\d{2}-\d{2}/.test(entry.lastModified)
+      ? entry.lastModified.slice(0, 10)
+      : fallback;
+    const next = { ...entry };
+    delete next.changefreq;
+    delete next.priority;
+    if (lastModified) next.lastModified = lastModified;
+    return next;
+  });
 }
 
 /**
@@ -56,10 +75,6 @@ export function buildUrlsetXml(entries) {
     .map((row) => {
       const lines = [`    <loc>${escapeXml(row.loc)}</loc>`];
       if (row.lastModified) lines.push(`    <lastmod>${escapeXml(row.lastModified)}</lastmod>`);
-      if (row.changefreq) lines.push(`    <changefreq>${escapeXml(row.changefreq)}</changefreq>`);
-      if (typeof row.priority === 'number') {
-        lines.push(`    <priority>${row.priority.toFixed(1)}</priority>`);
-      }
       return `  <url>\n${lines.join('\n')}\n  </url>`;
     })
     .join('\n');

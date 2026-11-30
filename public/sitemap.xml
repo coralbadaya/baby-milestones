@@ -2,515 +2,386 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yarntrails.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/baby</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/mom-care</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/essentials</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/shopping</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/travel</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/vaccination</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/milestones</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/progress</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/sources</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/premium</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/guides</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/tools/milestone-cards</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/faq</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/contact</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/feedback</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/editorial-policy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/medical-reviewers</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/terms</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/cookies</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/medical-disclaimer</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/accessibility</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/community/feed</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/community/recipes</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/community/tips</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/3-month-old-milestones</loc>
     <lastmod>2026-09-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/postpartum-recovery-week-by-week</loc>
     <lastmod>2026-06-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/first-year-vaccination-schedule</loc>
     <lastmod>2026-06-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/1-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/2-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/4-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/5-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/6-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/7-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/8-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/9-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/10-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/11-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/12-month-old-milestones</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/yarntrails-vs-qeepsake</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/best-baby-book-apps-2026</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/tinybeans-vs-qeepsake</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/digital-baby-book-guide</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/new-grandparent-gifts</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/baby-memory-book-alternatives</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/milestone-cards-printable</loc>
     <lastmod>2026-07-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/baby-monthly-milestones</loc>
     <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/nursery-rhymes-for-babies</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/lullabies-for-babies</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/best-books-for-babies-by-age</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/baby-photoshoot-ideas-at-home</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/starting-solids-guide</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/indian-baby-food-recipes</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/newborn-dos-and-donts</loc>
     <lastmod>2026-11-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/vaccination-tracker-india</loc>
     <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/diy-baby-activities</loc>
     <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/baby-care-first-year</loc>
     <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/guides/newborn-essentials-checklist</loc>
     <lastmod>2026-11-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yarntrails.com/month/1</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/2</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/3</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/4</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/5</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/6</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/7</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/8</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/9</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/10</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/11</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/12</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/13</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/14</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/15</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/16</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/17</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/18</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/19</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/20</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/21</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/22</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/23</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/24</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/25</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/26</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/27</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/28</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/29</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/30</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/31</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/32</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/33</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/34</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/35</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://yarntrails.com/month/36</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-11-30</lastmod>
   </url>
 </urlset>

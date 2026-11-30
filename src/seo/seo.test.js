@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildCanonicalUrl, isCanonicalProductionUrl, normalizePath } from './urls.js';
 import { formatPageTitle, buildPageMetadata, ROBOTS_INDEX, ROBOTS_NOINDEX } from './metadata.js';
 import { getIndexableEntries, isNonIndexablePath, INDEXABLE_STATIC_PAGES, SPA_SHELL_PAGES } from './routes.js';
-import { buildSitemapDocuments, sanitizeSitemapEntries, buildUrlsetXml } from './sitemap.js';
+import { buildSitemapDocuments, sanitizeSitemapEntries, buildUrlsetXml, withSitemapLastmod } from './sitemap.js';
+import { monthPrerenderHtml, visibleWordCount } from './monthPrerender.js';
+import milestones from '../data/milestones.js';
 import { buildRobotsTxt } from './robots.js';
 import { applySeoToHtml } from './prerenderHtml.js';
 import { articleSchema, breadcrumbSchema, faqSchema, organizationSchema, websiteSchema } from '../utils/structuredData.js';
@@ -117,6 +119,28 @@ describe('sitemap XML', () => {
     const xml = buildUrlsetXml([{ path: '/faq' }]);
     expect(xml).not.toContain('<lastmod>');
   });
+
+  it('fills lastmod from an explicit fallback and omits changefreq', () => {
+    const xml = buildUrlsetXml(withSitemapLastmod(
+      [{ path: '/faq', changefreq: 'weekly', priority: 0.5 }, { path: '/about', lastModified: '2026-01-02' }],
+      '2026-11-23',
+    ));
+    expect(xml).toContain('<loc>https://yarntrails.com/faq</loc>');
+    expect(xml).toContain('<lastmod>2026-11-23</lastmod>');
+    expect(xml).toContain('<lastmod>2026-01-02</lastmod>');
+    expect(xml).not.toContain('changefreq');
+    expect(xml).not.toContain('priority');
+  });
+
+  it('month prerender is visible copy of at least 400 words', () => {
+    const month = milestones.find((row) => row.month === 6);
+    const html = monthPrerenderHtml(month);
+    expect(html).toContain('<h1>Month 6:');
+    expect(html).toContain('Watch for');
+    expect(html).toContain('href="/vaccination"');
+    expect(html).not.toContain('hidden');
+    expect(visibleWordCount(html)).toBeGreaterThanOrEqual(400);
+  });
 });
 
 describe('robots.txt', () => {
@@ -134,6 +158,7 @@ describe('robots.txt', () => {
     expect(txt).toContain('Disallow: /signup');
     expect(txt).toContain('Disallow: /account');
     expect(txt).toContain('Disallow: /api/');
+    expect(txt).toContain('Disallow: /dev/');
     expect(txt).not.toContain('Disallow: /guides');
     expect(txt).not.toContain('Disallow: /assets');
     expect(txt).not.toContain('Disallow: /css');
@@ -207,7 +232,8 @@ describe('prerender HTML', () => {
     expect(html).toContain('name="robots"');
     expect(html).toContain('<h1>About Yarn Trails</h1>');
     expect(html).toContain('<div id="root"></div>');
-    expect(html).toContain('<div id="seo-prerender" hidden><h1>About Yarn Trails</h1></div>');
+    expect(html).toContain('<main id="seo-prerender"><h1>About Yarn Trails</h1></main>');
+    expect(html).not.toContain('hidden');
     expect(html).not.toContain('<div id="root"><h1>');
   });
 
@@ -224,7 +250,7 @@ describe('prerender HTML', () => {
       bodyHtml: homepageBodyHtml(),
     });
     expect(html).toContain('<div id="root"></div>');
-    expect(html).toMatch(/<div id="seo-prerender" hidden>[\s\S]*<h1>See this month with your baby\.<\/h1>/);
+    expect(html).toMatch(/<main id="seo-prerender">[\s\S]*<h1>See this month with your baby\.<\/h1>/);
     expect(html).toContain('baby milestone tracker');
     expect(html).toContain('private baby book');
     expect(html).toContain('href="/baby/book"');

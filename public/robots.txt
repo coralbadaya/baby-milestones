@@ -12,5 +12,6 @@ Disallow: /book/voice-invite
 Disallow: /story/preview
 Disallow: /newsletter/unsubscribe
 Disallow: /community/create
+Disallow: /dev/
 
 Sitemap: https://yarntrails.com/sitemap.xml

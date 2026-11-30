@@ -221,6 +221,7 @@ export const NON_INDEXABLE_PREFIXES = [
   '/story/preview',
   '/newsletter/unsubscribe',
   '/community/create',
+  '/dev/',
 ];
 
 /** robots.txt Disallow values — public content is allowed by default. */
@@ -236,6 +237,7 @@ export const ROBOTS_DISALLOW = [
   '/story/preview',
   '/newsletter/unsubscribe',
   '/community/create',
+  '/dev/',
 ];
 
 export const COMMUNITY_CREATE_META = {

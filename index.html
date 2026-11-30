@@ -5,10 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FBF8F4" />
     <style>
-      /* Ivory canvas until React paints. Never show crawler stubs in #root. */
+      /* Ivory canvas. Prerender is visible until React paints, then hidden. */
       html { background: #FBF8F4; }
-      #seo-prerender { display: none !important; }
+      #seo-prerender {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 5rem;
+        color: #1e2a26;
+        font-family: Manrope, system-ui, sans-serif;
+        line-height: 1.55;
+      }
       #root:not([data-ready]) { visibility: hidden; }
+      #root[data-ready] + #seo-prerender { display: none; }
     </style>
 
     <title>Baby milestones and vaccines | Yarn Trails</title>
