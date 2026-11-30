@@ -8299,25 +8299,61 @@ a {
   font-size: var(--text-md);
 }
 
-.hub-quick-link--current {
+.baby-month-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
-  width: fit-content;
-  max-width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  background: var(--lavender);
+  border-radius: var(--radius-md);
 }
 
-.hub-quick-link--current strong {
-  font-family: var(--font-body);
+.baby-month-strip__copy {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.baby-month-strip__copy a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.baby-month-strip__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--text-primary);
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.hub-quick-link--current .hub-quick-link__meta {
-  font-size: var(--text-xs);
+.baby-month-strip__pill:hover {
+  color: var(--coral-primary-dark);
+}
+
+@media (min-width: 640px) {
+  .baby-month-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .baby-month-strip__copy {
+    order: -1;
+  }
 }
 
 .page-section.baby-month-panel .current-month-panel {
