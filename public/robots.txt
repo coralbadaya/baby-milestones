@@ -7,7 +7,6 @@ Disallow: /signup
 Disallow: /verify-email
 Disallow: /account
 Disallow: /api/
-Disallow: /baby/book
 Disallow: /book/voice-invite
 Disallow: /story/preview
 Disallow: /newsletter/unsubscribe

@@ -204,7 +204,7 @@ const contentGapGuides = [
   },
   {
     slug: 'best-books-for-babies-by-age',
-    title: 'Best Books for Babies by Age — Board Books and Read-Aloud Picks',
+    title: 'Best Books for Babies by Age — Board Books and Read-Alouds',
     description:
       'Recommended books for babies and toddlers: board books for newborns, 6-month favorites, and first-year read-aloud routines that fit real parenting.',
     category: 'Early Years',
@@ -265,7 +265,7 @@ const contentGapGuides = [
   },
   {
     slug: 'baby-photoshoot-ideas-at-home',
-    title: 'Baby Photoshoot Ideas at Home — Poses, Light, and Monthly Photos',
+    title: 'Baby Photoshoot Ideas at Home — Poses, Light, Monthly Shots',
     description:
       'Baby photoshoot and newborn photography ideas at home: natural light, simple poses, monthly milestone photos, and safe DIY props — no studio required.',
     category: 'Memories',
@@ -654,7 +654,7 @@ const contentGapGuides = [
   },
   {
     slug: 'newborn-essentials-checklist',
-    title: 'Newborn Essentials Checklist — Must-Haves Without the Clutter',
+    title: 'Newborn Essentials Checklist — Must-Haves, No Clutter',
     description:
       'A newborn must-haves and baby essentials checklist: what to buy first, what can wait, and a month-by-month shopping list — not an affiliate dump.',
     category: 'Health & Safety',

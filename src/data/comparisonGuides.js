@@ -4,7 +4,7 @@
 const comparisonGuides = [
   {
     slug: 'yarntrails-vs-qeepsake',
-    title: 'Yarn Trails vs Qeepsake: Which Baby Book App Is Right for You?',
+    title: 'Yarn Trails vs Qeepsake: Which Baby Book App to Pick?',
     description: 'Compare AI baby books, milestone tracking, and pricing — Yarn Trails vs Qeepsake for modern parents.',
     category: 'Compare',
     icon: 'book-open',

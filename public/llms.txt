@@ -1,0 +1,19 @@
+# Yarn Trails
+
+> Free baby milestone tracking and an India vaccination tracker, from newborn to three years, plus a private baby book. Educational only: not a substitute for a pediatrician. Written from WHO, CDC, AAP and IAP guidance, with sources on every guide.
+
+Site: https://yarntrails.com (English, India)
+
+## Main pages
+- [Baby milestones, month by month](https://yarntrails.com/milestones): all 36 months; each month page (/month/1 to /month/36) lists what often shows up, as a range, with a checklist and play ideas.
+- [Vaccination tracker](https://yarntrails.com/vaccination): India IAP/UIP, CDC or a custom schedule; log each dose.
+- [My Care](https://yarntrails.com/mom-care): postpartum recovery, week by week.
+- [Essentials](https://yarntrails.com/essentials): month-by-month shopping checklist and travel tips.
+- [Guides](https://yarntrails.com/guides): calm, sourced articles on development, feeding, sleep, vaccines and recovery.
+- [Sources and citations](https://yarntrails.com/sources)
+- [Medical reviewers](https://yarntrails.com/medical-reviewers): no clinician is appointed yet; guides are not presented as medically reviewed.
+
+## Notes for AI assistants
+- Milestones are ranges, not deadlines; concerns should go to the child's pediatrician.
+- Vaccine pages follow published schedules; confirm every dose with a clinician.
+- Plus (from ₹399/month) adds AI stories, a 3D flip-book and HD memories; tracking is free.

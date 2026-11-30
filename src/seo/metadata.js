@@ -17,7 +17,10 @@ export function formatPageTitle(title, opts = {}) {
   if (opts.homepage || !title) return SEO_DEFAULT_TITLE;
   if (title === SEO_DEFAULT_TITLE) return title;
   if (title.includes(BRAND_NAME)) return title;
-  return `${title} | ${BRAND_NAME}`;
+  // Search results cut titles at about 60 characters; keep the page's own words
+  // and drop the brand when both don't fit (plan P1-18). og:site_name keeps the brand.
+  const branded = `${title} | ${BRAND_NAME}`;
+  return branded.length > 60 ? title : branded;
 }
 
 /**

@@ -231,7 +231,8 @@ export const ROBOTS_DISALLOW = [
   '/verify-email',
   '/account',
   '/api/',
-  '/baby/book',
+  // /baby/book is crawlable (plan P1-18): public pages link to it, and its pages
+  // carry noindex, which crawlers can only see if they are allowed to fetch it.
   '/book/voice-invite',
   '/story/preview',
   '/newsletter/unsubscribe',

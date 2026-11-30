@@ -272,13 +272,14 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
 - **✅ P1-16. Asset caching.** Size S. **Status: done and live with P1-1 (Nov 30):** `/assets/*` returns `public, max-age=31536000, immutable`, hero images 30 days.
 - **✅ P1-17. Search markup.** Size M. Covers YT-03, YT-08 and SEO issue 8.
   - **Status: fixed, tested, pushed. Not yet published.** Every prerendered page now has `hreflang="en-IN"` and `hreflang="x-default"` pointing at its canonical (one language for now; `/hi/` comes with P2-5). Guide markup gains `citation` (the bodies each guide is written from, matched by topic from `data/sources.js`, e.g. CDC, AAP and WHO for development guides; IAP added for health and feeding) alongside the existing `dateModified`. `reviewedBy` is still added only for a named reviewer (P0-5). Checked in the built HTML for `/month/6` and the starting solids guide.
-- **P1-18. Content polish.** Size S. Covers SEO issue 10.
-  - Raw `**` Markdown shows in 30 guides.
-  - 15 titles run over 60 characters.
-  - Hero alt text is placeholder text.
-  - Home links to `/baby/book`, which robots.txt blocks.
-  - `lastmod` is set on only 33 of 95 sitemap URLs.
-  - Add `llms.txt`.
+- **✅ P1-18. Content polish.** Size S. Covers SEO issue 10.
+  - **Status: fixed, tested, pushed. Not yet published.**
+  - Raw `**` Markdown: none left in the built guide HTML (the build render from P1-13 formats it).
+  - Titles over 60 characters: from 16 to 0. The " | Yarn Trails" suffix is dropped when it would push a title past 60 (`formatPageTitle`; `og:site_name` keeps the brand), and four guide headlines were shortened ("Which Baby Book App to Pick?", "Must-Haves, No Clutter", "Poses, Light, Monthly Shots", "Board Books and Read-Alouds"), with their share images regenerated.
+  - Hero alt text: real descriptions; decorative images keep an empty alt (fixed in P1-1).
+  - Links to the robots-blocked `/baby/book`: `/baby/book` is no longer disallowed in `robots.txt`; its pages already say `noindex`, which crawlers can now read.
+  - `lastmod`: 78 of 84 sitemap URLs now carry a real date (was 21): a guide's `updated`, or the last commit of the file the page's content comes from; left out when there's no git history.
+  - `llms.txt`: added at `/llms.txt`, describing the main pages, the educational-only stance and that guides are not presented as medically reviewed.
 - **✅ P1-19. Remove `twitter:site`** until the handle is claimed. Size S. **Status: fixed, pushed, not yet published.** Removed from `index.html` and `utils/pageMeta.js`; restore it once @yarntrails exists on X (P1-20).
 - **P1-20. Your tasks (Mohit).**
   - Submit the sitemap in Google Search Console and Bing Webmaster Tools, and request indexing for the top 20 URLs.
