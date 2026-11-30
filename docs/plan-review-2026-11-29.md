@@ -281,7 +281,7 @@ The numbers come from Apple's Human Interface Guidelines (44 pt targets), Materi
   - `lastmod`: 78 of 84 sitemap URLs now carry a real date (was 21): a guide's `updated`, or the last commit of the file the page's content comes from; left out when there's no git history.
   - `llms.txt`: added at `/llms.txt`, describing the main pages, the educational-only stance and that guides are not presented as medically reviewed.
 - **✅ P1-19. Remove `twitter:site`** until the handle is claimed. Size S. **Status: fixed, pushed, not yet published.** Removed from `index.html` and `utils/pageMeta.js`; restore it once @yarntrails exists on X (P1-20).
-- **P1-20. Your tasks (Mohit).**
+- **P1-20. Your tasks (Mohit).** *Status: the brand-clash title is done (home title is "Baby milestones and vaccines | Yarn Trails"); Search Console, Bing and the social handles are still yours. Submit the sitemap after P1-13 to P1-19 are published, so Google first sees the real page HTML and the 84-URL sitemap.*
   - Submit the sitemap in Google Search Console and Bing Webmaster Tools, and request indexing for the top 20 URLs.
   - Claim @yarntrails on X and Instagram, then fill in the `SOCIAL_LINKS` that are still `#`.
   - Brand clash: a YarnTrail knitting app and a Yarn Trail cat game both launched in Nov 2026. Put "baby" in the home title, e.g. "Yarn Trails: baby milestones & vaccines (India)".
