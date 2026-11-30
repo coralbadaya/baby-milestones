@@ -137,7 +137,8 @@ describe('sitemap XML', () => {
     const html = monthPrerenderHtml(month);
     expect(html).toContain('<h1>Month 6:');
     expect(html).toContain('Watch for');
-    expect(html).toContain('href="/vaccination"');
+    expect(html).toContain('href="/essentials"');
+    expect(html).not.toContain('href="/vaccination"');
     expect(html).not.toContain('hidden');
     expect(visibleWordCount(html)).toBeGreaterThanOrEqual(400);
   });

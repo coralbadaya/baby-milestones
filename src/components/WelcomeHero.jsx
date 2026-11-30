@@ -15,7 +15,7 @@ const HEADLINE_MARK = 'your baby.';
 /** Feature tags that sit on the photo. Decorative — the jobs list below is the real nav. */
 const PHOTO_TAGS = [
   { key: 'month', icon: 'baby', tone: 'peach', label: 'This month', detail: 'A range, not a race' },
-  { key: 'vaccine', icon: 'syringe', tone: 'mint', label: 'Vaccination', detail: 'India IAP / UIP schedule' },
+  { key: 'essentials', icon: 'shopping-cart', tone: 'mint', label: 'Essentials', detail: 'Shopping, travel, vaccines' },
   { key: 'book', icon: 'books', tone: 'plus', label: 'Baby book', detail: 'Stories and photos' },
 ];
 

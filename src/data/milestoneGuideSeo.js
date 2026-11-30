@@ -12,7 +12,6 @@ export function milestoneGuideSeoExtra(month) {
     { to: '/baby', label: 'My Baby — milestone tracker' },
     { to: `/month/${month}`, label: `Month ${month} activities & DIY` },
     { to: '/progress', label: 'Milestone progress' },
-    { to: '/vaccination', label: 'Vaccination tracker' },
     { to: '/mom-care', label: 'Mom Care' },
     ...(prev ? [{ to: `/guides/${prev}-month-old-milestones`, label: `${prev}-month milestones guide` }] : []),
     ...(next ? [{ to: `/guides/${next}-month-old-milestones`, label: `${next}-month milestones guide` }] : []),

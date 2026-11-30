@@ -99,7 +99,6 @@ export const PRIMARY_NAV = [
     icon: 'baby',
     pages: [
       { to: ROUTES.baby, label: 'My Baby' },
-      { to: ROUTES.vaccination, label: 'Vaccination tracker' },
       { to: ROUTES.babyBook, label: 'Baby book' },
     ],
   },
@@ -114,6 +113,7 @@ export const PRIMARY_NAV = [
       { to: ROUTES.essentials, label: 'Essentials' },
       { to: ROUTES.shopping, label: 'Shopping' },
       { to: ROUTES.travel, label: 'Travel' },
+      { to: ROUTES.vaccination, label: 'Vaccination' },
     ],
   },
   {
@@ -134,12 +134,12 @@ export const PRIMARY_NAV = [
 
 /**
  * Phone bottom bar: the four jobs a parent comes back for, plus More.
- * Every route lights exactly one tab (mobileTabFromPath). Plan item P1-2.
+ * Every route lights exactly one tab (mobileTabFromPath).
  */
 export const MOBILE_TABS = [
   { key: 'today', to: ROUTES.home, label: 'Today', icon: 'home' },
   { key: 'baby', to: ROUTES.baby, label: 'Baby', icon: 'baby' },
-  { key: 'vaccines', to: ROUTES.vaccination, label: 'Vaccines', icon: 'syringe' },
+  { key: 'essentials', to: ROUTES.essentials, label: 'Essentials', icon: 'shopping-cart' },
   { key: 'book', to: ROUTES.babyBook, label: 'Book', icon: 'books' },
   { key: 'more', to: null, label: 'More', icon: 'list' },
 ];
@@ -152,7 +152,6 @@ export const MORE_MENU = [
       { to: ROUTES.momCare, label: 'My Care', icon: 'heart', meta: 'Your recovery, week by week' },
       { to: ROUTES.milestones, label: 'All milestones', icon: 'calendar', meta: 'Every month, newborn to 3 years' },
       { to: ROUTES.progress, label: 'Progress', icon: 'bar-chart', meta: 'What you have ticked so far' },
-      { to: ROUTES.essentials, label: 'Essentials', icon: 'shopping-cart', meta: 'Shopping and travel' },
       { to: ROUTES.shopping, label: 'Shopping checklist', icon: 'clipboard' },
       { to: ROUTES.travel, label: 'Travel with baby', icon: 'airplane' },
     ],
@@ -171,7 +170,12 @@ export const MORE_MENU = [
 export function mobileTabFromPath(pathname) {
   if (pathname === ROUTES.home) return 'today';
   if (pathname.startsWith(ROUTES.babyBook) || pathname.startsWith('/book/')) return 'book';
-  if (pathname.startsWith(ROUTES.vaccination)) return 'vaccines';
+  if (
+    pathname.startsWith(ROUTES.essentials)
+    || pathname.startsWith(ROUTES.shopping)
+    || pathname.startsWith(ROUTES.travel)
+    || pathname.startsWith(ROUTES.vaccination)
+  ) return 'essentials';
   if (pathname === ROUTES.baby || pathname.startsWith('/month/') || pathname === ROUTES.milestones) return 'baby';
   return 'more';
 }
@@ -205,7 +209,6 @@ export const FOOTER_SECTIONS = [
       { to: ROUTES.baby, label: 'My Baby' },
       { to: ROUTES.momCare, label: 'My Care' },
       { to: ROUTES.essentials, label: 'Essentials' },
-      { to: ROUTES.vaccination, label: 'Vaccination' },
       { to: ROUTES.travel, label: 'Travel' },
       { to: ROUTES.communityTab('feed'), label: 'Community' },
       { to: ROUTES.progress, label: 'Progress' },
@@ -255,11 +258,16 @@ export const FOOTER_SECTIONS = [
 export function navSectionFromPath(pathname) {
   if (pathname === ROUTES.home) return 'today';
   if (pathname.startsWith(ROUTES.babyBook) || pathname.startsWith('/book/')) return 'book';
-  if (pathname.startsWith('/month/') || pathname.startsWith('/baby') || pathname.startsWith('/vaccination') || pathname === ROUTES.milestones) {
+  if (pathname.startsWith('/month/') || pathname.startsWith('/baby') || pathname === ROUTES.milestones) {
     return 'baby';
   }
   if (pathname.startsWith('/mom-care')) return 'momCare';
-  if (pathname.startsWith('/essentials') || pathname.startsWith('/shopping') || pathname.startsWith('/travel')) {
+  if (
+    pathname.startsWith('/essentials')
+    || pathname.startsWith('/shopping')
+    || pathname.startsWith('/travel')
+    || pathname.startsWith('/vaccination')
+  ) {
     return 'essentials';
   }
   if (pathname.startsWith('/community')) return 'community';

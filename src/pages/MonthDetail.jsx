@@ -197,8 +197,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
               {' · '}
             </>
           )}
-          <Link to={ROUTES.vaccination}>Vaccination schedule</Link>
-          {' · '}
           <Link to={ROUTES.momCare}>Postpartum care</Link>
           {' · '}
           <Link to={ROUTES.sources}>Sources & citations</Link>

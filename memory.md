@@ -17,7 +17,7 @@ Last updated: November 2026
 
 ### Journey nav (primary)
 
-Today · My Baby · My Care · Essentials · Community · Guides (desktop top bar; each section opens its named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Baby · Care · Book (center circle) · Community · Guides. Today is the logo.
+Today · My Baby · My Care · Essentials · Community · Guides (desktop top bar; each section opens its named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
 
 Footer-only: Progress · Sources · Premium (also header CTA)
 
@@ -25,9 +25,9 @@ Footer-only: Progress · Sources · Premium (also header CTA)
 
 ```
 Today (what matters now)
-  └── My Baby (milestones, life firsts, vaccination)
+  └── My Baby (milestones, life firsts)
   └── My Care (postpartum timeline + self-care)
-  └── Essentials (shopping + travel hub)
+  └── Essentials (shopping, travel, vaccination)
   └── Community (feed, recipes, tips)
 ```
 

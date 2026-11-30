@@ -11,9 +11,9 @@ Six journey links in one 56px row, plus account and Plus. A section that holds m
 | Label | Route | Section key | Purpose |
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
-| **My Baby** | `/baby` | `baby` | Full milestone timeline, vaccination entry |
+| **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
-| **Essentials** | `/essentials` | `essentials` | Shopping + travel hub |
+| **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |
 | **Guides** | `/guides` | `guides` | Editorial articles in the original library sections (Early Years, Memories, Baby Development, Mom Care, Health & Safety, Compare). Job tags (Milestones, Vaccines, Food, Play, Care, Mom, Memories, Compare) filter those sections; a guide can carry several tags. Month-by-month clones sit under Milestones, not on All. Staff edit tags at `/admin/guides`. `?tag=` is shareable. |
 
@@ -22,13 +22,13 @@ Six journey links in one 56px row, plus account and Plus. A section that holds m
 | Section | Pages |
 |---------|--------|
 | Today | Today, Progress |
-| My Baby | My Baby, Vaccination tracker, Baby book |
-| Essentials | Essentials, Shopping, Travel |
+| My Baby | My Baby, Baby book |
+| Essentials | Essentials, Shopping, Travel, Vaccination |
 | Community | Mom Feed, Baby Recipes, Parenting Tips |
 
 **Bar end (desktop):** Sign in / Account + **Plus** square button — not in `PRIMARY_NAV` data.
 
-**Mobile bottom bar (5 items):** Baby · Care · **Book** (center circle) · Community · Guides. Today is the logo. Essentials stays in the desktop top bar + footer.
+**Mobile bottom bar (5 items):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
 
 ### Demoted to footer
 
@@ -78,7 +78,7 @@ Today (what matters now)
 ### My Baby (`/baby`)
 
 1. PageHero — developmental moment
-2. Quick links — current month, vaccination; baby book band (stories / 3D book — album & voice live in book tabs)
+2. Quick link — current month; baby book band (stories / 3D book — album & voice live in book tabs)
 3. **CurrentMonthPanel** — checkable milestone preview for current month
 4. **DIYPreviewStrip** — DIY carousel (easiest first, mixed categories)
 5. **CarePreviewTeaser** — bath/massage guides linking to `#care`
@@ -93,7 +93,7 @@ Today (what matters now)
 ### Essentials (`/essentials`)
 
 1. PageHero — premium flat-lay
-2. Hub cards — Shopping, Travel
+2. Hub cards — Shopping, Travel, Vaccination
 
 ### Community (`/community/:tab`)
 
@@ -121,7 +121,7 @@ See [`docs/auth-membership-admin.md`](auth-membership-admin.md) for the shared c
 
 ## Mobile bottom nav
 
-Baby · Care · **Book** (raised twilight circle) · Community · Guides. Today is the logo, not a tab. Essentials, Progress, Vaccination tracker, Shopping, and Travel stay in the desktop section menus and in the footer. Sources and Premium stay in the footer.
+Today · Baby · Essentials · Book · More. Shopping, Travel, and Vaccination light Essentials. Sources and Premium stay in the footer.
 
 ---
 
@@ -130,9 +130,9 @@ Baby · Care · **Book** (raised twilight circle) · Community · Guides. Today 
 | Path prefix | Section |
 |-------------|---------|
 | `/`, `/month/` | `today` (home dashboard + month detail) |
-| `/baby`, `/vaccination` | `baby` |
+| `/baby` | `baby` |
 | `/mom-care` | `momCare` |
-| `/essentials`, `/shopping`, `/travel` | `essentials` |
+| `/essentials`, `/shopping`, `/travel`, `/vaccination` | `essentials` |
 | `/community` | `community` |
 | `/progress` | `progress` (footer only) |
 | `/sources` | `sources` (footer only) |

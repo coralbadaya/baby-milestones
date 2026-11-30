@@ -35,7 +35,7 @@ export const HOMEPAGE_COPY = {
       heading: 'What you can do free',
       paragraphs: [
         'Follow baby monthly milestones from newborn to three years, open the India vaccination schedule, and read guides on development and recovery — without an account. A birth date is enough to see this month. Create a free account when you want that record on another phone.',
-        'Plus adds AI stories, a flip-book, and family viewer seats. It is optional. A private baby book is not required to track the month. Start from Today: My Baby, the baby book, My Care, vaccination, Guides, or Plus.',
+        'Plus adds AI stories, a flip-book, and family viewer seats. It is optional. A private baby book is not required to track the month. Start from Today: My Baby, the baby book, My Care, Essentials, Guides, or Plus.',
       ],
     },
   ],
@@ -43,7 +43,7 @@ export const HOMEPAGE_COPY = {
     { to: ROUTES.baby, label: 'My Baby' },
     { to: ROUTES.babyBook, label: 'Baby book' },
     { to: ROUTES.momCare, label: 'My Care' },
-    { to: ROUTES.vaccination, label: 'Vaccination' },
+    { to: ROUTES.essentials, label: 'Essentials' },
     { to: ROUTES.guide('vaccination-tracker-india'), label: 'India vaccination tracker' },
     { to: ROUTES.guide('baby-monthly-milestones'), label: 'Baby monthly milestones' },
     { to: ROUTES.guides, label: 'Guides' },
@@ -54,7 +54,7 @@ export const HOMEPAGE_COPY = {
 /** One-tap jobs on Today. Welcome intro may list extra crawler links (milestone guide). */
 export const HOME_JOBS = [
   { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones', icon: 'baby', tone: 'peach' },
-  { to: ROUTES.vaccination, label: 'Vaccination', detail: 'Schedule and log', icon: 'syringe', tone: 'mint' },
+  { to: ROUTES.essentials, label: 'Essentials', detail: 'Shopping, travel, vaccines', icon: 'shopping-cart', tone: 'mint' },
   { to: ROUTES.momCare, label: 'My Care', detail: 'Postpartum', icon: 'heart', tone: 'rose' },
   { to: ROUTES.babyBook, label: 'Baby book', detail: 'Stories and photos', icon: 'books', tone: 'lilac' },
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },

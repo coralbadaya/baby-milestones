@@ -84,7 +84,7 @@ function MoreSheet({ onClose, pathname }) {
 }
 
 /**
- * Phone bottom bar: Today · Baby · Vaccines · Book · More. Each route lights
+ * Phone bottom bar: Today · Baby · Essentials · Book · More. Each route lights
  * exactly one tab. Hidden from 769px, where the header carries the navigation.
  */
 function MobileTabBar() {

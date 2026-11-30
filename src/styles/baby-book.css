@@ -216,7 +216,7 @@
 .baby-book-tile--sky { --tile: var(--baby-blue); --tile-ink: var(--baby-blue-dark); }
 
 /* The book's sections: a sticky row of tabs under the global header. The phone's
-   bottom bar is the app's own (Today · Baby · Vaccines · Book · More). Plan P1-2. */
+   bottom bar is the app's own (Today · Baby · Essentials · Book · More). */
 .baby-book-tabbar {
   position: sticky;
   top: var(--header-height);

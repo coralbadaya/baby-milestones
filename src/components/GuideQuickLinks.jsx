@@ -10,7 +10,6 @@ function GuideQuickLinks({ guide }) {
   if (guide.milestoneMonth) {
     links.unshift(
       { to: ROUTES.month(guide.milestoneMonth), label: `Month ${guide.milestoneMonth} tracker` },
-      { to: ROUTES.vaccination, label: 'Vaccination schedule' },
       { to: ROUTES.momCare, label: 'Postpartum care' },
       { to: ROUTES.sources, label: 'Sources & citations' },
     );

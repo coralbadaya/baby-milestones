@@ -30,7 +30,7 @@ export function monthPrerenderHtml(data) {
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/baby">My Baby</a> / Month ${month}</nav>
     <h1>Month ${month}: ${escapeHtml(data.title)}</h1>
     <p>${escapeHtml(data.summary || '')} These notes are a range, not a race. Your pediatrician knows your baby.</p>
-    <p>${[prev, next].filter(Boolean).join(' · ')} · <a href="/vaccination">Vaccination</a> · <a href="/mom-care">My Care</a> · <a href="/sources">Sources</a> · <a href="/guides">Guides</a></p>
+    <p>${[prev, next].filter(Boolean).join(' · ')} · <a href="/essentials">Essentials</a> · <a href="/mom-care">My Care</a> · <a href="/sources">Sources</a> · <a href="/guides">Guides</a></p>
     <h2>Moving and body</h2><ul>${physical}</ul>
     <h2>Feelings, people, and thinking</h2><ul>${emotional}</ul>
     <h2>Play ideas</h2><ul>${activities}</ul>

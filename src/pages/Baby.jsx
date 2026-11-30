@@ -86,17 +86,6 @@ function Baby({
                 <span className="hub-quick-link__meta">Month {currentMonth}</span>
               </span>
             </Link>
-            <Link
-              to={ROUTES.vaccination}
-              className="hub-quick-link card-accent-top card-hover-lift"
-              onClick={onLink}
-            >
-              <Icon name="medical" size={20} />
-              <span>
-                <strong>Vaccination tracker</strong>
-                <span className="hub-quick-link__meta">Schedules & reminders</span>
-              </span>
-            </Link>
           </section>
         )}
 

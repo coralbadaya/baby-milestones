@@ -10008,7 +10008,7 @@ body:has(.cookie-consent) .install-prompt {
   }
 }
 
-/* ---------- Phone tab bar: Today · Baby · Vaccines · Book · More (plan P1-2) ---------- */
+/* ---------- Phone tab bar: Today · Baby · Essentials · Book · More ---------- */
 @media (max-width: 768px) {
   .mobile-nav {
     align-items: stretch;

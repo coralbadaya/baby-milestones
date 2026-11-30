@@ -14,18 +14,18 @@ Information architecture, navigation chrome, and SEO/GEO infrastructure for Yarn
 Top bar:          Today · My Baby · My Care · Essentials · Community · Guides · Sign in/Account · [Plus]
                   A section with more than one page opens a square menu of those page names.
 Mobile top bar:   Logo · [Plus] · You menu (Sign in / Plus for guests; Profile & account / Plus when signed in)
-Mobile bottom bar: Baby · Care · Book · Community · Guides   (Today is the logo; Essentials in desktop nav / footer; Book is the Plus circle)
+Mobile bottom bar: Today · Baby · Essentials · Book · More   (Vaccination is a card on Essentials)
 
 Footer (4 columns):
   Explore  | Learn              | Company            | Legal & Trust
   --------- ------------------- -------------------- -------------------
   My Baby  | Guides & Articles  | About Us           | Privacy Policy
   My Care  | Milestones by Month| How We Research    | Terms of Service
-  Essentials| Vaccination Sched.| Medical Reviewers  | Cookie Policy
-  Vaccination| FAQ              | Sources & Citations| Medical Disclaimer
-  Travel   |                    | Contact            | Accessibility
-  Community|                    | Feedback           |
-  Progress |                    | Premium            |
+  Essentials| FAQ              | Medical Reviewers  | Cookie Policy
+  Travel   |                    | Sources & Citations| Medical Disclaimer
+  Community|                    | Contact            | Accessibility
+  Progress |                    | Feedback           |
+           |                    | Premium            |
   Bottom bar: social icons · newsletter · disclaimer · © year
 ```
 
@@ -34,7 +34,7 @@ Footer (4 columns):
 - `ROUTES` — all paths (incl. `guides`, `guide(slug)`, `faq`, `about`, `contact`,
   `feedback`, `login`, `signup`, `verifyEmail`, `account`, `admin`, legal/trust routes).
 - `PRIMARY_NAV` — desktop top-bar items (includes `guides`). A `pages` list names the destinations inside that section. **Premium is NOT here.**
-- `MOBILE_NAV` — Baby, Care, Book (center circle), Community, Guides. Today is the logo. Essentials stays out of the bottom bar.
+- `MOBILE_TABS` — Today, Baby, Essentials, Book, More. Vaccination, Shopping, and Travel light Essentials.
 - `PREMIUM_NAV` — single object rendered as the distinct CTA button.
 - `FOOTER_SECTIONS` — data-driven `[{ heading, links: [{to, label}] }]`.
 - `navSectionFromPath(pathname)` — active-state resolver (adds `guides`).
@@ -42,7 +42,7 @@ Footer (4 columns):
 ## Components
 
 - **`Header.jsx`** — a 56px top bar (`--header-height`): logo, `PRIMARY_NAV`, Sign in or Account, and a square `.header-cta` Plus button.
-  Sections with a `pages` list open a square menu of the page titles (My Baby → Vaccination tracker, Baby book; Essentials → Shopping, Travel; Community → Mom Feed, Baby Recipes, Parenting Tips; Today → Progress).
+  Sections with a `pages` list open a square menu of the page titles (My Baby → Baby book; Essentials → Shopping, Travel, Vaccination; Community → Mom Feed, Baby Recipes, Parenting Tips; Today → Progress).
   On a phone, `.header-nav` is hidden; `.header-mobile-actions` shows Plus and the account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). `.mobile-nav` still renders `MOBILE_NAV` at the bottom.
   The current section is a 2px trail rule along the bottom edge of the bar. Corners stay square. Plus is a filled square, not a pill.
 - **`Footer.jsx`** — renders `FOOTER_SECTIONS` columns + a bottom bar with
