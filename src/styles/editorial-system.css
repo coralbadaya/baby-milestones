@@ -113,6 +113,18 @@
   padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-6));
 }
 
+/* Short bands that are not the end of the page. Phone nav clearance stays on the last section. */
+@media (max-width: 768px) {
+  .page-section.page-section--flush {
+    padding-top: var(--space-4);
+    padding-bottom: 0;
+  }
+
+  .page-section--flush .baby-month-strip {
+    margin-bottom: 0;
+  }
+}
+
 @media (min-width: 769px) {
   .page-section.page-body--with-mobile-nav,
   .page-section .page-body--with-mobile-nav {

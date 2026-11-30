@@ -78,7 +78,7 @@ Today (what matters now)
 ### My Baby (`/baby`)
 
 1. PageHero — developmental moment
-2. Compact strip — guide sentence plus a month pill (links to the current month); baby book band (stories / 3D book — album & voice live in book tabs)
+2. Compact strip — guide sentence plus a month pill (links to the current month). On a phone the band has no empty padding under it; baby book band (stories / 3D book — album & voice live in book tabs)
 3. **CurrentMonthPanel** — checkable milestone preview for current month
 4. **DIYPreviewStrip** — DIY carousel (easiest first, mixed categories)
 5. **CarePreviewTeaser** — bath/massage guides linking to `#care`

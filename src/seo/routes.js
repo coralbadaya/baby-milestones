@@ -110,8 +110,8 @@ export const INDEXABLE_STATIC_PAGES = [
   },
   {
     path: ROUTES.about,
-    title: 'About Yarn Trails',
-    description: 'Yarn Trails is a baby milestone tracker and calm companion for early motherhood — not a knitting yarn crawl, a social network, or a medical app.',
+    title: 'About Coral',
+    description: 'Coral is a mother who built Yarn Trails for the mothers a few months behind her.',
     changefreq: 'monthly',
     priority: 0.7,
   },

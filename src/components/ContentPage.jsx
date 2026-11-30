@@ -1,6 +1,29 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import TrustShell from './TrustShell';
 import { interact } from '../utils/haptics';
+
+function TrustPortrait({ portrait }) {
+  const [failed, setFailed] = useState(false);
+  if (!portrait?.src) return null;
+  const initial = (portrait.alt || 'C').trim().charAt(0).toUpperCase() || 'C';
+
+  return (
+    <figure className="trust-portrait">
+      {failed ? (
+        <span className="trust-portrait__fallback" aria-hidden="true">{initial}</span>
+      ) : (
+        <img
+          src={portrait.src}
+          alt={portrait.alt || ''}
+          width="220"
+          height="275"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </figure>
+  );
+}
 
 /**
  * Renders a structured long-form content page (legal / company / trust).
@@ -28,6 +51,7 @@ function ContentPage({ page, breadcrumb }) {
             key={block.heading || i}
             className={`trust-block${block.tone === 'boundary' ? ' trust-block--boundary' : ''}`}
           >
+            {i === 0 && page.portrait ? <TrustPortrait portrait={page.portrait} /> : null}
             {block.heading && <h2>{block.heading}</h2>}
             {block.sources?.length > 0 && (
               <ul className="trust-chips">

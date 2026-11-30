@@ -7,7 +7,8 @@
  *
  * @typedef {{ label: string, to: string }} ContentLink
  * @typedef {{ heading?: string, paragraphs?: string[], list?: string[], tone?: 'boundary', sources?: ContentLink[] }} ContentBlock
- * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', statusLabel?: string, updated?: string, intro?: string, note?: string, related?: ContentLink[], body: ContentBlock[] }} ContentPage
+ * @typedef {{ src: string, alt: string }} ContentPortrait
+ * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
 import { BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
@@ -34,34 +35,23 @@ const EFFECTIVE = 'June 29, 2026';
 /** @type {Record<string, ContentPage>} */
 export const PAGES = {
   about: {
-    title: `About ${BRAND_NAME}`,
+    title: 'About Coral',
     icon: 'info',
     layout: 'brief',
+    portrait: { src: '/coral.jpg', alt: 'Coral, founder of Yarn Trails' },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
-    intro: `${BRAND_NAME} is a baby milestone tracker and calm companion for early motherhood — not a knitting yarn crawl, a social network, or a medical app.`,
+    intro: 'Coral is a mother who built Yarn Trails for the mothers a few months behind her.',
     body: [
       {
-        heading: 'What is Yarn Trails?',
+        heading: 'From Coral',
         paragraphs: [
-          BRAND_NAME + ' is a quiet-luxury companion for early motherhood: a baby milestone tracker, postpartum care, practical guides, and a private baby book for the first three years. It is an editorial guide and toolkit for new mothers — not a social network, a medical app, or a gamified checklist.',
-          'The name is not a knitting yarn trail or a pub crawl with balls of wool. Yarn Trails is a product for parents: the yarn is a metaphor for the thread you follow through the first years, not a craft meetup.',
-          'The product is designed for quiet, considered use — including at 3am, with one hand, in low light.',
+          'I’m Coral. I built Yarn Trails as a mother, for mothers who are in the thick of it right now.',
+          'The first months ask a lot at the same time. You are learning your baby, finding your own feet again, and trying not to miss the ordinary moments. I wanted one calm place for all of that. Something you can open with one hand when the house is quiet and you are tired.',
+          'If your baby is still new, you are who I had in mind. Take the month you are in. Keep a few memories. Look after yourself on the same path.',
         ],
       },
       {
-        heading: 'Yarn Trails and yarntrails',
-        paragraphs: [
-          'The brand is written Yarn Trails (two words). The website, app, and social handle use yarntrails (one word) — at yarntrails.com and @yarntrails. Search either spelling; they refer to the same product.',
-        ],
-      },
-      {
-        heading: 'Who it is for',
-        paragraphs: [
-          'We built ' + BRAND_NAME + ' for new and expecting mothers, and the people who care for them, during pregnancy aftermath and the first 36 months. The tone is adult, warm, and unhurried — for parents who want evidence-informed guidance without noise.',
-        ],
-      },
-      {
-        heading: 'What you will find',
+        heading: 'What you’ll find here',
         list: [
           'Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years',
           'Postpartum recovery and self-care for the mother, not only the baby',
@@ -71,18 +61,10 @@ export const PAGES = {
         ],
       },
       {
-        heading: 'What makes it different',
-        list: [
-          'Development is a range, not a race — we celebrate every baby\'s pace',
-          'Mothers deserve as much care and attention as their babies',
-          'Guidance should be evidence-informed, clearly sourced, and never alarmist',
-          'Your data is yours — we keep tracking private and on-device wherever we can',
-        ],
-      },
-      {
-        heading: 'Educational, not medical advice',
+        heading: 'The name, and a boundary',
         paragraphs: [
-          BRAND_NAME + ' provides educational information only and is not a substitute for professional medical advice. Always consult your pediatrician or obstetric provider for health decisions.',
+          'Yarn Trails is two words. yarntrails.com and @yarntrails are the same place. The yarn is the thread through the first years.',
+          'These pages are educational. Health decisions belong with your pediatrician or obstetrician.',
         ],
       },
     ],

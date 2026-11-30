@@ -65,7 +65,7 @@ function Baby({
         subtitle="Track baby monthly milestones, DIY activities, and care — month by month."
       />
 
-      <PageSection surface="ivory" width="wide" className="page-body--with-mobile-nav">
+      <PageSection surface="ivory" width="wide" className="page-section--flush">
         <div className="baby-month-strip">
           {currentMonth && (
             <Link

@@ -183,12 +183,18 @@ function guideBodyHtml(guide) {
   </article>`;
 }
 
+function portraitHtml(portrait) {
+  if (!portrait?.src) return '';
+  return `<figure class="trust-portrait"><img src="${escapeHtml(portrait.src)}" alt="${escapeHtml(portrait.alt || 'Coral')}" width="220" height="275"></figure>`;
+}
+
 function legalBodyHtml(page) {
   const related = page.related?.length
     ? `<p>${page.related.map((link) => `<a href="${link.to}">${escapeHtml(link.label)}</a>`).join(' · ')}</p>`
     : '';
   return `<article>
     <h1>${escapeHtml(page.title)}</h1>
+    ${portraitHtml(page.portrait)}
     ${blocksToHtml(page.body)}
     ${related}
   </article>`;
