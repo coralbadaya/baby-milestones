@@ -470,6 +470,59 @@ a {
   color: var(--text-light);
 }
 
+/* Phone product screens: one trust line. Columns stay in the DOM for desktop. */
+.site-footer-legal {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .site-footer--compact {
+    padding-top: var(--space-4);
+  }
+
+  .site-footer--compact .site-footer-inner,
+  .site-footer--compact .site-footer-social,
+  .site-footer--compact .site-footer-meta {
+    display: none;
+  }
+
+  .site-footer--compact .site-footer-bottom {
+    border-top: none;
+    margin-top: 0;
+  }
+
+  .site-footer--compact .site-footer-bottom-inner {
+    padding-top: 0;
+    padding-bottom: var(--space-4);
+  }
+
+  .site-footer--compact .site-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .site-footer--compact .site-footer-legal-sep {
+    margin: 0 0.45em;
+    color: var(--text-light);
+  }
+
+  .site-footer--compact .site-footer-legal-link,
+  .site-footer--compact .site-footer-legal .site-footer-cookie-btn {
+    margin: 0;
+    padding: var(--space-2) 0;
+    font-size: var(--text-xs, 12px);
+    color: var(--text-light);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .site-footer--compact .site-footer-legal-link:hover,
+  .site-footer--compact .site-footer-legal .site-footer-cookie-btn:hover {
+    color: var(--coral-primary-dark);
+  }
+}
+
 /* Content / legal / guide pages */
 .content-page {
   max-width: 760px;

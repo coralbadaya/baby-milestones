@@ -16,7 +16,7 @@ import { useShoppingChecks } from './hooks/useShoppingChecks';
 import { useVaccination } from './hooks/useVaccination';
 import { interact } from './utils/haptics';
 import { monthFromBirthDate, weekInMonth } from './utils/birthDate';
-import { ROUTES, isCommunityTab } from './routes';
+import { ROUTES, footerMode, isCommunityTab } from './routes';
 
 // Pages load when first visited, so the first download carries only Today.
 // Plan item P1-1. Home and NotFound stay in the main bundle.
@@ -174,6 +174,7 @@ function App() {
 
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isBabyBookRoute = location.pathname.startsWith('/baby/book') || location.pathname.startsWith('/book/voice-invite');
+  const footer = footerMode(location.pathname);
   const showAssistant =
     !isAdminRoute
     && !isBabyBookRoute
@@ -371,7 +372,7 @@ function App() {
         </Suspense>
         </RouteErrorBoundary>
       </main>
-      {!isAdminRoute && !isBabyBookRoute && <Footer />}
+      {footer !== 'none' && <Footer mode={footer} />}
       {!isAdminRoute && (
         <Suspense fallback={null}>
           <InstallPrompt />

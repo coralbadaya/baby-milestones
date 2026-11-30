@@ -121,7 +121,7 @@ See [`docs/auth-membership-admin.md`](auth-membership-admin.md) for the shared c
 
 ## Mobile bottom nav
 
-Today · Baby · Essentials · Book · More. Shopping, Travel, and Vaccination light Essentials. Sources and Premium stay in the footer.
+Today · Baby · Essentials · Book · More. Shopping, Travel, and Vaccination light Essentials. On a phone, product screens end in one line: Privacy, the medical disclaimer, and Sources. Guides, company, legal, Plus, and the sources page keep the full footer. From 769px up, every public page keeps the full footer. Premium stays in the header and in that footer.
 
 ---
 

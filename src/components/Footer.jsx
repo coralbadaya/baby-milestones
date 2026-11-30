@@ -67,12 +67,18 @@ function NewsletterSignup() {
   );
 }
 
-function Footer() {
+function Footer({ mode = 'full' }) {
   const year = new Date().getFullYear();
   const { analyticsConfigured, openPreferences } = useCookieConsent();
+  const compact = mode === 'compact';
+
+  const openCookies = () => {
+    interact('tap', 'light');
+    openPreferences();
+  };
 
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer${compact ? ' site-footer--compact' : ''}`}>
       <div className="site-footer-inner">
         <div className="site-footer-brand">
           <Link to={ROUTES.home} className="site-footer-logo" onClick={() => interact('tap', 'light')}>
@@ -136,16 +142,51 @@ function Footer() {
               <button
                 type="button"
                 className="site-footer-cookie-btn"
-                onClick={() => {
-                  interact('tap', 'light');
-                  openPreferences();
-                }}
+                onClick={openCookies}
               >
                 Cookie preferences
               </button>
             ) : null}
             <p className="site-footer-copy">&copy; {year} {BRAND_NAME}</p>
           </div>
+
+          {compact && (
+            <nav className="site-footer-legal" aria-label="Trust">
+              <span className="site-footer-copy">&copy; {year} {BRAND_NAME}</span>
+              <span className="site-footer-legal-sep" aria-hidden="true">·</span>
+              <Link
+                to={ROUTES.privacy}
+                className="site-footer-legal-link"
+                onClick={() => interact('tap', 'light')}
+              >
+                Privacy
+              </Link>
+              <span className="site-footer-legal-sep" aria-hidden="true">·</span>
+              <Link
+                to={ROUTES.medicalDisclaimer}
+                className="site-footer-legal-link"
+                onClick={() => interact('tap', 'light')}
+              >
+                Medical disclaimer
+              </Link>
+              <span className="site-footer-legal-sep" aria-hidden="true">·</span>
+              <Link
+                to={ROUTES.sources}
+                className="site-footer-legal-link"
+                onClick={() => interact('tap', 'light')}
+              >
+                Sources
+              </Link>
+              {analyticsConfigured ? (
+                <>
+                  <span className="site-footer-legal-sep" aria-hidden="true">·</span>
+                  <button type="button" className="site-footer-cookie-btn" onClick={openCookies}>
+                    Cookie preferences
+                  </button>
+                </>
+              ) : null}
+            </nav>
+          )}
         </div>
       </div>
     </footer>

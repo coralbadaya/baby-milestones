@@ -29,6 +29,8 @@ Footer (4 columns):
   Bottom bar: social icons · newsletter · disclaimer · © year
 ```
 
+On a phone (≤768px), product screens replace that footer with one line: © year · Privacy · Medical disclaimer · Sources, plus Cookie preferences when consent is configured. Guides, FAQ, about, contact, how we research, medical reviewers, sources, Plus, legal pages, and the 404 page keep the full footer. From 769px up, every public page keeps the full footer. Admin and the baby book have none.
+
 ## Data model — `src/routes.js`
 
 - `ROUTES` — all paths (incl. `guides`, `guide(slug)`, `faq`, `about`, `contact`,
@@ -37,6 +39,7 @@ Footer (4 columns):
 - `MOBILE_TABS` — Today, Baby, Essentials, Book, More. Vaccination, Shopping, and Travel light Essentials.
 - `PREMIUM_NAV` — single object rendered as the distinct CTA button.
 - `FOOTER_SECTIONS` — data-driven `[{ heading, links: [{to, label}] }]`.
+- `footerMode(pathname)` — `'none'`, `'compact'` (one line on a phone), or `'full'`.
 - `navSectionFromPath(pathname)` — active-state resolver (adds `guides`).
 
 ## Components
@@ -46,7 +49,9 @@ Footer (4 columns):
   On a phone, `.header-nav` is hidden; `.header-mobile-actions` shows Plus and the account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). `.mobile-nav` still renders `MOBILE_NAV` at the bottom.
   The current section is a 2px trail rule along the bottom edge of the bar. Corners stay square. Plus is a filled square, not a pill.
 - **`Footer.jsx`** — renders `FOOTER_SECTIONS` columns + a bottom bar with
-  `SOCIAL_LINKS`, a local-only newsletter capture, disclaimer, and copyright.
+  `SOCIAL_LINKS`, a newsletter capture, disclaimer, and copyright. A `compact`
+  route adds `site-footer--compact`: at ≤768px the columns hide and a trust
+  line remains (Privacy, medical disclaimer, Sources, cookie preferences).
 - **`ContentPage.jsx`** — renders structured legal/company pages from
   `src/data/legalContent.js` `PAGES` through `TrustShell`: ivory hero, then brief
   cards or policy hairlines. The `breadcrumb` slot sits inside the narrow hero

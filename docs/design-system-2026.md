@@ -530,15 +530,17 @@ style={{ '--cat-color': cat.color, '--cat-bg': cat.bg }}
 
 #### Site footer (`Footer.jsx`)
 
-Persistent on every route in `App.jsx` (below `<main className="app-main">`).
+On public routes in `App.jsx`, below `<main className="app-main">`. Admin and the baby book omit it (`footerMode` returns `none`).
 
 | Region | Content |
 |--------|---------|
-| Brand | Yarn Trails logo + tagline |
-| Nav | Home, Shopping, Travel, Mom Care, Community, Progress, Sources |
-| Meta | Disclaimer + copyright |
+| Brand | Yarn Trails lockup, tagline, newsletter |
+| Columns | Explore, Learn, Company, Legal & Trust (`FOOTER_SECTIONS`) |
+| Bottom | Social, disclaimer, cookie preferences, copyright |
 
-Mobile: footer `padding-bottom` clears fixed bottom nav. Print: hidden.
+Phone product screens (`footerMode` `compact`, ≤768px) hide the columns and keep one line: © year · Privacy · Medical disclaimer · Sources, plus Cookie preferences when consent is configured. Guides, company, legal, Plus, sources, and the 404 page keep the full footer on a phone. From 769px up, every public page keeps the full footer.
+
+Mobile: footer `padding-bottom` clears the fixed bottom nav. Print: hidden.
 
 #### Mom postpartum timeline (`MomMilestonesPanel`)
 

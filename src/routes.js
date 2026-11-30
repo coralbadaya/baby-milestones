@@ -254,6 +254,50 @@ export const FOOTER_SECTIONS = [
   },
 ];
 
+/** Daily screens: one trust line on a phone, full footer from 769px. */
+const COMPACT_FOOTER_EXACT = new Set([
+  ROUTES.home,
+  ROUTES.baby,
+  ROUTES.milestones,
+  ROUTES.momCare,
+  ROUTES.essentials,
+  ROUTES.shopping,
+  ROUTES.travel,
+  ROUTES.vaccination,
+  ROUTES.progress,
+  ROUTES.feedback,
+  ROUTES.milestoneCardsTool,
+  ROUTES.newsletterUnsubscribe,
+  ROUTES.login,
+  ROUTES.signup,
+  ROUTES.verifyEmail,
+  ROUTES.account,
+]);
+
+const COMPACT_FOOTER_PREFIXES = ['/month/', '/community', '/story/preview'];
+
+/**
+ * Which footer a route gets.
+ * `none` — admin and the baby book.
+ * `compact` — product screens. One line at ≤768px; full footer from 769px.
+ * `full` — guides, company, legal, Plus, sources, and unknown paths (404).
+ * @param {string} pathname
+ * @returns {'none' | 'compact' | 'full'}
+ */
+export function footerMode(pathname) {
+  const path = pathname || '/';
+  if (
+    path.startsWith('/admin')
+    || path.startsWith('/baby/book')
+    || path.startsWith('/book/voice-invite')
+  ) {
+    return 'none';
+  }
+  if (COMPACT_FOOTER_EXACT.has(path)) return 'compact';
+  if (COMPACT_FOOTER_PREFIXES.some((prefix) => path.startsWith(prefix))) return 'compact';
+  return 'full';
+}
+
 /** @param {string} pathname */
 export function navSectionFromPath(pathname) {
   if (pathname === ROUTES.home) return 'today';
