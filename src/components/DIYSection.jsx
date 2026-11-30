@@ -27,9 +27,9 @@ function DIYSection({ month }) {
   return (
     <section id="diy" className="month-section diy-section-wrapper">
       <div className="month-section-header">
-        <h3>DIY Games & Activities</h3>
+        <h3>DIY activities</h3>
         <p className="month-section-sub">
-          {filtered.length} hands-on ideas for month {month} — easiest first, mixed so you are not stuck in one type. Swipe or use arrows.
+          {filtered.length} hands-on ideas for month {month} — easiest first, mixed so you are not stuck in one type. Swipe to see the next one.
         </p>
       </div>
 
@@ -66,6 +66,7 @@ function DIYSection({ month }) {
           resetKey={`${month}-${activeFilter}`}
           ariaLabel={`DIY activities for month ${month}`}
           className="diy-section-carousel"
+          showArrows={false}
           renderItem={(activity) => (
             <DIYActivityCard
               activity={activity}

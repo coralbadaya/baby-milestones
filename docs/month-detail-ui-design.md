@@ -21,7 +21,7 @@
 | **Carousel card** | Photo or icon, title, meta, 2-line preview, CTA — one featured slide with a peek of the next |
 | **Detail modal** | Full steps, materials, dos/don’ts, YouTube (DIY only) |
 
-`SmartCarousel` at **every width** for DIY and Baby Care (not a dense grid). Phone: ~82% card with a peek. Desktop: ~420px card, 56px arrows, dots.
+`SmartCarousel` at **every width** for DIY and Baby Care (not a dense grid). On the month page the side buttons are hidden: swipe and the dots move the row. Phone: ~92% card with a peek of the next one. Wide screens: up to ~560px. My Baby’s preview strip still uses the 56px arrows.
 
 **Order (smart):** start on the easiest, then shortest; mix categories so the same type is not twice in a row when another type remains (`orderForCarousel` in `src/utils/smartCarouselOrder.js`).
 
@@ -29,7 +29,7 @@
 
 ---
 
-## DIY Games & Activities
+## DIY activities
 
 - Filter tabs unchanged (category pills); carousel re-orders the filtered set
 - Card: `DIYActivityCard` — `.content-card.card-accent-top`, editorial photo (per-activity override, site-wide default, or cream lockup), category badge, duration, difficulty dots, 2 material chips + “+N”, first benefit as preview
@@ -51,17 +51,26 @@ Care types: `careTypeConfig.js` (colors/icons per type).
 
 ---
 
+## Month header (phone)
+
+Plain block, no card, no border.
+
+- **← Timeline** — small text link, top left. Returns to My Baby.
+- Title is the month name only. The “Month N:” prefix and the round number are not shown.
+- **Send this month** sits at the lower right of that block.
+- **Previous**, **Print**, and **Next** are small text controls directly under the block. No swipe hint.
+
 ## Deep-link anchors
 
 | Id | Section |
 |----|---------|
 | `#milestones` | Physical + emotional milestone grid |
-| `#diy` | DIY Games & Activities |
+| `#diy` | DIY activities |
 | `#care` | Baby Care |
 
 Used by `DIYPreviewStrip`, `CarePreviewTeaser`, and Today focus cards.
 
-Related links under the month summary: **Baby monthly milestones** (head-term guide), the matching `/guides/{n}-month-old-milestones` article when it exists, vaccination, Mom Care, sources.
+Related links under the month summary: **Baby monthly milestones** (head-term guide), the matching `/guides/{n}-month-old-milestones` article when it exists, Mom Care, sources. The short “Activities to Try” grid is not on this page; play lives in DIY activities.
 
 ---
 

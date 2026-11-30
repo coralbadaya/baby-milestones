@@ -77,10 +77,10 @@ function Baby({
           <section className="hub-quick-links">
             <Link
               to={ROUTES.month(currentMonth)}
-              className="hub-quick-link card-accent-top card-hover-lift"
+              className="hub-quick-link hub-quick-link--current"
               onClick={onLink}
             >
-              <Icon name="calendar" size={20} />
+              <Icon name="calendar" size={16} />
               <span>
                 <strong>Current month</strong>
                 <span className="hub-quick-link__meta">Month {currentMonth}</span>
@@ -135,7 +135,7 @@ function Baby({
         </div>
       </PageSection>
 
-      <PageSection surface="white" width="wide">
+      <PageSection surface="white" width="wide" className="baby-month-panel">
         {currentMonth ? (
           <CurrentMonthPanel
             currentMonth={currentMonth}

@@ -1181,6 +1181,27 @@
   box-shadow: var(--shadow-sm);
 }
 
+.smart-carousel--no-arrows {
+  grid-template-columns: 1fr;
+}
+
+.smart-carousel--no-arrows .smart-carousel__track {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.diy-section-carousel.smart-carousel--no-arrows .smart-carousel__card-wrap,
+.care-section-carousel.smart-carousel--no-arrows .smart-carousel__card-wrap {
+  flex-basis: 92%;
+}
+
+@media (min-width: 640px) {
+  .diy-section-carousel.smart-carousel--no-arrows .smart-carousel__card-wrap,
+  .care-section-carousel.smart-carousel--no-arrows .smart-carousel__card-wrap {
+    flex-basis: min(560px, 70%);
+  }
+}
+
 .smart-carousel__nav--prev {
   grid-column: 1;
   justify-self: start;

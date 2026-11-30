@@ -17,6 +17,7 @@ import { centerInTrack } from '../utils/scrollTrack';
  *   prevLabel?: string,
  *   nextLabel?: string,
  *   className?: string,
+ *   showArrows?: boolean,
  *   renderItem: (item: T, index: number) => import('react').ReactNode,
  * }} props
  */
@@ -30,6 +31,7 @@ function SmartCarousel({
   prevLabel = 'Previous',
   nextLabel = 'Next',
   className = '',
+  showArrows = true,
   renderItem,
 }) {
   const trackRef = useRef(null);
@@ -125,7 +127,8 @@ function SmartCarousel({
   };
 
   return (
-    <div className={`smart-carousel smart-carousel--diy ${className}`.trim()}>
+    <div className={`smart-carousel smart-carousel--diy${showArrows ? '' : ' smart-carousel--no-arrows'} ${className}`.trim()}>
+      {showArrows && (
       <button
         type="button"
         className="smart-carousel__nav smart-carousel__nav--prev"
@@ -135,6 +138,7 @@ function SmartCarousel({
       >
         <Icon name="caret-left" size={20} />
       </button>
+      )}
 
       <div
         className="smart-carousel__track"
@@ -162,6 +166,7 @@ function SmartCarousel({
         })}
       </div>
 
+      {showArrows && (
       <button
         type="button"
         className="smart-carousel__nav smart-carousel__nav--next"
@@ -171,6 +176,7 @@ function SmartCarousel({
       >
         <Icon name="caret-right" size={20} />
       </button>
+      )}
 
       <div className="smart-carousel__dots" role="tablist" aria-label={ariaLabel}>
         {items.map((item) => {

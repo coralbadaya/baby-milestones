@@ -327,6 +327,7 @@ function CareSection({ month, id = 'care' }) {
           resetKey={`${month}-${activeFilter}`}
           ariaLabel={`Baby care for month ${month}`}
           className="care-section-carousel"
+          showArrows={false}
           renderItem={(slide) => (
             <CareSlide
               slide={slide}

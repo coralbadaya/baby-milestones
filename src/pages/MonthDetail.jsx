@@ -165,24 +165,10 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
       <PageSection surface="white" width="wide" reveal={false} className="month-detail-section">
       <div className="month-header">
         <button className="back-btn" onClick={() => { interact('tap', 'light'); onBack(); }}>
-          ← Back to Timeline
+          ← Timeline
         </button>
-        <div className="month-num-big">{data.month}</div>
-        <h1>Month {data.month}: {data.title}</h1>
+        <h1>{data.title}</h1>
         <p>{data.summary}</p>
-        <ShareButton
-          className="share-block--family"
-          label="Send this month"
-          title={`Month ${data.month}: ${data.title}`}
-          text={`Month ${data.month} with a baby — ${data.title}. What often shows up, without a deadline.`}
-          url={buildCanonicalUrl(ROUTES.month(month))}
-          campaign="month"
-          onShare={(channel) => trackEvent('content_shared', {
-            feature: channel,
-            tab: 'month',
-            month,
-          })}
-        />
         <p className="month-related-links">
           <Link to={ROUTES.guide('baby-monthly-milestones')}>Baby monthly milestones</Link>
           {' · '}
@@ -209,19 +195,34 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
           <span className="progress-text-inline">{checkedCount}/{allIds.length} milestones</span>
         </div>
 
-        <div className="month-nav">
-          <button disabled={month <= 1} onClick={() => { interact('navigate', 'light'); onNavigate(month - 1); }}>
-            ← Previous
-          </button>
-          <button className="print-btn" onClick={handlePrint}>
-            <Icon name="printer" size={18} /> Print
-          </button>
-          <button disabled={month >= 36} onClick={() => { interact('navigate', 'light'); onNavigate(month + 1); }}>
-            Next →
-          </button>
+        <div className="month-header__share">
+          <ShareButton
+            className="share-block--family"
+            label="Send this month"
+            title={`Month ${data.month}: ${data.title}`}
+            text={`Month ${data.month} with a baby — ${data.title}. What often shows up, without a deadline.`}
+            url={buildCanonicalUrl(ROUTES.month(month))}
+            campaign="month"
+            onShare={(channel) => trackEvent('content_shared', {
+              feature: channel,
+              tab: 'month',
+              month,
+            })}
+          />
         </div>
-        <p className="swipe-hint">Swipe left/right or use arrow keys to navigate</p>
       </div>
+
+      <nav className="month-nav" aria-label="Other months">
+        <button type="button" disabled={month <= 1} onClick={() => { interact('navigate', 'light'); onNavigate(month - 1); }}>
+          ← Previous
+        </button>
+        <button type="button" className="print-btn" onClick={handlePrint}>
+          <Icon name="printer" size={14} /> Print
+        </button>
+        <button type="button" disabled={month >= 36} onClick={() => { interact('navigate', 'light'); onNavigate(month + 1); }}>
+          Next →
+        </button>
+      </nav>
 
       <div id="milestones" className="section-grid">
         <div className="detail-section">
@@ -294,32 +295,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
               ))}
             </div>
           )}
-        </div>
-      </div>
-
-      <div className="activities-section">
-        <SectionHeading icon="target">Activities to Try</SectionHeading>
-        <div className="activity-grid">
-          {data.activities.map((activity, i) => (
-            <div
-              key={i}
-              className={`activity-card card-accent-top ${activity.type}`}
-              style={{
-                '--cat-color':
-                  activity.type === 'physical'
-                    ? 'var(--baby-blue-dark)'
-                    : activity.type === 'emotional'
-                      ? 'var(--rose-dark)'
-                      : 'var(--lavender-dark)',
-              }}
-              onClick={() => interact('tap', 'selection')}
-            >
-              <div className="activity-icon"><Icon name={activity.icon} size={36} /></div>
-              <div className="activity-type">{activity.type}</div>
-              <h3 className="activity-card__title">{activity.name}</h3>
-              <p>{activity.description}</p>
-            </div>
-          ))}
         </div>
       </div>
 
