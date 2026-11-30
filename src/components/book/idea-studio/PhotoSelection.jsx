@@ -1,6 +1,4 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ROUTES } from '../../../routes';
 
 /**
  * @typedef {{ id: string, dataUrl?: string, caption?: string, source?: string }} SelectablePhoto
@@ -132,9 +130,6 @@ function PhotoSelection({
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
           </>
         )}
-        <Link to={ROUTES.babyAlbum} className="baby-book-studio__link">
-          Add on My Baby
-        </Link>
       </div>
 
       {uploadError && (
@@ -145,7 +140,7 @@ function PhotoSelection({
         <div className="idea-empty baby-book-glass">
           <p className="baby-book-section-title idea-empty__title">No photos yet</p>
           <p className="baby-book-section-sub">
-            Upload a few memories to your monthly album — we never scan your camera roll without you.
+            Add a photo above to use it in this idea.
           </p>
         </div>
       ) : (

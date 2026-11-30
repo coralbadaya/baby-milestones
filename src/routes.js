@@ -6,7 +6,6 @@ export const ROUTES = {
   babyBook: '/baby/book',
   babyBookTab: (tab) => `/baby/book/${tab}`,
   voiceInvite: (token) => `/book/voice-invite/${token}`,
-  babyAlbum: '/baby#album',
   babyStory: '/baby#story',
   essentials: '/essentials',
   premium: '/premium',

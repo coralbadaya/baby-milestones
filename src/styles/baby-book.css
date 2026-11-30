@@ -1565,36 +1565,13 @@
 .idea-memory-sources__title {
   font-family: var(--book-font-heading);
   font-size: 1.2rem;
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.idea-memory-sources__list {
-  list-style: none;
-  margin: 0.75rem 0;
-  padding: 0;
-  display: grid;
-  gap: 0.65rem;
-}
-
-@media (min-width: 640px) {
-  .idea-memory-sources__list {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.idea-memory-sources__item-title {
-  font-size: 0.82rem;
-  margin: 0;
-  color: var(--idea-sage);
-}
-
-.idea-memory-sources__item-desc {
-  font-size: 0.74rem;
-  margin: 0.2rem 0 0;
-  color: var(--book-text-muted);
-  line-height: 1.4;
+.idea-memory-sources__strip {
+  margin-top: 0.85rem;
 }
 
 .idea-memory-sources__actions {

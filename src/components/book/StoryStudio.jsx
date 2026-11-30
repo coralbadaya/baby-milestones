@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { useBabyStories } from '../../hooks/useBabyStories';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
-import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import { generateDemoStory } from '../../utils/storyGeneration';
 import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
 import { PREMIUM_FEATURES } from '../../constants/premium';
@@ -27,12 +26,17 @@ function buildPreviewVariants(opts) {
   return generateDemoStory(opts).languageVariants;
 }
 
-function StoryStudio({ birthDate, babyName = 'little one', babyAgeMonths = 6 }) {
+function StoryStudio({
+  birthDate,
+  babyName = 'little one',
+  babyAgeMonths = 6,
+  photos = [],
+  uploadPhoto,
+}) {
   const navigate = useNavigate();
   const { canUseFeature, recordStoryGeneration, offerAnnualTrial, isPlus, state } = useEntitlements();
   const { stories, generateStory, generating } = useBabyStories();
   const { profiles, createProfile, uploadVoiceSample } = useVoiceProfiles();
-  const { photos } = useMonthlyAlbum();
 
   const [activeLanguage, setActiveLanguage] = useState('en');
   const [sceneId, setSceneId] = useState('astronaut');
@@ -168,7 +172,7 @@ function StoryStudio({ birthDate, babyName = 'little one', babyAgeMonths = 6 }) 
       <StoryChapterBanner birthDate={birthDate} babyName={babyName} />
       <StoryQuotaChip isPlus={isPlus} storiesRemaining={storiesRemaining} />
       <StoryHowItWorks />
-      <StorySourcePhotos photos={photos} />
+      <StorySourcePhotos photos={photos} onUpload={uploadPhoto} />
 
       <StoryScenePicker sceneId={sceneId} onSceneChange={setSceneId} />
 

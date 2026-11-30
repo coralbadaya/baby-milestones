@@ -9,7 +9,7 @@ import Icon from '../../Icon';
 import PhotoSelection from './PhotoSelection';
 import { trackIdeaStudio } from './trackIdeaStudio';
 
-function ThenAndNowFlow({ photos, selectedIds, onChange }) {
+function ThenAndNowFlow({ photos, selectedIds, onChange, onUpload, uploading, uploadError }) {
   const step = selectedIds.length === 0 ? 'parent' : selectedIds.length === 1 ? 'baby' : 'done';
   const label = step === 'parent' ? 'Choose your photo (parent)' : step === 'baby' ? 'Choose baby\'s photo' : 'Both photos chosen';
 
@@ -24,12 +24,15 @@ function ThenAndNowFlow({ photos, selectedIds, onChange }) {
         max={2}
         title="Two photos for Then & Now"
         hint="Pick one portrait of you and one of your baby — order is parent first, then baby."
+        onUpload={onUpload}
+        uploading={uploading}
+        uploadError={uploadError}
       />
     </div>
   );
 }
 
-function FestivalConfirmFlow({ photos, selectedIds, onChange }) {
+function FestivalConfirmFlow({ photos, selectedIds, onChange, onUpload, uploading, uploadError }) {
   const candidates = useMemo(
     () => photos.filter((p) => detectFestivalFromDate(p.capturedAt)),
     [photos],
@@ -60,6 +63,9 @@ function FestivalConfirmFlow({ photos, selectedIds, onChange }) {
         onChange={onChange}
         min={1}
         title="Confirm celebration photos"
+        onUpload={onUpload}
+        uploading={uploading}
+        uploadError={uploadError}
       />
     </div>
   );
@@ -198,7 +204,9 @@ function LetterFlow({ birthDate, babyProfileId, onDone }) {
   );
 }
 
-function FamilyConstellationFlow({ photos, selectedIds, onChange, blessingCount = 0 }) {
+function FamilyConstellationFlow({
+  photos, selectedIds, onChange, blessingCount = 0, onUpload, uploading, uploadError,
+}) {
   return (
     <div className="idea-flow-stack">
       <p className="baby-book-section-sub">
@@ -211,6 +219,9 @@ function FamilyConstellationFlow({ photos, selectedIds, onChange, blessingCount 
         min={3}
         max={8}
         title="Family faces"
+        onUpload={onUpload}
+        uploading={uploading}
+        uploadError={uploadError}
       />
       <Link to={ROUTES.babyBookTab('family')} className="baby-book-studio__link">
         Open Family Circle
@@ -342,10 +353,24 @@ function IdeaCreationFlow({
         {step === 'edit' && (
           <>
             {def.creationType === 'photo-based' && idea.id === 'thenAndNow' && (
-              <ThenAndNowFlow photos={photos} selectedIds={selectedIds} onChange={setSelectedIds} />
+              <ThenAndNowFlow
+                photos={photos}
+                selectedIds={selectedIds}
+                onChange={setSelectedIds}
+                onUpload={uploadPhoto ? handleUpload : undefined}
+                uploading={uploading}
+                uploadError={uploadError}
+              />
             )}
             {def.creationType === 'photo-based' && idea.id === 'festivalFirsts' && (
-              <FestivalConfirmFlow photos={photos} selectedIds={selectedIds} onChange={setSelectedIds} />
+              <FestivalConfirmFlow
+                photos={photos}
+                selectedIds={selectedIds}
+                onChange={setSelectedIds}
+                onUpload={uploadPhoto ? handleUpload : undefined}
+                uploading={uploading}
+                uploadError={uploadError}
+              />
             )}
             {def.creationType === 'photo-based' && idea.id !== 'thenAndNow' && idea.id !== 'festivalFirsts' && (
               <PhotoSelection
@@ -375,6 +400,9 @@ function IdeaCreationFlow({
                   min={0}
                   max={4}
                   title="Optional milestone photos"
+                  onUpload={uploadPhoto ? handleUpload : undefined}
+                  uploading={uploading}
+                  uploadError={uploadError}
                 />
               </>
             )}
@@ -385,6 +413,9 @@ function IdeaCreationFlow({
                 selectedIds={selectedIds}
                 onChange={setSelectedIds}
                 blessingCount={blessingCount}
+                onUpload={uploadPhoto ? handleUpload : undefined}
+                uploading={uploading}
+                uploadError={uploadError}
               />
             )}
 

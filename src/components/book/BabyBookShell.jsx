@@ -29,7 +29,8 @@ function BabyBookShell({
   firstMoments,
 }) {
   const navigate = useNavigate();
-  const { photos } = useMonthlyAlbum();
+  const babyAgeMonths = currentMonth || 6;
+  const { photos, uploadPhoto } = useMonthlyAlbum(babyAgeMonths);
   const { album: personalAlbum, ready: albumReady } = usePersonalAlbum();
   const { blessings } = useVoiceProfiles();
   const { ideas, generateIdea, generating, loading: ideasLoading } = useBookIdeas(
@@ -52,8 +53,6 @@ function BabyBookShell({
   const goTab = (tabId) => {
     navigate(ROUTES.babyBookTab(tabId));
   };
-
-  const babyAgeMonths = currentMonth || 6;
 
   return (
     <div className="baby-book-shell">
@@ -97,6 +96,8 @@ function BabyBookShell({
             birthDate={birthDate}
             babyName={babyName}
             babyAgeMonths={babyAgeMonths}
+            photos={photos}
+            uploadPhoto={uploadPhoto}
           />
         )}
 
@@ -106,10 +107,10 @@ function BabyBookShell({
             ideasLoading={ideasLoading}
             albumPhotos={photos}
             firstMoments={firstMoments}
-            currentMonth={babyAgeMonths}
             birthDate={birthDate}
             generating={generating}
             onGenerate={generateIdea}
+            uploadPhoto={uploadPhoto}
           />
         )}
 

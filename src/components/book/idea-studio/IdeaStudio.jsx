@@ -3,7 +3,6 @@ import { IDEA_COLLECTIONS } from '../../../data/bookIdeasConfig';
 import { buildSelectablePhotos } from '../../../utils/ideaStudioPhotos';
 import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../../hooks/useVoiceProfiles';
-import useMonthlyAlbum from '../../../hooks/useMonthlyAlbum';
 import IdeaStudioHero from './IdeaStudioHero';
 import MemorySourceSection from './MemorySourceSection';
 import IdeaCollection from './IdeaCollection';
@@ -15,12 +14,11 @@ function IdeaStudio({
   ideasLoading = false,
   albumPhotos = [],
   firstMoments = {},
-  currentMonth = 6,
   birthDate,
   generating,
   onGenerate,
+  uploadPhoto,
 }) {
-  const { uploadPhoto } = useMonthlyAlbum(currentMonth);
   const { babyProfileId } = useBabyIdentity();
   const { blessings } = useVoiceProfiles();
   const [activeIdea, setActiveIdea] = useState(null);
@@ -32,7 +30,6 @@ function IdeaStudio({
 
   const albumCount = selectablePhotos.length;
   const heroPhotoUrl = selectablePhotos[0]?.dataUrl || null;
-  const hasFirstMoments = Object.keys(firstMoments || {}).length > 0;
 
   const ideasById = useMemo(() => {
     const map = {};
@@ -53,9 +50,8 @@ function IdeaStudio({
       <IdeaStudioHero heroPhotoUrl={heroPhotoUrl} albumCount={albumCount} />
 
       <MemorySourceSection
-        albumCount={albumCount}
-        hasFirstMoments={hasFirstMoments}
-        hasScanned={albumCount > 0}
+        photos={selectablePhotos}
+        onUpload={uploadPhoto}
       />
 
       {ideasLoading && (

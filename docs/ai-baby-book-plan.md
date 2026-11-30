@@ -78,7 +78,7 @@ Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-b
 | Monthly chapter | `story/StoryChapterBanner.jsx` — [`getMonthlyChapterReminder`](../src/utils/bookReminders.js) |
 | Quota | `story/StoryQuotaChip.jsx` — Basic free story vs Plus unlimited |
 | How it works | `story/StoryHowItWorks.jsx` — 3-step cards |
-| Source photos | `story/StorySourcePhotos.jsx` — [`useMonthlyAlbum`](../src/hooks/useMonthlyAlbum.js) strip |
+| Source photos | `story/StorySourcePhotos.jsx` — add photos on this tab; the shell’s album list |
 | Scene picker | `story/StoryScenePicker.jsx` — [`storyScenes.js`](../src/data/storyScenes.js) (Astronaut / Artist / Explorer / Musician) |
 | Folk-tale mode | `FolkTaleToggle.jsx` — template pills + beat timeline |
 | Language preview | `LanguageSwitchDemo.jsx` — title, page labels, 12-language pills |
@@ -112,7 +112,7 @@ Entry points: baby book Stories tab · My Baby teaser · [`GuideStoryCta.jsx`](.
 
 ## AI photo-book ideas (Ideas tab)
 
-**Idea Studio UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — hero, memory sources, four editorial collections, per-idea creation modal (photo select, letter, milestones, festival confirm). Metadata in [`src/data/bookIdeasConfig.js`](../src/data/bookIdeasConfig.js).
+**Idea Studio UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — hero, photo strip, four editorial collections, per-idea creation modal (photo select, letter, milestones, festival confirm). Metadata in [`src/data/bookIdeasConfig.js`](../src/data/bookIdeasConfig.js). Photos are added on the baby book, not on My Baby. My Baby stays milestones and life firsts.
 
 10 concepts — detection in [`src/utils/bookIdeaDetection.js`](../src/utils/bookIdeaDetection.js):
 
