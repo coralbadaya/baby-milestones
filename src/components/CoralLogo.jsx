@@ -1,17 +1,10 @@
-import { useId } from 'react';
 import { BRAND_NAME, BRAND_TAGLINE } from '../constants/brand';
 
-const PLUM = '#2D1F4E';
-const HEART = '#FF6F4F';
-
 /**
- * Yarn Trails brand mark — yarn ball with a heart-shaped trail thread.
- * Static files: /public/brand/yarntrails-mark.svg, yarntrails-logo.svg
+ * Yarn Trails mark — one yarn loop that runs on as a trail of three milestone dots.
+ * Master: public/brand/yarntrails-mark.svg. The wordmark stays live text.
  */
 function CoralMark({ size = 32, className = '' }) {
-  const uid = useId().replace(/:/g, '');
-  const gradId = `yt-thread-${uid}`;
-
   return (
     <svg
       width={size}
@@ -22,27 +15,16 @@ function CoralMark({ size = 32, className = '' }) {
       className={`coral-logo-mark${className ? ` ${className}` : ''}`}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={gradId} x1="28" y1="34" x2="58" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={PLUM} />
-          <stop offset="45%" stopColor="#B5506B" />
-          <stop offset="100%" stopColor={HEART} />
-        </linearGradient>
-      </defs>
-      <circle className="coral-logo-stroke-yarn" cx="17" cy="36.5" r="13.2" fill="none" strokeWidth="3.4" />
-      <path className="coral-logo-stroke-yarn" d="M8 32.4 C13 27.4 21.2 27.4 26.2 32.4" fill="none" strokeWidth="2.2" strokeLinecap="round" />
-      <path className="coral-logo-stroke-yarn" d="M7.4 36.6 C12.8 41.8 21.4 41.8 26.8 36.6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
-      <path className="coral-logo-stroke-yarn" d="M9.4 40.6 C14.2 45 20.2 45 25 40.6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M29.4 33.4 C34 28.6 38.6 23.4 42.2 19.8" fill="none" stroke={`url(#${gradId})`} strokeWidth="3" strokeLinecap="round" />
       <path
-        d="M48 21.6 C48 17.8 44.2 15.2 40.8 17.6 C38 19.6 37.6 23.6 40.8 27.2 L48 36.2 L55.2 27.2 C58.4 23.6 58 19.6 55.2 17.6 C51.8 15.2 48 17.8 48 21.6"
-        fill="none"
-        stroke={HEART}
-        strokeWidth="3"
+        className="coral-logo-stroke-yarn"
+        d="M7 51 C15 51 21 47 25.5 40.5 C30 34 32.5 27 30.5 21.5 C28.5 16 21.5 15.5 20 21 C18.5 27 25.5 34 34 36 C40 37.5 44.5 35.5 47.5 32"
+        strokeWidth="5.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M56.2 20.4 C60.2 18.6 62.6 22.4 60.4 26.6" fill="none" stroke={HEART} strokeWidth="2.6" strokeLinecap="round" />
+      <circle className="coral-logo-dot" cx="51.8" cy="26.2" r="2.5" />
+      <circle className="coral-logo-dot" cx="55.4" cy="19.4" r="3.1" />
+      <circle className="coral-logo-dot coral-logo-dot--heart" cx="58.2" cy="11.4" r="3.9" />
     </svg>
   );
 }

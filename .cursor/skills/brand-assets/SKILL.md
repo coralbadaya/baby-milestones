@@ -15,18 +15,18 @@ Read `docs/brand-identity.md` (logo, palette, asset list, SEO files).
 
 ## Logo workflow
 
-1. The master is `public/brand/yarntrails-mark.svg` (viewBox 0 0 64 64).
-2. Edit the SVG paths; yarn ball is trail moss `#3F5E52`, heart thread is `#C57A58`.
-3. Mirror geometry into `src/components/CoralLogo.jsx` (`CoralMark`) and `public/brand/yarntrails-logo.svg`.
-4. Inspect by rendering to PNG with sharp before committing.
+1. The master is `public/brand/yarntrails-mark.svg` (viewBox 0 0 64 64): one plum loop (`#2D1F4E`) and three dots (gold `#E5A93B`, gold, heart `#FF6F4F`).
+2. Mirror that geometry into `src/components/CoralLogo.jsx` (`CoralMark`). Keep the wordmark as live text.
+3. Favicons and app icons are the hand-tuned files in `public/` (`favicon.svg`, `favicon-16.svg` for 16px, `icon-maskable.svg`). Replace those files. Do not redraw them from the 64px mark.
+4. Inspect the header at 27px mark height before committing.
 
-## Regenerate all assets
+## Refresh the share image
 
 ```bash
 npm run generate:brand
 ```
 
-Outputs favicons, iOS/Android/PWA icons, maskable, store icon, and OG image into `public/`. Script: `scripts/generate-brand-assets.mjs`.
+Refreshes `og-default.png` and the cream watermark JPG only. Script: `scripts/generate-brand-assets.mjs`.
 
 ## Colors
 

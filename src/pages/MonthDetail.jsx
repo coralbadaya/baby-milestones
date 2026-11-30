@@ -167,7 +167,11 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
         <button className="back-btn" onClick={() => { interact('tap', 'light'); onBack(); }}>
           ← Timeline
         </button>
-        <h1>{data.title}</h1>
+        <div className="month-num-big" aria-hidden="true">{data.month}</div>
+        <h1>
+          <span className="sr-only">Month {data.month}: </span>
+          {data.title}
+        </h1>
         <p>{data.summary}</p>
         <p className="month-related-links">
           <Link to={ROUTES.guide('baby-monthly-milestones')}>Baby monthly milestones</Link>

@@ -192,7 +192,7 @@ Each guide topic takes one hue: default plum, milestones coral, vaccines mint, f
 
 ### Icons and share image
 
-`npm run generate:brand` renders the favicons, app icons, share image and image placeholder from `public/brand/yarntrails-mark.svg`. App icons are the mark on paper. The PNG favicons sit on a rounded paper tile, and `favicon.svg` lightens the yarn under `prefers-color-scheme: dark`, because plum alone disappears on a dark tab bar.
+Favicons and app icons are the Milestone Trail drop-in set: a cream thread on a plum tile. `favicon-16.svg` uses a heavier stroke and one dot so the mark still reads at 16px. `npm run generate:brand` refreshes the share image and the cream placeholder from `public/brand/yarntrails-mark.svg`. It does not redraw the icons.
 
 ### Dark Mode
 
@@ -259,7 +259,7 @@ Display headings are weight 700 with `letter-spacing: -0.025em`; the Today hero 
 
 ### Mark
 
-**"Yarn ball and heart trail"** — plum yarn (`--coral-primary`) with winding strands; a coral thread (`--brand-heart`) forms a heart. In the wordmark "Yarn" is ink and "Trails" is coral deep. Legible at 32px; 16px favicon keeps the circle + heart.
+**Milestone Trail** — one plum yarn loop (`--coral-primary`) that runs on into three dots: yarn gold, yarn gold, then heart coral. In the wordmark "Yarn" is ink and "Trails" is coral deep. The header mark is 27px; the 16px favicon uses a heavier stroke and one dot.
 
 | Asset | Path |
 |-------|------|
@@ -280,9 +280,9 @@ import CoralLogo from './CoralLogo';
 
 | Placement | Spec |
 |-----------|------|
-| Header | Lockup: **Yarn Trails** + tagline `for parents` |
+| Header | Lockup at 27px: mark + **Yarn Trails**, no tagline |
 | Footer | Lockup: **Yarn Trails** only (long tagline in footer copy below) |
-| Favicon | `/brand/yarntrails-mark.svg` |
+| Favicon | `/favicon.svg` (plum tile). 16px uses `/favicon-16.png` |
 
 ### Rules
 

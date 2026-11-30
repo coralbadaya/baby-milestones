@@ -53,12 +53,12 @@ Care types: `careTypeConfig.js` (colors/icons per type).
 
 ## Month header (phone)
 
-Plain block, no card, no border.
+A centered card on the “this month” peach wash (`--peach` into `--sand`), 32px radius.
 
-- **← Timeline** — small text link, top left. Returns to My Baby.
-- Title is the month name only. The “Month N:” prefix and the round number are not shown.
-- **Send this month** sits at the lower right of that block.
-- **Previous**, **Print**, and **Next** are small text controls directly under the block. No swipe hint.
+- **← Timeline** — small text link, top left of the card. Returns to My Baby.
+- The month number sits in a white circle, centered, in the display face. The visible title is the month name; “Month N:” stays in the heading for screen readers.
+- Summary, progress, and **Send this month** are centered in the card.
+- **Previous**, **Print**, and **Next** are small text controls directly under the card. No swipe hint.
 
 ## Deep-link anchors
 

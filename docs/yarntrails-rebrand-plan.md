@@ -70,7 +70,7 @@
 
 - Mark / lockup / watermark: `public/brand/yarntrails-{mark,logo,watermark}.svg`
 - Generated favicons, PWA icons, OG, JPG watermark via `npm run generate:brand`
-- [`CoralLogo.jsx`](../src/components/CoralLogo.jsx) — yarn ball + trail threads
+- [`CoralLogo.jsx`](../src/components/CoralLogo.jsx) — Milestone Trail mark + live wordmark
 - [`brandAssets.js`](../src/constants/brandAssets.js) — `BRAND_WATERMARK_*`
 
 ### Plans & copy

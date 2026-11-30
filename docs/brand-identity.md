@@ -18,20 +18,21 @@
 
 ## Logo
 
-**Mark:** A plum yarn ball with winding strands, and a coral thread that forms a heart — craft meeting the path of early motherhood.
+**Mark (Concept A, Milestone Trail):** One plum yarn thread loops once, then runs on as a trail and breaks into three dots that grow: yarn gold, yarn gold, heart coral.
 
 | Asset | Path | Use |
 |-------|------|-----|
-| Master mark (SVG) | `public/brand/yarntrails-mark.svg` | Source for all generated assets |
+| Master mark (SVG) | `public/brand/yarntrails-mark.svg` | Header mark. Also `-on-dark` and `-mono` |
+| Header lockup | `public/brand/yarntrails-lockup-header.svg` | Outlined lockup, render at 27px tall. Site header keeps the mark in `CoralLogo` and the wordmark as live text |
 | Lockup (SVG) | `public/brand/yarntrails-logo.svg` | Mark + wordmark + tagline |
 | Watermark SVG | `public/brand/yarntrails-watermark.svg` | Cream lockup source for editorial placeholder JPG |
 | React | `src/components/CoralLogo.jsx` | In-app header/footer (component name legacy) |
-| favicon.svg | `public/favicon.svg` | Browser tab (vector) |
+| favicon.svg | `public/favicon.svg` | Browser tab, cream thread on a plum tile. `favicon-16.svg` is the heavier 16px drawing |
 
-**Wordmark:** Bricolage Grotesque, weight 700, letter-spacing −0.02em. **Yarn** in ink, **Trails** in coral deep. (Rendered files fall back to Helvetica Neue where the web font is not installed.) Lockup SVG tagline: *Little Moments. Big Stories.* Header chrome still uses the compact `for parents` line.
+**Wordmark:** Bricolage Grotesque, weight 700, letter-spacing −0.02em. **Yarn** in ink, **Trails** in coral deep. Tagline: *The art of early motherhood* (Manrope 500). The header uses the live wordmark with no tagline.
 
 ### Clear space & sizing
-- Keep clear space ≥ the yarn-ball radius around the mark.
+- Keep clear space at least the width of the largest milestone dot around the mark.
 - Minimum mark size: 24px (favicon uses 16–48px PNGs).
 - Never recolor the mark outside brand palette; never add shadows/3D.
 
@@ -64,8 +65,7 @@ Source of truth: `src/styles/global.css` `:root`.
 
 ## In-house asset system
 
-**Script:** `scripts/generate-brand-assets.mjs` (uses `sharp` + `png-to-ico`).
-**Run:** `npm run generate:brand` — regenerate after any logo change.
+Favicons, the Apple touch icon, and the PWA icons are the hand-tuned Milestone Trail set. `npm run generate:brand` refreshes only the share image and the cream watermark. It does not redraw those icons.
 
 | Output | Size | Use |
 |--------|------|-----|

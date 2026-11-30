@@ -50,7 +50,7 @@ function Header() {
       <header className="header">
         <div className="header-inner">
           <Link to={PRIMARY_NAV[0].to} className="header-logo" onClick={onNav}>
-            <CoralLogo variant="lockup" size={24} tagline={null} />
+            <CoralLogo variant="lockup" size={27} tagline={null} />
           </Link>
           <ChildSwitcher variant="header" />
           <nav className="header-nav" aria-label="Primary">
