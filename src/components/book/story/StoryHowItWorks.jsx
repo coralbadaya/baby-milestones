@@ -1,6 +1,6 @@
 const STEPS = [
   { n: '1', title: 'Choose your language', desc: 'Twelve native retellings — culturally adapted, not translated.' },
-  { n: '2', title: 'Generate this chapter', desc: 'We weave your baby\'s month into an illustrated story.' },
+  { n: '2', title: 'Write the story', desc: 'We turn this month into an illustrated story.' },
   { n: '3', title: 'Narrate in your voice', desc: 'Record once — AI reads every story in your language.' },
 ];
 

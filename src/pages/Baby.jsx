@@ -132,7 +132,7 @@ function Baby({
             <div>
               <strong>Turn this month into a story</strong>
               <p className="hub-story-teaser__copy">
-                In your language, in your voice — generate this month&apos;s chapter in the Stories tab.
+                Write it in Stories, in your language and in your voice.
               </p>
               <Link
                 to={ROUTES.babyBookTab('stories')}

@@ -22,7 +22,7 @@ describe('bookReminders', () => {
   it('names the next month the baby turns and the date it falls on', () => {
     const r = getMonthlyChapterReminder('2026-06-10', 'Aria Rao', new Date(2026, 10, 28));
     expect(r.monthTurn).toBe(6);
-    expect(r.message).toBe('Aria turns 6 months on Thursday 10 December — add this chapter.');
+    expect(r.message).toBe('Aria turns 6 months on Thursday 10 December. Write the story for that month.');
   });
 
   it('keeps the whole default name when no name is set', () => {
@@ -32,11 +32,11 @@ describe('bookReminders', () => {
 
   it('says so when the baby turns a month today', () => {
     const r = getMonthlyChapterReminder('2026-06-10', 'Aria', new Date(2026, 11, 10));
-    expect(r.message).toBe('Aria is 6 months today — add this chapter.');
+    expect(r.message).toBe('Aria is 6 months today. Write the story for this month.');
   });
 
   it('lands a 31st on the last day of a shorter month', () => {
     const r = getMonthlyChapterReminder('2026-01-31', 'Aria', new Date(2026, 1, 10));
-    expect(r.message).toBe('Aria turns 1 month on Saturday 28 February — add this chapter.');
+    expect(r.message).toBe('Aria turns 1 month on Saturday 28 February. Write the story for that month.');
   });
 });

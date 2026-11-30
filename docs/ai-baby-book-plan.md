@@ -75,7 +75,7 @@ Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-b
 
 | Section | Component |
 |---------|-----------|
-| Monthly chapter | `story/StoryChapterBanner.jsx` — [`getMonthlyChapterReminder`](../src/utils/bookReminders.js) |
+| This month's story | `story/StoryChapterBanner.jsx` — [`getMonthlyChapterReminder`](../src/utils/bookReminders.js) |
 | Quota | `story/StoryQuotaChip.jsx` — Basic free story vs Plus unlimited |
 | How it works | `story/StoryHowItWorks.jsx` — 3-step cards |
 | Source photos | `story/StorySourcePhotos.jsx` — add photos on this tab; the shell’s album list |

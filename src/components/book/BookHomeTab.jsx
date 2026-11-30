@@ -34,7 +34,7 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab }) {
         </span>
         <p className="baby-book-banner__text">{reminder.message}</p>
         <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={() => onNavigateTab('stories')}>
-          Add this chapter
+          {reminder.monthTurn ? `Write month ${reminder.monthTurn}'s story` : 'Open Stories'}
         </button>
       </div>
 

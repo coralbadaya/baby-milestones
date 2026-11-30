@@ -5,7 +5,7 @@ function StoryChapterBanner({ birthDate, babyName }) {
 
   return (
     <div className="baby-book-banner baby-book-glass baby-book-studio__section">
-      <p className="baby-book-banner__title">Monthly chapter</p>
+      <p className="baby-book-banner__title">This month's story</p>
       <p className="baby-book-banner__text">{reminder.message}</p>
     </div>
   );

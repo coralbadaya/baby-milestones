@@ -23,9 +23,9 @@ function StorySourcePhotos({ photos = [], onUpload }) {
 
   return (
     <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-photos-heading">
-      <h3 id="story-photos-heading" className="baby-book-studio__section-title">Photos for this chapter</h3>
+      <h3 id="story-photos-heading" className="baby-book-studio__section-title">Photos for the story</h3>
       <p className="baby-book-section-sub baby-book-studio__section-sub">
-        These photos are used in this chapter.
+        These photos go in the story.
       </p>
 
       {withImages.length === 0 ? (

@@ -6,8 +6,9 @@ function BookMonthList({ currentMonth, onSelectMonth }) {
   return (
     <section className="baby-book-month-list" aria-labelledby="book-month-list-heading">
       <h2 id="book-month-list-heading" className="baby-book-month-list__heading">
-        Tap a month to add this chapter
+        One page for each month
       </h2>
+      <p className="baby-book-month-list__sub">Tap a month to open Stories.</p>
       <ul className="baby-book-month-list__items">
         {months.map((chapter) => {
           const isCurrent = currentMonth === chapter.month;

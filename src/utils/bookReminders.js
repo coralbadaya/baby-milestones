@@ -30,7 +30,7 @@ function addMonths(date, count) {
 export function getMonthlyChapterReminder(birthDate, babyName = 'Your baby', now = new Date()) {
   if (!birthDate) {
     return {
-      message: 'Add your baby\'s birth date on Today to unlock monthly chapter reminders.',
+      message: 'Add a birth date on Today so we know which month\'s story to write.',
       monthTurn: null,
       dayName: null,
     };
@@ -47,7 +47,7 @@ export function getMonthlyChapterReminder(birthDate, babyName = 'Your baby', now
 
   if (turnsToday) {
     return {
-      message: `${name} is ${months(completed)} today — add this chapter.`,
+      message: `${name} is ${months(completed)} today. Write the story for this month.`,
       monthTurn: completed,
       dayName: DAY_NAMES[now.getDay()],
       currentMonth: completed,
@@ -60,7 +60,7 @@ export function getMonthlyChapterReminder(birthDate, babyName = 'Your baby', now
   const dayName = DAY_NAMES[turnDate.getDay()];
 
   return {
-    message: `${name} turns ${months(monthTurn)} on ${dayName} ${turnDate.getDate()} ${MONTH_NAMES[turnDate.getMonth()]} — add this chapter.`,
+    message: `${name} turns ${months(monthTurn)} on ${dayName} ${turnDate.getDate()} ${MONTH_NAMES[turnDate.getMonth()]}. Write the story for that month.`,
     monthTurn,
     dayName,
     currentMonth: monthTurn,
