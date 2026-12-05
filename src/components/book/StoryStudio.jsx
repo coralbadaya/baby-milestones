@@ -5,7 +5,7 @@ import { useBabyStories } from '../../hooks/useBabyStories';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
 import { generateDemoStory } from '../../utils/storyGeneration';
 import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
-import { PREMIUM_FEATURES } from '../../constants/premium';
+import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
 import { ROUTES } from '../../routes';
 import Icon from '../Icon';
 import LanguageSwitchDemo from './LanguageSwitchDemo';
@@ -55,7 +55,7 @@ function StoryStudio({
 
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);
-  const storiesRemaining = state?.stories?.remaining ?? 1;
+  const storiesRemaining = state?.stories?.remaining ?? ENTITLEMENT_LIMITS.storiesTotal;
   const hasVoiceClone = Boolean(
     parentVoiceProfile?.clone_provider_id
     || parentVoiceProfile?.sample_url

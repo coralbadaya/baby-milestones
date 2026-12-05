@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BabyNameField from './BabyNameField';
 import BirthDatePicker from './BirthDatePicker';
 import Icon from './Icon';
 import ImageWithFallback from './ImageWithFallback';
@@ -32,7 +33,7 @@ function Headline({ text }) {
 /**
  * First-visit hero: one headline, one action (the birth date), then trust.
  */
-function WelcomeHero({ birthDate, setBirthDate }) {
+function WelcomeHero({ birthDate, setBirthDate, babyName = '', setBabyName }) {
   const config = pageImages.home;
 
   return (
@@ -48,6 +49,7 @@ function WelcomeHero({ birthDate, setBirthDate }) {
         <p className="td-hero__sub">{HOMEPAGE_COPY.subtitle}</p>
 
         <div className="td-start">
+          {!babyName.trim() && <BabyNameField onSave={setBabyName} />}
           <p id="welcome-birthdate-label" className="td-start__label">Baby&apos;s birth date</p>
           <BirthDatePicker
             value={birthDate}
@@ -55,7 +57,7 @@ function WelcomeHero({ birthDate, setBirthDate }) {
             labelId="welcome-birthdate-label"
             variant="cta"
           />
-          <p className="td-start__hint">Opens this month on this phone. Free. No account yet.</p>
+          <p className="td-start__hint">A name is optional. The date opens this month on this phone.</p>
         </div>
 
         <Link

@@ -17,7 +17,7 @@ Last updated: November 2026
 
 ### Journey nav (primary)
 
-Today · My Baby · My Care · Essentials · Community · Guides (desktop top bar; each section opens its named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
+Today · My Baby · Book · My Care · Essentials · Community · Guides (desktop top bar; Book links to `/baby/book`; sections with more than one page open their named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
 
 Footer-only: Progress · Sources · Premium (also header CTA)
 
@@ -97,7 +97,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 
 | Area | Key files |
 |------|-----------|
-| Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`, `src/styles/today.css`, `docs/home-redesign.md` |
+| Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`, `src/styles/today.css`, `docs/home-redesign.md` |
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |
 | Timeline | `src/components/Timeline.jsx` (carousel on Home, grid on Baby) |

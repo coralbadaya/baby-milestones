@@ -6,12 +6,13 @@
 
 ## Top bar (desktop) and bottom bar (phone)
 
-Six journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. On a phone the five jobs are Baby · Care · Book · Community · Guides; Today is the logo.
+Seven journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. On a phone the five jobs are Today · Baby · Essentials · Book · More.
 
 | Label | Route | Section key | Purpose |
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
 | **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
+| **Book** | `/baby/book` | `book` | Baby book. Basic includes five stories. Plus is the full 3D book, your voice, HD photos, and export |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
 | **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |
@@ -22,7 +23,6 @@ Six journey links in one 56px row, plus account and Plus. A section that holds m
 | Section | Pages |
 |---------|--------|
 | Today | Today, Progress |
-| My Baby | My Baby, Baby book |
 | Essentials | Essentials, Shopping, Travel, Vaccination |
 | Community | Mom Feed, Baby Recipes, Parenting Tips |
 
@@ -130,6 +130,7 @@ Today · Baby · Essentials · Book · More. Shopping, Travel, and Vaccination l
 | Path prefix | Section |
 |-------------|---------|
 | `/`, `/month/` | `today` (home dashboard + month detail) |
+| `/baby/book`, `/book/` | `book` |
 | `/baby` | `baby` |
 | `/mom-care` | `momCare` |
 | `/essentials`, `/shopping`, `/travel`, `/vaccination` | `essentials` |

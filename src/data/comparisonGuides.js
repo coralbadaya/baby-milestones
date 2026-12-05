@@ -89,7 +89,7 @@ const comparisonGuides = [
       },
       {
         heading: 'Also consider',
-        paragraphs: ['Yarn Trails if you want an AI baby book with a free milestone tracker and one full story on Basic.'],
+        paragraphs: ['Yarn Trails if you want an AI baby book with a free milestone tracker and five stories on Basic.'],
       },
     ],
     relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-book-apps-2026'],
@@ -110,7 +110,7 @@ const comparisonGuides = [
         heading: 'What to look for',
         list: [
           'Unlimited milestone tracking without paywall',
-          'Clear free tier (photos + one story taste test)',
+          'Clear free tier (photos + five stories on Basic)',
           'Annual plan aligned to the first **12 months**',
           'Grandparent viewer seats or sharing',
         ],

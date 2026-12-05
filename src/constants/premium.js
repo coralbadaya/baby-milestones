@@ -5,7 +5,7 @@ export const PREMIUM_STORAGE_KEY = 'yarntrailsPremium';
 /** Free-tier usage caps (Basic). Plus = unlimited unless noted. */
 export const ENTITLEMENT_LIMITS = {
   photosPerMonth: 2,
-  storiesTotal: 1,
+  storiesTotal: 5,
   voiceNotesStored: 3,
   voiceNoteMaxSeconds: 30,
   viewerSeats: 2,
@@ -149,7 +149,7 @@ export const PLANS = {
     features: [
       'Unlimited milestone tracking with captions',
       '2 photos per month in your album',
-      '1 AI story — full quality with narration (taste test)',
+      '5 AI stories — full quality with narration',
       '3 voice notes (30 seconds each)',
       'Flip-book preview with soft watermark',
     ],

@@ -16,7 +16,8 @@
 - **Title (H1):** age line — e.g. *"Your baby is 5 months old"*
 - **Subtitle:** *"Here's what matters this week."*
 - **This month card:** peach card with `Month {n}`, the month title, its summary, a ring showing checked / total milestones, and **Open month** → `/month/:n`. The whole card is the link.
-- **Birth date:** one quiet row — label, the date ("10 Jun 2026") and **Change**, which opens the birth-date picker (below). It is already set, so it does not lead.
+- **Name:** one field, “Name or nickname”, shown only while the name is empty. It saves on blur and does not require a birthday. Once a name is stored, later edits stay in the header child sheet.
+- **Birth date:** one quiet row — label, the date ("10 Jun 2026") and **Change**, which opens the birth-date picker (below). It is already set, so it does not lead. A date does not require a name.
 - **Logged out:** link **Create a free account to keep it** → `/signup`.
 - **Phone order:** headline → this month → birth date. **≥960px:** copy and birth date left, month card right.
 
@@ -25,7 +26,7 @@
 - **Chip:** "Free · Newborn to 3 years"
 - **Title (H1):** *"See this month with your baby."* (`HOMEPAGE_COPY.h1`). The last two words carry a coral yarn underline (`.td-mark`). The brand tagline stays on the logo and in Organization schema, not as the homepage H1.
 - **Subtitle:** *"Milestones, vaccines, and memories in one place. Free to start. A range, not a race."*
-- **Primary action:** a plum **Choose the date** button in a white card; it opens the birth-date picker (below). Hint: *"Opens this month on this phone. Free. No account yet."* Confirming a date leaves welcome mode. Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
+- **Primary action:** a white card. A **Name or nickname** field sits above a plum **Choose the date** button, which opens the birth-date picker (below). The name saves on blur and is optional; the date is what leaves welcome mode. Hint: *"A name is optional. The date opens this month on this phone."* Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
 - **Photo:** `pageImages.home` in a 32px-radius frame with three feature tags on it (This month · Vaccination · Baby book). The tags are decorative and `aria-hidden`; the jobs grid below is the real nav. Phone: photo after the action. **≥960px:** photo right, 4:5.
 - **SEO:** `usePageMeta` with homepage title/description from `SEO_DEFAULT_TITLE` / `SEO_DEFAULT_DESCRIPTION` (`Baby milestones and vaccines | Yarn Trails`). Visible H1 and prerender H1 are the same sentence. Prerender injects the welcome body into `dist/index.html`. Locale signals are `en-IN` / `en_IN`; the free offer in schema is INR. Operating system in schema is Web until store apps ship.
 
@@ -138,7 +139,7 @@ One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-
 ## Shipped files
 
 - `src/pages/Home.jsx`
-- `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`
+- `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`
 - `src/components/BirthDatePicker.jsx`, `src/utils/birthDate.js`, `src/styles/birth-date-picker.css`
 - `src/components/CurrentMonthPanel.jsx`, `Timeline.jsx` (`collapsed`, `variant="carousel"`), `SectionHeader.jsx`, `ConversionBand.jsx`, `TrustStrip.jsx`
 - `src/data/homepageCopy.js` — welcome copy and `HOME_JOBS`

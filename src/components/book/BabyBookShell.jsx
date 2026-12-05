@@ -17,7 +17,7 @@ const TABS = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'stories', label: 'Stories', icon: 'book-open' },
   { id: 'ideas', label: 'Ideas', icon: 'sparkles' },
-  { id: 'book', label: '3D Book', icon: 'books' },
+  { id: 'book', label: '3D Book', icon: 'books', plus: true },
   { id: 'family', label: 'Family', icon: 'users' },
 ];
 
@@ -76,6 +76,7 @@ function BabyBookShell({
                     <Icon name={tab.icon} size={18} weight={tab.id === activeTab ? 'fill' : 'regular'} />
                   </span>
                   {tab.label}
+                  {tab.plus && <span className="baby-book-plus-tag">Plus</span>}
                 </>
               )}
             </NavLink>

@@ -19,7 +19,7 @@ See [`docs/ai-baby-book-plan.md`](ai-baby-book-plan.md) for feature specs.
 
 | Tier | Price (INR — primary) | Includes |
 |------|----------------------|----------|
-| **Basic** | ₹0 | Milestone tracking + captions, 2 photos/mo, 1 AI story ever, 3 voice notes, flip-book preview |
+| **Basic** | ₹0 | Milestone tracking + captions, 2 photos/mo, 5 AI stories ever, 3 voice notes, flip-book preview |
 | **Plus** | **₹399/mo** or **₹2,499/yr** | Unlimited stories, 3D flip-book, HD photos, voice notes, 4K export, print discount, 2 viewer seats, editorial perks |
 | **First Year Bundle** | **₹3,999** | Annual Plus + linen hardcover — hero SKU |
 | **Gift subscription** | **₹2,999** one-time | Gift the baby's first year — grandparents |
@@ -34,7 +34,7 @@ See [`docs/ai-baby-book-plan.md`](ai-baby-book-plan.md) for feature specs.
 |---------|-------|------|
 | Milestone tracking + captions | Full | Full |
 | Monthly album photos | 2/mo, 2D | Unlimited HD |
-| AI stories | 1 ever | Unlimited |
+| AI stories | 5 ever | Unlimited |
 | Voice notes | 3 × 30s | Unlimited |
 | Flip-book | 2D preview + watermark | Full 3D, all themes |
 | 4K export | — | Full |

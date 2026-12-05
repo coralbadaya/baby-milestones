@@ -10,7 +10,7 @@
 ## Product principle
 
 **Free = the recording habit.** Milestone tracking, captions, and community browse stay free.  
-**Paid = the magic rendering.** Gate AI stories (after 1 free), flip-book themes, voice clone, HD uploads, export, print, and viewer seats.
+**Paid = the magic rendering.** Gate AI stories (after 5 free), flip-book themes, voice clone, HD uploads, export, print, and viewer seats.
 
 Editorial/travel/shopping/assistant perks remain bundled in **Plus** (layered model).
 
@@ -47,7 +47,7 @@ Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
 |---|--------------|------|
 | Milestone tracking + captions | Unlimited | Unlimited |
 | Monthly album photos | 2/month, 2D | Unlimited HD |
-| AI stories | 1 ever (full quality) | Unlimited, 12 languages, folk-tale mode |
+| AI stories | 5 ever (full quality) | Unlimited, 12 languages, folk-tale mode |
 | Voice clone narration | — | Parent + grandparent invite |
 | Voice notes | 3 × 30s | Unlimited |
 | Flip-book | 2D preview + watermark | Full 3D parallax (+ pop-up/snow-globe stubs) |
@@ -76,7 +76,7 @@ Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-b
 | Section | Component |
 |---------|-----------|
 | This month's story | `story/StoryChapterBanner.jsx` — [`getMonthlyChapterReminder`](../src/utils/bookReminders.js) |
-| Quota | `story/StoryQuotaChip.jsx` — Basic free story vs Plus unlimited |
+| Quota | `story/StoryQuotaChip.jsx` — five free stories on Basic, then Plus unlimited |
 | How it works | `story/StoryHowItWorks.jsx` — 3-step cards |
 | Source photos | `story/StorySourcePhotos.jsx` — add photos on this tab; the shell’s album list |
 | Scene picker | `story/StoryScenePicker.jsx` — [`storyScenes.js`](../src/data/storyScenes.js) (Astronaut / Artist / Explorer / Musician) |

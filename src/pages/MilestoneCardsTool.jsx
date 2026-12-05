@@ -93,7 +93,7 @@ function MilestoneCardsTool() {
         </button>
         <canvas ref={canvasRef} className="milestone-cards-tool__canvas" aria-hidden />
         <p className="milestone-cards-tool__note">
-          Turn the same months into AI story pages in My Baby — one full story free on Basic.
+          Turn the same months into AI story pages in the baby book — five stories free on a Basic account.
         </p>
       </PageSection>
     </div>

@@ -133,6 +133,56 @@
   color: var(--text-secondary);
 }
 
+/* Optional name, shown only until one is saved. */
+.td-name {
+  margin-bottom: 14px;
+}
+
+.td-hero__meta .td-name {
+  max-width: 26rem;
+}
+
+.td-name__label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.td-name__input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.td-name__input::placeholder {
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.td-name__input:focus {
+  border-color: var(--coral-primary);
+  outline: 3px solid color-mix(in srgb, var(--coral-primary) 14%, transparent);
+}
+
+.td-name__input.is-invalid {
+  border-color: var(--rose-dark);
+}
+
+.td-name__error {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  color: var(--rose-dark);
+}
+
 /* The one action: a birth date. */
 .td-start {
   max-width: 30rem;

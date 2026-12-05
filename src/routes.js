@@ -91,17 +91,8 @@ export const PRIMARY_NAV = [
       { to: ROUTES.progress, label: 'Progress' },
     ],
   },
-  {
-    key: 'baby',
-    to: ROUTES.baby,
-    label: 'My Baby',
-    mobileLabel: 'Baby',
-    icon: 'baby',
-    pages: [
-      { to: ROUTES.baby, label: 'My Baby' },
-      { to: ROUTES.babyBook, label: 'Baby book' },
-    ],
-  },
+  { key: 'baby', to: ROUTES.baby, label: 'My Baby', mobileLabel: 'Baby', icon: 'baby' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Book', mobileLabel: 'Book', icon: 'books' },
   { key: 'momCare', to: ROUTES.momCare, label: 'My Care', mobileLabel: 'Care', icon: 'heart' },
   {
     key: 'essentials',

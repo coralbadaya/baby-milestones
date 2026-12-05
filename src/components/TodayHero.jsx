@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BabyNameField from './BabyNameField';
 import BirthDatePicker from './BirthDatePicker';
 import Icon from './Icon';
 import milestones from '../data/milestones';
@@ -47,6 +48,7 @@ function TodayHero({
   checkedItems,
   showAccountCta,
   childName = '',
+  setBabyName,
 }) {
   const firstName = childName.split(/\s+/)[0];
   const monthData = currentMonth ? milestones.find((m) => m.month === currentMonth) : null;
@@ -62,6 +64,7 @@ function TodayHero({
       </div>
 
       <div className="td-hero__meta">
+        {!childName && <BabyNameField onSave={setBabyName} />}
         <div className="td-dob">
           <span id="today-birthdate-label" className="td-dob__label">
             {firstName ? `${firstName}'s birth date` : 'Baby\u2019s birth date'}

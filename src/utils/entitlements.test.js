@@ -16,7 +16,7 @@ describe('buildEntitlementState', () => {
   it('caps Basic photos and stories', () => {
     const state = buildEntitlementState(
       { status: 'free', plan: 'free' },
-      { photos_used_this_month: 2, stories_generated_total: 1, voice_notes_stored_count: 3 },
+      { photos_used_this_month: 2, stories_generated_total: 5, voice_notes_stored_count: 3 },
     );
     expect(state.photos.canUpload).toBe(false);
     expect(state.stories.canGenerate).toBe(false);
@@ -24,11 +24,17 @@ describe('buildEntitlementState', () => {
     expect(state.flipBookFull).toBe(false);
   });
 
-  it('allows first story on Basic', () => {
-    const state = buildEntitlementState(
+  it('allows the first five stories on Basic', () => {
+    const fresh = buildEntitlementState(
       { status: 'free', plan: 'free' },
       { stories_generated_total: 0 },
     );
-    expect(canUseFeature(state, PREMIUM_FEATURES.aiStory)).toBe(true);
+    const oneUsed = buildEntitlementState(
+      { status: 'free', plan: 'free' },
+      { stories_generated_total: 1 },
+    );
+    expect(canUseFeature(fresh, PREMIUM_FEATURES.aiStory)).toBe(true);
+    expect(oneUsed.stories.canGenerate).toBe(true);
+    expect(oneUsed.stories.remaining).toBe(4);
   });
 });

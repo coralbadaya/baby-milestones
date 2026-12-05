@@ -55,7 +55,7 @@ function Home({
   customVaccines,
 }) {
   const { user, loading, startLocalTrial } = useAuth();
-  const { babyName } = useBabyIdentity();
+  const { babyName, setBabyName } = useBabyIdentity();
   const childName = (babyName || '').trim();
   const isLoggedOut = !loading && !user;
   // While sign-in is still loading, decide from whether this browser holds a
@@ -79,7 +79,12 @@ function Home({
   return (
     <div className={`home td${isWelcomeMode ? ' td--welcome' : ''}`}>
       {isWelcomeMode ? (
-        <WelcomeHero birthDate={birthDate} setBirthDate={setBirthDate} />
+        <WelcomeHero
+          birthDate={birthDate}
+          setBirthDate={setBirthDate}
+          babyName={childName}
+          setBabyName={setBabyName}
+        />
       ) : (
         <TodayHero
           greeting={getGreeting()}
@@ -93,6 +98,7 @@ function Home({
           checkedItems={checkedItems}
           showAccountCta={isLoggedOut}
           childName={childName}
+          setBabyName={setBabyName}
         />
       )}
 

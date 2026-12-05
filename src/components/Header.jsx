@@ -30,8 +30,7 @@ function Header() {
   // The section whose menu was just used. Its menu stays shut until the pointer or focus comes back.
   const [dismissedMenu, setDismissedMenu] = useState(null);
 
-  // The baby book sits in the My Baby menu on desktop.
-  const navClass = (key) => (section === key || (section === 'book' && key === 'baby') ? 'active' : '');
+  const navClass = (key) => (section === key ? 'active' : '');
   const onNav = () => interact('tap', 'selection');
 
   /**
