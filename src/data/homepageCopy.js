@@ -3,8 +3,25 @@
  * Keep crawler HTML and the visible welcome UI in lockstep (no cloaking).
  */
 import { BRAND_NAME, BRAND_SLUG, SITE_URL } from '../constants/brand.js';
+import { ENTITLEMENT_LIMITS } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
+
+const PLUS_INCLUDES = 'unlimited stories, the full 3D book, your voice, HD photos, and family seats';
+
+/** What Basic includes and what Plus adds. Shown under the home tiles. */
+export function homePlusLine(isPlus) {
+  const stories = ENTITLEMENT_LIMITS.storiesTotal;
+  if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
+  return `Basic is milestones, vaccines, recovery, and ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
+}
+
+/** Same split on the baby-book card. */
+export function bookPlusLine(isPlus) {
+  const stories = ENTITLEMENT_LIMITS.storiesTotal;
+  if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
+  return `Basic includes ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
+}
 
 export const HOMEPAGE_COPY = {
   h1: 'See this month with your baby.',
@@ -35,7 +52,7 @@ export const HOMEPAGE_COPY = {
       heading: 'What you can do free',
       paragraphs: [
         'Follow baby monthly milestones from newborn to three years, open the India vaccination schedule, and read guides on development and recovery — without an account. A birth date is enough to see this month. Create a free account when you want that record on another phone.',
-        'Plus adds AI stories, a flip-book, and family viewer seats. It is optional. A private baby book is not required to track the month. Start from Today: My Baby, the baby book, My Care, Essentials, Guides, or Plus.',
+        `${homePlusLine(false)} It is optional. A private baby book is not required to track the month. Start from Today: My Baby, the baby book, My Care, Essentials, Guides, or Plus.`,
       ],
     },
   ],
@@ -53,12 +70,12 @@ export const HOMEPAGE_COPY = {
 
 /** One-tap jobs on Today. Welcome intro may list extra crawler links (milestone guide). */
 export const HOME_JOBS = [
-  { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones', icon: 'baby', tone: 'peach' },
+  { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones, free', icon: 'baby', tone: 'peach' },
   { to: ROUTES.essentials, label: 'Essentials', detail: 'Shopping, travel, vaccines', icon: 'shopping-cart', tone: 'mint' },
-  { to: ROUTES.momCare, label: 'My Care', detail: 'Postpartum', icon: 'heart', tone: 'rose' },
-  { to: ROUTES.babyBook, label: 'Baby book', detail: 'Stories and photos', icon: 'books', tone: 'lilac' },
+  { to: ROUTES.momCare, label: 'My Care', detail: 'Your recovery', icon: 'heart', tone: 'rose' },
+  { to: ROUTES.babyBook, label: 'Baby book', detail: `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
-  { to: ROUTES.premium, label: 'Plus', detail: 'Membership', icon: 'sparkles', tone: 'plus' },
+  { to: ROUTES.premium, label: 'Plus', detail: 'Unlimited stories and the 3D book', icon: 'sparkles', tone: 'plus' },
 ];
 
 /**

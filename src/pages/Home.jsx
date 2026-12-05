@@ -54,7 +54,7 @@ function Home({
   vaccineRecords,
   customVaccines,
 }) {
-  const { user, loading, startLocalTrial } = useAuth();
+  const { user, loading, startLocalTrial, isPlus } = useAuth();
   const { babyName, setBabyName } = useBabyIdentity();
   const childName = (babyName || '').trim();
   const isLoggedOut = !loading && !user;
@@ -102,7 +102,7 @@ function Home({
         />
       )}
 
-      <HomeJobs compact={!isWelcomeMode} />
+      <HomeJobs compact={!isWelcomeMode} isPlus={isPlus} />
 
       {showPersonalized && (
         <section className="td-wrap td-section" aria-labelledby="today-focus-heading">
@@ -158,7 +158,7 @@ function Home({
         </section>
       )}
 
-      <BookPortal showTrial={isLoggedOut} onLocalPreview={onLocalPreview} />
+      <BookPortal showTrial={isLoggedOut} onLocalPreview={onLocalPreview} isPlus={isPlus} />
 
       {birthDate && (
         <section className="td-wrap td-section td-journey">

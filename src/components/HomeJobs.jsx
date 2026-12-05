@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
-import { HOME_JOBS, HOMEPAGE_COPY } from '../data/homepageCopy';
+import { HOME_JOBS, HOMEPAGE_COPY, homePlusLine } from '../data/homepageCopy';
 import { interact } from '../utils/haptics';
 
 /**
  * One tap from Today to each parent job.
  * `compact` is the returning-visit row: icon and label only.
  */
-function HomeJobs({ compact = false }) {
+function HomeJobs({ compact = false, isPlus = false }) {
   return (
     <nav
       className={`td-wrap td-jobs${compact ? ' td-jobs--compact' : ''}`}
@@ -33,6 +33,7 @@ function HomeJobs({ compact = false }) {
           </li>
         ))}
       </ul>
+      <p className="td-jobs__plus">{homePlusLine(isPlus)}</p>
     </nav>
   );
 }

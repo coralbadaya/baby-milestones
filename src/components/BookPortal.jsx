@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { PLANS } from '../constants/premium';
+import { bookPlusLine } from '../data/homepageCopy';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 
@@ -8,7 +9,7 @@ import { interact } from '../utils/haptics';
  * The baby book on Today: the page's one plum card, with the book's pink
  * cover and its serif "story voice" for the title.
  */
-function BookPortal({ showTrial = false, onLocalPreview }) {
+function BookPortal({ showTrial = false, onLocalPreview, isPlus = false }) {
   const onTap = () => interact('tap', 'light');
 
   return (
@@ -18,7 +19,7 @@ function BookPortal({ showTrial = false, onLocalPreview }) {
           <p className="td-portal__eyebrow">Baby book</p>
           <h2 id="td-portal-title" className="td-portal__title">A year you can hold.</h2>
           <p className="td-portal__text">
-            Stories and photos, month by month. Plus adds AI stories, a flip-book, and family viewer seats.
+            Stories and photos, month by month. {bookPlusLine(isPlus)}
           </p>
           <Link to={ROUTES.babyBook} className="td-portal__btn" onClick={onTap}>
             Open the baby book
