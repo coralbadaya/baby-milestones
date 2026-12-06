@@ -2,6 +2,19 @@
 
 export const PREMIUM_STORAGE_KEY = 'yarntrailsPremium';
 
+/**
+ * Open promo: every account, signed in or not, can use Plus features.
+ * Paid Plus, checkout, and membership records stay as they are.
+ * Set to false to restore Basic limits.
+ */
+export const PLUS_PROMO_OPEN = true;
+
+export const PLUS_PROMO_INCLUDES =
+  'unlimited stories, the full 3D book, your voice, HD photos, and family seats';
+
+export const PLUS_PROMO_LINE =
+  `Plus is open as a promo: ${PLUS_PROMO_INCLUDES}.`;
+
 /** Free-tier usage caps (Basic). Plus = unlimited unless noted. */
 export const ENTITLEMENT_LIMITS = {
   photosPerMonth: 2,

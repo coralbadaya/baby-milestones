@@ -257,7 +257,7 @@ const contentGapGuides = [
       {
         heading: 'Stories beyond paper',
         paragraphs: [
-          'Yarn Trails Plus turns your photos and milestones into AI baby stories for the family flip-book — separate from board books, but part of the same memory habit. Basic milestone tracking stays free; Plus is optional when you want rendered pages.',
+          'Yarn Trails Plus turns your photos and milestones into AI baby stories for the family flip-book — separate from board books, but part of the same memory habit. Basic milestone tracking stays free. Those Plus stories are open as a promo on every account.',
         ],
       },
     ],

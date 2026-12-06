@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { supabase } from '../utils/supabaseClient';
 import { isPremiumActive } from '../utils/membership';
 import { readLocalPremium } from '../utils/localPremium';
-import { PREMIUM_STORAGE_KEY, PLANS } from '../constants/premium';
+import { PREMIUM_STORAGE_KEY, PLANS, PLUS_PROMO_OPEN } from '../constants/premium';
 import { isEmailNotConfirmedError, isEmailVerified, isInvalidCredentialsError } from '../utils/auth';
 import { trackEvent } from '../utils/analytics';
 
@@ -234,7 +234,8 @@ export function AuthProvider({ children }) {
   }, [session, localPremiumTick]);
 
   const isPremium = session?.user ? serverPremium : localPremium;
-  const isPlus = isPremium;
+  // Promo opens Plus features without changing paid membership.
+  const isPlus = PLUS_PROMO_OPEN || isPremium;
 
   const startLocalTrial = useCallback(() => {
     const ends = new Date();

@@ -22,7 +22,7 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 
 | Element | Spec |
 |---------|------|
-| Route | `/baby/book/:tab` — tabs: `home`, `stories`, `ideas`, `book`, `family` |
+| Route | `/baby/book/:tab` — tabs: `home`, `stories`, `ideas`, `book`, `family`. Stories keeps the first-year chapter in the query: `/baby/book/stories?month=1..12`. Missing or invalid `month` writes the default chapter (current age, capped at 12; Month 6 with no age). |
 | Prototype | [`docs/prototypes/baby-book.html`](prototypes/baby-book.html) (self-contained stakeholder demo) |
 | Styles | [`src/styles/baby-book.css`](../src/styles/baby-book.css) — scoped under `.baby-book-shell` |
 | Headings | **Bricolage Grotesque** 700, upright (`--book-font-heading`) — the site's display face |
@@ -34,7 +34,7 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 | Buttons | Pills, 48px tall; primary is plum with white text, secondary is lilac tint. Gold marks Plus |
 | Tab bar | Home · Stories · Ideas · 3D Book · Family. Phone: a white bar; the active tab has a lilac pill behind a filled icon. From 960px: a floating pill dock at the bottom centre |
 | Wide screens | Content column widens to 960px; months go four across |
-| Plus gate | The site's paper card. On the 3D Book tab it fills the page. Locked idea cards stay readable; only their button asks for Plus |
+| Plus gate | While `PLUS_PROMO_OPEN` is on, gates stay closed and the 3D Book tab badge says **Promo**. Copy names the promo. Paid Plus checkout is unchanged. |
 | 3D album | The viewer in `src/book/albumHtml.js` is its own document (also the downloadable copy) and keeps its dark stage; it sits in a rounded frame |
 
 Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
@@ -42,6 +42,8 @@ Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
 ---
 
 ## Tiers
+
+While the promo is on, Basic accounts can use the Plus column. The table below is the paid product after the promo ends.
 
 | | Basic (free) | Plus |
 |---|--------------|------|
@@ -75,18 +77,14 @@ Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-b
 
 | Section | Component |
 |---------|-----------|
-| This month's story | `story/StoryChapterBanner.jsx` — [`getMonthlyChapterReminder`](../src/utils/bookReminders.js) |
-| Quota | `story/StoryQuotaChip.jsx` — five free stories on Basic, then Plus unlimited |
-| How it works | `story/StoryHowItWorks.jsx` — 3-step cards |
-| Source photos | `story/StorySourcePhotos.jsx` — add photos on this tab; the shell’s album list |
-| Scene picker | `story/StoryScenePicker.jsx` — [`storyScenes.js`](../src/data/storyScenes.js) (Astronaut / Artist / Explorer / Musician) |
-| Folk-tale mode | `FolkTaleToggle.jsx` — template pills + beat timeline |
-| Language preview | `LanguageSwitchDemo.jsx` — title, page labels, 12-language pills |
-| Persona & art (Plus) | `story/StoryPersonaPicker.jsx` — narrator + art style |
-| Generate CTA | `StoryStudio.jsx` — quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js) |
-| Preview | `story/StoryPreviewPanel.jsx` + `story/StoryPreviewActions.jsx` — paginated pages, Open in 3D Book |
+| Selected month | `story/StoryChapterBanner.jsx` — chapter from [`bookChapters.js`](../src/data/bookChapters.js), `?month=`, previous/next (`replace`). Title is **This month's story** when the chapter matches the baby’s age, else **Month N's story**. The month reminder stays on Home, not on this banner. |
+| One line | **We’ll write an illustrated story for this month.** |
+| Quota | `story/StoryQuotaChip.jsx` — while `PLUS_PROMO_OPEN` is on, **Unlimited stories — promo**. After the promo: five free stories on Basic, then Plus unlimited |
+| Generate CTA | `StoryStudio.jsx` — **Generate Month N's story**, immediately under the line, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). Photos uploaded here use that month as `photo_month`. |
+| Change this story | Closed `<details>`. Dream (`story/StoryScenePicker.jsx`), language pills only (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`), photos (`story/StorySourcePhotos.jsx`). Defaults stay English, Astronaut, gentle, watercolor. |
+| Preview | After a story exists: `story/StoryPreviewPanel.jsx` + `story/StoryPreviewActions.jsx` — one story, Open in 3D Book. The language picker does not print the pages. |
+| Read it in your voice | Closed `<details>`. Three short lines in `story/StoryHowItWorks.jsx`, **Read it aloud**, then `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. |
 | History | `story/StoryHistoryList.jsx` — [`useBabyStories`](../src/hooks/useBabyStories.js) |
-| Voice + invite | `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx` (Plus) |
 
 Demo content: [`storyGeneration.js`](../src/utils/storyGeneration.js) + [`storyScenes.js`](../src/data/storyScenes.js) — scene lines, month-aware pages, persona/art closing, `getFolkBeatLabels()`.
 
@@ -97,10 +95,10 @@ Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabas
 | Block | Component |
 |-------|-----------|
 | Hero + stats | `home/BookHomeHero.jsx` — name, month age, memory count |
-| Reminder | existing banner → Stories tab |
+| Reminder | existing banner → `/baby/book/stories?month=N` for the reminded month (capped at 12) |
 | 3D album CTA | `home/BookAlbumHero.jsx` |
-| Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js) |
-| Carousel | “New in Yarn Trails” feature cards |
+| Jobs | four cards: write this month’s story, turn photos into a page, flip through the year, invite family. Each names the tab it opens. Phone: one snap card with pagination. |
+| Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js). Tap opens Stories for that month. Phone: one month, **Month N of 12**, previous/next. From 640px: the chapter grid. |
 
 Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
 
@@ -216,8 +214,9 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 - [x] Ideas: 10 cards with photo counts from album + first moments
 - [x] 3D Book: parallax renderer + style selector
 - [x] Family: time capsule + gift/print tiers + blessings feed
-- [x] Home: monthly chapter reminder + feature carousel
-- [x] Home: Memory Lane hero, 3D album CTA, month chapter list
+- [x] Home: monthly chapter reminder + four job cards that name the tab they open
+- [x] Home: Memory Lane hero, 3D album CTA, month chapter list / phone pager
+- [x] Stories: `?month=1..12`, banner, and generate CTA follow the selected chapter
 - [x] Stories: scene picker + storyteller/voice toggle + read-aloud
 - [x] 3D Book: open spread + page-turn animation
 - [x] Ideas/Family v2 card polish

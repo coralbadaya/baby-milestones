@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../Icon';
+import { PLUS_PROMO_OPEN } from '../../constants/premium';
 import { ROUTES } from '../../routes';
+import { clampBookMonth, resolveBookStoryMonth } from '../../utils/bookStoryMonth';
 import BookHomeTab from './BookHomeTab';
 import StoryStudio from './StoryStudio';
 import IdeaStudio from './idea-studio/IdeaStudio';
@@ -29,8 +31,11 @@ function BabyBookShell({
   firstMoments,
 }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const babyAgeMonths = currentMonth || 6;
-  const { photos, uploadPhoto } = useMonthlyAlbum(babyAgeMonths);
+  const storyMonth = resolveBookStoryMonth(searchParams.get('month'), babyAgeMonths);
+  const albumMonth = activeTab === 'stories' ? storyMonth : babyAgeMonths;
+  const { photos, uploadPhoto } = useMonthlyAlbum(albumMonth);
   const { album: personalAlbum, ready: albumReady } = usePersonalAlbum();
   const { blessings } = useVoiceProfiles();
   const { ideas, generateIdea, generating, loading: ideasLoading } = useBookIdeas(
@@ -50,8 +55,24 @@ function BabyBookShell({
     const left = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
   }, [activeTab]);
-  const goTab = (tabId) => {
+
+  // Stories always carries a first-year month in the URL.
+  useEffect(() => {
+    if (activeTab !== 'stories') return;
+    if (clampBookMonth(searchParams.get('month')) != null) return;
+    navigate(ROUTES.babyBookStories(storyMonth), { replace: true });
+  }, [activeTab, navigate, searchParams, storyMonth]);
+
+  const goTab = (tabId, month) => {
+    if (tabId === 'stories') {
+      navigate(ROUTES.babyBookStories(month ?? storyMonth));
+      return;
+    }
     navigate(ROUTES.babyBookTab(tabId));
+  };
+
+  const setStoryMonth = (month) => {
+    navigate(ROUTES.babyBookStories(month), { replace: true });
   };
 
   return (
@@ -66,7 +87,7 @@ function BabyBookShell({
           {TABS.map((tab) => (
             <NavLink
               key={tab.id}
-              to={ROUTES.babyBookTab(tab.id)}
+              to={tab.id === 'stories' ? ROUTES.babyBookStories(storyMonth) : ROUTES.babyBookTab(tab.id)}
               className={() => `baby-book-tabbar__btn${tab.id === activeTab ? ' baby-book-tabbar__btn--active' : ''}`}
               aria-current={tab.id === activeTab ? 'page' : undefined}
             >
@@ -76,7 +97,7 @@ function BabyBookShell({
                     <Icon name={tab.icon} size={18} weight={tab.id === activeTab ? 'fill' : 'regular'} />
                   </span>
                   {tab.label}
-                  {tab.plus && <span className="baby-book-plus-tag">Plus</span>}
+                  {tab.plus && <span className="baby-book-plus-tag">{PLUS_PROMO_OPEN ? 'Promo' : 'Plus'}</span>}
                 </>
               )}
             </NavLink>
@@ -89,16 +110,18 @@ function BabyBookShell({
             babyName={babyName}
             currentMonth={babyAgeMonths}
             onNavigateTab={goTab}
+            onOpenStories={(month) => goTab('stories', month)}
           />
         )}
 
         {activeTab === 'stories' && (
           <StoryStudio
-            birthDate={birthDate}
             babyName={babyName}
-            babyAgeMonths={babyAgeMonths}
+            babyAgeMonths={storyMonth}
+            currentMonth={babyAgeMonths}
             photos={photos}
             uploadPhoto={uploadPhoto}
+            onMonthChange={setStoryMonth}
           />
         )}
 

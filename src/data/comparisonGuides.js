@@ -54,7 +54,7 @@ const comparisonGuides = [
     body: [
       {
         heading: 'Best AI baby book',
-        paragraphs: ['Yarn Trails — milestone tracking free; Plus unlocks unlimited AI stories and a 3D flip-book.'],
+        paragraphs: ['Yarn Trails — milestone tracking free; Plus stories and a 3D flip-book are open as a promo.'],
       },
       {
         heading: 'Best for family photo sharing',
@@ -89,7 +89,7 @@ const comparisonGuides = [
       },
       {
         heading: 'Also consider',
-        paragraphs: ['Yarn Trails if you want an AI baby book with a free milestone tracker and five stories on Basic.'],
+        paragraphs: ['Yarn Trails if you want an AI baby book with a free milestone tracker. Plus stories are open as a promo.'],
       },
     ],
     relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-book-apps-2026'],
@@ -110,7 +110,7 @@ const comparisonGuides = [
         heading: 'What to look for',
         list: [
           'Unlimited milestone tracking without paywall',
-          'Clear free tier (photos + five stories on Basic)',
+          'Clear free tier (tracking stays free; Plus stories are open as a promo)',
           'Annual plan aligned to the first **12 months**',
           'Grandparent viewer seats or sharing',
         ],

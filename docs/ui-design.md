@@ -237,7 +237,7 @@ Touch targets ≥ 56px. Two columns from 641px; stacked at 375px.
 
 ## Account (`Account.jsx`)
 
-Parent hub at `/account` (`RequireAuth`): split **PageHero** (`momCare`), **snapshot** tiles (membership, baby age, milestones, firsts/vaccines), dense **hub-quick-links** to primary journeys, two-column layout (forms + aside). Main column: profile, baby DOB/name, privacy export & delete (`<details>`). Aside: membership CTA, promo redeem, vaccine nudge when due, staff admin link, trust links, sign out. Classes: `.account-hub`, `.account-snapshot`, `.account-panel`, `.account-membership`. Fields reuse `.account-input` / auth labels. Baby identity syncs via `useBabyIdentity`.
+Parent hub at `/account` (`RequireAuth`): split **PageHero** (`momCare`), **snapshot** tiles (membership, baby age, milestones, firsts/vaccines), dense **hub-quick-links** to primary journeys, two-column layout (forms + aside). Main column: profile, baby DOB/name, privacy export & delete (`<details>`). Aside: membership CTA, promo redeem, vaccine nudge when due, staff admin link, trust links, sign out. While `PLUS_PROMO_OPEN` is on and the account is not paid Plus, the membership snapshot and aside badge say **Plus promo**, with the hint that Plus features are open as a promo. Paid Plus still shows the membership label. Classes: `.account-hub`, `.account-snapshot`, `.account-panel`, `.account-membership`. Fields reuse `.account-input` / auth labels. Baby identity syncs via `useBabyIdentity`.
 
 ---
 

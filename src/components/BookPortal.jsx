@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
-import { PLANS } from '../constants/premium';
+import { PLANS, PLUS_PROMO_OPEN } from '../constants/premium';
 import { bookPlusLine } from '../data/homepageCopy';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
@@ -27,10 +27,16 @@ function BookPortal({ showTrial = false, onLocalPreview, isPlus = false }) {
           </Link>
           {showTrial && (
             <p className="td-portal__trial">
-              Start your {PLANS.premium.trialDays}-day Premium preview — no card required during early access.{' '}
+              {PLUS_PROMO_OPEN
+                ? 'Plus features are open as a promo on this free visit. '
+                : `Start your ${PLANS.premium.trialDays}-day Premium preview — no card required during early access. `}
               <Link to={ROUTES.signup} onClick={onTap}>Create free account</Link>
-              {' · '}
-              <button type="button" onClick={onLocalPreview}>Preview without an account</button>
+              {!PLUS_PROMO_OPEN && (
+                <>
+                  {' · '}
+                  <button type="button" onClick={onLocalPreview}>Preview without an account</button>
+                </>
+              )}
             </p>
           )}
         </div>

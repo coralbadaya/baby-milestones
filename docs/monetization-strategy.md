@@ -28,6 +28,10 @@ See [`docs/ai-baby-book-plan.md`](ai-baby-book-plan.md) for feature specs.
 
 ---
 
+## Promo
+
+`PLUS_PROMO_OPEN` in `src/constants/premium.js` is on. Every account, signed in or not, can use Plus features. The site says this is a promo, not a paid membership. Paid Plus, checkout, and membership records stay in place. Server quotas follow `app_flags.plus_promo_open` inside `is_plus_active`. Set the JS flag and the database flag to false to restore Basic limits.
+
 ## Gating rules
 
 | Feature | Basic | Plus |
@@ -71,7 +75,7 @@ Implementation: `src/utils/entitlements.js`, `PremiumGate`, `AuthContext` + Supa
 
 ### Plan selection (`/premium`)
 
-The hero labels the product **Baby book** (Newsreader, gold rule). Each card leads with the plan name as a Newsreader headline (`Yarn Trails Basic`, `Yarn Trails Plus`). Plus uses a yarn-gold rule under the name. The First Year Plan states the yearly price, the monthly equivalent, and how that compares with paying every month (for example, about $4.17 a month — 48% less than $7.99). Primary CTA **Get First Year Plan** sits above a moss-tinted panel (`.premium-plan__checkout-alts`) with three alternate SKUs — monthly (trail moss), bundle (gold), gift (mushroom) — each its own tinted full-width control. The two cards share one grid, so the Limits headings start on the same row. Limits come from `PLAN_LIMIT_ROWS` in `src/constants/premium.js`, which reads `ENTITLEMENT_LIMITS`.
+The hero labels the product **Baby book** (Newsreader, gold rule). While `PLUS_PROMO_OPEN` is on, the hero and a banner say Plus features are open as a promo, not a paid membership. Checkout still offers First Year Plan, monthly, bundle, and gift. Guest preview buttons stay hidden during the promo because the features are already open. Each card leads with the plan name as a Newsreader headline (`Yarn Trails Basic`, `Yarn Trails Plus`). Plus uses a yarn-gold rule under the name. The First Year Plan states the yearly price, the monthly equivalent, and how that compares with paying every month (for example, about $4.17 a month — 48% less than $7.99). Primary CTA **Get First Year Plan** sits above a moss-tinted panel (`.premium-plan__checkout-alts`) with three alternate SKUs — monthly (trail moss), bundle (gold), gift (mushroom) — each its own tinted full-width control. The two cards share one grid, so the Limits headings start on the same row. Limits come from `PLAN_LIMIT_ROWS` in `src/constants/premium.js`, which reads `ENTITLEMENT_LIMITS`.
 
 ---
 

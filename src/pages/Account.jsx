@@ -22,6 +22,7 @@ import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
 import { BRAND_NAME } from '../constants/brand';
+import { PLUS_PROMO_OPEN } from '../constants/premium';
 
 const QUICK_LINKS = [
   { to: ROUTES.home, icon: 'home', title: 'Today', meta: 'Your daily dashboard' },
@@ -104,7 +105,7 @@ function AccountContent() {
   const greetingName = displayName.trim() || profile?.display_name || user?.email?.split('@')[0] || 'there';
 
   const snapshotTiles = useMemo(() => {
-    const membershipValue = isPremium ? label : 'Basic';
+    const membershipValue = isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus promo' : 'Basic');
     return [
       {
         icon: 'sparkles',
@@ -112,7 +113,9 @@ function AccountContent() {
         value: membershipValue,
         hint: isPremium && expiry
           ? `Through ${new Date(expiry).toLocaleDateString()}`
-          : (isPremium && membership?.status === 'comp' ? 'Founding access' : 'See Plus below'),
+          : (isPremium && membership?.status === 'comp'
+            ? 'Founding access'
+            : (PLUS_PROMO_OPEN ? 'Plus features are open as a promo' : 'See Plus below')),
       },
       {
         icon: 'baby',
@@ -377,7 +380,9 @@ function AccountContent() {
                 <Icon name={isPremium ? 'sparkles' : 'user'} size={24} />
                 <div>
                   <p className="account-membership__eyebrow">Membership</p>
-                  <p className={`account-badge${isPremium ? ' account-badge--premium' : ''}`}>{label}</p>
+                  <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
+                    {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus promo' : label)}
+                  </p>
                 </div>
               </div>
               {expiry ? (
@@ -388,7 +393,9 @@ function AccountContent() {
               ) : null}
               {!isPremium ? (
                 <p className="account-hint">
-                  Plus unlocks the baby book studio, cloud firsts, and premium guides.
+                  {PLUS_PROMO_OPEN
+                    ? 'Plus features are open as a promo on this free account.'
+                    : 'Plus unlocks the baby book studio, cloud firsts, and premium guides.'}
                 </p>
               ) : null}
               <Link

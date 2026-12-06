@@ -1,3 +1,5 @@
+import { babyBookStoriesPath } from './utils/bookStoryMonth.js';
+
 /** App route paths — use these for links and redirects */
 export const ROUTES = {
   home: '/',
@@ -5,6 +7,7 @@ export const ROUTES = {
   babyMoments: '/baby#moments',
   babyBook: '/baby/book',
   babyBookTab: (tab) => `/baby/book/${tab}`,
+  babyBookStories: (month) => babyBookStoriesPath(month),
   voiceInvite: (token) => `/book/voice-invite/${token}`,
   babyStory: '/baby#story',
   essentials: '/essentials',

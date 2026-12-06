@@ -48,9 +48,9 @@ Directly under the hero. Six taps, each an icon in a tile filled with the job's 
 
 My Baby · Essentials · My Care · Baby book · Guides · Plus
 
-- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · 5 stories free · Read by month · Unlimited stories and the 3D book). Two columns on a phone, three from 640px.
+- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories open as a promo · Read by month · Open as a promo). Two columns on a phone, three from 640px.
 - **Today:** `compact` — icon and label only, three across on a phone, six from 640px. No purpose sentence.
-- **Under the tiles, every visit:** one quiet sentence (`homePlusLine`). Basic: “Basic is milestones, vaccines, recovery, and 5 stories. Plus is unlimited stories, the full 3D book, your voice, HD photos, and family seats.” When Plus is already on the account: “Plus is on this account: …” The 5 comes from `ENTITLEMENT_LIMITS.storiesTotal`.
+- **Under the tiles, every visit:** one quiet sentence (`homePlusLine`). While `PLUS_PROMO_OPEN` is on: “Plus is open as a promo: unlimited stories, the full 3D book, your voice, HD photos, and family seats.” The baby book tile says Stories open as a promo. Plus says Open as a promo.
 
 Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative; they are not where Plus is explained.
 
@@ -80,9 +80,9 @@ Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yar
 
 ### 6. Baby book (`BookPortal.jsx`)
 
-The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is `bookPlusLine`: “Basic includes 5 stories. Plus is unlimited stories, the full 3D book, your voice, HD photos, and family seats.” When Plus is already on the account, that line says Plus is on this account. **Open the baby book** → `/baby/book`.
+The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is `bookPlusLine`. While the promo is on, that line is the same promo sentence as `homePlusLine`. **Open the baby book** → `/baby/book`.
 
-Logged out, the card also carries the only trial line on the page: *"Start your 7-day Premium preview — no card required during early access."* with **Create free account** and **Preview without an account**. It replaces the ink quote band (`EditorialBand`, still used on `/premium`).
+Logged out, the card also carries one extra line. While `PLUS_PROMO_OPEN` is on: *"Plus features are open as a promo on this free visit."* with **Create free account**. After the promo ends, that line is *"Start your 7-day Premium preview — no card required during early access."* with **Create free account** and **Preview without an account**. It replaces the ink quote band (`EditorialBand`, still used on `/premium`).
 
 ### 7. Continue your journey (`Timeline` carousel)
 

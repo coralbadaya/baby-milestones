@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildEntitlementState, canUseFeature } from './entitlements';
-import { PREMIUM_FEATURES } from '../constants/premium';
+import { PLUS_PROMO_OPEN, PREMIUM_FEATURES } from '../constants/premium';
 
 describe('buildEntitlementState', () => {
   it('allows unlimited uploads for Plus', () => {
@@ -13,28 +13,16 @@ describe('buildEntitlementState', () => {
     expect(state.stories.canGenerate).toBe(true);
   });
 
-  it('caps Basic photos and stories', () => {
+  it('opens Plus features on a free account while the promo is on', () => {
     const state = buildEntitlementState(
       { status: 'free', plan: 'free' },
       { photos_used_this_month: 2, stories_generated_total: 5, voice_notes_stored_count: 3 },
     );
-    expect(state.photos.canUpload).toBe(false);
-    expect(state.stories.canGenerate).toBe(false);
-    expect(state.voiceNotes.canRecord).toBe(false);
-    expect(state.flipBookFull).toBe(false);
-  });
-
-  it('allows the first five stories on Basic', () => {
-    const fresh = buildEntitlementState(
-      { status: 'free', plan: 'free' },
-      { stories_generated_total: 0 },
-    );
-    const oneUsed = buildEntitlementState(
-      { status: 'free', plan: 'free' },
-      { stories_generated_total: 1 },
-    );
-    expect(canUseFeature(fresh, PREMIUM_FEATURES.aiStory)).toBe(true);
-    expect(oneUsed.stories.canGenerate).toBe(true);
-    expect(oneUsed.stories.remaining).toBe(4);
+    expect(state.isPlus).toBe(PLUS_PROMO_OPEN);
+    expect(state.photos.canUpload).toBe(PLUS_PROMO_OPEN);
+    expect(state.stories.canGenerate).toBe(PLUS_PROMO_OPEN);
+    expect(state.voiceNotes.canRecord).toBe(PLUS_PROMO_OPEN);
+    expect(state.flipBookFull).toBe(PLUS_PROMO_OPEN);
+    expect(canUseFeature(state, PREMIUM_FEATURES.aiStory)).toBe(PLUS_PROMO_OPEN);
   });
 });

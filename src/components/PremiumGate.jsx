@@ -33,17 +33,17 @@ function FlipBookArt() {
 }
 
 function PremiumGate({ feature, children, compact = false }) {
-  const { isPremium, user, startLocalTrial } = useAuth();
+  const { isPlus, user, startLocalTrial } = useAuth();
   const copy = PREMIUM_FEATURE_COPY[feature] || {
     title: 'Yarn Trails Plus',
     teaser: 'Unlock the full AI baby book experience.',
   };
 
   useEffect(() => {
-    if (!isPremium) trackEvent('gate_hit', { feature });
-  }, [isPremium, feature]);
+    if (!isPlus) trackEvent('gate_hit', { feature });
+  }, [isPlus, feature]);
 
-  if (isPremium) {
+  if (isPlus) {
     return children;
   }
 

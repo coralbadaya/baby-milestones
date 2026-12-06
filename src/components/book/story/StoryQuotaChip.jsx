@@ -1,8 +1,10 @@
-import { ENTITLEMENT_LIMITS } from '../../../constants/premium';
+import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../../../constants/premium';
 
 function StoryQuotaChip({ isPlus, storiesRemaining }) {
   const allowance = ENTITLEMENT_LIMITS.storiesTotal;
-  const label = isPlus
+  const label = PLUS_PROMO_OPEN
+    ? 'Unlimited stories — promo'
+    : isPlus
     ? 'Unlimited stories on Plus'
     : storiesRemaining === 0
       ? 'Free story used — upgrade for unlimited'

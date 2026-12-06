@@ -3,7 +3,7 @@
  * Keep crawler HTML and the visible welcome UI in lockstep (no cloaking).
  */
 import { BRAND_NAME, BRAND_SLUG, SITE_URL } from '../constants/brand.js';
-import { ENTITLEMENT_LIMITS } from '../constants/premium.js';
+import { ENTITLEMENT_LIMITS, PLUS_PROMO_LINE, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
 
@@ -11,6 +11,7 @@ const PLUS_INCLUDES = 'unlimited stories, the full 3D book, your voice, HD photo
 
 /** What Basic includes and what Plus adds. Shown under the home tiles. */
 export function homePlusLine(isPlus) {
+  if (PLUS_PROMO_OPEN) return PLUS_PROMO_LINE;
   const stories = ENTITLEMENT_LIMITS.storiesTotal;
   if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
   return `Basic is milestones, vaccines, recovery, and ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
@@ -18,6 +19,7 @@ export function homePlusLine(isPlus) {
 
 /** Same split on the baby-book card. */
 export function bookPlusLine(isPlus) {
+  if (PLUS_PROMO_OPEN) return PLUS_PROMO_LINE;
   const stories = ENTITLEMENT_LIMITS.storiesTotal;
   if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
   return `Basic includes ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
@@ -73,9 +75,9 @@ export const HOME_JOBS = [
   { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones, free', icon: 'baby', tone: 'peach' },
   { to: ROUTES.essentials, label: 'Essentials', detail: 'Shopping, travel, vaccines', icon: 'shopping-cart', tone: 'mint' },
   { to: ROUTES.momCare, label: 'My Care', detail: 'Your recovery', icon: 'heart', tone: 'rose' },
-  { to: ROUTES.babyBook, label: 'Baby book', detail: `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
+  { to: ROUTES.babyBook, label: 'Baby book', detail: PLUS_PROMO_OPEN ? 'Stories open as a promo' : `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
-  { to: ROUTES.premium, label: 'Plus', detail: 'Unlimited stories and the 3D book', icon: 'sparkles', tone: 'plus' },
+  { to: ROUTES.premium, label: 'Plus', detail: PLUS_PROMO_OPEN ? 'Open as a promo' : 'Unlimited stories and the 3D book', icon: 'sparkles', tone: 'plus' },
 ];
 
 /**

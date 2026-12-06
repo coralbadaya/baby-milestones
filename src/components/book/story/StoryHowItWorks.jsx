@@ -1,22 +1,16 @@
 const STEPS = [
-  { n: '1', title: 'Choose your language', desc: 'Twelve native retellings — culturally adapted, not translated.' },
-  { n: '2', title: 'Write the story', desc: 'We turn this month into an illustrated story.' },
-  { n: '3', title: 'Narrate in your voice', desc: 'Record once — AI reads every story in your language.' },
+  'Choose a language. The story is retold, not translated.',
+  'We write an illustrated story for the month you picked.',
+  'Record once, and the story can be read in your voice.',
 ];
 
 function StoryHowItWorks() {
   return (
-    <section className="baby-book-studio__section" aria-labelledby="story-how-heading">
+    <section aria-labelledby="story-how-heading">
       <h3 id="story-how-heading" className="baby-book-studio__section-title">How it works</h3>
-      <ol className="baby-book-steps">
+      <ol className="baby-book-fold__steps">
         {STEPS.map((step) => (
-          <li key={step.n} className="baby-book-steps__item baby-book-glass">
-            <span className="baby-book-steps__num">{step.n}</span>
-            <div>
-              <strong>{step.title}</strong>
-              <p>{step.desc}</p>
-            </div>
-          </li>
+          <li key={step}>{step}</li>
         ))}
       </ol>
     </section>

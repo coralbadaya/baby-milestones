@@ -1,4 +1,4 @@
-import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../constants/premium';
+import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN, PREMIUM_FEATURES } from '../constants/premium';
 import { isPlusActive, isPremiumActive } from './membership';
 
 /**
@@ -18,7 +18,7 @@ import { isPlusActive, isPremiumActive } from './membership';
  * @param {UsageEntitlements} usage
  */
 export function buildEntitlementState(membership, usage) {
-  const plus = isPlusActive(membership) || isPremiumActive(membership);
+  const plus = PLUS_PROMO_OPEN || isPlusActive(membership) || isPremiumActive(membership);
   const photosUsed = usage?.photos_used_this_month ?? 0;
   const storiesUsed = usage?.stories_generated_total ?? 0;
   const voiceUsed = usage?.voice_notes_stored_count ?? 0;

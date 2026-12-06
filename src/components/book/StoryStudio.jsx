@@ -27,11 +27,12 @@ function buildPreviewVariants(opts) {
 }
 
 function StoryStudio({
-  birthDate,
   babyName = 'little one',
   babyAgeMonths = 6,
+  currentMonth,
   photos = [],
   uploadPhoto,
+  onMonthChange,
 }) {
   const navigate = useNavigate();
   const { canUseFeature, recordStoryGeneration, offerAnnualTrial, isPlus, state } = useEntitlements();
@@ -164,39 +165,13 @@ function StoryStudio({
 
   return (
     <div className="baby-book-studio">
-      <h2 className="baby-book-section-title">Story Studio</h2>
-      <p className="baby-book-section-sub">
-        Pick a dream, pick a language — tonight the story is told the way your childhood stories were told.
-      </p>
-
-      <StoryChapterBanner birthDate={birthDate} babyName={babyName} />
+      <StoryChapterBanner
+        storyMonth={babyAgeMonths}
+        currentMonth={currentMonth}
+        onMonthChange={onMonthChange}
+      />
+      <p className="baby-book-studio__lead">We’ll write an illustrated story for this month.</p>
       <StoryQuotaChip isPlus={isPlus} storiesRemaining={storiesRemaining} />
-      <StoryHowItWorks />
-      <StorySourcePhotos photos={photos} onUpload={uploadPhoto} />
-
-      <StoryScenePicker sceneId={sceneId} onSceneChange={setSceneId} />
-
-      <FolkTaleToggle
-        enabled={folkEnabled}
-        onChange={setFolkEnabled}
-        selectedTemplateId={folkTemplateId}
-        onTemplateChange={setFolkTemplateId}
-      />
-
-      <LanguageSwitchDemo
-        languageVariants={languageVariants}
-        activeLanguage={activeLanguage}
-        onLanguageChange={setActiveLanguage}
-        hasVoiceProfile={voiceMode === 'clone' && hasVoiceClone}
-      />
-
-      <StoryPersonaPicker
-        persona={persona}
-        artStyle={artStyle}
-        onPersonaChange={setPersona}
-        onArtStyleChange={setArtStyle}
-        isPlus={isPlus}
-      />
 
       <div className="baby-book-studio__cta-row">
         {canGenerate ? (
@@ -206,7 +181,7 @@ function StoryStudio({
             onClick={handleGenerate}
             disabled={generating}
           >
-            {generating ? 'Creating story…' : 'Generate this month\'s story'}
+            {generating ? 'Creating story…' : `Generate Month ${babyAgeMonths}'s story`}
           </button>
         ) : (
           <>
@@ -223,47 +198,79 @@ function StoryStudio({
             </Link>
           </>
         )}
-        <button
-          type="button"
-          className="baby-book-btn baby-book-btn--ghost"
-          onClick={handleReadAloud}
-          disabled={!canReadAloud}
-          title={canReadAloud ? 'Read story aloud' : 'Record your voice or use storyteller mode'}
-        >
-          <Icon name={narrating ? 'stop' : 'play'} size={16} weight="fill" />
-          {narrating ? 'Stop' : 'Read it aloud'}
-        </button>
       </div>
 
-      <StoryPreviewPanel
-        story={previewStory}
-        activeLanguage={activeLanguage}
-        languageVariants={languageVariants}
-        hasVoiceProfile={voiceMode === 'clone' && hasVoiceClone}
-      />
+      <details className="baby-book-fold">
+        <summary>Change this story</summary>
+        <div className="baby-book-fold__body">
+          <StoryScenePicker sceneId={sceneId} onSceneChange={setSceneId} />
+          <LanguageSwitchDemo
+            activeLanguage={activeLanguage}
+            onLanguageChange={setActiveLanguage}
+          />
+          <StoryPersonaPicker
+            persona={persona}
+            artStyle={artStyle}
+            onPersonaChange={setPersona}
+            onArtStyleChange={setArtStyle}
+            isPlus={isPlus}
+          />
+          <FolkTaleToggle
+            enabled={folkEnabled}
+            onChange={setFolkEnabled}
+            selectedTemplateId={folkTemplateId}
+            onTemplateChange={setFolkTemplateId}
+          />
+          <StorySourcePhotos photos={photos} onUpload={uploadPhoto} />
+        </div>
+      </details>
 
       {previewStory && (
-        <StoryPreviewActions
-          story={previewStory}
-          isPlus={isPlus}
-          onOpenBook={() => navigate(ROUTES.babyBookTab('book'))}
-        />
+        <>
+          <StoryPreviewPanel
+            story={previewStory}
+            activeLanguage={activeLanguage}
+            languageVariants={languageVariants}
+            hasVoiceProfile={voiceMode === 'clone' && hasVoiceClone}
+          />
+          <StoryPreviewActions
+            story={previewStory}
+            isPlus={isPlus}
+            onOpenBook={() => navigate(ROUTES.babyBookTab('book'))}
+          />
+        </>
       )}
+
+      <details className="baby-book-fold">
+        <summary>Read it in your voice</summary>
+        <div className="baby-book-fold__body">
+          <StoryHowItWorks />
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--ghost"
+            onClick={handleReadAloud}
+            disabled={!canReadAloud}
+            title={canReadAloud ? 'Read story aloud' : 'Record your voice or use storyteller mode'}
+          >
+            <Icon name={narrating ? 'stop' : 'play'} size={16} weight="fill" />
+            {narrating ? 'Stop' : 'Read it aloud'}
+          </button>
+          <StoryVoiceMode
+            voiceMode={voiceMode}
+            onVoiceModeChange={setVoiceMode}
+            isPlus={isPlus}
+            profile={parentVoiceProfile}
+            onComplete={handleVoiceComplete}
+            onCreateProfile={handleCreateParentProfile}
+            showInvite
+          />
+        </div>
+      </details>
 
       <StoryHistoryList
         stories={stories}
         activeStoryId={activeStory?.id}
         onSelect={handleSelectHistory}
-      />
-
-      <StoryVoiceMode
-        voiceMode={voiceMode}
-        onVoiceModeChange={setVoiceMode}
-        isPlus={isPlus}
-        profile={parentVoiceProfile}
-        onComplete={handleVoiceComplete}
-        onCreateProfile={handleCreateParentProfile}
-        showInvite
       />
 
       <AnnualTrialOffer

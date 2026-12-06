@@ -6,7 +6,7 @@ function StoryScenePicker({ sceneId, onSceneChange }) {
     <section className="baby-book-studio__section" aria-labelledby="story-scene-heading">
       <h3 id="story-scene-heading" className="baby-book-studio__section-title">Who will they become?</h3>
       <p className="baby-book-section-sub baby-book-studio__section-sub">
-        Pick a dream — tonight the story is told the way your childhood stories were told.
+        The dream this story follows.
       </p>
       <div className="baby-book-scene-row">
         {STORY_SCENES.map((scene) => (

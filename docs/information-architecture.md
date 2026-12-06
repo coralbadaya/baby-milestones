@@ -12,7 +12,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
 | **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
-| **Book** | `/baby/book` | `book` | Baby book. Basic includes five stories. Plus is the full 3D book, your voice, HD photos, and export |
+| **Book** | `/baby/book` | `book` | Baby book. Plus features are open as a promo: stories, the full 3D book, voice, HD photos, and export |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
 | **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |

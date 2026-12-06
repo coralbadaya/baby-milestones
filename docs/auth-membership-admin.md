@@ -59,6 +59,7 @@ Tables:
 | `stripe_events` | Webhook idempotency (service role only) |
 | `analytics_events` / `analytics_daily` | Staff Insights warehouse (service-role ingest; not in `export_my_data`) |
 | `guide_tag_overrides` | Staff-edited job tags per guide slug (`text[]`); public SELECT, staff write |
+| `app_flags` | Staff/server flags. `plus_promo_open` makes `is_plus_active` true for every signed-in user. RLS on; no client SELECT. Keep `PLUS_PROMO_OPEN` in `src/constants/premium.js` in step. |
 
 Apply locally or to remote:
 
@@ -72,6 +73,8 @@ Migration `20250629130000_fix_rls_and_contact_insert.sql` fixes **RLS recursion*
 Migration `20250701150000_contact_submit_rpc.sql` adds `submit_contact_form()` RPC — used by `/contact` and `/feedback` so submissions succeed without anon SELECT on `contact_submissions`.
 
 Migration `20260906061741_feedback_subjects.sql` extends the RPC subject allowlist with feedback topics (`love`, `suggestion`, `bug`, `content`, `billing`, `other`). Legacy `feedback` remains valid. Until that migration is applied, `/feedback` retries as subject `feedback` with the topic in the message.
+
+Migration `20261206151000_plus_promo_open.sql` adds `app_flags.plus_promo_open` and makes `is_plus_active` honor it. Apply it so signed-in Basic accounts pass server quotas while the promo is on. Turn both the SQL flag and `PLUS_PROMO_OPEN` off to restore Basic limits.
 
 ### Bootstrap first admin
 

@@ -399,7 +399,7 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Can I use Yarn Trails without paying?',
-        a: 'Yes. Milestone tracking on My Baby stays free. Plus is the baby book: stories, the interactive flip-book, and HD memories.',
+        a: 'Yes. Milestone tracking on My Baby stays free. Plus features — stories, the interactive flip-book, and HD memories — are open as a promo on every account.',
       },
       {
         q: 'Do you publish download counts for either app?',
@@ -426,7 +426,7 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Is an AI baby story the same as a photo journal?',
-        a: 'No. A photo journal stores pictures. An AI baby story turns photos and milestones into a narrated page. Yarn Trails Plus is the latter; the tracker itself stays free.',
+        a: 'No. A photo journal stores pictures. An AI baby story turns photos and milestones into a narrated page. Those stories are a Plus feature, open as a promo right now. The tracker itself stays free.',
       },
       {
         q: 'Where should I start on Yarn Trails?',
@@ -456,7 +456,7 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Where is the Yarn Trails baby book?',
-        a: 'Plus is the offer. The digital baby book guide explains the product; the book route itself is not indexed because it is an in-app surface.',
+        a: 'Plus features are open as a promo. The digital baby book guide explains the product; the book route itself is not indexed because it is an in-app surface.',
       },
     ],
   },
@@ -475,11 +475,11 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'What is an AI baby story?',
-        a: 'A narrated, illustrated page built from photos and milestones you already track. Yarn Trails keeps the tracker free; stories are Plus.',
+        a: 'A narrated, illustrated page built from photos and milestones you already track. Yarn Trails keeps the tracker free. Stories are a Plus feature, and they are open as a promo right now.',
       },
       {
         q: 'Is the Yarn Trails baby book free?',
-        a: 'Tracking is free. The interactive flip-book, unlimited stories, and HD memories are Plus. One story taste is part of how we explain the product — check Plus for the current offer.',
+        a: 'Tracking is free. The interactive flip-book, unlimited stories, and HD memories are Plus features, and they are open as a promo on every account right now. Paid Plus stays the membership after the promo.',
       },
       {
         q: 'Why is /baby/book not in Google?',
@@ -509,7 +509,7 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Do I need Plus to print milestone cards?',
-        a: 'No. The generator is free. Plus is for stories and the flip-book, not the paper card.',
+        a: 'No. The generator is free. Stories and the flip-book are Plus features, and they are open as a promo. The paper card does not need Plus.',
       },
     ],
   },

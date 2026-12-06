@@ -5,7 +5,7 @@ import PageSection from '../components/PageSection';
 import EditorialBand from '../components/EditorialBand';
 import Icon from '../components/Icon';
 import { interact } from '../utils/haptics';
-import { PLANS, PLAN_LIMIT_ROWS } from '../constants/premium';
+import { PLANS, PLAN_LIMIT_ROWS, PLUS_PROMO_LINE, PLUS_PROMO_OPEN } from '../constants/premium';
 import { useBillingRegion } from '../hooks/useBillingRegion';
 import { useAuth } from '../context/AuthContext';
 import { membershipExpiry, membershipLabel } from '../utils/membership';
@@ -119,7 +119,9 @@ function Premium() {
         layout="split"
         eyebrow="Baby book"
         title="Turn milestones into their story"
-        subtitle="Log photos and milestones free forever. Plus unlocks the magic — AI stories, the full flip-book, and keepsakes worth sharing."
+        subtitle={PLUS_PROMO_OPEN
+          ? 'Plus features are open as a promo on every account. Checkout stays here if you want Plus on the membership.'
+          : 'Log photos and milestones free forever. Plus unlocks the magic — AI stories, the full flip-book, and keepsakes worth sharing.'}
         size="md"
       >
         {showGuestHeroCtas && (
@@ -131,7 +133,7 @@ function Premium() {
             >
               {isLocalPreview ? 'Create account — save your preview' : 'Start free — Basic is forever'}
             </Link>
-            {!isLocalPreview && (
+            {!isLocalPreview && !PLUS_PROMO_OPEN && (
               <button type="button" className="btn-ghost welcome-hero__cta premium-hero__preview" onClick={onLocalTrial}>
                 Preview Plus on this phone
               </button>
@@ -144,6 +146,11 @@ function Premium() {
 
       <PageSection surface="white" width="wide" className="page-body--with-mobile-nav">
         <section className="premium-pricing">
+          {PLUS_PROMO_OPEN && (
+            <p className="premium-plan__preview-banner" role="status">
+              {PLUS_PROMO_LINE} This is a promo, not a paid membership.
+            </p>
+          )}
           {loading ? (
             <p className="premium-loading">Loading membership…</p>
           ) : isMember ? (
@@ -278,15 +285,19 @@ function Premium() {
 
                   {!user && (
                     <>
-                      <button
-                        type="button"
-                        className="btn-ghost premium-plan__local premium-plan__local--prominent"
-                        onClick={onLocalTrial}
-                      >
-                        Preview Plus without an account
-                      </button>
+                      {!PLUS_PROMO_OPEN && (
+                        <button
+                          type="button"
+                          className="btn-ghost premium-plan__local premium-plan__local--prominent"
+                          onClick={onLocalTrial}
+                        >
+                          Preview Plus without an account
+                        </button>
+                      )}
                       <p className="premium-plan__note">
-                        7-day trial on annual only — offered after your first AI story.{' '}
+                        {PLUS_PROMO_OPEN
+                          ? 'Plus features are already open as a promo. Sign in to keep them on this account. '
+                          : '7-day trial on annual only — offered after your first AI story. '}
                         <Link to={ROUTES.login}>Sign in</Link>.
                       </p>
                     </>
@@ -296,7 +307,9 @@ function Premium() {
               </div>
               <p className="premium-trial-note">
                 <Icon name="sparkles" size={18} />
-                Generate one full AI story free — then unlock Plus when the moment lands.
+                {PLUS_PROMO_OPEN
+                  ? 'Plus features are open as a promo. Paid Plus is still here if you want the membership on this account.'
+                  : 'Generate one full AI story free — then unlock Plus when the moment lands.'}
               </p>
             </>
           )}

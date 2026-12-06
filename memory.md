@@ -2,7 +2,7 @@
 
 > Living reference for humans and AI agents. **Principles:** [`docs/doctrine-summary.md`](docs/doctrine-summary.md) · **Full constitution:** [`docs/doctrine.md`](docs/doctrine.md)
 
-Last updated: November 2026
+Last updated: December 2026
 
 ---
 
@@ -12,7 +12,7 @@ Last updated: November 2026
 |---|---|
 | **Name** | Yarn Trails — *The art of early motherhood* |
 | **Audience** | Affluent new mothers, tier‑1 cities; babies 0–36 months |
-| **Positioning** | Quiet-luxury editorial + **AI baby book** (Basic free / Plus magic). **Ambition:** best product in early motherhood and best honest search answer per job — [`docs/seo-page-one.md`](docs/seo-page-one.md) |
+| **Positioning** | Quiet-luxury editorial + **AI baby book**. Plus features are open as a promo (`PLUS_PROMO_OPEN` in `src/constants/premium.js`). Paid Plus checkout stays. **Ambition:** best product in early motherhood and best honest search answer per job — [`docs/seo-page-one.md`](docs/seo-page-one.md) |
 | **Stack** | React 19 · Vite 8 · Vitest · Supabase · Vercel |
 
 ### Journey nav (primary)
@@ -43,7 +43,7 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 | Baby health | Educational only; emergencies → pediatrician / local emergency number |
 | Mom / postpartum | Educational only; emergencies → obstetrician / local emergency number |
 | Assistant | Every response includes `MEDICAL_DISCLAIMER`; never diagnose |
-| Premium | Invitation tone; **Basic** = free tracking; **Plus** = stories, flip-book, editorial |
+| Premium | Invitation tone; **Basic** = free tracking; **Plus** = stories, flip-book, editorial. While `PLUS_PROMO_OPEN` is on, those Plus features work on every account and the UI says it is a promo. Paid membership (`isPremium`) stays separate. |
 | UI dropdowns | Use `src/components/Select.jsx` — no raw `<select>` |
 | Brand copy | `src/constants/brand.js` — user-facing name is **Yarn Trails** |
 | Legacy CSS names | Repo/CSS may still say `coral` — do not rename casually |
@@ -144,7 +144,7 @@ Travel types: `car`, `air`, `train`, `dayOuting`, `hotel` — parsed in `assista
 | Auth | `src/context/AuthContext.jsx`, `src/pages/Login.jsx`, `SignUp.jsx`, `VerifyEmail.jsx`, `Account.jsx` |
 | Guards | `src/components/auth/RequireAuth.jsx`, `RequireRole.jsx`, `OtpVerifyForm.jsx` |
 | Premium / Plus | `src/pages/Premium.jsx`, `PremiumGate`, `src/constants/premium.js`, `src/utils/entitlements.js` |
-| AI baby book | `src/components/book/*`, `src/book/albumHtml.js` (3D album document, used by the Book tab and the download), `src/book/engine` (shared sheet, reel, and phone poses, 1.9s), `src/book/pageFold.js` (legacy names plus the offline script), `src/book/pageLayouts.js` (open-book spreads), `src/book/albumStore.js` (per-account local store), `scripts/personal-album.mjs` (private photos, page editor file), **dev QA** `src/pages/dev/PageTurnPlayground.jsx` at `/dev/page-turn-playground` (Vite dev only — see `docs/page-turn-qa.md`) |
+| AI baby book | `src/components/book/*`, `src/book/albumHtml.js` (3D album document, used by the Book tab and the download), `src/book/engine` (shared sheet, reel, and phone poses, 1.9s), `src/book/pageFold.js` (legacy names plus the offline script), `src/book/pageLayouts.js` (open-book spreads), `src/book/albumStore.js` (per-account local store), `scripts/personal-album.mjs` (private photos, page editor file), **dev QA** `src/pages/dev/PageTurnPlayground.jsx` at `/dev/page-turn-playground` (Vite dev only — see `docs/page-turn-qa.md`). Stories: `/baby/book/stories?month=1..12` (`ROUTES.babyBookStories`, `src/utils/bookStoryMonth.js`). Home month tap and job cards open that URL. |
 | iOS / Android | `mobile/` (Expo), plan in `docs/mobile-app-plan.md`. Birth date key `babyBirthDate` matches the website |
 | GA4 / GTM | `GTM-MNS7GQ24`, `G-7E22FF9EJN` — consent-gated; see `docs/ga4-gtm.md` |
 | Billing (dual) | **IN** → Razorpay (`api/razorpay-checkout.js`, `api/razorpay-webhook.js`, `src/utils/razorpayCheckout.js`). **ROW** → Stripe USD (`api/checkout.js`, `api/stripe-webhook.js`, `src/utils/stripeCheckout.js`). Region: `api/billing-region.js`, `src/hooks/useBillingRegion.js`, `profiles.billing_country` override. USD = INR ÷ 100 in `src/constants/premium.js`. |

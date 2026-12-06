@@ -1,5 +1,5 @@
 import { babyFirstName } from '../../../utils/babyName';
-import { ENTITLEMENT_LIMITS } from '../../../constants/premium';
+import { ENTITLEMENT_LIMITS, PLUS_PROMO_LINE, PLUS_PROMO_OPEN } from '../../../constants/premium';
 import { useEntitlements } from '../../../hooks/useEntitlements';
 
 function BookHomeHero({ babyName, currentMonth, memoryCount = 0 }) {
@@ -23,9 +23,11 @@ function BookHomeHero({ babyName, currentMonth, memoryCount = 0 }) {
           </span>
         </p>
       )}
-      {!isPlus && (
+      {(PLUS_PROMO_OPEN || !isPlus) && (
         <p className="baby-book-home-hero__allowance">
-          Basic includes {ENTITLEMENT_LIMITS.storiesTotal} stories. Plus is the full 3D book, your voice, HD photos, and export.
+          {PLUS_PROMO_OPEN
+            ? PLUS_PROMO_LINE
+            : `Basic includes ${ENTITLEMENT_LIMITS.storiesTotal} stories. Plus is the full 3D book, your voice, HD photos, and export.`}
         </p>
       )}
     </header>
