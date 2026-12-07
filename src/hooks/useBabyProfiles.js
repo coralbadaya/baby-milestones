@@ -48,6 +48,29 @@ export function useBabyProfiles() {
     return data;
   }, [userId]);
 
+  const updateTimeCapsule = useCallback(async (id, contentText) => {
+    if (!userId) throw new Error('Sign in required');
+    const { data, error } = await supabase
+      .from('time_capsules')
+      .update({ content_text: contentText })
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw error;
+    setCapsules((prev) => prev.map((item) => (item.id === id ? data : item)));
+    return data;
+  }, [userId]);
+
+  const deleteTimeCapsule = useCallback(async (id) => {
+    if (!userId) throw new Error('Sign in required');
+    const { error } = await supabase
+      .from('time_capsules')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+    setCapsules((prev) => prev.filter((item) => item.id !== id));
+  }, [userId]);
+
   const primaryProfile = profiles.find((p) => p.is_primary) || profiles[0] || null;
 
   return {
@@ -57,6 +80,8 @@ export function useBabyProfiles() {
     loading,
     refresh,
     createTimeCapsule,
+    updateTimeCapsule,
+    deleteTimeCapsule,
   };
 }
 

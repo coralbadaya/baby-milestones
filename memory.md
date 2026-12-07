@@ -17,7 +17,7 @@ Last updated: December 2026
 
 ### Journey nav (primary)
 
-Today · My Baby · Book · My Care · Essentials · Community · Guides (desktop top bar; Book links to `/baby/book`; sections with more than one page open their named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
+Today · My Baby · Baby book · My Care · Essentials · Community · Guides (desktop top bar; Baby book links to `/baby/book`; sections with more than one page open their named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Mobile bottom bar (5):** Today · Baby · Essentials · Baby book · More. Vaccination is a card on Essentials, not its own tab.
 
 Footer-only: Progress · Sources · Premium (also header CTA)
 
@@ -70,6 +70,7 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 | `yarntrailsFirstMoments` | Life firsts media + notes (`useFirstMoments`) — cache; signed-in Storage + `first_moments` |
 | `yarntrailsPremium` | Anonymous premium preview (`PREMIUM_STORAGE_KEY`) |
 | `yarntrailsAlbumPhotos` | Monthly album photos (`useMonthlyAlbum`) — anonymous only |
+| `yarntrailsStoryChoices` | Story language, scene, narrator, art style, and folk tale, per child (`src/utils/storyChoices.js`) |
 | `yarntrailsVoiceNotes` | Voice notes (`useVoiceNotes`) — anonymous only |
 | `yarntrails-cookie-consent` | Cookie consent preference (local only) |
 | `yarntrails-install-prompt-dismissed` | PWA install prompt dismiss (local only) |

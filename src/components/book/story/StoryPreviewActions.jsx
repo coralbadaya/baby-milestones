@@ -13,7 +13,7 @@ function StoryPreviewActions({ story, isPlus, onOpenBook }) {
         className="baby-book-btn baby-book-btn--primary"
         onClick={onOpenBook}
       >
-        Open in 3D Book
+        Open in Flipbook
       </button>
       <ShareStoryButton story={story} isPlus={isPlus} />
       <PlusExportPanel storyId={story.id} isPlus={isPlus} />

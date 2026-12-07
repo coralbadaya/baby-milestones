@@ -1,28 +1,9 @@
+import { describeAge, monthFromBirthDate, parseIsoDate, todayParts } from './birthDate';
 import { babyFirstName } from './babyName';
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-/** A birth date is a calendar day, not an instant: read `YYYY-MM-DD` in local time. */
-function parseCalendarDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
-  if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return new Date(value);
-}
-
-/** The same day N months on; a 31st lands on the last day of a shorter month. */
-function addMonths(date, count) {
-  const target = new Date(date.getFullYear(), date.getMonth() + count, 1);
-  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-  target.setDate(Math.min(date.getDate(), lastDay));
-  return target;
-}
-
 /**
- * Monthly chapter reminder for the baby book: the next month the baby turns, and the day it falls on.
+ * Home reminder for the month the baby is in now.
+ * A 6-month-old is asked to write month 6, the chapter that has started.
  * @param {string|null} birthDate ISO date string
  * @param {string} [babyName]
  * @param {Date} [now]
@@ -36,35 +17,40 @@ export function getMonthlyChapterReminder(birthDate, babyName = 'Your baby', now
     };
   }
 
-  const birth = parseCalendarDate(birthDate);
-  let completed = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
-  if (now.getDate() < birth.getDate()) completed -= 1;
-  completed = Math.max(0, completed);
-
-  const name = babyFirstName(babyName);
-  const months = (count) => `${count} ${count === 1 ? 'month' : 'months'}`;
-  const turnsToday = completed > 0 && now.getDate() === birth.getDate();
-
-  if (turnsToday) {
+  const birth = parseIsoDate(birthDate);
+  const ageMonth = monthFromBirthDate(birthDate, now);
+  if (!birth || !ageMonth) {
     return {
-      message: `${name} is ${months(completed)} today. Write the story for this month.`,
-      monthTurn: completed,
-      dayName: DAY_NAMES[now.getDay()],
-      currentMonth: completed,
-      turnDate: now,
+      message: 'Add a birth date on Today so we know which month\'s story to write.',
+      monthTurn: null,
+      dayName: null,
     };
   }
 
-  const monthTurn = completed + 1;
-  const turnDate = addMonths(birth, monthTurn);
-  const dayName = DAY_NAMES[turnDate.getDay()];
+  const storyMonth = Math.min(12, ageMonth);
+  const name = babyFirstName(babyName);
+  const age = describeAge(birth, todayParts(now));
+  const months = (count) => `${count} ${count === 1 ? 'month' : 'months'}`;
+
+  if (!age || age.months < 1) {
+    return {
+      message: `${name} is in the first month. Write month ${storyMonth}'s story.`,
+      monthTurn: storyMonth,
+      currentMonth: storyMonth,
+      dayName: null,
+    };
+  }
+
+  const turnsToday = now.getDate() === birth.day;
+  const message = turnsToday
+    ? `${name} is ${months(age.months)} today. Write month ${storyMonth}'s story.`
+    : `${name} is ${months(age.months)} old. Write month ${storyMonth}'s story.`;
 
   return {
-    message: `${name} turns ${months(monthTurn)} on ${dayName} ${turnDate.getDate()} ${MONTH_NAMES[turnDate.getMonth()]}. Write the story for that month.`,
-    monthTurn,
-    dayName,
-    currentMonth: monthTurn,
-    turnDate,
+    message,
+    monthTurn: storyMonth,
+    currentMonth: storyMonth,
+    dayName: null,
   };
 }
 
@@ -76,6 +62,20 @@ export function getTimeCapsuleUnlockYear(birthDate) {
   if (!birthDate) return new Date().getFullYear() + 18;
   const birth = new Date(birthDate);
   return birth.getFullYear() + 18;
+}
+
+/**
+ * Plain heading for the sealed letter. Uses the child's name when we have one.
+ * @param {string} [babyName]
+ * @param {string} [birthDate]
+ */
+export function letterBirthdayLine(babyName, birthDate) {
+  const year = getTimeCapsuleUnlockYear(birthDate);
+  const first = babyFirstName(babyName);
+  if (!first || first === 'Your little one' || first === 'Your baby') {
+    return `A letter to open on their 18th birthday (${year})`;
+  }
+  return `A letter to open on ${first}'s 18th birthday (${year})`;
 }
 
 export default getMonthlyChapterReminder;

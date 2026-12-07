@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEntitlements } from '../../../hooks/useEntitlements';
 import { getBookIdeaDefinition } from '../../../data/bookIdeasConfig';
+import { ideaPhotoLabel } from '../../../utils/ideaPhotoLabel';
 import { ROUTES } from '../../../routes';
 import Icon from '../../Icon';
 
@@ -20,6 +21,7 @@ function IdeaPreviewArt({ idea, definition }) {
 
 function IdeaCard({
   idea,
+  albumCount = 0,
   onPrimaryAction,
   onCta,
   generating = false,
@@ -27,14 +29,11 @@ function IdeaCard({
 }) {
   const { isPlus } = useEntitlements();
   const definition = getBookIdeaDefinition(idea.id) || {};
-  const min = definition.suggestedPhotoCount?.min;
-  const photoLabel = definition.creationType === 'text-based'
-    ? 'No photos needed'
-    : idea.photoCount > 0
-      ? `${idea.photoCount} in your album`
-      : min
-        ? `From ${min} photos`
-        : 'Add photos to start';
+  const photoLabel = ideaPhotoLabel({
+    creationType: definition.creationType,
+    albumCount,
+    min: definition.suggestedPhotoCount?.min,
+  });
 
   const cta = definition.cta || 'Open';
   const plusRequired = idea.id !== 'letterAt18' && !isPlus;
@@ -60,6 +59,7 @@ function IdeaCard({
           )}
         </div>
         <h3 className="idea-card__title">{idea.title}</h3>
+        {definition.makes && <p className="idea-card__desc">{definition.makes}</p>}
         <p className="idea-card__desc">{definition.emotionalDescription || idea.description}</p>
 
         {definition.aiCapabilities?.length > 0 && (

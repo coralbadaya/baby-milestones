@@ -4,7 +4,7 @@ export const BABY_BOOK_TABS = [
   { id: 'home', label: 'Home', icon: { ios: 'house', android: 'home', web: 'home' } },
   { id: 'stories', label: 'Stories', icon: { ios: 'book', android: 'menu_book', web: 'menu_book' } },
   { id: 'ideas', label: 'Ideas', icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' } },
-  { id: 'album', label: '3D Book', icon: { ios: 'book.closed', android: 'book', web: 'book' } },
+  { id: 'album', label: 'Flipbook', icon: { ios: 'book.closed', android: 'book', web: 'book' } },
   { id: 'family', label: 'Family', icon: { ios: 'heart', android: 'favorite', web: 'favorite' } },
 ] as const;
 
@@ -13,9 +13,9 @@ export type BabyBookTabId = (typeof BABY_BOOK_TABS)[number]['id'];
 export const FEATURE_CAROUSEL = [
   { title: 'Live language stories', tab: 'stories' as const, desc: 'Turn this month into a chapter in your language.' },
   { title: '10 AI book ideas', tab: 'ideas' as const, desc: 'Keepsake layouts from photos you already have.' },
-  { title: '3D flip-book', tab: 'album' as const, desc: 'Spreads and page turns on this phone.' },
-  { title: 'Family Circle', tab: 'family' as const, desc: 'Voice blessings and grandparent invites.' },
-  { title: 'Time Capsule', tab: 'family' as const, desc: 'A letter sealed until age 18.' },
+  { title: 'Flipbook', tab: 'album' as const, desc: 'Turn the pages on this phone.' },
+  { title: 'Family', tab: 'family' as const, desc: 'Voice messages and invites.' },
+  { title: 'A letter for 18', tab: 'family' as const, desc: 'A letter to open on their 18th birthday.' },
 ];
 
 export const IDEA_COLLECTIONS = [

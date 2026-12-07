@@ -10,7 +10,7 @@ export const PREMIUM_STORAGE_KEY = 'yarntrailsPremium';
 export const PLUS_PROMO_OPEN = true;
 
 export const PLUS_PROMO_INCLUDES =
-  'unlimited stories, the full 3D book, your voice, HD photos, and family seats';
+  'unlimited stories, the flipbook, your voice, HD photos, and family seats';
 
 export const PLUS_PROMO_LINE =
   `Plus is open as a promo: ${PLUS_PROMO_INCLUDES}.`;
@@ -56,9 +56,9 @@ export const PLAN_LIMIT_ROWS = [
   },
   {
     id: 'flipBook',
-    label: 'Flip-book',
+    label: 'Flipbook',
     basic: { value: 'Preview, watermarked', tone: 'cap' },
-    plus: { value: 'Full 3D, no watermark', tone: 'open' },
+    plus: { value: 'Full flipbook, no watermark', tone: 'open' },
   },
   {
     id: 'voiceClone',
@@ -164,7 +164,7 @@ export const PLANS = {
       '2 photos per month in your album',
       '5 AI stories — full quality with narration',
       '3 voice notes (30 seconds each)',
-      'Flip-book preview with soft watermark',
+      'Flipbook preview with a soft watermark',
     ],
   },
   plus: {
@@ -178,7 +178,7 @@ export const PLANS = {
     trialDays: 7,
     annualTrialDays: 7,
     features: [
-      'Full interactive 3D flip-book — all themes, no watermark',
+      'Full flipbook — every look, no watermark',
       'Unlimited AI stories — 4 personas, 2 art styles, narration',
       'Unlimited voice notes and HD photo storage',
       '4K export of album and stories',
@@ -219,7 +219,7 @@ export const PREMIUM_FEATURE_COPY = {
   },
   [PREMIUM_FEATURES.flipBookFull]: {
     title: 'Full flip-book',
-    teaser: 'Unlock the interactive 3D book, every theme, and no watermark.',
+    teaser: 'Unlock the flipbook, every look, and no watermark.',
   },
   [PREMIUM_FEATURES.voiceNotes]: {
     title: 'Voice notes',

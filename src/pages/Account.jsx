@@ -105,7 +105,7 @@ function AccountContent() {
   const greetingName = displayName.trim() || profile?.display_name || user?.email?.split('@')[0] || 'there';
 
   const snapshotTiles = useMemo(() => {
-    const membershipValue = isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus promo' : 'Basic');
+    const membershipValue = isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : 'Basic');
     return [
       {
         icon: 'sparkles',
@@ -115,7 +115,7 @@ function AccountContent() {
           ? `Through ${new Date(expiry).toLocaleDateString()}`
           : (isPremium && membership?.status === 'comp'
             ? 'Founding access'
-            : (PLUS_PROMO_OPEN ? 'Plus features are open as a promo' : 'See Plus below')),
+            : 'See Plus below'),
       },
       {
         icon: 'baby',
@@ -381,7 +381,7 @@ function AccountContent() {
                 <div>
                   <p className="account-membership__eyebrow">Membership</p>
                   <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
-                    {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus promo' : label)}
+                    {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : label)}
                   </p>
                 </div>
               </div>
@@ -391,11 +391,9 @@ function AccountContent() {
               {membership?.status === 'comp' ? (
                 <p className="account-expiry">Early access — no charge during preview</p>
               ) : null}
-              {!isPremium ? (
+              {!isPremium && !PLUS_PROMO_OPEN ? (
                 <p className="account-hint">
-                  {PLUS_PROMO_OPEN
-                    ? 'Plus features are open as a promo on this free account.'
-                    : 'Plus unlocks the baby book studio, cloud firsts, and premium guides.'}
+                  Plus unlocks the baby book, cloud firsts, and premium guides.
                 </p>
               ) : null}
               <Link

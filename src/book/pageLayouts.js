@@ -8,7 +8,7 @@ export const PAGE_LAYOUTS = [
   { id: 'story-photo', label: 'Story & photo', take: 1 },
   { id: 'facing', label: 'Facing photos', take: 2 },
   { id: 'pair', label: 'Two & words', take: 2 },
-  { id: 'chapter', label: 'Chapter', take: 1 },
+  { id: 'chapter', label: 'Month page', take: 1 },
 ];
 
 const CYCLE = ['chapter', 'photo-story', 'facing', 'story-photo', 'pair'];

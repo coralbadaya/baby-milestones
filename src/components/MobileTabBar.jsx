@@ -126,6 +126,7 @@ function MobileTabBar() {
                 ref={moreRef}
                 type="button"
                 className={on || moreOpen ? 'active' : ''}
+                aria-label={tab.label}
                 aria-haspopup="dialog"
                 aria-expanded={moreOpen}
                 onClick={() => { interact('tap', 'selection'); setMoreOpen(true); }}
@@ -139,6 +140,7 @@ function MobileTabBar() {
               key={tab.key}
               to={tab.to}
               className={on ? 'active' : ''}
+              aria-label={tab.label}
               aria-current={on ? 'page' : undefined}
               onClick={() => {
                 interact('tap', 'selection');

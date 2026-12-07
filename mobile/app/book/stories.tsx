@@ -7,7 +7,7 @@ import { bookColors } from '@/constants/babyBookTheme';
 import { fonts, space } from '@/constants/theme';
 
 const STEPS = [
-  { n: '1', title: 'Choose photos', body: 'Stories draw from your monthly album on the web; on the phone, add pages in the 3D Book tab.' },
+  { n: '1', title: 'Choose photos', body: 'Stories draw from your monthly album on the web; on the phone, add pages in the Flipbook tab.' },
   { n: '2', title: 'Pick a scene', body: 'Astronaut, artist, explorer, or musician — the same scenes as yarntrails.com.' },
   { n: '3', title: 'Generate', body: 'One free chapter on Basic; unlimited languages and voices on Plus.' },
 ];
@@ -36,7 +36,7 @@ export default function BookStoriesScreen() {
       <Button label="Add pages on this phone" onPress={() => router.push('/book/album')} />
 
       <View style={styles.links}>
-        <JobLink href="/plus" label="Yarn Trails Plus" detail="HD photos, unlimited stories, full 3D book" accent />
+        <JobLink href="/plus" label="Yarn Trails Plus" detail="HD photos, unlimited stories, the flipbook" accent />
         <JobLink href="/login" label="Sign in" detail="Same account as yarntrails.com" />
       </View>
     </ScrollView>

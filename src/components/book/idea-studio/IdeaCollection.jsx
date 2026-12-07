@@ -3,6 +3,7 @@ import IdeaCard from './IdeaCard';
 function IdeaCollection({
   collection,
   ideasById,
+  albumCount = 0,
   onOpenIdea,
   generating,
 }) {
@@ -23,6 +24,7 @@ function IdeaCollection({
           <IdeaCard
             key={idea.id}
             idea={idea}
+            albumCount={albumCount}
             generating={generating}
             onPrimaryAction={onOpenIdea}
             onCta={onOpenIdea}

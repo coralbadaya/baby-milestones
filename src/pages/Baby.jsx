@@ -100,7 +100,7 @@ function Baby({
         <SectionHeader
           eyebrow="Yarn Trails Plus"
           title="Your baby book"
-          subtitle="AI stories in your language, photo-book ideas, and a 3D flip-book — the magic rendering tier."
+          subtitle="AI stories in your language, photo-book ideas, and a flipbook."
         />
         <div className="hub-plus-stack">
           <Link
@@ -111,7 +111,7 @@ function Baby({
             <Icon name="book-open" size={20} />
             <span>
               <strong>Open baby book</strong>
-              <span className="hub-quick-link__meta">Stories · Ideas · 3D Book · Family</span>
+              <span className="hub-quick-link__meta">Stories · Ideas · Flipbook · Family</span>
             </span>
           </Link>
           <div className="hub-story-teaser card-accent-top">

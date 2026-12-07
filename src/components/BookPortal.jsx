@@ -11,6 +11,7 @@ import { interact } from '../utils/haptics';
  */
 function BookPortal({ showTrial = false, onLocalPreview, isPlus = false }) {
   const onTap = () => interact('tap', 'light');
+  const plusLine = bookPlusLine(isPlus);
 
   return (
     <section className="td-wrap" aria-labelledby="td-portal-title">
@@ -19,24 +20,18 @@ function BookPortal({ showTrial = false, onLocalPreview, isPlus = false }) {
           <p className="td-portal__eyebrow">Baby book</p>
           <h2 id="td-portal-title" className="td-portal__title">A year you can hold.</h2>
           <p className="td-portal__text">
-            Stories and photos, month by month. {bookPlusLine(isPlus)}
+            Stories and photos, month by month.{plusLine ? ` ${plusLine}` : ''}
           </p>
           <Link to={ROUTES.babyBook} className="td-portal__btn" onClick={onTap}>
             Open the baby book
             <Icon name="arrow-right" size={18} weight="bold" />
           </Link>
-          {showTrial && (
+          {showTrial && !PLUS_PROMO_OPEN && (
             <p className="td-portal__trial">
-              {PLUS_PROMO_OPEN
-                ? 'Plus features are open as a promo on this free visit. '
-                : `Start your ${PLANS.premium.trialDays}-day Premium preview — no card required during early access. `}
+              {`Start your ${PLANS.premium.trialDays}-day Premium preview — no card required during early access. `}
               <Link to={ROUTES.signup} onClick={onTap}>Create free account</Link>
-              {!PLUS_PROMO_OPEN && (
-                <>
-                  {' · '}
-                  <button type="button" onClick={onLocalPreview}>Preview without an account</button>
-                </>
-              )}
+              {' · '}
+              <button type="button" onClick={onLocalPreview}>Preview without an account</button>
             </p>
           )}
         </div>

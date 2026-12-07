@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
+import Select from '../Select';
+
+const LANGUAGE_OPTIONS = [
+  { value: 'hi', label: 'हिन्दी' },
+  { value: 'en', label: 'English' },
+  { value: 'ta', label: 'தமிழ்' },
+  { value: 'te', label: 'తెలుగు' },
+];
 
 function GrandparentInviteFlow() {
   const { createGrandparentInvite, getInviteUrl, profiles, approveProfile } = useVoiceProfiles();
-  const [name, setName] = useState('Nani');
+  const [name, setName] = useState('');
   const [language, setLanguage] = useState('hi');
   const [inviteUrl, setInviteUrl] = useState('');
   const [creating, setCreating] = useState(false);
@@ -13,9 +21,10 @@ function GrandparentInviteFlow() {
   );
 
   const handleInvite = async () => {
+    if (!name.trim()) return;
     setCreating(true);
     try {
-      const profile = await createGrandparentInvite(name, language);
+      const profile = await createGrandparentInvite(name.trim(), language);
       setInviteUrl(getInviteUrl(profile));
     } finally {
       setCreating(false);
@@ -27,59 +36,39 @@ function GrandparentInviteFlow() {
   };
 
   return (
-    <div className="baby-book-glass" style={{ padding: '1.25rem', marginTop: '1rem' }}>
-      <h3 className="baby-book-section-title" style={{ fontSize: '1.15rem' }}>
-        Invite Nani to record hers
+    <div className="baby-book-glass baby-book-invite">
+      <h3 className="baby-book-section-title baby-book-invite__title">
+        Invite someone
       </h3>
-      <p className="baby-book-section-sub" style={{ marginBottom: '0.75rem' }}>
-        Grandma records once — your baby hears bedtime stories in Nani&apos;s voice forever.
+      <p className="baby-book-section-sub">
+        They get a link to leave a short message in their language.
       </p>
 
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
+      <div className="baby-book-invite__row">
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Display name"
-          aria-label="Grandparent display name"
-          style={{
-            flex: 1,
-            minWidth: '120px',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '0.5rem',
-            border: '1px solid var(--book-border)',
-            background: 'rgba(0,0,0,0.2)',
-            color: 'var(--book-text)',
-            fontFamily: 'inherit',
-          }}
+          placeholder="Their name"
+          aria-label="Their name"
+          className="baby-book-invite__name"
         />
-        <select
+        <Select
+          id="invite-language"
+          label="Language"
           value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          aria-label="Language"
-          style={{
-            padding: '0.5rem',
-            borderRadius: '0.5rem',
-            border: '1px solid var(--book-border)',
-            background: 'rgba(0,0,0,0.2)',
-            color: 'var(--book-text)',
-            fontFamily: 'inherit',
-          }}
-        >
-          <option value="hi">हिन्दी</option>
-          <option value="en">English</option>
-          <option value="ta">தமிழ்</option>
-          <option value="te">తెలుగు</option>
-        </select>
+          onChange={setLanguage}
+          options={LANGUAGE_OPTIONS}
+        />
       </div>
 
       <button
         type="button"
         className="baby-book-btn baby-book-btn--primary"
         onClick={handleInvite}
-        disabled={creating}
+        disabled={creating || !name.trim()}
       >
-        {creating ? 'Creating…' : 'Generate invite link'}
+        {creating ? 'Creating…' : 'Create invite link'}
       </button>
 
       {inviteUrl && (
@@ -92,12 +81,10 @@ function GrandparentInviteFlow() {
       )}
 
       {pendingGrandparents.length > 0 && (
-        <div style={{ marginTop: '1rem' }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--book-text-muted)', margin: '0 0 0.5rem' }}>
-            Pending approval
-          </p>
+        <div className="baby-book-invite__pending">
+          <p className="baby-book-section-sub">Waiting for a recording</p>
           {pendingGrandparents.map((p) => (
-            <div key={p.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <div key={p.id} className="baby-book-invite__pending-row">
               <span>{p.display_name}</span>
               {p.sample_storage_path && (
                 <button type="button" className="baby-book-btn" onClick={() => approveProfile(p.id)}>

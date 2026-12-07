@@ -46,7 +46,7 @@ function pagesFrom(photos: StoredPhoto[], dob: string | null): SpreadPage[] {
   return pages;
 }
 
-/** 3D Book tab — local spreads (web sync when signed in). */
+/** Flipbook tab — local spreads (web sync when signed in). */
 export function BookAlbumTab() {
   const [photos, setPhotos] = useState<StoredPhoto[]>([]);
   const [dob, setDob] = useState<string | null>(null);

@@ -39,14 +39,14 @@ export default function BookHomeScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
-      <Text style={styles.eyebrow}>Memory Lane</Text>
+      <Text style={styles.eyebrow}>Baby book</Text>
       <Text style={styles.heroTitle}>
         {month != null ? monthLabel(month) : 'Your first year'}
       </Text>
       <Text style={styles.heroSub}>
         {photoCount > 0
           ? `${photoCount} photograph${photoCount === 1 ? '' : 's'} on this phone`
-          : 'Add photographs in the 3D Book tab — they stay on this device until you sign in.'}
+          : 'Add photographs in the Flipbook tab — they stay on this device until you sign in.'}
       </Text>
 
       <View style={styles.banner}>
@@ -66,7 +66,7 @@ export default function BookHomeScreen() {
         onPress={() => router.push('/book/album')}
         style={styles.albumCta}
       >
-        <Text style={styles.albumEyebrow}>Your 3D Album</Text>
+        <Text style={styles.albumEyebrow}>Flipbook</Text>
         <Text style={styles.albumTitle}>A year you can hold</Text>
         <Text style={styles.albumMeta}>Turn pages · edit spreads</Text>
       </Pressable>

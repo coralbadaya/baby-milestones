@@ -9,6 +9,7 @@
  * @typedef {Object} BookIdeaDefinition
  * @property {string} id
  * @property {string} title
+ * @property {string} makes
  * @property {string} category
  * @property {string} description
  * @property {string} [emoji]
@@ -59,6 +60,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'sameSpotSeries',
     emoji: '🪑',
     title: 'Same-spot series',
+    makes: 'Makes one photo a month in the same spot, so you can see baby grow.',
     category: 'Monthly growth',
     description: 'Baby in the same chair or blanket each month — AI aligns growth.',
     emotionalDescription: 'One little chair. Twelve months of growing up.',
@@ -78,6 +80,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'littleHandsFeet',
     emoji: '🤲',
     title: 'Little hands, little feet',
+    makes: 'Makes a page of just hands and feet.',
     category: 'Crop & arrange',
     description: 'AI crops and arranges a hands-and-feet-only spread.',
     emotionalDescription: 'Those tiny fingers and toes deserve a story of their own.',
@@ -96,6 +99,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'thenAndNow',
     emoji: '🪞',
     title: 'Then & Now mirror',
+    makes: 'Makes a page with your photo beside baby’s.',
     category: 'Grandparent gift',
     description: 'Your baby photo beside your own — a grandparent gift.',
     emotionalDescription: 'Two generations. One beautiful resemblance.',
@@ -115,6 +119,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'sleepGallery',
     emoji: '🌙',
     title: 'Twelve dreams',
+    makes: 'Makes a page of sleeping photos.',
     category: 'Sleep gallery',
     description: 'Sleeping photos clustered into a "12 dreams" spread.',
     emotionalDescription: 'Twelve peaceful moments from the sweetest little dreamer.',
@@ -133,6 +138,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'firstTastes',
     emoji: '🥑',
     title: 'First tastes',
+    makes: 'Makes a page of first meals and messy faces.',
     category: 'Solids era',
     description: 'Solids-era mess montage with AI-cleaned backgrounds.',
     emotionalDescription: 'Every first bite, every funny face, every delicious little mess.',
@@ -151,7 +157,8 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'letterAt18',
     emoji: '✉️',
     title: 'Letter to you at 18',
-    category: 'Time capsule',
+    makes: 'Makes a letter to open on their 18th birthday.',
+    category: 'A letter for later',
     description: 'Write or record now; sealed page in the printed book.',
     emotionalDescription: 'A little message from today, waiting for tomorrow.',
     aiCapabilities: [],
@@ -164,7 +171,8 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'familyConstellation',
     emoji: '✨',
     title: 'Family constellation',
-    category: 'From Family Circle',
+    makes: 'Makes a page of the family around baby.',
+    category: 'From family',
     description: 'Family faces stylized as a star map.',
     emotionalDescription: 'All the people who make your little world shine.',
     aiCapabilities: [
@@ -182,9 +190,10 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'festivalFirsts',
     emoji: '🪔',
     title: 'Festival firsts',
+    makes: 'Makes a page for a festival or ceremony you choose.',
     category: 'Celebration memories',
-    description: 'First Diwali, Christmas, or Eid — you confirm each celebration.',
-    emotionalDescription: 'The first Diwali lights, Christmas magic and Eid celebrations.',
+    description: 'Holi, Diwali, Eid, Christmas, and ceremonies like the first rice and the naming — you confirm each one.',
+    emotionalDescription: 'The first lights, the first feast, and the ceremonies you choose.',
     aiCapabilities: [
       'Use photo dates as hints only',
       'Let you confirm each celebration',
@@ -200,6 +209,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'growthChart',
     emoji: '🚀',
     title: 'Growth rocket',
+    makes: 'Makes a chart of weight and height as baby grows.',
     category: 'From milestones',
     description: 'Weight and height plotted as a climbing vine or rocket trail.',
     emotionalDescription: 'Every little milestone is another reason to celebrate.',
@@ -218,6 +228,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     id: 'alphabetOfYou',
     emoji: '🔤',
     title: 'Alphabet of you',
+    makes: 'Makes a 26-page A-to-Z of baby’s firsts.',
     category: 'One tap',
     description: 'A is for Avocado face, B is for Bath time — AI picks photos.',
     emotionalDescription:

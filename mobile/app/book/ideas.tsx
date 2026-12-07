@@ -11,7 +11,7 @@ export default function BookIdeasScreen() {
       <Text style={styles.eyebrow}>Idea Studio</Text>
       <Text style={styles.title}>Little moments. Beautiful stories.</Text>
       <Text style={styles.lead}>
-        Ten keepsake ideas, grouped like the website. Full AI layouts and photo pickers sync with your account on yarntrails.com; on the phone, start with photographs in the 3D Book tab.
+        Ten keepsake ideas, grouped like the website. Full layouts and photo pickers sync with your account on yarntrails.com; on the phone, start with photographs in the Flipbook tab.
       </Text>
 
       {IDEA_COLLECTIONS.map((collection) => (

@@ -1,9 +1,16 @@
-function VoiceBlessingsFeed({ blessings }) {
+function VoiceBlessingsFeed({ blessings, onInvite }) {
   if (!blessings?.length) {
     return (
-      <p className="baby-book-section-sub">
-        No voice blessings yet. Invite grandparents to leave a blessing in their language.
-      </p>
+      <div className="baby-book-family__blessings-empty">
+        <p className="baby-book-section-sub">
+          No voice messages yet. Invite someone to leave one in their language.
+        </p>
+        {onInvite && (
+          <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={onInvite}>
+            Invite someone
+          </button>
+        )}
+      </div>
     );
   }
 

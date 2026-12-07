@@ -197,6 +197,7 @@ Requires `VITE_SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env` (see [auth-memb
 - **Dev shortcuts** on `/login`, `/signup`, and `/verify-email`: **Test parent** / **Test admin** autofill. On verify, **Fill OTP from Mailinator** needs `ENABLE_DEV_INBOX=true` and `MAILINATOR_API_KEY` in `.env`, plus a `@mailinator.com` signup email (`GET /api/dev-inbox-otp`). The route returns 404 on Vercel production and whenever `ENABLE_DEV_INBOX` is not `true`.
 - Override emails/passwords with `SUPABASE_TEST_USER_EMAIL`, `SUPABASE_TEST_USER_PASSWORD`, `SUPABASE_TEST_ADMIN_EMAIL`, and `SUPABASE_TEST_ADMIN_PASSWORD` in `.env`.
 - Manual promo-code testing: **`FOUNDING30`** (see auth doc).
+- Baby Book sample data for the test parent: `npm run seed:baby-book` (6 photos, a Hindi month-7 story, a letter, and Nani in the circle). Sign in with **Test parent**, then open `/baby/book/home`.
 - For a fresh signup + OTP test, use a real inbox at `/signup` — not the seeded accounts above.
 
 Full auth, membership, and admin details: [`docs/auth-membership-admin.md`](auth-membership-admin.md).

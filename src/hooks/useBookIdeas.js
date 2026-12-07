@@ -43,12 +43,16 @@ export function useBookIdeas(albumPhotos, firstMoments, context = {}) {
       let result;
       try {
         const { data, error } = await supabase.functions.invoke('generate-book-idea', {
-          body: { conceptId, matchedPhotoIds },
+          body: {
+            conceptId,
+            matchedPhotoIds,
+            occasionId: _meta?.occasionId,
+          },
         });
-        if (error) throw error;
+        if (error || !data?.previewUrl) throw error || new Error('no preview');
         result = data;
       } catch {
-        result = { status: 'preview', conceptId, message: 'Layout queued — preview ready.' };
+        return { status: 'failed', conceptId, message: 'The layout could not be made.' };
       }
 
       const { data: saved, error: saveErr } = await supabase

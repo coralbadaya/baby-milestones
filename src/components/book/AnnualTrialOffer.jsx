@@ -10,7 +10,7 @@ function AnnualTrialOffer({ open, onClose, onAccept }) {
         <h2 id="trial-title">Your first story is ready</h2>
         <p>
           Turn every month into a illustrated page. Try Yarn Trails Plus free for 7 days
-          on the annual plan — unlimited stories, voice narration, and the full 3D book.
+          on the annual plan — unlimited stories, voice narration, and the flipbook.
         </p>
         <div className="baby-book-modal__actions">
           <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={onAccept}>

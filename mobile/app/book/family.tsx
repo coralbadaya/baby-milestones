@@ -7,14 +7,14 @@ import { fonts, space } from '@/constants/theme';
 export default function BookFamilyScreen() {
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
-      <Text style={styles.eyebrow}>Family Circle</Text>
+      <Text style={styles.eyebrow}>Family</Text>
       <Text style={styles.title}>All the love around you</Text>
       <Text style={styles.lead}>
         Voice blessings, grandparent invites, and the letter sealed until age 18 live in the web baby book today. Sign in on the phone with the same email code to share one account with yarntrails.com.
       </Text>
 
       <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Time capsule</Text>
+        <Text style={styles.panelTitle}>A letter for their 18th birthday</Text>
         <Text style={styles.panelBody}>
           Write a letter now — it stays sealed in the app and can print as a closed page. Editing after seal is not available yet on mobile.
         </Text>
@@ -28,7 +28,7 @@ export default function BookFamilyScreen() {
       </View>
 
       <View style={styles.links}>
-        <JobLink href="/login" label="Sign in" detail="Family Circle on your web account" />
+        <JobLink href="/login" label="Sign in" detail="Family on your web account" />
         <JobLink href="/plus" label="Plus" detail="Viewer seats and print perks" accent />
       </View>
     </ScrollView>

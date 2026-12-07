@@ -6,7 +6,6 @@ import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
 import { trackEvent } from '../utils/analytics';
-import { PLUS_PROMO_OPEN } from '../constants/premium';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -94,9 +93,7 @@ function MilestoneCardsTool() {
         </button>
         <canvas ref={canvasRef} className="milestone-cards-tool__canvas" aria-hidden />
         <p className="milestone-cards-tool__note">
-          {PLUS_PROMO_OPEN
-            ? 'Turn the same months into AI story pages in the baby book. Stories are open as a promo.'
-            : 'Turn the same months into AI story pages in the baby book — five stories free on a Basic account.'}
+          Turn the same months into story pages in the baby book.
         </p>
       </PageSection>
     </div>

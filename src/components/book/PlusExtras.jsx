@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../utils/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import PremiumGate from '../PremiumGate';
-import { PREMIUM_FEATURES, ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../../constants/premium';
+import { PREMIUM_FEATURES, ENTITLEMENT_LIMITS } from '../../constants/premium';
 import { request4kExport } from '../../utils/stripeCheckout';
 
 function PlusExportPanel({ storyId, isPlus }) {
@@ -86,7 +86,7 @@ function ViewerSeatsPanel() {
     <PremiumGate feature={PREMIUM_FEATURES.viewerSeats}>
       <div className="viewer-seats">
         <h3 className="font-display">Viewer seats</h3>
-        <p>Invite grandparents or partners — read-only flip-book access.</p>
+        <p>Invite grandparents or partners — they can look at the flipbook, not edit it.</p>
         <form onSubmit={invite} className="viewer-seats__form">
           <input
             type="email"
@@ -112,7 +112,7 @@ function PrintDiscountBadge({ isPlus }) {
   if (!isPlus) return null;
   return (
     <p className="print-discount-badge">
-      {PLUS_PROMO_OPEN ? 'Promo: 20% off print orders + free shipping' : 'Plus: 20% off print orders + free shipping'}
+      Plus: 20% off print orders + free shipping
     </p>
   );
 }

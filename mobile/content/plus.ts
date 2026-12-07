@@ -8,7 +8,7 @@ export const PLUS_FEATURES: { label: string; basic: string; plus: string }[] = [
   { label: 'Album photos', basic: '2 a month', plus: 'Unlimited HD' },
   { label: 'AI stories', basic: '1 in all', plus: 'Unlimited' },
   { label: 'Voice notes', basic: '3 notes, 30 seconds each', plus: 'Unlimited, 30 seconds each' },
-  { label: 'Flip-book', basic: 'A watermarked preview', plus: 'The full 3D book, every page design' },
+  { label: 'Flipbook', basic: 'A watermarked preview', plus: 'The full flipbook, every page design' },
   { label: 'Your voice', basic: 'Not included', plus: 'Narration on every story' },
   { label: '4K export', basic: 'Not included', plus: 'The album and the stories' },
   { label: 'Print', basic: 'Full price', plus: '20% off and free shipping' },

@@ -14,9 +14,9 @@ export const FOLD_POSES = Object.freeze([
 ]);
 
 export const BOOK_MODES = Object.freeze([
-  Object.freeze({ id: 'parallax', label: 'Parallax' }),
-  Object.freeze({ id: 'popup', label: 'Pop-up' }),
-  Object.freeze({ id: 'snowglobe', label: 'Snow-globe' }),
+  Object.freeze({ id: 'parallax', label: 'Lifted photo' }),
+  Object.freeze({ id: 'popup', label: 'Standing photo' }),
+  Object.freeze({ id: 'snowglobe', label: 'Glass ball' }),
 ]);
 
 /** Enough slices that a curl would read as a curve. The turn does not use it. */

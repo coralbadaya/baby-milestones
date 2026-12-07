@@ -1,23 +1,23 @@
 import { useRef, useState } from 'react';
+import { uploadAlbumQueue } from '../../../utils/albumUpload';
+import AlbumUploadProgress from '../AlbumUploadProgress';
 
 function MemorySourceSection({ photos = [], onUpload }) {
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
 
   const onFile = async (e) => {
-    const file = e.target.files?.[0];
+    const files = e.target.files;
     e.target.value = '';
-    if (!file || !onUpload) return;
+    if (!files?.length || !onUpload) return;
     setUploading(true);
     setError(null);
-    try {
-      await onUpload(file);
-    } catch (err) {
-      setError(err.message || 'Could not add photo');
-    } finally {
-      setUploading(false);
-    }
+    const errors = await uploadAlbumQueue(files, (file) => onUpload(file), setProgress);
+    setProgress(null);
+    if (errors.length) setError(errors[0]);
+    setUploading(false);
   };
 
   return (
@@ -48,10 +48,11 @@ function MemorySourceSection({ photos = [], onUpload }) {
           onClick={() => fileRef.current?.click()}
           disabled={uploading || !onUpload}
         >
-          {uploading ? 'Adding…' : 'Add photos'}
+          {progress ? `Uploading ${progress.index} of ${progress.total}` : 'Add photos'}
         </button>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={onFile} />
       </div>
+      <AlbumUploadProgress index={progress?.index} total={progress?.total} />
 
       {error && (
         <p className="idea-photo-select__error" role="alert">{error}</p>

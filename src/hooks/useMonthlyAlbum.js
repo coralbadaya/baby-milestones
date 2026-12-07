@@ -4,6 +4,7 @@ import { useBabyIdentity } from './useBabyIdentity';
 import useEntitlements from './useEntitlements';
 import { supabase } from '../utils/supabaseClient';
 import { fileToDataUrl } from '../utils/firstMomentsStorage';
+import { shrinkAlbumImage } from '../utils/albumUpload';
 import { ensurePrimaryBabyProfile } from '../utils/babyCloud';
 import { createSignedUrl, uploadPrivateObject } from '../utils/storageUrl';
 import { FIRST_MOMENT_CLOUD_MAX_FILE_BYTES } from '../constants/firstMoments';
@@ -76,14 +77,12 @@ export function useMonthlyAlbum(currentMonth = 1) {
   }, [refresh]);
 
   const uploadPhoto = useCallback(async (file, caption = '') => {
-    if (!file?.type?.startsWith('image/')) {
-      throw new Error('Please choose an image file.');
-    }
+    const image = await shrinkAlbumImage(file);
 
     setError(null);
 
     if (user) {
-      if (file.size > FIRST_MOMENT_CLOUD_MAX_FILE_BYTES) {
+      if (image.size > FIRST_MOMENT_CLOUD_MAX_FILE_BYTES) {
         throw new Error('File must be under 15MB.');
       }
       const { data: quotaResult, error: qErr } = await checkPhotoUpload();
@@ -94,9 +93,9 @@ export function useMonthlyAlbum(currentMonth = 1) {
 
       const profileId = babyProfileId || (await ensurePrimaryBabyProfile(user.id))?.id || null;
       const id = crypto.randomUUID();
-      const ext = file.type.includes('png') ? 'png' : 'jpg';
+      const ext = image.type.includes('png') ? 'png' : 'jpg';
       const path = `${user.id}/${id}.${ext}`;
-      await uploadPrivateObject(supabase, 'album-photos', path, file, file.type);
+      await uploadPrivateObject(supabase, 'album-photos', path, image, image.type);
 
       const { data, error: insErr } = await supabase
         .from('album_photos')
@@ -119,7 +118,7 @@ export function useMonthlyAlbum(currentMonth = 1) {
       return hydrated;
     }
 
-    const dataUrl = await fileToDataUrl(file);
+    const dataUrl = await fileToDataUrl(image);
 
     if (!state.photos.canUpload && !isPlus) {
       throw new Error('Sign in to sync your album, or upgrade to Plus.');

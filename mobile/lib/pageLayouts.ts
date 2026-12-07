@@ -11,7 +11,7 @@ export const PAGE_LAYOUTS: { id: LayoutId; label: string; detail: string; take: 
   { id: 'story-photo', label: 'Story & photo', detail: 'The words on the left, the photograph on the right', take: 1 },
   { id: 'facing', label: 'Facing photos', detail: 'Two photographs, one on each page', take: 2 },
   { id: 'pair', label: 'Two & words', detail: 'Two photographs on the left, the words on the right', take: 2 },
-  { id: 'chapter', label: 'Chapter', detail: 'A chapter page, then the photograph', take: 1 },
+  { id: 'chapter', label: 'Month page', detail: 'A month page, then the photograph', take: 1 },
 ];
 
 export type SpreadPage = {

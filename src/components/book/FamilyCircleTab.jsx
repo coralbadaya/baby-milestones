@@ -3,27 +3,45 @@ import { useState } from 'react';
 import { useBabyProfiles } from '../../hooks/useBabyProfiles';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
-import { getTimeCapsuleUnlockYear } from '../../utils/bookReminders';
+import { letterBirthdayLine } from '../../utils/bookReminders';
 import { ROUTES } from '../../routes';
 import { useBillingRegion } from '../../hooks/useBillingRegion';
 import { formatPremiumRateLineForRegion } from '../../utils/premiumPricing';
 import Icon from '../Icon';
 import FamilyCirclePanel from './FamilyCirclePanel';
+import GrandparentInviteFlow from './GrandparentInviteFlow';
 import PrintTierCards from './PrintTierCards';
+import VoiceBlessingsFeed from './VoiceBlessingsFeed';
+
+function familyPeople(blessings) {
+  const people = [];
+  const seen = new Set();
+  for (const blessing of blessings || []) {
+    const name = blessing?.voice_profiles?.display_name?.trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    people.push({ id: blessing.id, name });
+  }
+  return people;
+}
 
 function TimeCapsulePanel({ birthDate, babyProfileId }) {
-  const { capsules, createTimeCapsule } = useBabyProfiles();
+  const { babyName } = useBabyIdentity();
+  const { capsules, createTimeCapsule, updateTimeCapsule, deleteTimeCapsule } = useBabyProfiles();
+  const heading = letterBirthdayLine(babyName, birthDate);
   const [letter, setLetter] = useState('');
   const [mode, setMode] = useState('write');
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
 
-  const unlockYear = getTimeCapsuleUnlockYear(birthDate);
   // One sealed letter per child.
   const existing = capsules.find((c) => c.baby_profile_id === babyProfileId);
 
   const handleSave = async () => {
     if (!letter.trim() || !babyProfileId) return;
     setSaving(true);
+    setError(null);
     try {
       const birth = birthDate ? new Date(birthDate) : new Date();
       const unlockAt = new Date(birth);
@@ -36,23 +54,112 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
         sealedForPrint: true,
       });
       setLetter('');
+    } catch {
+      setError('This letter could not be saved.');
     } finally {
       setSaving(false);
     }
   };
 
-  if (existing) {
+  const handleUpdate = async () => {
+    if (!letter.trim() || !existing) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await updateTimeCapsule(existing.id, letter.trim());
+      setEditing(false);
+    } catch {
+      setError('This letter could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!existing) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await deleteTimeCapsule(existing.id);
+      setLetter('');
+      setEditing(false);
+    } catch {
+      setError('This letter could not be deleted.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (existing && !editing) {
     return (
       <div className="baby-book-capsule baby-book-glass">
         <div className="baby-book-capsule__seal baby-book-tile baby-book-tile--gold" aria-hidden="true">
           <Icon name="lock" size={24} />
         </div>
         <h3 className="baby-book-section-title baby-book-capsule__title">
-          A letter for {unlockYear}
+          {heading}
         </h3>
         <p className="baby-book-section-sub baby-book-capsule__sub">
-          Sealed until age 18 — included as a sealed page in your printed hardcover.
+          Sealed until age 18 for your child, and included as a sealed page in the printed hardcover. You can still read and change it.
         </p>
+        <p className="baby-book-capsule__letter">{existing.content_text}</p>
+        <div className="baby-book-capsule__actions">
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--primary"
+            onClick={() => {
+              setLetter(existing.content_text || '');
+              setEditing(true);
+              setError(null);
+            }}
+          >
+            Edit letter
+          </button>
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--ghost"
+            onClick={handleDelete}
+            disabled={saving}
+          >
+            {saving ? 'Deleting…' : 'Delete letter'}
+          </button>
+        </div>
+        {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
+      </div>
+    );
+  }
+
+  if (existing && editing) {
+    return (
+      <div className="baby-book-glass baby-book-capsule-form">
+        <h3 className="baby-book-section-title baby-book-capsule__title">
+          {heading}
+        </h3>
+        <textarea
+          value={letter}
+          onChange={(e) => setLetter(e.target.value)}
+          rows={4}
+          className="baby-book-capsule-form__textarea"
+        />
+        <div className="baby-book-capsule__actions">
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--primary"
+            onClick={handleUpdate}
+            disabled={saving || !letter.trim()}
+          >
+            {saving ? 'Saving…' : 'Save letter'}
+          </button>
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--ghost"
+            onClick={() => setEditing(false)}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+        </div>
+        {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
       </div>
     );
   }
@@ -60,10 +167,10 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
   return (
     <div className="baby-book-glass baby-book-capsule-form">
       <h3 className="baby-book-section-title baby-book-capsule__title">
-        Time Capsule — A letter for {unlockYear}
+        {heading}
       </h3>
       <p className="baby-book-section-sub">
-        Write or record it now. It stays sealed — in the app and as a closed page in the printed book — until age 18.
+        Write it now. It stays sealed — in the app and as a closed page in the printed book — until that birthday.
       </p>
       <div className="baby-book-pill-row baby-book-capsule-form__modes">
         <button
@@ -98,6 +205,7 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
           >
             {saving ? 'Sealing…' : 'Seal letter'}
           </button>
+          {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
         </>
       ) : (
         <p className="baby-book-section-sub">
@@ -118,17 +226,28 @@ function FamilyCircleTab({ birthDate }) {
   const { blessings } = useVoiceProfiles();
   const { region } = useBillingRegion();
   const giftPrice = formatPremiumRateLineForRegion(region || 'IN').gift;
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const people = familyPeople(blessings);
 
   return (
     <div className="baby-book-family">
-      <h2 className="baby-book-section-title">Family Circle</h2>
+      <h2 className="baby-book-section-title">Family</h2>
       <p className="baby-book-section-sub">
-        The people who love them most — voice blessings, time capsule, and keepsake print.
+        The people who love them most — voice messages, a letter for their 18th birthday, and a printed keepsake.
       </p>
 
-      <FamilyCirclePanel blessings={blessings} viewerCount={Math.max(1, blessings.length)} />
+      <FamilyCirclePanel
+        people={people}
+        blessings={blessings}
+        onInvite={() => setInviteOpen(true)}
+      />
 
-      <h3 className="baby-book-family__section-label">Time capsule</h3>
+      <section className="baby-book-family__blessings">
+        <h3 className="baby-book-section-title baby-book-family__blessings-title">Voice blessings</h3>
+        <VoiceBlessingsFeed blessings={blessings} onInvite={() => setInviteOpen(true)} />
+      </section>
+      {inviteOpen && <GrandparentInviteFlow />}
+
       <TimeCapsulePanel birthDate={birthDate} babyProfileId={activeProfileId} />
 
       <h3 className="baby-book-family__section-label">Keepsake Press</h3>

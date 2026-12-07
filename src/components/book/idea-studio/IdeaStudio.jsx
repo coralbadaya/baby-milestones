@@ -66,6 +66,7 @@ function IdeaStudio({
             key={collection.id}
             collection={collection}
             ideasById={ideasById}
+            albumCount={albumCount}
             generating={generating}
             onOpenIdea={(idea) => {
               trackIdeaStudio('card_view', { ideaId: idea.id });

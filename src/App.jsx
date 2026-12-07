@@ -119,10 +119,8 @@ function MonthDetailRoute({ checkedItems, toggleCheck, getCurrentWeek }) {
 function RouteLoading() {
   return (
     <div className="route-loading" role="status" aria-live="polite">
-      <span className="route-loading__bar" />
-      <span className="route-loading__block" />
-      <span className="route-loading__block route-loading__block--short" />
-      <span className="sr-only">Loading…</span>
+      <p className="route-loading__mark">Yarn Trails</p>
+      <p className="route-loading__text">Opening Yarn Trails…</p>
     </div>
   );
 }

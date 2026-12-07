@@ -9,10 +9,10 @@ function BookAlbumHero({ currentMonth = 1, onOpenBook }) {
           <span className="baby-book-album-hero__spine" />
         </div>
         <div className="baby-book-album-hero__copy">
-          <p className="baby-book-album-hero__eyebrow">Your 3D Album</p>
+          <p className="baby-book-album-hero__eyebrow">Flipbook</p>
           <p className="baby-book-album-hero__title">A year you can hold</p>
           <p className="baby-book-album-hero__meta">
-            Tap to open · {filled} of 12 chapters
+            Tap to open · {filled} of 12 months
           </p>
         </div>
       </div>

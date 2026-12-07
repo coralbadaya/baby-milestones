@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
 import { useBabyIdentity } from './useBabyIdentity';
 import { generateDemoStory } from '../utils/storyGeneration';
+import { buildStoryInsert } from '../utils/storyInsert';
+
+function usableStory(data, opts) {
+  if (data?.title && Array.isArray(data.pages) && data.pages.length) return data;
+  return generateDemoStory({
+    ...opts,
+    sceneId: opts.sceneId || 'astronaut',
+  });
+}
 
 export function useBabyStories() {
+  const { user } = useAuth();
   const { babyProfileId } = useBabyIdentity();
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,43 +59,39 @@ export function useBabyStories() {
           body: opts,
         });
         if (error) throw error;
-        storyPayload = data;
+        storyPayload = usableStory(data, opts);
       } catch {
-        storyPayload = generateDemoStory({
-          ...opts,
-          sceneId: opts.sceneId || 'astronaut',
-        });
+        storyPayload = usableStory(null, opts);
       }
 
-      try {
-        const { data: saved, error: saveErr } = await supabase
-          .from('baby_stories')
-          .insert({
-            title: storyPayload.title,
-            baby_profile_id: babyProfileId || null,
-            pages: storyPayload.pages,
-            language: opts.language || 'en',
-            language_variants: storyPayload.languageVariants,
-            folk_template_id: opts.folkTemplateId || null,
-            persona: opts.persona || 'gentle',
-            art_style: opts.artStyle || 'watercolor',
-          })
-          .select()
-          .single();
-
-        if (!saveErr && saved) {
-          setStories((prev) => [saved, ...prev]);
-          return { ok: true, story: saved, quota: quotaResult };
-        }
-      } catch {
-        /* persist optional when offline / unsigned */
+      if (!user?.id) {
+        return { ok: false, error: 'Sign in to save this story.' };
       }
 
-      return { ok: true, story: storyPayload, quota: quotaResult };
+      const { data: saved, error: saveErr } = await supabase
+        .from('baby_stories')
+        .insert(buildStoryInsert({
+          userId: user.id,
+          babyProfileId,
+          story: storyPayload,
+          language: opts.language,
+          folkTemplateId: opts.folkTemplateId,
+          persona: opts.persona,
+          artStyle: opts.artStyle,
+        }))
+        .select()
+        .single();
+
+      if (saveErr || !saved) {
+        return { ok: false, error: 'This story could not be saved.' };
+      }
+
+      setStories((prev) => [saved, ...prev]);
+      return { ok: true, story: saved, quota: quotaResult };
     } finally {
       setGenerating(false);
     }
-  }, [babyProfileId]);
+  }, [babyProfileId, user?.id]);
 
   return { stories, loading, generating, refresh, generateStory };
 }

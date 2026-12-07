@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEntitlements } from '../../hooks/useEntitlements';
+import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useBabyStories } from '../../hooks/useBabyStories';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
+import { readStoryChoices, writeStoryChoices } from '../../utils/storyChoices';
 import { generateDemoStory } from '../../utils/storyGeneration';
 import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
 import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
@@ -35,16 +37,25 @@ function StoryStudio({
   onMonthChange,
 }) {
   const navigate = useNavigate();
+  const { babyProfileId } = useBabyIdentity();
   const { canUseFeature, recordStoryGeneration, offerAnnualTrial, isPlus, state } = useEntitlements();
   const { stories, generateStory, generating } = useBabyStories();
   const { profiles, createProfile, uploadVoiceSample } = useVoiceProfiles();
 
-  const [activeLanguage, setActiveLanguage] = useState('en');
-  const [sceneId, setSceneId] = useState('astronaut');
-  const [folkEnabled, setFolkEnabled] = useState(false);
-  const [folkTemplateId, setFolkTemplateId] = useState('moonJourney');
-  const [persona, setPersona] = useState('gentle');
-  const [artStyle, setArtStyle] = useState('watercolor');
+  const [choices, setChoices] = useState(() => readStoryChoices(babyProfileId));
+  const profileRef = useRef(babyProfileId);
+  if (profileRef.current !== babyProfileId) {
+    profileRef.current = babyProfileId;
+    setChoices(readStoryChoices(babyProfileId));
+  }
+  const { activeLanguage, sceneId, folkEnabled, folkTemplateId, persona, artStyle } = choices;
+  const setActiveLanguage = (value) => setChoices((prev) => ({ ...prev, activeLanguage: value }));
+  const setSceneId = (value) => setChoices((prev) => ({ ...prev, sceneId: value }));
+  const setFolkEnabled = (value) => setChoices((prev) => ({ ...prev, folkEnabled: value }));
+  const setFolkTemplateId = (value) => setChoices((prev) => ({ ...prev, folkTemplateId: value }));
+  const setPersona = (value) => setChoices((prev) => ({ ...prev, persona: value }));
+  const setArtStyle = (value) => setChoices((prev) => ({ ...prev, artStyle: value }));
+
   const [voiceMode, setVoiceMode] = useState('storyteller');
   const [narrating, setNarrating] = useState(false);
   const [activeStory, setActiveStory] = useState(null);
@@ -53,6 +64,11 @@ function StoryStudio({
   );
   const [showTrial, setShowTrial] = useState(false);
   const [parentProfile, setParentProfile] = useState(null);
+  const [saveError, setSaveError] = useState(null);
+
+  useEffect(() => {
+    writeStoryChoices(babyProfileId, choices);
+  }, [babyProfileId, choices]);
 
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);
@@ -87,20 +103,32 @@ function StoryStudio({
   };
 
   const handleGenerate = async () => {
-    const result = await generateStory(
-      {
-        babyName,
-        babyAgeMonths,
-        language: activeLanguage,
-        sceneId: folkEnabled ? null : sceneId,
-        folkTemplateId: folkEnabled ? folkTemplateId : null,
-        persona,
-        artStyle,
-      },
-      isPlus ? null : recordStoryGeneration,
-    );
+    setSaveError(null);
+    let result;
+    try {
+      result = await generateStory(
+        {
+          babyName,
+          babyAgeMonths,
+          language: activeLanguage,
+          sceneId: folkEnabled ? null : sceneId,
+          folkTemplateId: folkEnabled ? folkTemplateId : null,
+          persona,
+          artStyle,
+        },
+        isPlus ? null : recordStoryGeneration,
+      );
+    } catch {
+      setSaveError('This story could not be saved.');
+      return;
+    }
 
     if (result?.blocked) return;
+
+    if (result?.ok === false) {
+      setSaveError(result.error || 'This story could not be saved.');
+      return;
+    }
 
     if (result?.story) {
       setActiveStory(result.story);
@@ -199,8 +227,11 @@ function StoryStudio({
           </>
         )}
       </div>
+      {saveError && (
+        <p className="baby-book-studio__error" role="alert">{saveError}</p>
+      )}
 
-      <details className="baby-book-fold">
+      <details className="baby-book-fold" open>
         <summary>Change this story</summary>
         <div className="baby-book-fold__body">
           <StoryScenePicker sceneId={sceneId} onSceneChange={setSceneId} />

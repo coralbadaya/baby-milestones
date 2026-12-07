@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getBookIdeaDefinition } from '../../../data/bookIdeasConfig';
-import { detectFestivalFromDate } from '../../../data/festivalCalendar';
-import { getTimeCapsuleUnlockYear } from '../../../utils/bookReminders';
+import { BOOK_OCCASIONS, detectFestivalFromDate, occasionLabel } from '../../../data/festivalCalendar';
+import { letterBirthdayLine } from '../../../utils/bookReminders';
+import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
 import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { ROUTES } from '../../../routes';
 import Icon from '../../Icon';
@@ -32,37 +33,41 @@ function ThenAndNowFlow({ photos, selectedIds, onChange, onUpload, uploading, up
   );
 }
 
-function FestivalConfirmFlow({ photos, selectedIds, onChange, onUpload, uploading, uploadError }) {
-  const candidates = useMemo(
-    () => photos.filter((p) => detectFestivalFromDate(p.capturedAt)),
-    [photos],
-  );
-
+function FestivalConfirmFlow({
+  photos, selectedIds, onChange, occasionId, onOccasionChange, onUpload, uploading, uploadError,
+}) {
   useEffect(() => {
-    if (selectedIds.length === 0 && candidates.length) {
-      onChange(candidates.map((p) => p.id));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- preselect once when opening
+    if (occasionId) return;
+    const hinted = photos.map((photo) => detectFestivalFromDate(photo.capturedAt)).find(Boolean);
+    if (hinted) onOccasionChange(hinted.id);
+    // Suggest once from photo dates. The parent can change it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="idea-flow-stack">
       <p className="baby-book-section-sub">
-        We only suggest dates from your photo metadata. Confirm each celebration below — we never label faith without you.
+        Choose the celebration. A photo date can suggest one. Nothing is labeled until you pick it.
       </p>
-      {candidates.length === 0 ? (
-        <div className="idea-empty baby-book-glass">
-          <p className="baby-book-section-sub">
-            No celebration dates found yet. Add photos with dates, or pick any memories that feel like a first festival.
-          </p>
-        </div>
-      ) : null}
+      <div className="baby-book-pill-row" role="group" aria-label="Celebrations">
+        {BOOK_OCCASIONS.map((occasion) => (
+          <button
+            key={occasion.id}
+            type="button"
+            className={`baby-book-pill${occasionId === occasion.id ? ' baby-book-pill--active' : ''}`}
+            aria-pressed={occasionId === occasion.id}
+            onClick={() => onOccasionChange(occasion.id)}
+          >
+            {occasionLabel(occasion)}
+          </button>
+        ))}
+      </div>
       <PhotoSelection
         photos={photos}
         selectedIds={selectedIds}
         onChange={onChange}
         min={1}
-        title="Confirm celebration photos"
+        title="Photos for this celebration"
         onUpload={onUpload}
         uploading={uploading}
         uploadError={uploadError}
@@ -88,7 +93,7 @@ function MilestoneFlow({ entries, onChange }) {
   return (
     <div className="idea-flow-stack">
       <p className="baby-book-section-sub">
-        Enter real measurements only — we do not invent growth data. These points shape your rocket trail layout.
+        Enter real measurements only — we do not invent growth data. These points shape the growth chart.
       </p>
       <div className="idea-milestone-form">
         {entries.map((row) => (
@@ -132,12 +137,13 @@ function MilestoneFlow({ entries, onChange }) {
   );
 }
 
-function LetterFlow({ birthDate, babyProfileId, onDone }) {
+function LetterFlow({ birthDate, babyProfileId, onDone, onCancel }) {
   const { capsules, createTimeCapsule } = useBabyProfiles();
+  const { babyName } = useBabyIdentity();
   const [letter, setLetter] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const unlockYear = getTimeCapsuleUnlockYear(birthDate);
+  const heading = letterBirthdayLine(babyName, birthDate);
   // One sealed letter per child.
   const existing = capsules.find((c) => c.baby_profile_id === babyProfileId);
 
@@ -169,8 +175,7 @@ function LetterFlow({ birthDate, babyProfileId, onDone }) {
       <div className="idea-empty baby-book-glass">
         <p className="baby-book-section-title">Letter saved</p>
         <p className="baby-book-section-sub">
-          Your letter for {unlockYear} is sealed in Yarn Trails and can be included as a closed page in print.
-          Editing after seal is not available yet — contact support if you need to replace it.
+          {heading}. It can be included as a closed page in print.
         </p>
       </div>
     );
@@ -179,7 +184,7 @@ function LetterFlow({ birthDate, babyProfileId, onDone }) {
   return (
     <div className="idea-flow-stack">
       <p className="baby-book-section-sub">
-        Write today&apos;s words for age {unlockYear}. No photos required. Voice recording lives on the Family tab.
+        {`${heading}. No photos required.`}
       </p>
       <textarea
         value={letter}
@@ -189,14 +194,19 @@ function LetterFlow({ birthDate, babyProfileId, onDone }) {
         className="baby-book-capsule-form__textarea"
       />
       {error && <p className="idea-photo-select__error" role="alert">{error}</p>}
-      <button
-        type="button"
-        className="baby-book-btn baby-book-btn--primary"
-        onClick={handleSave}
-        disabled={saving || !letter.trim() || !babyProfileId}
-      >
-        {saving ? 'Saving draft…' : 'Save letter to book'}
-      </button>
+      <div className="idea-creation-modal__actions">
+        <button
+          type="button"
+          className="baby-book-btn baby-book-btn--primary"
+          onClick={handleSave}
+          disabled={saving || !letter.trim() || !babyProfileId}
+        >
+          {saving ? 'Saving…' : 'Save letter'}
+        </button>
+        <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
       {!babyProfileId && (
         <p className="idea-photo-select__warn">Sign in with a baby profile to save your letter.</p>
       )}
@@ -210,7 +220,7 @@ function FamilyConstellationFlow({
   return (
     <div className="idea-flow-stack">
       <p className="baby-book-section-sub">
-        Choose family photos you have permission to print. Voice blessings from Family Circle ({blessingCount} saved) can accompany the spread.
+        Choose family photos you have permission to print. Voice messages from Family ({blessingCount} saved) can sit with the page.
       </p>
       <PhotoSelection
         photos={photos}
@@ -224,7 +234,7 @@ function FamilyConstellationFlow({
         uploadError={uploadError}
       />
       <Link to={ROUTES.babyBookTab('family')} className="baby-book-studio__link">
-        Open Family Circle
+        Open Family
       </Link>
     </div>
   );
@@ -243,11 +253,10 @@ function IdeaCreationFlow({
   const def = getBookIdeaDefinition(idea?.id) || {};
   const [step, setStep] = useState('edit');
   const [selectedIds, setSelectedIds] = useState(idea?.matchedPhotoIds || []);
+  const [occasionId, setOccasionId] = useState('');
   const [milestoneEntries, setMilestoneEntries] = useState([
     { id: crypto.randomUUID(), date: '', weightKg: '', heightCm: '', note: '' },
   ]);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
@@ -260,16 +269,8 @@ function IdeaCreationFlow({
 
   const handleUpload = useCallback(async (file) => {
     if (!uploadPhoto) return;
-    setUploading(true);
-    setUploadError(null);
-    try {
-      const row = await uploadPhoto(file);
-      if (row?.id) setSelectedIds((prev) => (prev.includes(row.id) ? prev : [...prev, row.id]));
-    } catch (err) {
-      setUploadError(err.message || 'Upload failed');
-    } finally {
-      setUploading(false);
-    }
+    const row = await uploadPhoto(file);
+    if (row?.id) setSelectedIds((prev) => (prev.includes(row.id) ? prev : [...prev, row.id]));
   }, [uploadPhoto]);
 
   const canSubmit = useMemo(() => {
@@ -278,8 +279,9 @@ function IdeaCreationFlow({
       return milestoneEntries.some((e) => e.date && (e.weightKg || e.heightCm));
     }
     if (idea?.id === 'thenAndNow') return selectedIds.length === 2;
+    if (idea?.id === 'festivalFirsts') return Boolean(occasionId) && selectedIds.length >= 1;
     return selectedIds.length >= Math.max(minPhotos, 1);
-  }, [def.creationType, idea?.id, milestoneEntries, minPhotos, selectedIds.length]);
+  }, [def.creationType, idea?.id, milestoneEntries, minPhotos, occasionId, selectedIds.length]);
 
   const startCreate = async () => {
     trackIdeaStudio('create_start', { ideaId: idea.id, creationType: def.creationType });
@@ -291,9 +293,13 @@ function IdeaCreationFlow({
         : selectedIds;
       const res = await onGenerate(idea.id, payloadIds, {
         milestones: def.creationType === 'milestone-based' ? milestoneEntries : undefined,
+        occasionId: idea.id === 'festivalFirsts' ? occasionId : undefined,
       });
-      setResult(res);
-      if (res?.status === 'queued' || res?.previewUrl) {
+      const outcome = res?.previewUrl || res?.status === 'saved'
+        ? res
+        : { status: 'failed', message: res?.message || 'The layout could not be made.' };
+      setResult(outcome);
+      if (outcome.previewUrl) {
         trackIdeaStudio('preview', { ideaId: idea.id, creationType: def.creationType });
       }
       setStep('done');
@@ -334,10 +340,18 @@ function IdeaCreationFlow({
         {step === 'done' && (
           <div className="idea-creation-status">
             <p className="baby-book-section-title">
-              {result?.previewUrl ? 'Preview ready' : 'Layout queued'}
+              {result?.status === 'saved'
+                ? 'Letter saved'
+                : result?.previewUrl
+                  ? 'Preview ready'
+                  : 'Could not make this layout'}
             </p>
             <p className="baby-book-section-sub">
-              {result?.message || 'Your keepsake layout is in the queue. Check back soon or open the 3D book tab when a preview URL is available.'}
+              {result?.status === 'saved'
+                ? (result.message || 'Letter saved.')
+                : result?.previewUrl
+                  ? (result.message || 'Your preview is ready.')
+                  : (result?.message || 'The layout could not be made.')}
             </p>
             {result?.previewUrl && (
               <a href={result.previewUrl} className="baby-book-studio__link" target="_blank" rel="noreferrer">
@@ -358,8 +372,6 @@ function IdeaCreationFlow({
                 selectedIds={selectedIds}
                 onChange={setSelectedIds}
                 onUpload={uploadPhoto ? handleUpload : undefined}
-                uploading={uploading}
-                uploadError={uploadError}
               />
             )}
             {def.creationType === 'photo-based' && idea.id === 'festivalFirsts' && (
@@ -367,9 +379,9 @@ function IdeaCreationFlow({
                 photos={photos}
                 selectedIds={selectedIds}
                 onChange={setSelectedIds}
+                occasionId={occasionId}
+                onOccasionChange={setOccasionId}
                 onUpload={uploadPhoto ? handleUpload : undefined}
-                uploading={uploading}
-                uploadError={uploadError}
               />
             )}
             {def.creationType === 'photo-based' && idea.id !== 'thenAndNow' && idea.id !== 'festivalFirsts' && (
@@ -385,8 +397,6 @@ function IdeaCreationFlow({
                 title={def.cta}
                 hint={def.emotionalDescription}
                 onUpload={uploadPhoto ? handleUpload : undefined}
-                uploading={uploading}
-                uploadError={uploadError}
               />
             )}
 
@@ -401,8 +411,6 @@ function IdeaCreationFlow({
                   max={4}
                   title="Optional milestone photos"
                   onUpload={uploadPhoto ? handleUpload : undefined}
-                  uploading={uploading}
-                  uploadError={uploadError}
                 />
               </>
             )}
@@ -414,8 +422,6 @@ function IdeaCreationFlow({
                 onChange={setSelectedIds}
                 blessingCount={blessingCount}
                 onUpload={uploadPhoto ? handleUpload : undefined}
-                uploading={uploading}
-                uploadError={uploadError}
               />
             )}
 
@@ -423,10 +429,11 @@ function IdeaCreationFlow({
               <LetterFlow
                 birthDate={birthDate}
                 babyProfileId={babyProfileId}
+                onCancel={onClose}
                 onDone={() => {
                   trackIdeaStudio('saved', { ideaId: idea.id, creationType: def.creationType });
                   setStep('done');
-                  setResult({ status: 'saved', message: 'Letter saved to your time capsule.' });
+                  setResult({ status: 'saved', message: 'Letter saved. It opens on their 18th birthday.' });
                 }}
               />
             )}

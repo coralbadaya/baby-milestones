@@ -95,7 +95,7 @@ export const PRIMARY_NAV = [
     ],
   },
   { key: 'baby', to: ROUTES.baby, label: 'My Baby', mobileLabel: 'Baby', icon: 'baby' },
-  { key: 'book', to: ROUTES.babyBook, label: 'Book', mobileLabel: 'Book', icon: 'books' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Baby book', mobileLabel: 'Baby book', icon: 'books' },
   { key: 'momCare', to: ROUTES.momCare, label: 'My Care', mobileLabel: 'Care', icon: 'heart' },
   {
     key: 'essentials',
@@ -134,7 +134,7 @@ export const MOBILE_TABS = [
   { key: 'today', to: ROUTES.home, label: 'Today', icon: 'home' },
   { key: 'baby', to: ROUTES.baby, label: 'Baby', icon: 'baby' },
   { key: 'essentials', to: ROUTES.essentials, label: 'Essentials', icon: 'shopping-cart' },
-  { key: 'book', to: ROUTES.babyBook, label: 'Book', icon: 'books' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Baby book', icon: 'books' },
   { key: 'more', to: null, label: 'More', icon: 'list' },
 ];
 

@@ -10199,39 +10199,33 @@ picture {
   display: contents;
 }
 
-/* A page's code is loading (App.jsx RouteLoading). Skeleton, never the previous page. */
+/* A page's code is loading (App.jsx RouteLoading). The same mark is in the prerender shell. */
 .route-loading {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   max-width: 1200px;
-  /* A full screen, so the footer starts below the fold and the page arriving doesn't push it. */
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100dvh - var(--header-height));
   margin: 0 auto;
   padding: 32px var(--space-4);
+  text-align: center;
 }
 
-.route-loading__bar,
-.route-loading__block {
-  display: block;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, var(--cream-dark) 0%, var(--sand) 50%, var(--cream-dark) 100%);
-  background-size: 200% 100%;
-  animation: route-loading-shimmer 1.2s ease-in-out infinite;
+.route-loading__mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--brand-ink);
 }
 
-.route-loading__bar { width: 55%; height: 40px; }
-.route-loading__block { height: 160px; }
-.route-loading__block--short { width: 70%; height: 90px; }
-
-@keyframes route-loading-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-loading__bar,
-  .route-loading__block { animation: none; }
+.route-loading__text {
+  margin: 0;
+  color: var(--text-muted);
 }
 
 /* ---------- Floating elements: one at a time, never over content (plan P1-3) ---------- */

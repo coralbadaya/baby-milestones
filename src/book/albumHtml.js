@@ -69,12 +69,13 @@ export function buildAlbumHtml(album, options = {}) {
   header .brand { font: 700 0.68rem/1 system-ui, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a24b; margin: 0; }
   h1 { font-weight: 500; font-style: italic; font-size: clamp(1.45rem, 4vw, 2.1rem); margin: 0.15rem 0; }
   .born { font: 0.9rem/1.4 system-ui, sans-serif; color: rgba(245,240,235,0.78); margin: 0; }
-  .tools { display: flex; gap: 0.7rem; align-items: stretch; padding: 0.3rem 0.7rem 0.15rem; overflow-x: auto; }
-  .group { flex: 0 0 auto; display: flex; flex-direction: column; gap: 0.15rem; padding-right: 0.7rem; border-right: 1px solid rgba(201,162,75,0.28); }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: stretch; padding: 0.3rem 0.7rem 0.15rem; }
+  .group { flex: 1 1 14rem; display: flex; flex-direction: column; gap: 0.15rem; padding-right: 0.7rem; border-right: 1px solid rgba(201,162,75,0.28); }
   .group:last-child { border-right: 0; padding-right: 0; }
   .group-name { margin: 0; font: 700 0.62rem/1.2 system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #c9a24b; }
   .group-note { margin: 0; max-width: 26rem; font: 0.72rem/1.35 system-ui, sans-serif; color: rgba(245,240,235,0.72); }
-  .group-row { display: flex; gap: 0.4rem; align-items: center; }
+  .group-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+  .more-styles:not([hidden]) { display: inline-flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
   .hint { display: block; text-align: center; font: 0.78rem/1.4 system-ui, sans-serif; color: rgba(245,240,235,0.68); margin: 0; padding: 0.15rem 0.8rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   button, .speed {
     min-height: 48px; border-radius: 999px; border: 1px solid rgba(201,162,75,0.5);
@@ -223,9 +224,13 @@ export function buildAlbumHtml(album, options = {}) {
   .bars i.now { background: rgba(255,255,255,0.35); }
   .bars i.now::after { content: ""; display: block; height: 100%; width: 0; background: #fff; animation: fill var(--ms, 4s) linear forwards; }
   @keyframes fill { to { width: 100%; } }
-  body.reel header, body.reel .tools, body.reel .hint { display: none; }
-  body.reel { background: #000; }
-  body.reel .stage { position: fixed; inset: 0; padding: 0; }
+  body.reel header, body.reel .hint { display: none; }
+  body.reel:not(.embedded) .tools { display: none; }
+  body.reel:not(.embedded) { background: #000; }
+  body.reel:not(.embedded) .stage { position: fixed; inset: 0; padding: 0; }
+  body.embedded.reel .tools { display: flex; }
+  body.embedded.reel { background: #120c22; }
+  body.embedded.reel .stage { position: relative; inset: auto; }
   body.reel .book { width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); transform: none; }
   body.reel .cover, body.reel .left, body.reel .gutter, body.reel .book::before, body.reel .book::after { display: none; }
   body.reel .right, body.reel .leaf { left: 0; width: 100%; }
@@ -254,18 +259,25 @@ export function buildAlbumHtml(album, options = {}) {
     background: rgba(255, 250, 242, 0.82); border-radius: 4px; min-width: 2.5rem; min-height: 1.6rem;
   }
   @media (max-width: 800px) {
-    header { padding: 0.45rem 0.8rem 0; }
+    body { height: auto; min-height: 100dvh; overflow: auto; }
+    header { order: 0; padding: 0.45rem 0.8rem 0; }
     h1 { font-size: 1.45rem; margin: 0.1rem 0; }
     .born, .hint { display: none; }
     .status { position: absolute; top: 0.55rem; right: 0.75rem; min-height: 0; padding: 0; }
+    .stage { order: 1; flex: none; height: 62dvh; padding: 0.15rem 0.7rem; }
     .tools {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      padding: 1.4rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom));
-      background: linear-gradient(transparent, rgba(12,8,22,0.94) 42%);
+      order: 2;
+      position: static;
+      flex-direction: column;
+      overflow: visible;
+      padding: 0.45rem 0.7rem calc(0.6rem + env(safe-area-inset-bottom));
+      background: transparent;
     }
+    .group { flex: none; width: 100%; border-right: 0; padding-right: 0; }
+    .group-row { flex-wrap: wrap; }
+    .group-row button, .group-row .speed { flex: 1 1 calc(50% - 0.4rem); }
     .book { transform: none; }
     .group-note { display: none; }
-    .stage { padding: 0.15rem 0.7rem 6.6rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .leaf { transition: none !important; }
@@ -281,11 +293,12 @@ export function buildAlbumHtml(album, options = {}) {
   body.embedded button, body.embedded .speed { min-height: 40px; }
   body.embedded .tools { padding: 0.15rem 0.45rem 0; }
   @media (max-width: 800px) {
-    body.embedded header { order: 1; }
-    body.embedded .status { order: 2; position: static; text-align: center; padding: 0.1rem 0.6rem 0; }
-    body.embedded .stage { order: 3; }
+    body.embedded header { order: 0; }
+    body.embedded .status { order: 1; position: static; text-align: center; padding: 0.1rem 0.6rem 0; }
+    body.embedded .stage { order: 2; }
+    body.embedded .tools { order: 3; }
   }
-  body.embedded.reel .stage { position: absolute; }
+  body.embedded.reel .stage { position: relative; }
   body.embedded.reel .book { width: min(100%, calc(100% * 9 / 16)); height: 100%; }
 </style>
 </head>
@@ -297,7 +310,7 @@ export function buildAlbumHtml(album, options = {}) {
 </header>
 <div class="tools">
   <section class="group">
-    <p class="group-name">Turn</p>
+    <p class="group-name">Turn pages</p>
     <p class="group-note">Previous, next, or play. The seconds are how long each spread rests before the next turn.</p>
     <div class="group-row">
       <button type="button" id="cover">Cover</button>
@@ -309,10 +322,13 @@ export function buildAlbumHtml(album, options = {}) {
   </section>
   <section class="group">
     <p class="group-name">Look</p>
-    <p class="group-note">Printed keeps the photograph flat on the paper. The others lift that same photograph off the page.</p>
+    <p class="group-note">Printed keeps the photograph flat. More styles lift that same photograph off the page.</p>
     <div class="group-row">
       <button type="button" data-style="plain" class="on">Printed</button>
+      <button type="button" id="moreStyles" aria-expanded="false" aria-controls="moreStyleRow">More styles</button>
+      <span id="moreStyleRow" class="more-styles" hidden>
       ${BOOK_MODES.map((mode) => `<button type="button" data-style="${mode.id}">${htmlEscape(mode.label)}</button>`).join('\n      ')}
+      </span>
     </div>
   </section>
   <section class="group">
@@ -336,10 +352,10 @@ export function buildAlbumHtml(album, options = {}) {
   </section>
   <section class="group">
     <p class="group-name">Share</p>
-    <p class="group-note">A tall story for an Instagram reel, a WhatsApp status, or a Facebook story.</p>
+    <p class="group-note">A tall video for Instagram, WhatsApp, or Facebook.</p>
     <div class="group-row">
-      <button type="button" id="reel">Reel</button>
-      <button type="button" id="save" class="primary">Save reel video</button>
+      <button type="button" id="reel">Make a video</button>
+      <button type="button" id="save" class="primary">Save video</button>
     </div>
   </section>
 </div>
@@ -574,14 +590,14 @@ function fill(node, slot, folioAt) {
       const kick = words.querySelector('.kicker');
       if (kick) kick.textContent = 'Linen hardcover';
       const note = words.querySelector('.when');
-      if (note) note.textContent = (page.when ? page.when + ' · ' : '') + 'Foil title. The printed copy, and this e-copy.';
+      if (note) note.textContent = (page.when ? page.when + ' · ' : '') + 'Foil title. The printed copy, and the download.';
       node.append(mark(words, 'words'));
     } else if (role === 'endpaper') {
       const wrap = document.createElement('div');
       wrap.className = 'ending';
       wrap.append(
         textEl('p', 'kicker', 'Yarn Trails'),
-        textEl('p', 'cap', 'The e-copy opens like the linen book.')
+        textEl('p', 'cap', 'The download opens like the linen book.')
       );
       node.append(wrap);
     } else if (role === 'index') {
@@ -981,6 +997,13 @@ document.getElementById('speed').oninput = function (event) {
   document.getElementById('speedOut').textContent = speed + 's';
   if (playing) arm();
 };
+document.getElementById('moreStyles').onclick = function () {
+  const row = document.getElementById('moreStyleRow');
+  const open = row.hasAttribute('hidden');
+  if (open) row.removeAttribute('hidden');
+  else row.setAttribute('hidden', '');
+  this.setAttribute('aria-expanded', open ? 'true' : 'false');
+};
 document.querySelectorAll('[data-style]').forEach(function (button) {
   button.onclick = function () {
     const next = button.getAttribute('data-style');
@@ -989,6 +1012,8 @@ document.querySelectorAll('[data-style]').forEach(function (button) {
     document.querySelectorAll('[data-style]').forEach(function (other) {
       other.classList.toggle('on', other === button);
     });
+    const more = document.getElementById('moreStyles');
+    if (more) more.classList.toggle('on', next !== 'plain');
     showSpread();
     if (next !== 'plain') feel(next === 'snowglobe' ? 'style-globe' : 'style-' + next);
   };
@@ -1048,8 +1073,9 @@ document.getElementById('resetPage').onclick = function () {
   showSpread();
 };
 document.getElementById('reel').onclick = function () {
-  document.body.classList.toggle('reel');
-  this.classList.toggle('on', document.body.classList.contains('reel'));
+  const on = document.body.classList.toggle('reel');
+  this.classList.toggle('on', on);
+  this.textContent = on ? 'Turn pages' : 'Make a video';
   if (document.body.classList.contains('reel') && PAGES[index] && (PAGES[index].cover || PAGES[index].index)) {
     index = Math.min(2, PAGES.length - 1);
   }
@@ -1334,12 +1360,12 @@ document.getElementById('save').onclick = async function () {
     await stopped;
     const blob = new Blob(chunks, { type: mime.split(';')[0] });
     const ext = blob.type.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
-    const file = new File([blob], 'first-year-reel.' + ext, { type: blob.type });
+    const file = new File([blob], 'first-year-video.' + ext, { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
         title: DATA.title,
-        text: 'A reel of ' + DATA.baby + ' — for Instagram, WhatsApp Status, or a Facebook Story.',
+        text: 'A video of ' + DATA.baby + '.',
       });
     } else {
       const url = URL.createObjectURL(blob);
@@ -1350,13 +1376,13 @@ document.getElementById('save').onclick = async function () {
       URL.revokeObjectURL(url);
     }
     document.getElementById('status').textContent = ext === 'mp4'
-      ? 'Video saved. Post it as a Reel, Status, or Story.'
-      : 'Video saved as WebM. WhatsApp can post it. Instagram prefers the MP4 from Safari on iPhone.';
+      ? 'Video saved. You can post it on Instagram, WhatsApp, or Facebook.'
+      : 'Video saved. WhatsApp can post it. Instagram prefers the video from Safari on iPhone.';
   } catch (error) {
-    document.getElementById('status').textContent = 'Could not record the reel in this browser.';
+    document.getElementById('status').textContent = 'Could not save the video in this browser.';
   }
   button.disabled = false;
-  button.textContent = 'Save reel video';
+  button.textContent = 'Save video';
   paintChrome();
 };
 

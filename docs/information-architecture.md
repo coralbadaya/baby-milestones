@@ -6,13 +6,13 @@
 
 ## Top bar (desktop) and bottom bar (phone)
 
-Seven journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. On a phone the five jobs are Today · Baby · Essentials · Book · More.
+Seven journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. On a phone the five jobs are Today · Baby · Essentials · Baby book · More.
 
 | Label | Route | Section key | Purpose |
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
 | **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
-| **Book** | `/baby/book` | `book` | Baby book. Plus features are open as a promo: stories, the full 3D book, voice, HD photos, and export |
+| **Baby book** | `/baby/book` | `book` | Baby book. Stories, the flipbook, voice, HD photos, and export. The open promo is explained on Plus. |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
 | **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |
@@ -28,7 +28,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 
 **Bar end (desktop):** Sign in / Account + **Plus** square button — not in `PRIMARY_NAV` data.
 
-**Mobile bottom bar (5 items):** Today · Baby · Essentials · Book · More. Vaccination is a card on Essentials, not its own tab.
+**Mobile bottom bar (5 items):** Today · Baby · Essentials · Baby book · More. Vaccination is a card on Essentials, not its own tab.
 
 ### Demoted to footer
 
@@ -78,7 +78,7 @@ Today (what matters now)
 ### My Baby (`/baby`)
 
 1. PageHero — developmental moment
-2. Compact strip — guide sentence plus a month pill (links to the current month). On a phone the band has no empty padding under it; baby book band (stories / 3D book — album & voice live in book tabs)
+2. Compact strip — guide sentence plus a month pill (links to the current month). On a phone the band has no empty padding under it; baby book band (stories / flipbook — album and voice live in book tabs)
 3. **CurrentMonthPanel** — checkable milestone preview for current month
 4. **DIYPreviewStrip** — DIY carousel (easiest first, mixed categories)
 5. **CarePreviewTeaser** — bath/massage guides linking to `#care`

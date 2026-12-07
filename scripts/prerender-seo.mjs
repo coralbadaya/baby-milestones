@@ -320,13 +320,15 @@ for (const entry of entries) {
   count += 1;
 }
 
+const openingShell = '<div class="route-loading" role="status"><p class="route-loading__mark">Yarn Trails</p><p class="route-loading__text">Opening Yarn Trails…</p></div>';
+
 for (const shell of SPA_SHELL_PAGES) {
   const html = applySeoToHtml(indexHtml, {
     title: shell.title,
     description: 'Yarn Trails account and staff pages.',
     canonical: buildCanonicalUrl(shell.path),
     robots: ROBOTS_NOINDEX,
-    bodyHtml: `<article><h1>${escapeHtml(shell.title)}</h1><p>This page loads in the app.</p></article>`,
+    bodyHtml: openingShell,
   });
   const rel = shell.path.replace(/^\//, '');
   const outDir = join(dist, ...rel.split('/'));
@@ -348,10 +350,10 @@ writeFileSync(join(dist, '404.html'), applySeoToHtml(indexHtml, {
 // Private links with a token (voice invites, story previews): served by a rewrite, never indexed.
 writeFileSync(join(dist, 'app-shell.html'), applySeoToHtml(indexHtml, {
   title: 'Yarn Trails',
-  description: 'This page loads in the app.',
+  description: 'Opening Yarn Trails.',
   canonical: buildCanonicalUrl('/'),
   robots: ROBOTS_NOINDEX,
-  bodyHtml: '<article><h1>Yarn Trails</h1><p>This page loads in the app.</p></article>',
+  bodyHtml: openingShell,
 }));
 
 // The manifest was only needed here; don't publish it.

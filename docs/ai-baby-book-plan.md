@@ -32,9 +32,9 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 | Cards | White, 24px radius, hairline border, soft shadow (`.baby-book-glass`). Lilac tint marks the selected or current thing |
 | Icons | Phosphor in a 44px tile in a job's hue (`.baby-book-tile--gold/coral/lilac/mint/rose/sky`). No emoji |
 | Buttons | Pills, 48px tall; primary is plum with white text, secondary is lilac tint. Gold marks Plus |
-| Tab bar | Home · Stories · Ideas · 3D Book · Family. Phone: a white bar; the active tab has a lilac pill behind a filled icon. From 960px: a floating pill dock at the bottom centre |
+| Tab bar | Home · Stories · Ideas · Flipbook · Family. Phone: five equal tabs, icon above the label, so Flipbook and Family stay on screen. From 960px: a centered row under the title. |
 | Wide screens | Content column widens to 960px; months go four across |
-| Plus gate | While `PLUS_PROMO_OPEN` is on, gates stay closed and the 3D Book tab badge says **Promo**. Copy names the promo. Paid Plus checkout is unchanged. |
+| Plus gate | While `PLUS_PROMO_OPEN` is on, gates stay closed. The open promo is explained only on the Plus page. Paid Plus checkout is unchanged. |
 | 3D album | The viewer in `src/book/albumHtml.js` is its own document (also the downloadable copy) and keeps its dark stage; it sits in a rounded frame |
 
 Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
@@ -80,9 +80,9 @@ Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-b
 | Selected month | `story/StoryChapterBanner.jsx` — chapter from [`bookChapters.js`](../src/data/bookChapters.js), `?month=`, previous/next (`replace`). Title is **This month's story** when the chapter matches the baby’s age, else **Month N's story**. The month reminder stays on Home, not on this banner. |
 | One line | **We’ll write an illustrated story for this month.** |
 | Quota | `story/StoryQuotaChip.jsx` — while `PLUS_PROMO_OPEN` is on, **Unlimited stories — promo**. After the promo: five free stories on Basic, then Plus unlimited |
-| Generate CTA | `StoryStudio.jsx` — **Generate Month N's story**, immediately under the line, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). Photos uploaded here use that month as `photo_month`. |
-| Change this story | Closed `<details>`. Dream (`story/StoryScenePicker.jsx`), language pills only (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`), photos (`story/StorySourcePhotos.jsx`). Defaults stay English, Astronaut, gentle, watercolor. |
-| Preview | After a story exists: `story/StoryPreviewPanel.jsx` + `story/StoryPreviewActions.jsx` — one story, Open in 3D Book. The language picker does not print the pages. |
+| Generate CTA | `StoryStudio.jsx` — **Generate Month N's story**, immediately under the line, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). A failed save shows **This story could not be saved.** Photos uploaded here use that month as `photo_month`. |
+| Change this story | Closed `<details>`. Dream (`story/StoryScenePicker.jsx`), language pills only (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`), photos (`story/StorySourcePhotos.jsx`). Defaults stay English, Astronaut, gentle, watercolor, and the choices are remembered per child (`yarntrailsStoryChoices`). |
+| Preview | After a story exists: `story/StoryPreviewPanel.jsx` + `story/StoryPreviewActions.jsx` — one story, Open in Flipbook. The language picker does not print the pages. |
 | Read it in your voice | Closed `<details>`. Three short lines in `story/StoryHowItWorks.jsx`, **Read it aloud**, then `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. |
 | History | `story/StoryHistoryList.jsx` — [`useBabyStories`](../src/hooks/useBabyStories.js) |
 
@@ -90,15 +90,15 @@ Demo content: [`storyGeneration.js`](../src/utils/storyGeneration.js) + [`storyS
 
 Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabase/functions/narrate-story-page/index.ts) via [`narrateStory.js`](../src/utils/narrateStory.js) when clone exists.
 
-### Home tab (Memory Lane)
+### Home tab
 
 | Block | Component |
 |-------|-----------|
 | Hero + stats | `home/BookHomeHero.jsx` — name, month age, memory count |
-| Reminder | existing banner → `/baby/book/stories?month=N` for the reminded month (capped at 12) |
-| 3D album CTA | `home/BookAlbumHero.jsx` |
-| Jobs | four cards: write this month’s story, turn photos into a page, flip through the year, invite family. Each names the tab it opens. Phone: one snap card with pagination. |
-| Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js). Tap opens Stories for that month. Phone: one month, **Month N of 12**, previous/next. From 640px: the chapter grid. |
+| Reminder | existing banner → `/baby/book/stories?month=N` for the month the baby is in now (capped at 12). A 6-month-old writes month 6. |
+| Flipbook CTA | `home/BookAlbumHero.jsx` |
+| Jobs | four cards: write this month’s story, turn photos into a page, flip through the year, invite family. Phone: one snap card with pagination. |
+| Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js). Tap opens Stories for that month. Phone: a 3×4 grid of compact tiles. From 960px: four columns. |
 
 Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
 
@@ -120,26 +120,26 @@ Edge Function: `generate-book-idea` (layout job stub).
 
 ---
 
-## 3D book (Book tab)
+## Flipbook
 
-The 3D Book tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **E-copy** downloads that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the tab uses the first-year chapters and any monthly album photos.
+The Flipbook tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **Download a copy** saves that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the tab uses the first-year months and any monthly album photos.
 
-| Style | Status |
+| Style | What the parent sees |
 |-------|--------|
-| Printed | Photograph flat on the page |
-| Parallax | That photograph lifts off a darkened copy |
-| Pop-up | The photograph lifts further off the page |
-| Snow-globe | The photograph sits in a glass orb |
+| Printed | Photograph flat on the page. This is the look that starts open. |
+| Lifted photo | Under **More styles**. That photograph lifts off a darkened copy. Engine id `parallax`. |
+| Standing photo | Under **More styles**. The photograph lifts further off the page. Engine id `popup`. |
+| Glass ball | Under **More styles**. The photograph sits in a glass orb. Engine id `snowglobe`. |
 
 The page turn is one engine, [`src/book/engine`](../src/book/engine). The open book eases one sheet for 1.9 seconds. The reel uses the five rigid poses. The phone uses those Y angles and its own X curve, still for 1.9 seconds, with cubic in-out on the native driver. [`src/book/pageFold.js`](../src/book/pageFold.js) keeps the old names and writes the same math into the downloaded album, which has to open with no imports. Until the sheet is edge-on you see the right-hand page. After that you see its back, the next left page, right-reading. There is no crease line and no mirrored text. Going back reverses that. The open book stays a left page and a right page, and each page carries its number.
 
-On a settled page, **Edit page** turns the spread into a slide: drag a photograph, the words, the month, or the name; resize from the corner; add a text line; nudge with the arrow keys. Those positions stay in the browser for that file (`yt-album-pieces`). Reset page clears the two pages on screen. The reel still uses a smooth rigid turn, because a story is one full-screen card.
+On a settled page, **Edit page** turns the spread into a slide: drag a photograph, the words, the month, or the name; resize from the corner; add a text line; nudge with the arrow keys. Those positions stay in the browser for that file (`yt-album-pieces`). Reset page clears the two pages on screen. Inside the app the toolbar stays visible while editing and while making a video. **Turn pages** leaves the video. On a phone the controls stack in full-width rows under the book. The downloaded file still hides the toolbar for a full-screen video. The Flipbook tab uses the same column width as the other tabs.
 
-Each spread has a layout from [`src/book/pageLayouts.js`](../src/book/pageLayouts.js): photo and story, story and photo, two facing photographs, two photographs with the words beside them, or a chapter page. The phone book uses the same five.
+Each spread has a layout from [`src/book/pageLayouts.js`](../src/book/pageLayouts.js): photo and story, story and photo, two facing photographs, two photographs with the words beside them, or a month page. The phone book uses the same five.
 
-Parallax, Pop-up, and Snow-globe are modes of that same album, not separate books. The downloaded file keeps all three, plus hand turns, a timer, a closing page, and a vertical reel for an Instagram Reel, a WhatsApp Status, or a Facebook Story.
+Lifted photo, Standing photo, and Glass ball are looks of that same album, not separate books. The downloaded file keeps all three, plus hand turns, a timer, a closing page, and a vertical video for Instagram, WhatsApp, or Facebook. The button is **Make a video**.
 
-A private folder `personal/` (gitignored) feeds this tab on localhost. `personal/album.json` orders photos by capture time. The dev server serves them at `/api/personal-album`. Download writes `personal/first-year-3d-album.html` beside the photos. Those photos are never bundled or deployed. The player itself is part of the app.
+A private folder `personal/` (gitignored) feeds this tab on localhost. `personal/album.json` orders photos by capture time. The dev server serves them at `/api/personal-album`. When that folder is absent the route returns `{ pages: [] }` so the book shell does not see a 404. Download writes `personal/first-year-3d-album.html` beside the photos. Those photos are never bundled or deployed. The player itself is part of the app.
 
 Plus books are generated per login. [`src/book/albumStore.js`](../src/book/albumStore.js) is the store: `save(accountId, book)` and `read(accountId)`. The local driver writes `data/books/{accountId}/` (gitignored). `publishBook` in [`scripts/personal-album.mjs`](../scripts/personal-album.mjs) fills that folder with `book.json` and `book.html`. Image files stay beside that HTML; `page.file` is the file name. A Supabase or Vercel Blob driver can replace the local one later if it keeps the same two methods. The local preview account is `local-preview` and only records a manifest, because its HTML has to stay next to the photos.
 
@@ -149,7 +149,8 @@ Depth segmentation: Edge Function `segment-photo-depth` (Replicate when `REPLICA
 
 ## Family tab
 
-- **Time Capsule** — sealed until 18th birthday; print upsell includes sealed page
+- **Letter** — “A letter to open on {name}’s 18th birthday.” Sealed until that birthday for the child and for print. The parent can read, edit, and delete their own letter.
+- **Invite someone** — the circle button and the empty Voice blessings state open the same invite. The name starts empty. The count is real people only.
 - **Grandparent gift** — $59.99 SKU → Premium page
 - **Voice blessings** — `voice_blessings` feed
 - **Sibling profiles** — `baby_profiles` table (second child = separate subscription check — future)
@@ -187,7 +188,7 @@ Migration: [`supabase/migrations/20250703120000_baby_book_v2.sql`](../supabase/m
 |-------|---------|
 | `baby_stories` + language columns | Multilingual stories |
 | `voice_profiles` | Parent/grandparent voice clones |
-| `voice_blessings` | Family Circle audio |
+| `voice_blessings` | Family voice messages |
 | `time_capsules` | Sealed letters |
 | `baby_profiles` | Sibling support |
 | `book_ideas` | AI concept jobs |
@@ -209,16 +210,16 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 
 - [x] `/baby/book` shell with 5 tabs
 - [x] Stories: EN → हिन्दी → Español live switch (demo + Edge Function)
-- [x] Folk-tale toggle with original templates
+- [x] “Tell it as a folk tale” toggle with original templates
 - [x] Voice recorder + grandparent invite + approval flow
 - [x] Ideas: 10 cards with photo counts from album + first moments
-- [x] 3D Book: parallax renderer + style selector
-- [x] Family: time capsule + gift/print tiers + blessings feed
-- [x] Home: monthly chapter reminder + four job cards that name the tab they open
-- [x] Home: Memory Lane hero, 3D album CTA, month chapter list / phone pager
+- [x] Flipbook: parallax renderer + More styles (Lifted photo, Standing photo, Glass ball)
+- [x] Family: letter for the 18th birthday + gift/print tiers + blessings feed + Invite someone
+- [x] Home: monthly reminder + four job cards
+- [x] Home: Baby book hero, Flipbook card, month grid (3×4 on a phone)
 - [x] Stories: `?month=1..12`, banner, and generate CTA follow the selected chapter
 - [x] Stories: scene picker + storyteller/voice toggle + read-aloud
-- [x] 3D Book: open spread + page-turn animation
+- [x] Flipbook: open spread + page-turn animation
 - [x] Ideas/Family v2 card polish
 - [x] Stripe checkout creates `memberships.plan=plus` (webhook + unit test)
 - [ ] Production ElevenLabs + Replicate API keys wired in deployed env

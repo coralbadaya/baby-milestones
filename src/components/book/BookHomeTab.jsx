@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { getMonthlyChapterReminder } from '../../utils/bookReminders';
-import { defaultBookStoryMonth, reminderStoryMonth } from '../../utils/bookStoryMonth';
+import { defaultBookStoryMonth } from '../../utils/bookStoryMonth';
 import Icon from '../Icon';
 import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import BookHomeHero from './home/BookHomeHero';
@@ -13,8 +13,7 @@ const JOB_CARDS = [
   {
     title: 'Write this month’s story',
     tab: 'stories',
-    desc: 'An illustrated story in your language. Unlimited while the promo is on.',
-    opens: 'Opens Stories',
+    desc: 'An illustrated story in your language.',
     icon: 'book-open',
     tone: 'sky',
   },
@@ -22,23 +21,20 @@ const JOB_CARDS = [
     title: 'Turn photos into a page',
     tab: 'ideas',
     desc: 'Layouts from pictures you already have.',
-    opens: 'Opens Ideas',
     icon: 'sparkles',
     tone: 'gold',
   },
   {
     title: 'Flip through the year',
     tab: 'book',
-    desc: 'One page for each month. The full 3D book is open as a promo.',
-    opens: 'Opens 3D Book',
+    desc: 'One page for each month in the flipbook.',
     icon: 'books',
     tone: 'coral',
   },
   {
     title: 'Invite the people who love them',
     tab: 'family',
-    desc: 'Voice blessings, and a letter sealed until 18.',
-    opens: 'Opens Family',
+    desc: 'Voice messages, and a letter to open at 18.',
     icon: 'users',
     tone: 'rose',
   },
@@ -63,15 +59,14 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
   const reminder = getMonthlyChapterReminder(birthDate, babyName);
   const { photos } = useMonthlyAlbum();
   const memoryCount = photos.filter((p) => p.data_url).length;
-  const defaultStoryMonth = defaultBookStoryMonth(currentMonth);
-  const reminderMonth = reminderStoryMonth(reminder.monthTurn, currentMonth);
+  const storyMonth = defaultBookStoryMonth(currentMonth);
   const phone = usePhoneLayout();
   const jobsRef = useRef(null);
   const [jobIndex, setJobIndex] = useState(0);
 
   const openJob = (tab) => {
     if (tab === 'stories') {
-      onOpenStories(defaultStoryMonth);
+      onOpenStories(storyMonth);
       return;
     }
     onNavigateTab(tab);
@@ -111,9 +106,9 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
         <button
           type="button"
           className="baby-book-btn baby-book-btn--primary"
-          onClick={() => onOpenStories(reminderMonth)}
+          onClick={() => onOpenStories(storyMonth)}
         >
-          {reminder.monthTurn ? `Write month ${reminder.monthTurn}'s story` : 'Open Stories'}
+          {reminder.monthTurn ? `Write month ${storyMonth}'s story` : 'Open Stories'}
         </button>
       </div>
 
@@ -121,7 +116,6 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
 
       <div className="baby-book-home__jobs">
         <h2 className="baby-book-section-title">What you can do here</h2>
-        <p className="baby-book-section-sub">Four jobs in this book. Tap one to open it.</p>
         <div
           ref={jobsRef}
           className={`baby-book-carousel${phone ? ' baby-book-carousel--pager' : ''}`}
@@ -139,7 +133,6 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
               </span>
               <p className="baby-book-idea-card__title">{item.title}</p>
               <p className="baby-book-idea-card__desc">{item.desc}</p>
-              <p className="baby-book-carousel__opens">{item.opens}</p>
             </button>
           ))}
         </div>

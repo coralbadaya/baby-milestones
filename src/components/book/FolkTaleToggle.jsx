@@ -15,7 +15,7 @@ function FolkTaleToggle({ enabled, onChange, selectedTemplateId, onTemplateChang
 
   return (
     <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-folk-heading">
-      <h3 id="story-folk-heading" className="baby-book-studio__section-title">Folk-tale mode</h3>
+      <h3 id="story-folk-heading" className="baby-book-studio__section-title">Tell it as a folk tale</h3>
 
       <label className="baby-book-toggle">
         <input
@@ -24,7 +24,7 @@ function FolkTaleToggle({ enabled, onChange, selectedTemplateId, onTemplateChang
           onChange={(e) => onChange(e.target.checked)}
         />
         <span>
-          <strong>Enable folk-tale structure</strong>
+          <strong>Tell this story as a folk tale</strong>
           <span className="baby-book-studio__section-sub">
             Inspired by folk traditions worldwide — an original Yarn Trails story.
           </span>

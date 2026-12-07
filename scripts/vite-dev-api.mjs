@@ -83,6 +83,13 @@ export function viteDevApiPlugin(env = {}) {
 
         const album = loadAlbum();
         if (!album) {
+          if (url === '/api/personal-album' || url === '/api/personal-album/') {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'private, no-store');
+            res.end(JSON.stringify({ pages: [] }));
+            return;
+          }
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({ error: 'No personal album' }));

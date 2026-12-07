@@ -48,9 +48,9 @@ Directly under the hero. Six taps, each an icon in a tile filled with the job's 
 
 My Baby · Essentials · My Care · Baby book · Guides · Plus
 
-- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories open as a promo · Read by month · Open as a promo). Two columns on a phone, three from 640px.
+- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories and a flipbook · Read by month · Stories and the flipbook). Two columns on a phone, three from 640px.
 - **Today:** `compact` — icon and label only, three across on a phone, six from 640px. No purpose sentence.
-- **Under the tiles, every visit:** one quiet sentence (`homePlusLine`). While `PLUS_PROMO_OPEN` is on: “Plus is open as a promo: unlimited stories, the full 3D book, your voice, HD photos, and family seats.” The baby book tile says Stories open as a promo. Plus says Open as a promo.
+- **Under the tiles, every visit:** one quiet sentence (`homePlusLine`). While `PLUS_PROMO_OPEN` is on it names the features (stories, the flipbook, your voice, HD photos, and family seats) and does not say promo. The promo explanation stays on the Plus page.
 
 Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative; they are not where Plus is explained.
 

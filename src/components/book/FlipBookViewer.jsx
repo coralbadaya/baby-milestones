@@ -90,7 +90,7 @@ function FlipBookViewer({
       onClick={downloadAlbum}
       disabled={!albumReady || downloading}
     >
-      {downloading ? 'Preparing…' : 'E-copy'}
+      {downloading ? 'Preparing…' : 'Download a copy'}
     </button>
   );
 

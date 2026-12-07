@@ -16,12 +16,12 @@ export default function BabyScreen() {
         <Text style={styles.bookEyebrow}>Yarn Trails Plus</Text>
         <Text style={styles.bookTitle}>Your baby book</Text>
         <Text style={styles.bookSub}>
-          AI stories, Idea Studio, the 3D flip-book, and Family Circle — the same five tabs as yarntrails.com.
+          AI stories, ideas, the flipbook, and family — the same five tabs as yarntrails.com.
         </Text>
         <JobLink
           href="/book/home"
           label="Open baby book"
-          detail="Home · Stories · Ideas · 3D Book · Family"
+          detail="Home · Stories · Ideas · Flipbook · Family"
           accent
         />
         <JobLink href="/book/stories" label="Story Studio" detail="Turn this month into a chapter" />

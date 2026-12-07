@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { uploadAlbumQueue } from '../../../utils/albumUpload';
+import AlbumUploadProgress from '../AlbumUploadProgress';
 
 /**
  * @typedef {{ id: string, dataUrl?: string, caption?: string, source?: string }} SelectablePhoto
@@ -18,6 +20,8 @@ function PhotoSelection({
 }) {
   const fileRef = useRef(null);
   const [dragId, setDragId] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [localError, setLocalError] = useState(null);
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const orderedSelected = useMemo(
@@ -52,10 +56,13 @@ function PhotoSelection({
   }, [selectedIds, onChange]);
 
   const onFile = async (e) => {
-    const file = e.target.files?.[0];
+    const files = e.target.files;
     e.target.value = '';
-    if (!file || !onUpload) return;
-    await onUpload(file);
+    if (!files?.length || !onUpload) return;
+    setLocalError(null);
+    const errors = await uploadAlbumQueue(files, (file) => onUpload(file), setProgress);
+    setProgress(null);
+    if (errors.length) setLocalError(errors[0]);
   };
 
   const onDragStart = (id) => setDragId(id);
@@ -123,17 +130,18 @@ function PhotoSelection({
               type="button"
               className="baby-book-btn baby-book-btn--ghost"
               onClick={() => fileRef.current?.click()}
-              disabled={uploading}
+              disabled={uploading || Boolean(progress)}
             >
-              {uploading ? 'Uploading…' : 'Upload photo'}
+              {progress ? `Uploading ${progress.index} of ${progress.total}` : 'Upload photos'}
             </button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={onFile} />
           </>
         )}
       </div>
+      <AlbumUploadProgress index={progress?.index} total={progress?.total} />
 
-      {uploadError && (
-        <p className="idea-photo-select__error" role="alert">{uploadError}</p>
+      {(uploadError || localError) && (
+        <p className="idea-photo-select__error" role="alert">{uploadError || localError}</p>
       )}
 
       {photos.length === 0 ? (

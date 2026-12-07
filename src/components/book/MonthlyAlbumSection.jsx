@@ -5,32 +5,36 @@ import PremiumGate from '../PremiumGate';
 import { PREMIUM_FEATURES } from '../../constants/premium';
 import { BRAND_WATERMARK_SRC } from '../../constants/brandAssets';
 import { interact } from '../../utils/haptics';
+import { uploadAlbumQueue } from '../../utils/albumUpload';
 import useMonthlyAlbum from '../../hooks/useMonthlyAlbum';
+import AlbumUploadProgress from './AlbumUploadProgress';
 
 function MonthlyAlbumSection({ currentMonth = 1 }) {
   const fileRef = useRef(null);
   const { photos, quota, isPlus, uploadPhoto, error } = useMonthlyAlbum(currentMonth);
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [localError, setLocalError] = useState(null);
 
   const onPick = () => fileRef.current?.click();
 
   const onFile = async (e) => {
-    const file = e.target.files?.[0];
+    const files = e.target.files;
     e.target.value = '';
-    if (!file) return;
+    if (!files?.length) return;
     setBusy(true);
     setLocalError(null);
     interact('tap', 'light');
-    try {
-      await uploadPhoto(file, caption);
-      setCaption('');
-    } catch (err) {
-      setLocalError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    let first = true;
+    const errors = await uploadAlbumQueue(files, async (file) => {
+      await uploadPhoto(file, first ? caption : '');
+      first = false;
+    }, setProgress);
+    setProgress(null);
+    if (errors.length) setLocalError(errors[0]);
+    else setCaption('');
+    setBusy(false);
   };
 
   return (
@@ -54,9 +58,10 @@ function MonthlyAlbumSection({ currentMonth = 1 }) {
           </label>
           <button type="button" className="btn-primary" disabled={busy} onClick={onPick}>
             <Icon name="camera" size={18} />
-            Add photo
+            {progress ? `Uploading ${progress.index} of ${progress.total}` : 'Add photos'}
           </button>
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={onFile} />
+          <AlbumUploadProgress index={progress?.index} total={progress?.total} />
         </div>
       </PremiumGate>
 
