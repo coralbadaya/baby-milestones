@@ -66,7 +66,7 @@ function BabyBookShell({
   return (
     <div className="baby-book-shell">
       <div className={`baby-book-shell__inner${activeTab === 'book' ? ' baby-book-shell__inner--book' : ''}`}>
-        <header className="baby-book-shell__topbar">
+        <header className={`baby-book-shell__topbar${activeTab === 'book' ? '' : ' baby-book-shell__topbar--quiet'}`}>
           <h1 className="baby-book-shell__title">Baby book</h1>
           <span className="baby-book-shell__end" ref={setDownloadSlot} />
         </header>
@@ -100,7 +100,6 @@ function BabyBookShell({
             birthDate={birthDate}
             babyName={babyName}
             currentMonth={babyAgeMonths}
-            onNavigateTab={goTab}
             onOpenStories={(month) => goTab('stories', month)}
           />
         )}

@@ -23,9 +23,8 @@ function BookMonthList({ currentMonth, onSelectMonth }) {
   return (
     <section className="baby-book-month-list" aria-labelledby="book-month-list-heading">
       <h2 id="book-month-list-heading" className="baby-book-month-list__heading">
-        One page for each month
+        Months
       </h2>
-      <p className="baby-book-month-list__sub">Tap a month to write that month’s story.</p>
       <ul className="baby-book-month-list__items">
         {months.map((item) => (
           <li key={item.month}>
