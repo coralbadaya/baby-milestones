@@ -1,68 +1,87 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { getMonthlyChapterReminder } from '../../utils/bookReminders';
 import { defaultBookStoryMonth } from '../../utils/bookStoryMonth';
+import { useAuth } from '../../context/AuthContext';
 import Icon from '../Icon';
 import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import BookHomeHero from './home/BookHomeHero';
-import BookAlbumHero from './home/BookAlbumHero';
 import BookMonthList from './home/BookMonthList';
 
-const JOB_CARDS = [
+const JOBS = [
   {
-    title: 'Write this month’s story',
-    tab: 'stories',
-    desc: 'An illustrated story in your language.',
+    id: 'home',
+    title: 'Home',
+    desc: 'This page. The year so far, and this month’s reminder.',
+    icon: 'home',
+    tone: 'lilac',
+  },
+  {
+    id: 'stories',
+    title: 'Stories',
+    desc: 'An illustrated story for one month. Choose the dream, the language, and the voice, then read it aloud.',
     icon: 'book-open',
     tone: 'sky',
   },
   {
-    title: 'Turn photos into a page',
-    tab: 'ideas',
-    desc: 'Layouts from pictures you already have.',
+    id: 'ideas',
+    title: 'Ideas',
+    desc: 'A keepsake page from photos you already have: a festival, a growth chart, an alphabet, or a letter.',
     icon: 'sparkles',
     tone: 'gold',
   },
   {
-    title: 'Flip through the year',
-    tab: 'book',
-    desc: 'One page for each month in the flipbook.',
+    id: 'book',
+    title: 'Flipbook',
+    desc: 'The year as a book you turn. Change the look, make a video, or download a copy.',
     icon: 'books',
     tone: 'coral',
   },
   {
-    title: 'Invite the people who love them',
-    tab: 'family',
-    desc: 'Voice messages, and a letter to open at 18.',
+    id: 'family',
+    title: 'Family',
+    desc: 'Invite someone to leave a voice message, and write a letter to open at 18.',
     icon: 'users',
     tone: 'rose',
   },
 ];
 
-function usePhoneLayout() {
-  const [phone, setPhone] = useState(() => (
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : true
-  ));
+const SYNC_SAVED = 'Photos, stories, voice messages, and the letter are saved to this account. Edits you make inside the flipbook stay in this browser.';
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const onChange = () => setPhone(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+function JobRow({ job, onOpen }) {
+  const body = (
+    <>
+      <span className={`baby-book-tile baby-book-tile--${job.tone}`} aria-hidden="true">
+        <Icon name={job.icon} size={22} />
+      </span>
+      <span className="baby-book-job__copy">
+        <span className="baby-book-job__title">{job.title}</span>
+        <span className="baby-book-job__desc">{job.desc}</span>
+      </span>
+    </>
+  );
 
-  return phone;
+  if (job.id === 'home') {
+    return (
+      <div className="baby-book-job baby-book-glass baby-book-job--current" aria-current="page">
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <button type="button" className="baby-book-job baby-book-glass" onClick={() => onOpen(job.id)}>
+      {body}
+    </button>
+  );
 }
 
 function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenStories }) {
   const reminder = getMonthlyChapterReminder(birthDate, babyName);
   const { photos } = useMonthlyAlbum();
+  const { user, loading: authLoading } = useAuth();
   const memoryCount = photos.filter((p) => p.data_url).length;
   const storyMonth = defaultBookStoryMonth(currentMonth);
-  const phone = usePhoneLayout();
-  const jobsRef = useRef(null);
-  const [jobIndex, setJobIndex] = useState(0);
 
   const openJob = (tab) => {
     if (tab === 'stories') {
@@ -72,24 +91,6 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
     onNavigateTab(tab);
   };
 
-  const onJobsScroll = () => {
-    const row = jobsRef.current;
-    if (!row) return;
-    const card = row.querySelector('.baby-book-carousel__item');
-    if (!card) return;
-    const width = card.getBoundingClientRect().width + 12;
-    const next = Math.round(row.scrollLeft / width);
-    setJobIndex(Math.max(0, Math.min(JOB_CARDS.length - 1, next)));
-  };
-
-  const scrollToJob = (index) => {
-    const row = jobsRef.current;
-    const card = row?.querySelectorAll('.baby-book-carousel__item')[index];
-    if (!row || !card) return;
-    row.scrollTo({ left: card.offsetLeft - row.offsetLeft, behavior: 'smooth' });
-    setJobIndex(index);
-  };
-
   return (
     <div className="baby-book-home">
       <BookHomeHero
@@ -97,6 +98,27 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
         currentMonth={currentMonth}
         memoryCount={memoryCount}
       />
+
+      <section className="baby-book-home__jobs" aria-labelledby="baby-book-jobs-heading">
+        <h2 id="baby-book-jobs-heading" className="baby-book-section-title">What you can do here</h2>
+        <ul className="baby-book-jobs">
+          {JOBS.map((job) => (
+            <li key={job.id}>
+              <JobRow job={job} onOpen={openJob} />
+            </li>
+          ))}
+        </ul>
+        {!authLoading && (
+          <p className="baby-book-section-sub baby-book-home__sync">
+            {user ? SYNC_SAVED : (
+              <>
+                <Link to={ROUTES.login} className="baby-book-studio__link">Sign in</Link>
+                {' to keep photos, stories, and the letter on your account. Right now they stay in this browser.'}
+              </>
+            )}
+          </p>
+        )}
+      </section>
 
       <div className="baby-book-banner baby-book-glass baby-book-home__reminder">
         <span className="baby-book-tile baby-book-tile--gold" aria-hidden="true">
@@ -110,46 +132,6 @@ function BookHomeTab({ birthDate, babyName, currentMonth, onNavigateTab, onOpenS
         >
           {reminder.monthTurn ? `Write month ${storyMonth}'s story` : 'Open Stories'}
         </button>
-      </div>
-
-      <BookAlbumHero currentMonth={currentMonth} onOpenBook={() => onNavigateTab('book')} />
-
-      <div className="baby-book-home__jobs">
-        <h2 className="baby-book-section-title">What you can do here</h2>
-        <div
-          ref={jobsRef}
-          className={`baby-book-carousel${phone ? ' baby-book-carousel--pager' : ''}`}
-          onScroll={phone ? onJobsScroll : undefined}
-        >
-          {JOB_CARDS.map((item) => (
-            <button
-              key={item.title}
-              type="button"
-              className="baby-book-carousel__item baby-book-glass"
-              onClick={() => openJob(item.tab)}
-            >
-              <span className={`baby-book-tile baby-book-tile--${item.tone}`} aria-hidden="true">
-                <Icon name={item.icon} size={22} />
-              </span>
-              <p className="baby-book-idea-card__title">{item.title}</p>
-              <p className="baby-book-idea-card__desc">{item.desc}</p>
-            </button>
-          ))}
-        </div>
-        {phone && (
-          <div className="baby-book-pager-dots" role="tablist" aria-label="Book jobs">
-            {JOB_CARDS.map((item, index) => (
-              <button
-                key={item.title}
-                type="button"
-                className={`baby-book-pager-dots__btn${index === jobIndex ? ' baby-book-pager-dots__btn--active' : ''}`}
-                aria-label={item.title}
-                aria-current={index === jobIndex ? 'true' : undefined}
-                onClick={() => scrollToJob(index)}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       <BookMonthList

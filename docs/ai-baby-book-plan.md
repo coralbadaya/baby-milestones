@@ -95,9 +95,9 @@ Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabas
 | Block | Component |
 |-------|-----------|
 | Hero + stats | `home/BookHomeHero.jsx` — name, month age, memory count |
+| What you can do here | Five rows in `BookHomeTab.jsx`, all visible on a phone. Home is the current page. Stories, Ideas, Flipbook, and Family each say how that tab is different and open it. |
+| Sync | Signed in: photos, stories, voice messages, and the letter are saved to this account; flipbook edits stay in this browser. Signed out: sign in to keep them on the account; right now they stay in this browser. |
 | Reminder | existing banner → `/baby/book/stories?month=N` for the month the baby is in now (capped at 12). A 6-month-old writes month 6. |
-| Flipbook CTA | `home/BookAlbumHero.jsx` |
-| Jobs | four cards: write this month’s story, turn photos into a page, flip through the year, invite family. Phone: one snap card with pagination. |
 | Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js). Tap opens Stories for that month. Phone: a 3×4 grid of compact tiles. From 960px: four columns. |
 
 Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
@@ -215,8 +215,8 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 - [x] Ideas: 10 cards with photo counts from album + first moments
 - [x] Flipbook: parallax renderer + More styles (Lifted photo, Standing photo, Glass ball)
 - [x] Family: letter for the 18th birthday + gift/print tiers + blessings feed + Invite someone
-- [x] Home: monthly reminder + four job cards
-- [x] Home: Baby book hero, Flipbook card, month grid (3×4 on a phone)
+- [x] Home: monthly reminder + five rows for Home, Stories, Ideas, Flipbook, and Family
+- [x] Home: heading, what you can do, sync line, then the month grid (3×4 on a phone)
 - [x] Stories: `?month=1..12`, banner, and generate CTA follow the selected chapter
 - [x] Stories: scene picker + storyteller/voice toggle + read-aloud
 - [x] Flipbook: open spread + page-turn animation
@@ -231,7 +231,7 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 | Area | Files |
 |------|-------|
 | Shell | `src/pages/BabyBook.jsx`, `src/components/book/BabyBookShell.jsx` |
-| Home | `BookHomeTab.jsx`, `home/BookHomeHero.jsx`, `home/BookAlbumHero.jsx`, `home/BookMonthList.jsx` |
+| Home | `BookHomeTab.jsx`, `home/BookHomeHero.jsx`, `home/BookMonthList.jsx` |
 | Stories | `StoryStudio.jsx`, `story/*`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx` |
 | 3D | `FlipBookViewer.jsx`, `src/book/albumHtml.js` |
 | Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `PrintTierCards.jsx`, `VoiceBlessingsFeed.jsx` |
