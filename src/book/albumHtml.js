@@ -290,13 +290,72 @@ export function buildAlbumHtml(album, options = {}) {
   body.embedded h1 { font-size: 1.2rem; margin: 0; }
   body.embedded .born { margin: 0; }
   body.embedded .group-note, body.embedded .hint { display: none; }
-  body.embedded button, body.embedded .speed { min-height: 40px; }
+  body.embedded button, body.embedded .speed { min-height: 44px; }
   body.embedded .tools { padding: 0.15rem 0.45rem 0; }
   @media (max-width: 800px) {
     body.embedded header { order: 0; }
     body.embedded .status { order: 1; position: static; text-align: center; padding: 0.1rem 0.6rem 0; }
     body.embedded .stage { order: 2; }
     body.embedded .tools { order: 3; }
+  }
+  /* In the app the book has the stage. One row of controls sits under it:
+     Cover, previous, Play, next. Everything else opens from Options, as a
+     drawer on a phone and a side panel on a wide screen. The downloaded copy
+     keeps every control on the page: there the panel is just its groups. */
+  .option-groups { display: contents; }
+  .option-head, #options { display: none; }
+  body.embedded { overflow: hidden; min-height: 0; }
+  body.embedded header { order: 0; }
+  body.embedded .status { order: 1; position: static; text-align: center; padding: 0.1rem 0.6rem 0; }
+  body.embedded .stage { order: 2; flex: 1 1 auto; height: auto; min-height: 0; }
+  body.embedded .tools {
+    order: 3; position: static; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 0;
+    padding: 0.35rem 0.6rem calc(0.55rem + env(safe-area-inset-bottom)); background: transparent;
+  }
+  body.embedded .group--turn { flex: none; width: auto; border-right: 0; padding-right: 0; }
+  body.embedded .group--turn .group-name { display: none; }
+  body.embedded .group--turn .group-row { flex-wrap: nowrap; justify-content: center; gap: 0.45rem; }
+  body.embedded .group--turn .group-row button { flex: none; min-width: 48px; min-height: 48px; }
+  body.embedded #prev, body.embedded #next { padding: 0; font-size: 1.35rem; }
+  body.embedded #play { min-width: 5.5rem; border-color: #c9a24b; background: #c9a24b; color: #1a1432; }
+  body.embedded #options { display: inline-block; }
+  body.embedded #options[aria-expanded="true"] { background: rgba(201,162,75,0.22); }
+  body.embedded .option-groups {
+    display: none; position: absolute; z-index: 40; right: 0; bottom: 0; left: 0; max-height: 60%;
+    flex-direction: column; gap: 0.85rem; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 0.9rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(201,162,75,0.35); border-radius: 22px 22px 0 0;
+    background: rgba(24,18,44,0.84); -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
+    box-shadow: 0 -18px 40px rgba(0,0,0,0.45);
+  }
+  body.embedded.options-open .option-groups { display: flex; animation: options-rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body.embedded .option-head {
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1;
+    margin: 0 -0.9rem; padding: 0.5rem 0.5rem 0.35rem 0.95rem; background: rgba(24,18,44,0.9);
+  }
+  body.embedded .option-head p { margin: 0; font: 700 1.05rem/1.2 system-ui, sans-serif; }
+  body.embedded #optionsClose { min-width: 44px; padding: 0; border-color: transparent; font-size: 1.5rem; line-height: 1; }
+  body.embedded .option-groups .group { flex: none; width: 100%; gap: 0.4rem; border-right: 0; padding-right: 0; }
+  body.embedded .option-groups .group-name { font-size: 0.8125rem; }
+  body.embedded .option-groups .group-row { flex-wrap: wrap; }
+  @keyframes options-rise { from { transform: translateY(24px); opacity: 0; } }
+  @media (max-width: 420px) {
+    body.embedded .group--turn .group-row { gap: 0.3rem; }
+    body.embedded .group--turn .group-row button { padding: 0 0.7rem; }
+    body.embedded #prev, body.embedded #next { padding: 0; }
+    body.embedded #play { min-width: 4.75rem; }
+  }
+  @media (min-width: 801px) {
+    body.embedded .option-groups {
+      top: 0; left: auto; width: 21rem; max-height: none;
+      border-top: 0; border-left: 1px solid rgba(201,162,75,0.35); border-radius: 0;
+      box-shadow: -18px 0 40px rgba(0,0,0,0.4);
+    }
+    body.embedded .option-groups .group-row button, body.embedded .option-groups .speed { flex: 0 1 auto; }
+    @keyframes options-rise { from { transform: translateX(24px); opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.embedded.options-open .option-groups { animation: none; }
   }
   body.embedded.reel .stage { position: relative; }
   body.embedded.reel .book { width: min(100%, calc(100% * 9 / 16)); height: 100%; }
@@ -309,7 +368,7 @@ export function buildAlbumHtml(album, options = {}) {
   <p class="born">${bornLine}</p>
 </header>
 <div class="tools">
-  <section class="group">
+  <section class="group group--turn">
     <p class="group-name">Turn pages</p>
     <p class="group-note">Previous, next, or play. The seconds are how long each spread rests before the next turn.</p>
     <div class="group-row">
@@ -317,6 +376,17 @@ export function buildAlbumHtml(album, options = {}) {
       <button type="button" id="prev" aria-label="Previous page">‹</button>
       <button type="button" id="play">Play</button>
       <button type="button" id="next" aria-label="Next page">›</button>
+      <button type="button" id="options" aria-expanded="false" aria-controls="optionGroups">Options</button>
+    </div>
+  </section>
+  <div class="option-groups" id="optionGroups">
+  <div class="option-head">
+    <p>Options</p>
+    <button type="button" id="optionsClose" aria-label="Close options">×</button>
+  </div>
+  <section class="group">
+    <p class="group-name">Speed</p>
+    <div class="group-row">
       <label class="speed">Each page <input id="speed" type="range" min="2" max="8" step="1" value="4"> <span id="speedOut">4s</span></label>
     </div>
   </section>
@@ -358,6 +428,7 @@ export function buildAlbumHtml(album, options = {}) {
       <button type="button" id="save" class="primary">Save video</button>
     </div>
   </section>
+  </div>
 </div>
 <p class="hint">The right page turns on the spine. Until it is edge-on you see that page. After that you see its back, the next left page, right-reading.</p>
 <div class="stage" id="stage">
@@ -1401,6 +1472,33 @@ if (!reduced && !sessionStorage.getItem('yt-album-hello') && !(PAGES[0] && PAGES
   };
   foldFrame = requestAnimationFrame(hello);
 }
+(function () {
+  const toggle = document.getElementById('options');
+  const panel = document.getElementById('optionGroups');
+  const close = document.getElementById('optionsClose');
+  if (!toggle || !panel || !close) return;
+  function setOptions(open) {
+    document.body.classList.toggle('options-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) close.focus();
+  }
+  toggle.onclick = function () { setOptions(!document.body.classList.contains('options-open')); };
+  close.onclick = function () { setOptions(false); toggle.focus(); };
+  // These need the whole book in view: the panel steps aside for them.
+  ['reel', 'edit', 'addText'].forEach(function (id) {
+    const button = document.getElementById(id);
+    if (button) button.addEventListener('click', function () { setOptions(false); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && document.body.classList.contains('options-open')) {
+      setOptions(false);
+      toggle.focus();
+    }
+  });
+  stage.addEventListener('pointerdown', function () {
+    if (document.body.classList.contains('options-open')) setOptions(false);
+  });
+})();
 </script>
 </body>
 </html>

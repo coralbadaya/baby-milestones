@@ -69,7 +69,13 @@ function FlipBookViewer({
   );
 
   if (!albumReady) {
-    return <p className="baby-book-section-sub">Opening the book…</p>;
+    return (
+      <div className="baby-book-album">
+        <div className="baby-book-album-frame baby-book-album-frame--loading" role="status">
+          <span>Opening the book…</span>
+        </div>
+      </div>
+    );
   }
 
   const viewer = (

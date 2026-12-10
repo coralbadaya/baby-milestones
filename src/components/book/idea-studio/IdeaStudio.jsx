@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { IDEA_COLLECTIONS } from '../../../data/bookIdeasConfig';
 import { buildSelectablePhotos } from '../../../utils/ideaStudioPhotos';
-import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../../hooks/useVoiceProfiles';
+import { useFamilyLetter } from '../../../hooks/useFamilyLetter';
 import MemorySourceSection from './MemorySourceSection';
 import IdeaCollection from './IdeaCollection';
 import IdeaCreationFlow from './IdeaCreationFlow';
+import { LetterSheet } from '../FamilyLetter';
 import { trackIdeaStudio } from './trackIdeaStudio';
 
 /**
  * Special pages: extra pages for the book, made from the photos already in
- * it. The screen is a short list; what each page does in detail is said in
- * the flow that opens when one is picked.
+ * it. Each one is a card with a small drawing of the page it makes; picking
+ * one opens a sheet that says what it needs and makes it.
  */
 function IdeaStudio({
   ideas = [],
@@ -23,16 +24,15 @@ function IdeaStudio({
   onGenerate,
   uploadPhoto,
 }) {
-  const { babyProfileId } = useBabyIdentity();
   const { blessings } = useVoiceProfiles();
   const [activeIdea, setActiveIdea] = useState(null);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const letter = useFamilyLetter(birthDate);
 
   const selectablePhotos = useMemo(
     () => buildSelectablePhotos(albumPhotos, firstMoments),
     [albumPhotos, firstMoments],
   );
-
-  const albumCount = selectablePhotos.length;
 
   const ideasById = useMemo(() => {
     const map = {};
@@ -50,10 +50,6 @@ function IdeaStudio({
 
   return (
     <div className="idea-studio">
-      <p className="baby-book-section-sub idea-studio__lead">
-        Extra pages for the book, made from your photos. Pick one to start it.
-      </p>
-
       <MemorySourceSection
         photos={selectablePhotos}
         onUpload={uploadPhoto}
@@ -71,11 +67,13 @@ function IdeaStudio({
             key={collection.id}
             collection={collection}
             ideasById={ideasById}
-            albumCount={albumCount}
+            photos={selectablePhotos}
             generating={generating}
             onOpenIdea={(idea) => {
               trackIdeaStudio('card_view', { ideaId: idea.id });
-              setActiveIdea(idea);
+              // The letter is the same one Family holds: it opens the same sheet.
+              if (idea.id === 'letterAt18') setLetterOpen(true);
+              else setActiveIdea(idea);
             }}
           />
         ))}
@@ -85,14 +83,14 @@ function IdeaStudio({
         <IdeaCreationFlow
           idea={activeIdea}
           photos={selectablePhotos}
-          birthDate={birthDate}
-          babyProfileId={babyProfileId}
           blessingCount={blessings?.length || 0}
           uploadPhoto={uploadPhoto}
           onClose={() => setActiveIdea(null)}
           onGenerate={handleGenerate}
         />
       )}
+
+      {letterOpen && <LetterSheet letter={letter} onClose={() => setLetterOpen(false)} />}
     </div>
   );
 }

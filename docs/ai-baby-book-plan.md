@@ -131,7 +131,16 @@ Entry points: a month on the baby book's Home · My Baby teaser · [`GuideStoryC
 
 ## Special pages (the Ideas screen)
 
-**Special pages UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — the screen is titled **Special pages**. One line, the **Your photos** strip with **Add photos**, then four labelled groups of short rows (`IdeaCard.jsx`): an icon, the page's name, one plain line (from `makes`), and what it needs. The whole row opens the per-idea creation flow (photo select, letter, milestones, festival confirm), which carries the longer description. Metadata in [`src/data/bookIdeasConfig.js`](../src/data/bookIdeasConfig.js). Photos are added on the baby book, not on My Baby. My Baby stays milestones and life firsts.
+**Special pages UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — the screen is titled **Special pages**.
+
+| Block | Component |
+|-------|-----------|
+| Top | `MemorySourceSection.jsx` — one line (**Extra pages for the book, made from the N photos in it.**) and **Add more photos**. The photos are on the months; they are not listed again here. With no photos, the line says the pages are shown with sample pictures, and **Add photos** is the screen's one plum button. |
+| Shelves | Four labelled groups (`IdeaCollection.jsx`). A phone swipes each shelf sideways, the next card showing at the edge; from 900px every card shows in a three-column grid. |
+| A card | `IdeaCard.jsx` — a small drawing of the page it makes (`IdeaPreview.jsx`), its name, and one plain line (from `makes`). A count shows only when the parent has some photos but not enough (**Needs 1 more photo**). **Suggested for you** and a saved status show as a badge. Without Plus the card links to the Plus page. |
+| The drawing | [`src/utils/ideaPreview.js`](../src/utils/ideaPreview.js) gives each page a layout (`series`, `quad`, `trio`, `pair`, `feature`, `alphabet`, `orbit`, `chart`, `night`, `letter`) and its pictures: the parent's own once there are enough for that layout, else the project's sample pictures with a **Sample** tag. Own photos and samples are never mixed in one drawing. |
+| Making a page | `IdeaCreationFlow.jsx`, in the shared sheet: the drawing, one line, the photo picker, **Make this page**. While it is made: a shimmer. |
+| The letter | **Letter to you at 18** opens the same letter sheet as Family (`FamilyLetter.jsx`). It is one letter, written one way. |
 
 10 concepts — detection in [`src/utils/bookIdeaDetection.js`](../src/utils/bookIdeaDetection.js):
 
@@ -144,6 +153,8 @@ Edge Function: `generate-book-idea` (layout job stub).
 ## Flipbook
 
 The Flipbook tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **Download a copy** saves that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the screen uses the first-year months and the album photos ([`chapterAlbum.js`](../src/utils/chapterAlbum.js)): each photo sits on the month it was added to, oldest first, one page per photo; a month with none still gets its page; photos with no first-year month fill the months that have none.
+
+**In the app the book has the stage.** The screen is one screen tall and nothing scrolls: the album fills it, with one row of controls under the book, **Cover · ‹ · Play · › · Options** (48px each; Play is the gold one). **Options** opens the rest in named groups (Speed, Look, Layout, Page, Share): a drawer over the bottom of the book on a phone, a side panel from 800px. Escape or a tap on the book closes it; **Make a video**, **Edit page** and **Add text** close it themselves, because they need the whole book in view. This is `body.embedded` in `albumHtml.js`; the downloaded copy keeps every control on the page (`.option-groups` is `display: contents` there). While the album is put together the stage shows a shimmering book and **Opening the book…**.
 
 | Style | What the parent sees |
 |-------|--------|
@@ -170,9 +181,12 @@ Depth segmentation: Edge Function `segment-photo-depth` (Replicate when `REPLICA
 
 ## Family
 
-- **Voice messages** — one card (`FamilyCirclePanel.jsx`): who is in the circle, their messages (`VoiceBlessingsFeed.jsx`, from `voice_blessings`), and one **Invite someone** button. One empty message. The count is real people only. The invite's name starts empty.
-- **Letter** — “A letter to open on {name}’s 18th birthday.” Sealed until that birthday for the child and for print. The parent can read, edit, and delete their own letter. Written only: there is no record choice until recording exists.
-- **Print and gift** — one card with two rows, both to the Plus page: a printed book (prices in [`src/data/printTiers.js`](../src/data/printTiers.js)) and the grandparent gift ($59.99 SKU).
+- **Voice messages** — one card (`FamilyCirclePanel.jsx`). With no one in the circle: one line and **Invite someone**. Once someone has left a message: a row of the people (a letter on a tint, their name) ending in a dashed **Invite** circle, then their messages (`VoiceBlessingsFeed.jsx`, from `voice_blessings`), one to a card in the story voice, as a carousel when there is more than one. The count is real people only. A message plays as text: there is no audio playback yet.
+- **Inviting** — **Invite someone** opens `GrandparentInviteFlow.jsx` in a sheet. The name starts empty.
+- **Letter** — `FamilyLetter.jsx`: an envelope beside “A letter to open on {name}’s 18th birthday (year)”. Unwritten, the flap stands open and the button is **Write the letter**. Sealed, the flap is down under a wax seal, with **Sealed until {day}** and the letter's first words, and the button is **Read or change it**. Both open the letter sheet: ruled paper in the story voice, **Seal letter** or **Save letter**, and **Delete letter**, which asks first (**Delete this letter? It cannot be brought back.**). Signed out, the sheet says why an account is needed before anything is typed. `src/hooks/useFamilyLetter.js` holds the one copy of the letter that the card and the sheet share; dates and the first-words line are in [`src/utils/familyLetter.js`](../src/utils/familyLetter.js). Written only: there is no record choice until recording exists.
+- **One plum button** — `familyMainAction`: **Invite someone** while the circle is empty, then **Write the letter**, then none.
+- **Print and gift** — two drawn books, Softcover and Linen hardcover, with what each holds and its price (from [`src/data/printTiers.js`](../src/data/printTiers.js)), and a row for the grandparent gift ($59.99 SKU). All three go to the Plus page.
+- **Wide screens** — from 900px, voice messages and the letter sit side by side, with print and gift across three columns under them.
 - **Sibling profiles** — `baby_profiles` table (second child = separate subscription check — future)
 
 The letter's heading comes from [`src/utils/bookReminders.js`](../src/utils/bookReminders.js). Home's next step is decided in [`src/utils/bookProgress.js`](../src/utils/bookProgress.js).
@@ -255,9 +269,9 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 | Shared | `src/components/Sheet.jsx`, `src/components/Carousel.jsx` (+ `src/styles/carousel.css`), `src/hooks/useBackToClose.js`, `src/utils/viewTransition.js`, `BookSheet.jsx`, `BookLink.jsx` (links between screens, the back link, the tile-to-cover morph) |
 | Home | `BookHomeTab.jsx`, `home/BookCoverCard.jsx`, `home/ProgressDots.jsx`, `home/BookNextStep.jsx`, `home/BookMonthList.jsx`, `src/utils/bookProgress.js`, `src/utils/bookSamples.js` |
 | A month | `StoryStudio.jsx`, `MonthStrip.jsx`, `story/MonthCover.jsx`, `story/StoryCard.jsx`, `story/PhotoViewer.jsx`, `story/StoryReader.jsx`, `story/StoryStyleSheet.jsx`, `story/StorySignInSheet.jsx`, `story/*`, `src/utils/storyStyleLine.js`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
-| Special pages | `idea-studio/IdeaStudio.jsx`, `IdeaCollection.jsx`, `IdeaCard.jsx`, `MemorySourceSection.jsx`, `IdeaCreationFlow.jsx` |
+| Special pages | `idea-studio/IdeaStudio.jsx`, `IdeaCollection.jsx`, `IdeaCard.jsx`, `IdeaPreview.jsx`, `MemorySourceSection.jsx`, `IdeaCreationFlow.jsx`, `src/utils/ideaPreview.js` |
 | Flipbook | `FlipBookViewer.jsx`, `src/book/albumHtml.js`, `src/utils/chapterAlbum.js` |
-| Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `VoiceBlessingsFeed.jsx`, `src/data/printTiers.js` |
+| Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `VoiceBlessingsFeed.jsx`, `FamilyLetter.jsx`, `GrandparentInviteFlow.jsx`, `src/hooks/useFamilyLetter.js`, `src/utils/familyLetter.js`, `src/data/printTiers.js` |
 | Hooks | `useBabyStories.js`, `useVoiceProfiles.js`, `useBookIdeas.js`, `useBabyProfiles.js`, `useMonthlyAlbum.js` |
 | Data | `storyLanguages.js`, `storyScenes.js`, `bookChapters.js`, `folkTaleTemplates.js`, `festivalCalendar.js` |
 | Tiers | `src/constants/premium.js`, `src/utils/entitlements.js` |

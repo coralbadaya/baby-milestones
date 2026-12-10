@@ -1,13 +1,10 @@
 import IdeaCard from './IdeaCard';
 
-/** One group of special pages under a short label. */
-function IdeaCollection({
-  collection,
-  ideasById,
-  albumCount = 0,
-  onOpenIdea,
-  generating,
-}) {
+/**
+ * One group of special pages: a short label over a shelf of cards. A phone
+ * swipes the shelf sideways; a wide screen lays the cards out in a grid.
+ */
+function IdeaCollection({ collection, ideasById, photos = [], onOpenIdea, generating }) {
   const ideas = collection.ideaIds
     .map((id) => ideasById[id])
     .filter(Boolean);
@@ -19,15 +16,10 @@ function IdeaCollection({
       <h2 id={`collection-${collection.id}`} className="idea-collection__title">
         {collection.heading}
       </h2>
-      <ul className="idea-collection__list">
-        {ideas.map((idea) => (
-          <li key={idea.id}>
-            <IdeaCard
-              idea={idea}
-              albumCount={albumCount}
-              generating={generating}
-              onOpen={onOpenIdea}
-            />
+      <ul className="idea-shelf">
+        {ideas.map((idea, index) => (
+          <li key={idea.id} style={{ '--i': index }}>
+            <IdeaCard idea={idea} photos={photos} generating={generating} onOpen={onOpenIdea} />
           </li>
         ))}
       </ul>

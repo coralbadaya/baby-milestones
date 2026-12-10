@@ -1,37 +1,25 @@
 import AddPhotosButton from '../AddPhotosButton';
 
-/** The photos in the book, which every special page is made from. */
+/**
+ * The top of Special pages: what they are, the photos they are made from, in
+ * one line, and the way to add more. The photos themselves are on the months;
+ * they are not listed again here.
+ */
 function MemorySourceSection({ photos = [], onUpload }) {
   const count = photos.length;
 
   return (
-    <section className="idea-memory-sources baby-book-glass" aria-labelledby="idea-photos-heading">
-      <h2 id="idea-photos-heading" className="idea-memory-sources__title">Your photos</h2>
-      <p className="baby-book-section-sub baby-book-studio__section-sub">
+    <section className="idea-photos" aria-label="Photos in the book">
+      <p className="idea-photos__line">
         {count === 0
-          ? 'Special pages are made from the photos you add to the book.'
-          : `${count} ${count === 1 ? 'photo' : 'photos'} in the book. Special pages are made from these.`}
+          ? 'Extra pages for the book, made from your photos. Until you add some, they are shown with sample pictures.'
+          : `Extra pages for the book, made from the ${count} ${count === 1 ? 'photo' : 'photos'} in it. Pick one to see what goes on it.`}
       </p>
-
-      {count > 0 && (
-        <div className="baby-book-source-photos idea-memory-sources__strip">
-          {photos.map((photo) => (
-            <figure key={photo.id} className="baby-book-source-photos__item">
-              {photo.dataUrl ? (
-                <img src={photo.dataUrl} alt={photo.caption || 'Album photo'} loading="lazy" />
-              ) : (
-                <span className="idea-photo-select__thumb idea-photo-select__thumb--empty" />
-              )}
-              {photo.caption && <figcaption>{photo.caption}</figcaption>}
-            </figure>
-          ))}
-        </div>
-      )}
-
       <AddPhotosButton
         onUpload={onUpload}
         label={count === 0 ? 'Add photos' : 'Add more photos'}
         variant={count === 0 ? 'primary' : 'ghost'}
+        className="idea-photos__add"
       />
     </section>
   );

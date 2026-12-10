@@ -9,7 +9,8 @@ const LANGUAGE_OPTIONS = [
   { value: 'te', label: 'తెలుగు' },
 ];
 
-function GrandparentInviteFlow() {
+/** `bare`: inside a sheet that already has the title, so no card and no heading of its own. */
+function GrandparentInviteFlow({ bare = false }) {
   const { createGrandparentInvite, getInviteUrl, profiles, approveProfile } = useVoiceProfiles();
   const [name, setName] = useState('');
   const [language, setLanguage] = useState('hi');
@@ -36,10 +37,12 @@ function GrandparentInviteFlow() {
   };
 
   return (
-    <div className="baby-book-glass baby-book-invite">
-      <h3 className="baby-book-section-title baby-book-invite__title">
-        Invite someone
-      </h3>
+    <div className={bare ? 'baby-book-invite baby-book-invite--bare' : 'baby-book-glass baby-book-invite'}>
+      {!bare && (
+        <h3 className="baby-book-section-title baby-book-invite__title">
+          Invite someone
+        </h3>
+      )}
       <p className="baby-book-section-sub">
         They get a link to leave a short message in their language.
       </p>

@@ -12,7 +12,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
 | **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
-| **Baby book** | `/baby/book` | `book` | Baby book. Home is its menu: the book itself (it opens the Flipbook), one next step, the year as twelve numbered tiles, and rows for Special pages and Family. A month is a page of the book: its photos as the cover, then its story; choices and viewers open in sheets. Inner screens carry a link back; there is no tab strip. Each screen has its own page title, and Back closes a sheet before it leaves a screen. The open promo is explained on Plus. |
+| **Baby book** | `/baby/book` | `book` | Baby book. Home is its menu: the book itself (it opens the Flipbook), one next step, the year as twelve numbered tiles, and rows for Special pages and Family. A month is a page of the book: its photos as the cover, then its story; choices and viewers open in sheets. Special pages are cards that show the page each one makes. The Flipbook is one screen: the book, a row of five controls, and Options. Family holds the voice messages, the sealed letter and the print options. Inner screens carry a link back; there is no tab strip. Each screen has its own page title, and Back closes a sheet before it leaves a screen. The open promo is explained on Plus. |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
 | **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |

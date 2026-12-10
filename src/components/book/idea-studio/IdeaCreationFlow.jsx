@@ -2,14 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getBookIdeaDefinition } from '../../../data/bookIdeasConfig';
 import { BOOK_OCCASIONS, detectFestivalFromDate, occasionLabel } from '../../../data/festivalCalendar';
-import { letterBirthdayLine } from '../../../utils/bookReminders';
-import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
-import { useBabyProfiles } from '../../../hooks/useBabyProfiles';
 import { ROUTES } from '../../../routes';
-import Icon from '../../Icon';
 import PhotoSelection from './PhotoSelection';
 import { trackIdeaStudio } from './trackIdeaStudio';
-import { useBackToClose } from '../../../hooks/useBackToClose';
+import { ideaLine, ideaPreview } from '../../../utils/ideaPreview';
+import BookSheet from '../BookSheet';
+import IdeaPreview from './IdeaPreview';
 
 function ThenAndNowFlow({ photos, selectedIds, onChange, onUpload, uploading, uploadError }) {
   const step = selectedIds.length === 0 ? 'parent' : selectedIds.length === 1 ? 'baby' : 'done';
@@ -138,83 +136,6 @@ function MilestoneFlow({ entries, onChange }) {
   );
 }
 
-function LetterFlow({ birthDate, babyProfileId, onDone, onCancel }) {
-  const { capsules, createTimeCapsule } = useBabyProfiles();
-  const { babyName } = useBabyIdentity();
-  const [letter, setLetter] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const heading = letterBirthdayLine(babyName, birthDate);
-  // One sealed letter per child.
-  const existing = capsules.find((c) => c.baby_profile_id === babyProfileId);
-
-  const handleSave = async () => {
-    if (!letter.trim() || !babyProfileId) return;
-    setSaving(true);
-    setError(null);
-    try {
-      const birth = birthDate ? new Date(birthDate) : new Date();
-      const unlockAt = new Date(birth);
-      unlockAt.setFullYear(birth.getFullYear() + 18);
-      await createTimeCapsule({
-        babyProfileId,
-        contentText: letter.trim(),
-        unlockAt: unlockAt.toISOString(),
-        sealedForPrint: true,
-      });
-      setLetter('');
-      onDone?.({ status: 'saved' });
-    } catch (err) {
-      setError(err.message || 'Could not save letter');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (existing) {
-    return (
-      <div className="idea-empty baby-book-glass">
-        <p className="baby-book-section-title">Letter saved</p>
-        <p className="baby-book-section-sub">
-          {heading}. It can be included as a closed page in print.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="idea-flow-stack">
-      <p className="baby-book-section-sub">
-        {`${heading}. No photos required.`}
-      </p>
-      <textarea
-        value={letter}
-        onChange={(e) => setLetter(e.target.value)}
-        placeholder="Dear one, on the day you read this…"
-        rows={6}
-        className="baby-book-capsule-form__textarea"
-      />
-      {error && <p className="idea-photo-select__error" role="alert">{error}</p>}
-      <div className="idea-creation-modal__actions">
-        <button
-          type="button"
-          className="baby-book-btn baby-book-btn--primary"
-          onClick={handleSave}
-          disabled={saving || !letter.trim() || !babyProfileId}
-        >
-          {saving ? 'Saving…' : 'Save letter'}
-        </button>
-        <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
-      {!babyProfileId && (
-        <p className="idea-photo-select__warn">Sign in with a baby profile to save your letter.</p>
-      )}
-    </div>
-  );
-}
-
 function FamilyConstellationFlow({
   photos, selectedIds, onChange, blessingCount = 0, onUpload, uploading, uploadError,
 }) {
@@ -244,8 +165,6 @@ function FamilyConstellationFlow({
 function IdeaCreationFlow({
   idea,
   photos,
-  birthDate,
-  babyProfileId,
   blessingCount = 0,
   onClose,
   onGenerate,
@@ -311,33 +230,59 @@ function IdeaCreationFlow({
     }
   };
 
-  // The phone's Back button closes this flow; it does not leave the page.
-  useBackToClose(true, onClose);
-
-  useEffect(() => {
-  // lock body scroll
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, []);
+  const preview = ideaPreview(idea?.id, photos);
+  const making = def.creationType !== 'text-based';
 
   return (
-    <div className="baby-book-modal-backdrop idea-creation-backdrop" role="dialog" aria-modal="true" aria-labelledby="idea-flow-title">
-      <div className="baby-book-modal baby-book-glass idea-creation-modal">
-        <header className="idea-creation-modal__head">
-          <button type="button" className="baby-book-shell__back" onClick={onClose}>
-            <Icon name="caret-left" size={18} />
-            Back
+    <BookSheet
+      title={idea?.title}
+      onClose={onClose}
+      size="tall"
+      className="idea-flow"
+      footer={step === 'edit' && making ? (
+        <div className="book-style__actions">
+          <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onClose}>
+            Cancel
           </button>
-          <h2 id="idea-flow-title" className="baby-book-section-title">{idea?.title}</h2>
-        </header>
+          <button
+            type="button"
+            className="baby-book-btn baby-book-btn--primary"
+            disabled={!canSubmit}
+            onClick={() => {
+              trackIdeaStudio('photo_done', { ideaId: idea.id, creationType: def.creationType });
+              startCreate();
+            }}
+          >
+            Make this page
+          </button>
+        </div>
+      ) : step === 'done' ? (
+        <button type="button" className="baby-book-btn baby-book-btn--primary book-style__done" onClick={onClose} data-autofocus>
+          Done
+        </button>
+      ) : null}
+    >
+        {step === 'edit' && (
+          <div className="idea-flow__intro">
+            <IdeaPreview {...preview} className="idea-flow__preview" />
+            <p className="book-sheet__text">
+              {ideaLine(def.makes)}
+              {preview.sample && making ? ' Shown here with sample pictures; yours go in when you make it.' : ''}
+            </p>
+          </div>
+        )}
 
         {step === 'processing' && (
           <div className="idea-creation-status" role="status">
-            <p className="baby-book-section-title">Queuing layout…</p>
+            <p className="baby-book-section-title">Making the page…</p>
             <p className="baby-book-section-sub">
-              AI layout runs on our servers — this screen updates when a preview is ready. We never show a finished book until processing completes.
+              This takes a moment. The preview shows here when it is ready.
             </p>
+            <div className="book-shimmer" aria-hidden="true">
+              <span className="book-shimmer__line book-shimmer__line--title" />
+              <span className="book-shimmer__line" />
+              <span className="book-shimmer__line book-shimmer__line--short" />
+            </div>
           </div>
         )}
 
@@ -362,9 +307,6 @@ function IdeaCreationFlow({
                 View preview
               </a>
             )}
-            <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={onClose}>
-              Done
-            </button>
           </div>
         )}
 
@@ -398,8 +340,7 @@ function IdeaCreationFlow({
                 }}
                 min={minPhotos}
                 max={maxPhotos}
-                title={def.cta}
-                hint={def.emotionalDescription}
+                title="Choose the photos"
                 onUpload={uploadPhoto ? handleUpload : undefined}
               />
             )}
@@ -429,43 +370,11 @@ function IdeaCreationFlow({
               />
             )}
 
-            {def.creationType === 'text-based' && (
-              <LetterFlow
-                birthDate={birthDate}
-                babyProfileId={babyProfileId}
-                onCancel={onClose}
-                onDone={() => {
-                  trackIdeaStudio('saved', { ideaId: idea.id, creationType: def.creationType });
-                  setStep('done');
-                  setResult({ status: 'saved', message: 'Letter saved. It opens on their 18th birthday.' });
-                }}
-              />
-            )}
-
             {error && <p className="idea-photo-select__error" role="alert">{error}</p>}
 
-            {def.creationType !== 'text-based' && (
-              <div className="idea-creation-modal__actions">
-                <button
-                  type="button"
-                  className="baby-book-btn baby-book-btn--primary"
-                  disabled={!canSubmit}
-                  onClick={() => {
-                    trackIdeaStudio('photo_done', { ideaId: idea.id, creationType: def.creationType });
-                    startCreate();
-                  }}
-                >
-                  Start book creation
-                </button>
-                <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onClose}>
-                  Cancel
-                </button>
-              </div>
-            )}
           </>
         )}
-      </div>
-    </div>
+    </BookSheet>
   );
 }
 

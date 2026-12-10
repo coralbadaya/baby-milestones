@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { familyMainAction, familyPeople, letterOpening, letterUnlockDate, letterUnlockLabel } from './familyLetter.js';
+
+describe('letterUnlockDate', () => {
+  it('is the 18th birthday', () => {
+    expect(letterUnlockDate('2026-02-05').toISOString().slice(0, 10)).toBe('2044-02-05');
+  });
+
+  it('is 18 years from now with no birth date, or one that cannot be read', () => {
+    const now = new Date('2026-12-10T00:00:00Z');
+    expect(letterUnlockDate('', now).getUTCFullYear()).toBe(2044);
+    expect(letterUnlockDate('not a date', now).getUTCFullYear()).toBe(2044);
+  });
+});
+
+describe('letterUnlockLabel', () => {
+  it('names the day when the birth date is known', () => {
+    expect(letterUnlockLabel('2026-02-05')).toBe('5 February 2044');
+  });
+
+  it('names only the year when it is not', () => {
+    expect(letterUnlockLabel('', new Date('2026-12-10T00:00:00Z'))).toBe('2044');
+  });
+});
+
+describe('letterOpening', () => {
+  it('keeps a short letter whole', () => {
+    expect(letterOpening('  Dear one,\n you are loved. ')).toBe('Dear one, you are loved.');
+  });
+
+  it('cuts a long one at a word', () => {
+    const text = 'Dear one, on the day you read this you will be eighteen and the whole world will be waiting for you outside.';
+    const opening = letterOpening(text, 60);
+    expect(opening.endsWith('…')).toBe(true);
+    expect(opening.length).toBeLessThanOrEqual(61);
+    expect(text.startsWith(opening.slice(0, -1))).toBe(true);
+    expect(text[opening.length - 1]).toBe(' ');
+  });
+
+  it('is empty for nothing', () => {
+    expect(letterOpening(null)).toBe('');
+  });
+});
+
+describe('familyMainAction', () => {
+  it('asks to invite someone while the circle is empty', () => {
+    expect(familyMainAction({ people: 0, messages: 0, hasLetter: false })).toBe('invite');
+    expect(familyMainAction({ people: 0, messages: 0, hasLetter: true })).toBe('invite');
+  });
+
+  it('then asks for the letter', () => {
+    expect(familyMainAction({ people: 2, messages: 3, hasLetter: false })).toBe('letter');
+  });
+
+  it('then has no main button', () => {
+    expect(familyMainAction({ people: 1, messages: 1, hasLetter: true })).toBeNull();
+  });
+});
+
+describe('familyPeople', () => {
+  it('lists each person once', () => {
+    const blessings = [
+      { id: 'a', voice_profiles: { display_name: 'Nani ' } },
+      { id: 'b', voice_profiles: { display_name: 'Nani' } },
+      { id: 'c', voice_profiles: { display_name: 'Dada' } },
+      { id: 'd', voice_profiles: null },
+    ];
+    expect(familyPeople(blessings)).toEqual([{ id: 'a', name: 'Nani' }, { id: 'c', name: 'Dada' }]);
+    expect(familyPeople(null)).toEqual([]);
+  });
+});

@@ -134,7 +134,15 @@ function BabyBookShell({
         )}
 
         {activeTab === 'book' && (
-          <Suspense fallback={<p className="baby-book-section-sub">Opening the book…</p>}>
+          <Suspense
+            fallback={(
+              <div className="baby-book-album">
+                <div className="baby-book-album-frame baby-book-album-frame--loading" role="status">
+                  <span>Opening the book…</span>
+                </div>
+              </div>
+            )}
+          >
             <FlipBookViewer
               albumPhotos={photos}
               personalAlbum={personalAlbum}
