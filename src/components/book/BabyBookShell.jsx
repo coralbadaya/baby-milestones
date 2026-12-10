@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Icon from '../Icon';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { clampBookMonth, defaultBookStoryMonth, resolveBookStoryMonth } from '../../utils/bookStoryMonth';
+import { routeRendered } from '../../utils/viewTransition';
+import { BookBackLink } from './BookLink';
 import BookHomeTab from './BookHomeTab';
 import StoryStudio from './StoryStudio';
 import IdeaStudio from './idea-studio/IdeaStudio';
@@ -10,6 +11,7 @@ import FamilyCircleTab from './FamilyCircleTab';
 import { useBookIdeas } from '../../hooks/useBookIdeas';
 import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import { usePersonalAlbum } from '../../hooks/usePersonalAlbum';
+import '../../styles/baby-book.css';
 
 const FlipBookViewer = lazy(() => import('./FlipBookViewer'));
 
@@ -33,6 +35,7 @@ function BabyBookShell({
   firstMoments,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   // A month and the special pages still need a month to work with when the age is unknown.
   const babyAgeMonths = currentMonth || 6;
@@ -44,7 +47,7 @@ function BabyBookShell({
     : activeTab === 'home'
       ? defaultBookStoryMonth(currentMonth)
       : (currentMonth ?? null);
-  const { photos, uploadPhoto } = useMonthlyAlbum(albumMonth);
+  const { photos, uploadPhoto, removePhoto, setCover, canSetCover } = useMonthlyAlbum(albumMonth);
   const { album: personalAlbum, ready: albumReady } = usePersonalAlbum();
   const { ideas, generateIdea, generating, loading: ideasLoading } = useBookIdeas(
     photos,
@@ -61,25 +64,37 @@ function BabyBookShell({
     navigate(ROUTES.babyBookStories(storyMonth), { replace: true });
   }, [activeTab, navigate, searchParams, storyMonth]);
 
-  const openMonth = (month) => navigate(ROUTES.babyBookStories(month ?? storyMonth));
-  const setStoryMonth = (month) => navigate(ROUTES.babyBookStories(month), { replace: true });
+  // Month to month takes the place of the month before, so one Back leaves the months.
+  const setStoryMonth = (month) => navigate(ROUTES.babyBookStories(month), { replace: true, state: location.state });
+
+  // The new screen is in place: a transition that was waiting for it can run.
+  useLayoutEffect(() => {
+    routeRendered();
+  }, [location.key]);
+
+  // Moving to another screen of the book puts focus on its heading, so a
+  // screen reader starts from the top of what is new.
+  const shellRef = useRef(null);
+  const lastTab = useRef(activeTab);
+  useEffect(() => {
+    if (lastTab.current === activeTab) return;
+    lastTab.current = activeTab;
+    shellRef.current?.querySelector('h1')?.focus({ preventScroll: true });
+  }, [activeTab]);
 
   const isHome = activeTab === 'home';
   const title = SCREEN_TITLES[activeTab];
 
   return (
-    <div className="baby-book-shell">
-      <div className={`baby-book-shell__inner${activeTab === 'book' ? ' baby-book-shell__inner--book' : ''}`}>
+    <div className="baby-book-shell" ref={shellRef}>
+      <div className={`baby-book-shell__inner baby-book-shell__inner--${activeTab}`}>
         {!isHome && (
           <header className="baby-book-shell__topbar">
-            <Link to={ROUTES.babyBook} className="baby-book-shell__back">
-              <Icon name="caret-left" size={18} weight="bold" />
-              Baby book
-            </Link>
+            <BookBackLink month={activeTab === 'stories' ? storyMonth : null} />
             <span className="baby-book-shell__end" ref={setDownloadSlot} />
           </header>
         )}
-        {title && <h1 className="baby-book-shell__title">{title}</h1>}
+        {title && <h1 className="baby-book-shell__title" tabIndex={-1}>{title}</h1>}
 
         {isHome && (
           <BookHomeTab
@@ -88,7 +103,6 @@ function BabyBookShell({
             currentMonth={currentMonth}
             photos={photos}
             uploadPhoto={uploadPhoto}
-            onOpenMonth={openMonth}
           />
         )}
 
@@ -99,6 +113,9 @@ function BabyBookShell({
             currentMonth={currentMonth}
             photos={photos}
             uploadPhoto={uploadPhoto}
+            removePhoto={removePhoto}
+            setCover={setCover}
+            canSetCover={canSetCover}
             onMonthChange={setStoryMonth}
           />
         )}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import milestones from '../data/milestones';
 import { interact } from '../utils/haptics';
+import { useBackToClose } from '../hooks/useBackToClose';
 import {
   MONTH_NAMES,
   MONTH_SHORT,
@@ -100,6 +101,9 @@ function BirthDateSheet({ initial, onClose, onConfirm, subjectName = '', confirm
     moveFocus.current = true;
     setCursor(next);
   };
+
+  // The phone's Back button closes the sheet; it does not leave the page.
+  useBackToClose(true, onClose);
 
   const onSheetKeyDown = (event) => {
     if (event.key === 'Escape') {

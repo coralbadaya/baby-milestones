@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { uploadAlbumQueue } from '../../utils/albumUpload';
+import Icon from '../Icon';
 import AlbumUploadProgress from './AlbumUploadProgress';
 
 /**
@@ -10,11 +11,21 @@ import AlbumUploadProgress from './AlbumUploadProgress';
  * @param {{
  *   onUpload?: (file: File) => Promise<unknown>,
  *   label?: string,
- *   variant?: 'primary' | 'ghost',
+ *   variant?: 'primary' | 'ghost' | 'chip' | 'tile',
  *   className?: string,
  * }} props
+ *
+ * `chip` is the small frosted button on a month's cover; `tile` is the empty
+ * square at the end of a photo grid. Both say how far an upload has got in
+ * their own label, so they show no separate bar.
  */
 function AddPhotosButton({ onUpload, label = 'Add photos', variant = 'primary', className = '' }) {
+  const small = variant === 'chip' || variant === 'tile';
+  const buttonClass = variant === 'chip'
+    ? 'book-chip book-chip--action'
+    : variant === 'tile'
+      ? 'book-photo-grid__add'
+      : `baby-book-btn baby-book-btn--${variant}`;
   const fileRef = useRef(null);
   const [progress, setProgress] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -34,17 +45,21 @@ function AddPhotosButton({ onUpload, label = 'Add photos', variant = 'primary', 
   };
 
   return (
-    <div className={`baby-book-add-photos${className ? ` ${className}` : ''}`}>
+    <div className={`baby-book-add-photos${small ? ` baby-book-add-photos--${variant}` : ''}${className ? ` ${className}` : ''}`}>
       <button
         type="button"
-        className={`baby-book-btn baby-book-btn--${variant}`}
+        className={buttonClass}
         onClick={() => fileRef.current?.click()}
         disabled={uploading || !onUpload}
+        aria-live={small ? 'polite' : undefined}
       >
-        {progress ? `Uploading ${progress.index} of ${progress.total}` : label}
+        {small && <Icon name="plus" size={16} weight="bold" />}
+        {progress
+          ? (small ? `${progress.index} of ${progress.total}` : `Uploading ${progress.index} of ${progress.total}`)
+          : label}
       </button>
       <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={onFile} />
-      <AlbumUploadProgress index={progress?.index} total={progress?.total} />
+      {!small && <AlbumUploadProgress index={progress?.index} total={progress?.total} />}
       {error && (
         <p className="baby-book-studio__error" role="alert">{error}</p>
       )}

@@ -1,75 +1,97 @@
 import { useState } from 'react';
 import { getBookChapter } from '../../../data/bookChapters';
 import { monthSummary } from '../../../utils/bookProgress';
+import { monthPicture } from '../../../utils/bookSamples';
+import { getMorphMonth } from '../../../utils/viewTransition';
+import { ROUTES } from '../../../routes';
 import Icon from '../../Icon';
+import BookLink from '../BookLink';
 
 /**
- * One month of the year: its photo when it has one, a tick when its story is
- * written, and "Now" on the month the baby is in.
+ * One month of the year, as a numbered tile. It shows the parent's photo when
+ * the month has one. A month the baby has reached shows the sample picture,
+ * marked "Sample", until then; a month still ahead shows its number alone.
+ * The month the baby is in has a ring, and the word "Now" before its name.
  */
-function MonthTile({ state, onSelectMonth }) {
-  // A picture that will not load (an expired link, say) shows as a photo mark, not a broken image.
-  const [failedThumb, setFailedThumb] = useState(null);
-  const showThumb = state.thumb && failedThumb !== state.thumb;
+function MonthTile({ state, picture }) {
+  // A picture that will not load (an expired link, say) falls back to the number.
+  const [failed, setFailed] = useState(null);
+  const shown = picture && failed !== picture.src ? picture : null;
   const chapter = getBookChapter(state.month);
-  const spoken = `Month ${state.month}, ${chapter.title}. ${monthSummary(state)}${state.isCurrent ? '. This month' : ''}`;
+  const spoken = [
+    `Month ${state.month}, ${chapter.title}`,
+    monthSummary(state),
+    state.isCurrent ? 'This month' : '',
+    shown?.sample ? 'Showing a sample picture' : '',
+  ].filter(Boolean).join('. ');
   const className = [
-    'baby-book-month-tile',
-    'baby-book-glass',
-    state.isCurrent ? 'baby-book-month-tile--current' : '',
-    state.isFuture ? 'baby-book-month-tile--future' : '',
-    state.started ? 'baby-book-month-tile--started' : '',
+    'book-tile',
+    state.isCurrent && 'book-tile--now',
+    state.isFuture && 'book-tile--ahead',
+    shown && 'book-tile--picture',
+    shown?.sample && 'book-tile--sample',
   ].filter(Boolean).join(' ');
 
   return (
-    <button
-      type="button"
+    <BookLink
+      to={ROUTES.babyBookStories(state.month)}
+      fromHome
+      morphMonth={state.month}
       className={className}
-      onClick={() => onSelectMonth(state.month)}
       aria-label={spoken}
     >
-      <span className="baby-book-month-tile__picture" aria-hidden="true">
-        {showThumb
-          ? (
-            <img
-              src={state.thumb}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              onError={() => setFailedThumb(state.thumb)}
-            />
-          )
-          : <Icon name={state.photoCount > 0 ? 'image' : 'plus'} size={18} />}
-        {state.isCurrent && <span className="baby-book-month-tile__now">Now</span>}
+      <span
+        className="book-tile__picture"
+        data-month-picture={state.month}
+        // Coming back from this month, its cover shrinks into this tile.
+        style={getMorphMonth() === state.month ? { viewTransitionName: 'book-month' } : undefined}
+        aria-hidden="true"
+      >
+        {shown && (
+          <img
+            src={shown.src}
+            alt=""
+            width="320"
+            height="240"
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(shown.src)}
+          />
+        )}
+        <span className="book-tile__num">{state.month}</span>
         {state.hasStory && (
-          <span className="baby-book-month-tile__story">
-            <Icon name="check" size={12} />
+          <span className="book-tile__story">
+            <Icon name="check" size={12} weight="bold" />
           </span>
         )}
+        {shown?.sample && <span className="book-tile__sample">Sample</span>}
       </span>
-      <span className="baby-book-month-tile__num" aria-hidden="true">Month {state.month}</span>
-      <span className="baby-book-month-tile__title" aria-hidden="true">{chapter.title}</span>
-    </button>
+      <span className="book-tile__title" aria-hidden="true">
+        {state.isCurrent && <span className="book-tile__now">Now</span>}
+        {chapter.title}
+      </span>
+    </BookLink>
   );
 }
 
-/** The year as twelve months, each showing what it already holds. */
-function BookMonthList({ states = [], onSelectMonth }) {
+/** The year as twelve numbered months, each showing what it already holds. */
+function BookMonthList({ states = [], photos = [], currentMonth = null }) {
   const anyStory = states.some((state) => state.hasStory);
+  const pictures = states.map((state) => monthPicture({ month: state.month, currentMonth, photos }));
+  const anySample = pictures.some((picture) => picture?.sample);
 
   return (
-    <section className="baby-book-month-list" aria-labelledby="book-month-list-heading">
-      <h2 id="book-month-list-heading" className="baby-book-month-list__heading">
-        The year
-      </h2>
-      <p className="baby-book-month-list__sub">
+    <section className="book-year" aria-labelledby="book-year-heading">
+      <h2 id="book-year-heading" className="book-year__heading">The year</h2>
+      <p className="book-year__sub">
         Tap a month to add its photos and its story.
+        {anySample && ' Sample pictures stay until you add your own.'}
         {anyStory && ' A tick means the story is written.'}
       </p>
-      <ul className="baby-book-month-list__items">
-        {states.map((state) => (
-          <li key={state.month}>
-            <MonthTile state={state} onSelectMonth={onSelectMonth} />
+      <ul className="book-year__tiles">
+        {states.map((state, index) => (
+          <li key={state.month} style={{ '--i': index }}>
+            <MonthTile state={state} picture={pictures[index]} />
           </li>
         ))}
       </ul>

@@ -149,6 +149,8 @@ https://yarntrails.com/faq
 
 Do **not** request indexing for `/baby/book`, `/login`, `/admin`, or other noindex shells.
 
+`/baby/book` is **noindex but not blocked in `robots.txt`** (`ROBOTS_DISALLOW` in `src/seo/routes.js`). Guides, Plus and Today link to it, so crawlers find the address; a blocked page's noindex cannot be read, and the bare address can then be listed. Left crawlable, the noindex is seen and the page stays out. It serves nothing private.
+
 ### Weekly query cadence (after 7–14 days)
 
 1. GSC → Performance → **Queries** (last 7 days, then 28).

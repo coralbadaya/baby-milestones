@@ -1,0 +1,124 @@
+/* Carousel: one slide at a time, snapped by the browser. */
+
+.carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.carousel__track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: inherit;
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel__track:focus-visible {
+  outline: 2px solid var(--lavender-dark);
+  outline-offset: 3px;
+}
+
+.carousel__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* Previous and next: for a mouse or a keyboard. A finger swipes. */
+.carousel__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  color: var(--text-primary);
+  box-shadow: 0 4px 14px rgba(31, 24, 54, 0.16);
+  cursor: pointer;
+  transition: opacity var(--motion-normal) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.carousel__nav--prev { left: 10px; }
+.carousel__nav--next { right: 10px; }
+
+.carousel__nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.carousel__nav:active {
+  transform: scale(0.94);
+}
+
+.carousel__nav:focus-visible {
+  outline: 2px solid var(--lavender-dark);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel__nav {
+    display: grid;
+  }
+}
+
+.carousel__dots,
+.carousel__count {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 2;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  pointer-events: none;
+}
+
+.carousel__dots {
+  display: flex;
+  gap: 6px;
+  padding: 7px 9px;
+}
+
+.carousel__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(31, 24, 54, 0.32);
+  transition: width var(--motion-normal) var(--ease-out), background var(--motion-normal) var(--ease-out);
+}
+
+.carousel__dot--on {
+  width: 16px;
+  background: var(--text-primary);
+}
+
+.carousel__count {
+  padding: 4px 10px;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__nav,
+  .carousel__dot {
+    transition: none;
+  }
+}

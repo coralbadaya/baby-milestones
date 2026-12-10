@@ -4,6 +4,7 @@ import FlipBookViewer from '../components/book/FlipBookViewer';
 import { supabase } from '../utils/supabaseClient';
 import { ROUTES } from '../routes';
 import { usePageMeta } from '../utils/pageMeta';
+import '../styles/baby-book.css';
 
 function StoryPreview() {
   const { token } = useParams();

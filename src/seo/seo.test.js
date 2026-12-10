@@ -164,6 +164,12 @@ describe('robots.txt', () => {
     expect(txt).not.toContain('Disallow: /assets');
     expect(txt).not.toContain('Disallow: /css');
   });
+
+  it('leaves the baby book crawlable so its noindex can be read', () => {
+    expect(txt).not.toContain('Disallow: /baby/book');
+    expect(isNonIndexablePath('/baby/book')).toBe(true);
+    expect(isNonIndexablePath('/baby/book/stories')).toBe(true);
+  });
 });
 
 describe('SPA shells', () => {

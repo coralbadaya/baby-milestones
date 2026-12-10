@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePageMeta } from '../utils/pageMeta';
 import VoiceCloneRecorder from '../components/book/VoiceCloneRecorder';
 import { supabase } from '../utils/supabaseClient';
+import '../styles/baby-book.css';
 
 function VoiceInvite() {
   const { token } = useParams();

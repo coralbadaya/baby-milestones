@@ -227,7 +227,15 @@ export const NON_INDEXABLE_PREFIXES = [
   '/dev/',
 ];
 
-/** robots.txt Disallow values — public content is allowed by default. */
+/**
+ * robots.txt Disallow values — public content is allowed by default.
+ *
+ * `/baby/book` is deliberately NOT here although it is noindex. Guides, Plus
+ * and Today all link to it, so search engines find the address. A page that
+ * is blocked cannot have its "noindex" read, and the bare address can then be
+ * listed anyway. Left crawlable, the noindex is seen and the page stays out.
+ * It serves nothing private: a parent's book loads only in their own browser.
+ */
 export const ROBOTS_DISALLOW = [
   '/admin',
   '/login',
@@ -235,13 +243,19 @@ export const ROBOTS_DISALLOW = [
   '/verify-email',
   '/account',
   '/api/',
-  '/baby/book',
   '/book/voice-invite',
   '/story/preview',
   '/newsletter/unsubscribe',
   '/community/create',
   '/dev/',
 ];
+
+/** The baby book is a private tool; the page that answers baby-book searches is the guide. */
+export const BABY_BOOK_META = {
+  title: 'Baby book',
+  description: 'Your baby’s first year, month by month: your photos, an illustrated story for each month, and a flipbook to share with family.',
+  robots: ROBOTS_NOINDEX,
+};
 
 export const COMMUNITY_CREATE_META = {
   title: 'Share a Memory',
@@ -269,7 +283,7 @@ export const SPA_SHELL_PAGES = [
   { path: ROUTES.adminCommunity, title: 'Admin Community' },
   { path: ROUTES.adminDiy, title: 'Admin DIY' },
   { path: ROUTES.adminGuides, title: 'Admin Guides' },
-  { path: ROUTES.babyBook, title: 'Baby Book' },
+  { path: ROUTES.babyBook, title: BABY_BOOK_META.title, description: BABY_BOOK_META.description },
   { path: ROUTES.newsletterUnsubscribe, title: 'Unsubscribe' },
   { path: ROUTES.communityTab('create'), title: 'Share a Memory' },
 ];

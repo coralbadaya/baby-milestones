@@ -9,6 +9,7 @@ import { ROUTES } from '../../../routes';
 import Icon from '../../Icon';
 import PhotoSelection from './PhotoSelection';
 import { trackIdeaStudio } from './trackIdeaStudio';
+import { useBackToClose } from '../../../hooks/useBackToClose';
 
 function ThenAndNowFlow({ photos, selectedIds, onChange, onUpload, uploading, uploadError }) {
   const step = selectedIds.length === 0 ? 'parent' : selectedIds.length === 1 ? 'baby' : 'done';
@@ -309,6 +310,9 @@ function IdeaCreationFlow({
       setStep('edit');
     }
   };
+
+  // The phone's Back button closes this flow; it does not leave the page.
+  useBackToClose(true, onClose);
 
   useEffect(() => {
   // lock body scroll

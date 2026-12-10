@@ -8,6 +8,8 @@ import { shrinkAlbumImage } from '../utils/albumUpload';
 import { ensurePrimaryBabyProfile } from '../utils/babyCloud';
 import { createSignedUrl, uploadPrivateObject } from '../utils/storageUrl';
 import { FIRST_MOMENT_CLOUD_MAX_FILE_BYTES } from '../constants/firstMoments';
+import { isMissingColumnError } from '../utils/children';
+import { canChooseCover, withCover } from '../utils/bookSamples';
 
 const LOCAL_KEY = 'yarntrailsAlbumPhotos';
 
@@ -137,6 +139,66 @@ export function useMonthlyAlbum(currentMonth = 1) {
     return entry;
   }, [user, babyProfileId, currentMonth, isPlus, state.photos.canUpload, checkPhotoUpload, refreshUsage]);
 
+  /** Take a photo out of the album for good: its row and its stored file. */
+  const removePhoto = useCallback(async (id) => {
+    const photo = photos.find((item) => item.id === id);
+    if (!photo) return;
+    setError(null);
+
+    if (user) {
+      const { error: delErr } = await supabase
+        .from('album_photos')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id);
+      if (delErr) throw new Error('Could not remove that photo. Please try again.');
+      // The row is what the book reads; a file left behind is only wasted space.
+      if (photo.storage_path) {
+        await supabase.storage.from('album-photos').remove([photo.storage_path]).catch(() => {});
+      }
+      setPhotos((prev) => prev.filter((item) => item.id !== id));
+      await refreshUsage();
+      return;
+    }
+
+    const local = loadLocal().filter((item) => item.id !== id);
+    saveLocal(local);
+    setPhotos(local);
+  }, [photos, user, refreshUsage]);
+
+  /** Make one photo the cover of its month. */
+  const setCover = useCallback(async (id) => {
+    const photo = photos.find((item) => item.id === id);
+    if (!photo) return;
+    setError(null);
+
+    if (user) {
+      // Clear the month's old cover first: the database allows one per month.
+      let clear = supabase
+        .from('album_photos')
+        .update({ is_cover: false })
+        .eq('user_id', user.id)
+        .eq('is_cover', true);
+      clear = photo.photo_month == null ? clear.is('photo_month', null) : clear.eq('photo_month', photo.photo_month);
+      if (photo.baby_profile_id) clear = clear.eq('baby_profile_id', photo.baby_profile_id);
+      const { error: clearErr } = await clear;
+      const { error: setErr } = clearErr
+        ? { error: clearErr }
+        : await supabase.from('album_photos').update({ is_cover: true }).eq('id', id).eq('user_id', user.id);
+      if (setErr) {
+        throw new Error(isMissingColumnError(setErr)
+          ? 'Choosing a cover is not switched on yet.'
+          : 'Could not set the cover. Please try again.');
+      }
+      setPhotos((prev) => withCover(prev, id));
+      return;
+    }
+
+    const local = withCover(loadLocal(), id);
+    saveLocal(local);
+    setPhotos(local);
+  }, [photos, user]);
+
   return {
     photos,
     loading,
@@ -144,6 +206,9 @@ export function useMonthlyAlbum(currentMonth = 1) {
     quota,
     isPlus,
     uploadPhoto,
+    removePhoto,
+    setCover,
+    canSetCover: canChooseCover({ signedIn: Boolean(user), photos }),
     error,
   };
 }

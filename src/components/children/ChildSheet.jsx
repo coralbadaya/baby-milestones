@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon';
+import SheetFrame from '../Sheet';
 import BirthDatePicker from '../BirthDatePicker';
 import ChildAvatar from './ChildAvatar';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
@@ -25,63 +25,6 @@ const ACCENT_LABELS = {
   gold: 'Sunshine',
 };
 
-/** Escape closes; Tab stays inside the sheet. */
-function useSheetKeys(sheetRef, onClose) {
-  return (event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== 'Tab' || !sheetRef.current) return;
-    const focusable = [...sheetRef.current.querySelectorAll(
-      'button:not([disabled]), input:not([disabled]), a[href]',
-    )];
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-}
-
-function SheetFrame({ titleId, onClose, children, className = '' }) {
-  const sheetRef = useRef(null);
-  const onKeyDown = useSheetKeys(sheetRef, onClose);
-
-  useEffect(() => {
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    sheetRef.current?.querySelector('input, button:not(.kid-sheet__close)')?.focus();
-    return () => { document.body.style.overflow = overflow; };
-  }, []);
-
-  return createPortal(
-    <div
-      className="kid-backdrop"
-      onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
-    >
-      <div
-        ref={sheetRef}
-        className={`kid-sheet${className ? ` ${className}` : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={onKeyDown}
-      >
-        <span className="kid-sheet__grabber" aria-hidden="true" />
-        {children}
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
 /** Signed out: one child lives in this browser; more needs an account. */
 function SignInSheet({ onClose }) {
   const titleId = useId();
@@ -103,11 +46,11 @@ function SignInSheet({ onClose }) {
         you are making a book for. Each one keeps their own milestones, vaccines and book.
       </p>
       <div className="kid-sheet__actions">
-        <Link to={ROUTES.signup} className="btn-primary kid-sheet__primary" onClick={onClose}>
+        <Link to={ROUTES.signup} replace className="btn-primary kid-sheet__primary" onClick={onClose}>
           Create a free account
           <Icon name="arrow-right" size={18} weight="bold" />
         </Link>
-        <Link to={ROUTES.login} className="kid-sheet__secondary" onClick={onClose}>
+        <Link to={ROUTES.login} replace className="kid-sheet__secondary" onClick={onClose}>
           I already have one
         </Link>
       </div>

@@ -325,7 +325,8 @@ const openingShell = '<div class="route-loading" role="status"><p class="route-l
 for (const shell of SPA_SHELL_PAGES) {
   const html = applySeoToHtml(indexHtml, {
     title: shell.title,
-    description: 'Yarn Trails account and staff pages.',
+    // A shell someone may share (the baby book) says what it is in a link preview.
+    description: shell.description || 'Yarn Trails account and staff pages.',
     canonical: buildCanonicalUrl(shell.path),
     robots: ROBOTS_NOINDEX,
     bodyHtml: openingShell,

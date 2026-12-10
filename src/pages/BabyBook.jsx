@@ -1,21 +1,41 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../utils/pageMeta';
 import { resolveBabyDisplayName } from '../utils/babyName';
 import { useAuth } from '../context/AuthContext';
+import { getBookChapter } from '../data/bookChapters';
+import { resolveBookStoryMonth } from '../utils/bookStoryMonth';
+import { BABY_BOOK_META } from '../seo/routes';
 import BabyBookShell from '../components/book/BabyBookShell';
 
 const VALID_TABS = ['home', 'stories', 'ideas', 'book', 'family'];
 
+/** Each screen of the book has its own title, so history and tabs say where you are. */
+const SCREEN_TITLES = {
+  ideas: 'Special pages · Baby book',
+  book: 'Flipbook · Baby book',
+  family: 'Family · Baby book',
+};
+
+function screenTitle(tab, month) {
+  if (tab === 'stories') return `Month ${month}: ${getBookChapter(month).title} · Baby book`;
+  return SCREEN_TITLES[tab] || BABY_BOOK_META.title;
+}
+
 function BabyBook({ birthDate, currentMonth, firstMoments, babyName: babyNameProp }) {
   const { tab } = useParams();
+  const [searchParams] = useSearchParams();
   const { profile } = useAuth();
   const activeTab = tab || 'home';
   const babyName = resolveBabyDisplayName(babyNameProp, profile?.display_name);
 
+  // The same month the shell shows: the one in the address, else the baby's own.
+  const month = resolveBookStoryMonth(searchParams.get('month'), currentMonth || 6);
+
   usePageMeta({
-    title: 'Baby Book',
-    description: 'AI stories in your language, photo-book ideas, 3D flip-book, and family voice blessings.',
-    robots: 'noindex, nofollow',
+    title: screenTitle(activeTab, month),
+    description: BABY_BOOK_META.description,
+    // A private tool: the page that answers baby-book searches is the guide.
+    robots: BABY_BOOK_META.robots,
   });
 
   if (tab && !VALID_TABS.includes(tab)) {

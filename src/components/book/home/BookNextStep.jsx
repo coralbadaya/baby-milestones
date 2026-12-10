@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { getBookChapter } from '../../../data/bookChapters';
 import { babyFirstName } from '../../../utils/babyName';
 import { monthSummary } from '../../../utils/bookProgress';
@@ -6,39 +5,40 @@ import { ROUTES } from '../../../routes';
 import BirthDatePicker from '../../BirthDatePicker';
 import Icon from '../../Icon';
 import AddPhotosButton from '../AddPhotosButton';
+import BookLink from '../BookLink';
 
 /**
- * The one thing to do next in the book. It asks for the birth date first, here
- * on the page; then photos for the month the baby is in; then that month's
- * story; then it offers the book to read.
+ * The one thing to do next in the book, with the page's main button. It asks
+ * for the birth date first, here on the page; then photos for the month the
+ * baby is in; then that month's story; then it offers the book to read.
+ *
+ * `picture` is the parent's own photo of the month, when there is one.
  *
  * @param {{
  *   step: { kind: 'birth-date' | 'photos' | 'story' | 'read', month?: number },
  *   state?: { photoCount: number, hasStory: boolean, isCurrent: boolean },
+ *   picture?: { src: string } | null,
  *   babyName?: string,
  *   birthDate?: string,
  *   onBirthDate: (iso: string) => void,
  *   uploadPhoto?: (file: File) => Promise<unknown>,
- *   onOpenMonth: (month: number) => void,
  * }} props
  */
-function BookNextStep({ step, state, babyName, birthDate, onBirthDate, uploadPhoto, onOpenMonth }) {
+function BookNextStep({ step, state, picture = null, babyName, birthDate, onBirthDate, uploadPhoto }) {
   if (step.kind === 'birth-date') {
     const first = babyFirstName(babyName);
     const named = first && first !== 'Your little one' && first !== 'Your baby' ? first : '';
     return (
-      <section className="baby-book-next baby-book-glass" aria-labelledby="book-next-title">
-        <div className="baby-book-next__head">
-          <span className="baby-book-tile baby-book-tile--gold" aria-hidden="true">
-            <Icon name="calendar" size={22} />
+      <section className="book-next baby-book-glass" aria-labelledby="book-next-title">
+        <div className="book-next__head">
+          <span className="book-next__picture book-next__picture--icon" aria-hidden="true">
+            <Icon name="calendar" size={24} />
           </span>
-          <div className="baby-book-next__copy">
-            <h2 id="book-next-title" className="baby-book-next__title">
+          <div className="book-next__copy">
+            <h2 id="book-next-title" className="book-next__title">
               When was {named || 'your baby'} born?
             </h2>
-            <p className="baby-book-next__text">
-              The book follows your baby month by month, so it starts here.
-            </p>
+            <p className="book-next__text">The book follows your baby month by month.</p>
           </div>
         </div>
         <BirthDatePicker
@@ -55,50 +55,37 @@ function BookNextStep({ step, state, babyName, birthDate, onBirthDate, uploadPho
 
   const { month } = step;
   const chapter = getBookChapter(month);
-  const monthLink = (
-    <Link to={ROUTES.babyBookStories(month)} className="baby-book-next__link">
-      Open month {month}
-      <Icon name="caret-right" size={14} />
-    </Link>
-  );
+  const monthTo = ROUTES.babyBookStories(month);
 
   return (
-    <section className="baby-book-next baby-book-glass" aria-labelledby="book-next-title">
-      <div className="baby-book-next__copy">
-        <p className="baby-book-next__eyebrow">
-          {state?.isCurrent ? `This month · Month ${month}` : `Month ${month}`}
-        </p>
-        <h2 id="book-next-title" className="baby-book-next__title">{chapter.title}</h2>
-        <p className="baby-book-next__text">{monthSummary(state)}</p>
-      </div>
+    <section className="book-next baby-book-glass" aria-labelledby="book-next-title">
+      {/* The whole row opens the month; the button below does the next thing. */}
+      <BookLink to={monthTo} fromHome className="book-next__head book-next__head--link">
+        <span className={`book-next__picture${picture ? '' : ' book-next__picture--number'}`} aria-hidden="true">
+          {picture ? <img src={picture.src} alt="" decoding="async" /> : month}
+        </span>
+        <span className="book-next__copy">
+          <span className="book-next__eyebrow">
+            {state?.isCurrent ? `This month · Month ${month}` : `Month ${month}`}
+          </span>
+          <span id="book-next-title" className="book-next__title" role="heading" aria-level="2">{chapter.title}</span>
+          <span className="book-next__text">{monthSummary(state)}</span>
+        </span>
+        <Icon name="caret-right" size={18} className="book-next__go" />
+      </BookLink>
 
       {step.kind === 'photos' && (
-        <>
-          <AddPhotosButton onUpload={uploadPhoto} label={`Add photos for month ${month}`} />
-          {monthLink}
-        </>
+        <AddPhotosButton onUpload={uploadPhoto} label={`Add photos for month ${month}`} />
       )}
-
       {step.kind === 'story' && (
-        <>
-          <button
-            type="button"
-            className="baby-book-btn baby-book-btn--primary"
-            onClick={() => onOpenMonth(month)}
-          >
-            Write month {month}’s story
-          </button>
-          <AddPhotosButton onUpload={uploadPhoto} label="Add more photos" variant="ghost" />
-        </>
+        <BookLink to={monthTo} fromHome className="baby-book-btn baby-book-btn--primary">
+          Write month {month}’s story
+        </BookLink>
       )}
-
       {step.kind === 'read' && (
-        <>
-          <Link to={ROUTES.babyBookTab('book')} className="baby-book-btn baby-book-btn--primary">
-            Flip through the book
-          </Link>
-          {monthLink}
-        </>
+        <BookLink to={ROUTES.babyBookTab('book')} fromHome className="baby-book-btn baby-book-btn--primary">
+          Flip through the book
+        </BookLink>
       )}
     </section>
   );

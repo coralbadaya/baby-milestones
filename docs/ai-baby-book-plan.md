@@ -24,16 +24,21 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 |---------|------|
 | Route | `/baby/book/:tab` — screens: `home`, `stories` (a month), `ideas` (Special pages), `book` (Flipbook), `family`. A month keeps its number in the query: `/baby/book/stories?month=1..12`. Missing or invalid `month` writes the default month (current age, capped at 12; Month 6 with no age). |
 | Prototype | [`docs/prototypes/baby-book.html`](prototypes/baby-book.html) (self-contained stakeholder demo) |
-| Styles | [`src/styles/baby-book.css`](../src/styles/baby-book.css) — scoped under `.baby-book-shell` |
+| Styles | [`src/styles/baby-book.css`](../src/styles/baby-book.css). It loads with the book only (imported by `BabyBookShell.jsx`, `VoiceInvite.jsx` and `StoryPreview.jsx`), not on every page. Colours and motion are set on `.baby-book-shell` and on `.book-scope`, the class a sheet carries because it is drawn outside the shell. Round 2 classes are `book-*`; older ones are `baby-book-*`. |
 | Headings | **Bricolage Grotesque** 700, upright (`--book-font-heading`) — the site's display face |
 | Story voice | **Newsreader**, often italic (`--book-font-display`) — story text, chapter quotes, blessings, the album title and the book's own pages only |
-| Body type | **Manrope**, 14px minimum for anything a parent has to read |
+| Body type | **Manrope**. Nothing under 13px; 15px or more for anything a parent has to read |
 | Background | Warm paper with a soft lilac and peach wash at the top. No starfield |
 | Cards | White, 24px radius, hairline border, soft shadow (`.baby-book-glass`). Lilac tint marks the selected or current thing |
 | Icons | Phosphor in a 44px tile in a job's hue (`.baby-book-tile--gold/coral/lilac/mint/rose/sky`). No emoji |
-| Buttons | Pills, 48px tall; primary is plum with white text, secondary is lilac tint. Gold marks Plus |
-| Navigation | **Home is the menu.** There is no tab strip. Home shows the year and three rows (Flipbook, Special pages, Family); every other screen starts with a **‹ Baby book** link and one title. The phone's bottom bar is the app's own. |
-| Wide screens | Content column widens to 960px; months go four across |
+| Buttons | Pills, 48px tall (52px for a screen's main one). **One plum button per screen**: the next missing thing (add photos, then write the story, then read it). Everything else is lilac tint or outline. Gold marks Plus; red only on **Remove photo** |
+| Navigation | **Home is the menu.** There is no tab strip. Home shows the book, the year and two rows (Special pages, Family); the drawn book at the top opens the Flipbook. Every other screen starts with a **‹ Baby book** link and one title. The phone's bottom bar is the app's own. |
+| History | Each screen has its own page title (`Month 10: Cruising · Baby book`). Month to month replaces the entry, so one Back leaves the months. **‹ Baby book** goes back when Home is the step before (`location.state.fromBookHome`, set by `BookLink`) and replaces otherwise, so Back never loops into the screen just left. Back closes an open sheet (`src/hooks/useBackToClose.js`). Focus moves to the new screen's heading. |
+| Glass | Frosted glass only on what floats: the sticky month strip, the caption and chips over a cover photo, sheet headers and footers. Tokens `--book-glass*`. Cards stay solid white. Ink on glass passes 4.5:1 over any photo; without `backdrop-filter` the glass turns solid. |
+| Motion | One curve (`--book-spring`) and three lengths (160, 240, 320ms). A month tile grows into that month's cover and screens cross-fade (View Transitions, `src/utils/viewTransition.js`; browsers without it just navigate). Tiles rise in, progress dots fill in turn, a written story fades up, writing shows a shimmer in the card's final shape. All of it is off under `prefers-reduced-motion`. |
+| Sheets | One shared sheet, `src/components/Sheet.jsx` (bottom sheet on a phone, centred from 640px; focus trap, Escape, backdrop, Back; focus returns to the opener). The book's is `BookSheet.jsx`: title, close, scrolling body, sticky actions. |
+| Carousels | `src/components/Carousel.jsx`: CSS scroll-snap, arrow keys, previous and next for a mouse, a spoken "Photo 2 of 5". No library. |
+| Wide screens | Content column widens to 960px. Month tiles go four across from 600px and six from 960px. From 900px a month is two columns: photos on the left (cover and a photo grid with an Add tile), story on the right, kept in view. No button is wider than about 22rem |
 | Plus gate | While `PLUS_PROMO_OPEN` is on, gates stay closed. The open promo is explained only on the Plus page. Paid Plus checkout is unchanged. |
 | 3D album | The viewer in `src/book/albumHtml.js` is its own document (also the downloadable copy) and keeps its dark stage; it sits in a rounded frame |
 
@@ -73,19 +78,31 @@ Three layers (a month's story):
 
 ### A month (the Stories screen)
 
-`/baby/book/stories?month=N` is one month of the book: its photos first, then its story. It is reached by tapping a month on Home, or from Home's next step. My Baby shows a sand-band teaser linking to it.
+`/baby/book/stories?month=N` is one month, laid out as a page of the book: its photos as the cover, then its story. Everything else opens in a sheet over the page. It is reached by tapping a month on Home, from Home's next step, or from the month strip. My Baby shows a sand-band teaser linking to it.
 
-Top to bottom (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-book.css)):
+Top to bottom on a phone (`.book-month` in [`baby-book.css`](../src/styles/baby-book.css)):
 
 | Section | Component |
 |---------|-----------|
-| Title, once | `story/MonthHeader.jsx` — **Month N** (with **· This month** only when the baby's real age says so), the month's title from [`bookChapters.js`](../src/data/bookChapters.js) as the screen's one heading, its caption, and buttons to the months either side (`replace`). |
-| Photos | `story/MonthPhotos.jsx` — the photos added to this month (`photo_month`), all of them, and **Add photos**. They are this month's pages in the flipbook. |
-| Story | `StoryStudio.jsx` — the quota chip (`story/StoryQuotaChip.jsx`) and one main button, **Write month N's story**, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). Signed out, the button is **Sign in to write month N's story**: a story is saved to an account, so nothing is written first. A failed save shows **This story could not be saved.** |
-| The story | When this month has a story (the newest with `story_month = N`, or one just written or picked): `story/StoryPreviewPanel.jsx` shows the saved story in the chosen language, then **Read it aloud**, **Open in Flipbook** and share (`story/StoryPreviewActions.jsx`). The main button becomes the quiet **Write a new story for month N**. |
-| Change the style | Closed `<details>` inside the story card. Dream (`story/StoryScenePicker.jsx`), language (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`). Choices apply to the next story, and are remembered per child (`yarntrailsStoryChoices`). |
-| Read it in your voice | Closed `<details>`. One line, then `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. |
-| Stories you have written | `story/StoryHistoryList.jsx` — [`useBabyStories`](../src/hooks/useBabyStories.js). A story written for another month opens on that month. |
+| Month strip | `MonthStrip.jsx` — twelve chips in one row, sticky and frosted. The open month is filled, the baby's month is ringed, a month with a photo or a story has a dot. A chip replaces the history entry. |
+| Cover | `story/MonthCover.jsx` — 4:3 (square on a tall phone, 3:2 on a short one). The month's photos in a carousel with a count (**2 / 5**) and a small **+ Add**. Over the bottom, on glass: **Month N** (with **· This month** only when the baby's real age says so), the month's title from [`bookChapters.js`](../src/data/bookChapters.js) as the screen's one heading, and its quote. Tapping a photo opens the photo viewer. With no photo, a month the baby has reached shows the sample picture, tagged **Sample**, with the main button **Add your photos** under it; a month still ahead shows its number and one line (**Month N is about X months away. You can add to it now.**). |
+| Photo grid | From 900px only: every photo and an **Add** tile, under the cover. |
+| Story | `story/StoryCard.jsx`, by state. *Not written:* the style in one row (`storyStyleLine`, e.g. **Astronaut · English**; on Plus also narrator and art) that opens the style sheet, and **Write month N's story**. *Writing:* a shimmer and **Writing month N's story…**. *Written* (the newest story with `story_month = N`, or one just written or picked): its title and opening lines, **Read the story**, then three small actions: **Read aloud**, **Flipbook**, **Share**; **Write a new story** is a quiet link that opens the style sheet first. *Failed:* the message and **Try again**. The allowance (**3 of 5 free stories left**) shows only when there is a limit. |
+| Stories you have written | `story/StoryHistoryList.jsx`, only when there is more than one. A story written for another month opens on that month. |
+
+Sheets on this screen:
+
+| Sheet | Opens from | Holds |
+|-------|-----------|-------|
+| Story style (`story/StoryStyleSheet.jsx`) | **Edit** on the style row, or **Write a new story** | Dream (`story/StoryScenePicker.jsx`), language (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`). Choices apply to the next story and are remembered per child (`yarntrailsStoryChoices`). |
+| Photo viewer (`story/PhotoViewer.jsx`) | Tapping a photo | The month's photos to swipe, shown whole. **Use as cover**, and **Remove** with a confirm in place. |
+| Story reader (`story/StoryReader.jsx`) | **Read the story** | One page per slide in large type, the languages the story was written in, **Read aloud**, and **Voice**. |
+| Voice | **Voice** in the reader | `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. It sits over the reader; Back closes it first. |
+| Sign in (`story/StorySignInSheet.jsx`) | **Write…** when signed out | Why a story needs an account. Signing in returns to the same month (`location.state.from`). |
+
+**Photos.** Add from Home or the month. **Remove** (`removePhoto` in [`useMonthlyAlbum.js`](../src/hooks/useMonthlyAlbum.js)) deletes the album row and its stored file, or the local entry when signed out. **Cover** (`setCover`) marks one photo per month; it needs `album_photos.is_cover`. Until that column exists the newest photo is the cover and the choice is hidden (`canChooseCover`).
+
+**Samples.** [`src/utils/bookSamples.js`](../src/utils/bookSamples.js): a parent's own photo always wins; until there is one, a month the baby has reached shows the project's own picture of that month ([`journeyMonthImages.js`](../src/data/journeyMonthImages.js)), always tagged **Sample**. A month ahead, or any month with no birth date, shows its number only. A sample is never uploaded, never goes on the drawn book's cover, and never enters the Flipbook or a download. The small copies (320px and 640px WebP in `public/images/journey/book/`) come from `node scripts/build-journey-thumbs.mjs`.
 
 Demo content: [`storyGeneration.js`](../src/utils/storyGeneration.js) + [`storyScenes.js`](../src/data/storyScenes.js) — scene lines, month-aware pages, persona/art closing, `getFolkBeatLabels()`.
 
@@ -93,15 +110,16 @@ Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabas
 
 ### Home
 
-Home is the book, and the book's only menu. Nothing on it guesses: with no birth date there is no month marked, no count, and one question.
+Home is the book, and the book's only menu. Nothing on it guesses: with no birth date there is no month marked, no sample, and one question.
 
 | Block | Component |
 |-------|-----------|
-| Title + progress | `home/BookHomeHero.jsx` — **{Name}'s first year** (or **Your baby's first year**), the page's one heading. **N of 12 months started** with a bar, once there is a birth date or a month that holds something. |
-| One next step | `home/BookNextStep.jsx`, decided by `bookNextStep` in [`bookProgress.js`](../src/utils/bookProgress.js): no birth date → **When was your baby born?** with the birth-date sheet opening on the page; the baby's month has no photos → **Add photos for month N** (uploads here); photos but no story → **Write month N's story**; both → **Flip through the book**. Past the first year it works on month 12. |
-| The year | `home/BookMonthList.jsx` — twelve tiles from `bookMonthStates`: the month's newest photo, a tick when it has a story, **Now** on the baby's month. A tile opens that month. Phone: three across. From 960px: four. |
-| The rest of the book | Three rows in `BookHomeTab.jsx`: Flipbook, Special pages, Family, each with one line. |
-| Sync | Signed in: photos, stories, voice messages, and the letter are saved to this account; flipbook edits stay in this browser. Signed out: sign in to keep them on the account; right now they stay in this browser. |
+| The book | `home/BookCoverCard.jsx` — a drawn hardcover with the baby's name and the parent's own cover photo (`bookCoverPhoto`), beside the eyebrow **Baby book** and the page's one heading, **{Name}'s first year** (or **Your baby's first year**). The hardcover opens the Flipbook, as does **Flip through** (hidden when the next step already says it). |
+| Progress | `home/ProgressDots.jsx` — twelve dots: filled for a month with a photo or a story, ringed for the baby's month, with **N of 12 months started**. It reads at zero. |
+| One next step | `home/BookNextStep.jsx`, decided by `bookNextStep` in [`bookProgress.js`](../src/utils/bookProgress.js). One row (the month's own photo or its number, **This month · Month N**, its title, what it holds) that opens the month, and the page's one plum button: no birth date → **When was your baby born?** with the birth-date sheet opening on the page; no photos → **Add photos for month N** (uploads here); photos but no story → **Write month N's story**; both → **Flip through the book**. Past the first year it works on month 12. |
+| The year | `home/BookMonthList.jsx` — twelve numbered tiles from `bookMonthStates` and `monthPicture`: the parent's photo, or a tagged sample for a month the baby has reached, or the number alone for a month ahead. A tick when the story is written; a ring and the word **Now** on the baby's month. Phone: three across. 600px: four. 960px: six. |
+| More of the book | Two rows in `BookHomeTab.jsx`: Special pages and Family, side by side from 600px. Signed out, a third row: **Sign in to keep your book**. |
+| Sync | Signed in: one line saying what is saved to the account, and that flipbook edits stay in this browser. |
 
 Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
 
@@ -192,6 +210,7 @@ Migration: [`supabase/migrations/20250703120000_baby_book_v2.sql`](../supabase/m
 | `voice_profiles` | Parent/grandparent voice clones |
 | `voice_blessings` | Family voice messages |
 | `time_capsules` | Sealed letters |
+| `album_photos.is_cover` | One cover photo per child per month ([`20261210120000_album_photos_is_cover.sql`](../supabase/migrations/20261210120000_album_photos_is_cover.sql)). Optional: without it the newest photo is the cover and the choice is hidden. |
 | `baby_profiles` | Sibling support |
 | `book_ideas` | AI concept jobs |
 | `book_page_layers` | Depth segmentation cache |
@@ -233,8 +252,9 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 | Area | Files |
 |------|-------|
 | Shell | `src/pages/BabyBook.jsx`, `src/components/book/BabyBookShell.jsx` |
-| Home | `BookHomeTab.jsx`, `home/BookHomeHero.jsx`, `home/BookNextStep.jsx`, `home/BookMonthList.jsx`, `src/utils/bookProgress.js` |
-| A month | `StoryStudio.jsx`, `story/MonthHeader.jsx`, `story/MonthPhotos.jsx`, `story/*`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
+| Shared | `src/components/Sheet.jsx`, `src/components/Carousel.jsx` (+ `src/styles/carousel.css`), `src/hooks/useBackToClose.js`, `src/utils/viewTransition.js`, `BookSheet.jsx`, `BookLink.jsx` (links between screens, the back link, the tile-to-cover morph) |
+| Home | `BookHomeTab.jsx`, `home/BookCoverCard.jsx`, `home/ProgressDots.jsx`, `home/BookNextStep.jsx`, `home/BookMonthList.jsx`, `src/utils/bookProgress.js`, `src/utils/bookSamples.js` |
+| A month | `StoryStudio.jsx`, `MonthStrip.jsx`, `story/MonthCover.jsx`, `story/StoryCard.jsx`, `story/PhotoViewer.jsx`, `story/StoryReader.jsx`, `story/StoryStyleSheet.jsx`, `story/StorySignInSheet.jsx`, `story/*`, `src/utils/storyStyleLine.js`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
 | Special pages | `idea-studio/IdeaStudio.jsx`, `IdeaCollection.jsx`, `IdeaCard.jsx`, `MemorySourceSection.jsx`, `IdeaCreationFlow.jsx` |
 | Flipbook | `FlipBookViewer.jsx`, `src/book/albumHtml.js`, `src/utils/chapterAlbum.js` |
 | Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `VoiceBlessingsFeed.jsx`, `src/data/printTiers.js` |

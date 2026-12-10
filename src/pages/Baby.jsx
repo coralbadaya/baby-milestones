@@ -111,7 +111,7 @@ function Baby({
             <Icon name="book-open" size={20} />
             <span>
               <strong>Open baby book</strong>
-              <span className="hub-quick-link__meta">Stories · Ideas · Flipbook · Family</span>
+              <span className="hub-quick-link__meta">Your photos and a story for every month</span>
             </span>
           </Link>
           <div className="hub-story-teaser card-accent-top">
@@ -119,14 +119,14 @@ function Baby({
             <div>
               <strong>Turn this month into a story</strong>
               <p className="hub-story-teaser__copy">
-                Write it in Stories, in your language and in your voice.
+                Open this month’s page and write its story, in your language and in your voice.
               </p>
               <Link
                 to={ROUTES.babyBookTab('stories')}
                 className="btn-secondary hub-story-teaser__btn"
                 onClick={onLink}
               >
-                Open Stories tab
+                Write this month’s story
               </Link>
             </div>
           </div>

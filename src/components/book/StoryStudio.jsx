@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
@@ -9,23 +8,28 @@ import { clampBookMonth } from '../../utils/bookStoryMonth';
 import { readStoryChoices, writeStoryChoices } from '../../utils/storyChoices';
 import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
 import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
-import { ROUTES } from '../../routes';
-import Icon from '../Icon';
-import LanguageSwitchDemo from './LanguageSwitchDemo';
-import FolkTaleToggle from './FolkTaleToggle';
+import { getBookChapter } from '../../data/bookChapters';
+import { bookAge, bookMonthStates } from '../../utils/bookProgress';
+import { monthPhotos, photoAlt } from '../../utils/bookSamples';
+import { storyAllowanceLine, storyStyleLine } from '../../utils/storyStyleLine';
+import AddPhotosButton from './AddPhotosButton';
 import AnnualTrialOffer from './AnnualTrialOffer';
-import MonthHeader from './story/MonthHeader';
-import MonthPhotos from './story/MonthPhotos';
-import StoryQuotaChip from './story/StoryQuotaChip';
-import StoryScenePicker from './story/StoryScenePicker';
-import StoryPersonaPicker from './story/StoryPersonaPicker';
-import StoryPreviewPanel from './story/StoryPreviewPanel';
+import BookSheet from './BookSheet';
+import MonthStrip from './MonthStrip';
+import MonthCover from './story/MonthCover';
+import PhotoViewer from './story/PhotoViewer';
+import StoryCard from './story/StoryCard';
 import StoryHistoryList from './story/StoryHistoryList';
-import StoryPreviewActions from './story/StoryPreviewActions';
+import StoryReader from './story/StoryReader';
+import StorySignInSheet from './story/StorySignInSheet';
+import StoryStyleSheet from './story/StoryStyleSheet';
 import StoryVoiceMode from './story/StoryVoiceMode';
 
 /**
- * One month of the book: its photos first, then its story.
+ * One month of the book, laid out as a page of it: the month's photos as the
+ * cover, then its story. Everything else (the story's style, the photos one
+ * by one, the story itself, the voice) opens in a sheet over the page.
+ *
  * `babyAgeMonths` is the month being shown (1 to 12); `currentMonth` is the
  * baby's real month of life, or null with no birth date.
  */
@@ -35,9 +39,11 @@ function StoryStudio({
   currentMonth,
   photos = [],
   uploadPhoto,
+  removePhoto,
+  setCover,
+  canSetCover = false,
   onMonthChange,
 }) {
-  const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const month = babyAgeMonths;
   const { babyProfileId } = useBabyIdentity();
@@ -53,12 +59,13 @@ function StoryStudio({
     setChoices(readStoryChoices(babyProfileId));
   }
   const { activeLanguage, sceneId, folkEnabled, folkTemplateId, persona, artStyle } = choices;
-  const setActiveLanguage = (value) => setChoices((prev) => ({ ...prev, activeLanguage: value }));
-  const setSceneId = (value) => setChoices((prev) => ({ ...prev, sceneId: value }));
-  const setFolkEnabled = (value) => setChoices((prev) => ({ ...prev, folkEnabled: value }));
-  const setFolkTemplateId = (value) => setChoices((prev) => ({ ...prev, folkTemplateId: value }));
-  const setPersona = (value) => setChoices((prev) => ({ ...prev, persona: value }));
-  const setArtStyle = (value) => setChoices((prev) => ({ ...prev, artStyle: value }));
+  const setChoice = (key, value) => setChoices((prev) => ({ ...prev, [key]: value }));
+  const setActiveLanguage = (value) => setChoice('activeLanguage', value);
+
+  // One thing sits over the page at a time; the voice sheet can sit over the reader.
+  const [sheet, setSheet] = useState(null);
+  const [viewerAt, setViewerAt] = useState(0);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   const [voiceMode, setVoiceMode] = useState('storyteller');
   const [narrating, setNarrating] = useState(false);
@@ -76,6 +83,8 @@ function StoryStudio({
     setActiveStory(pickedForMonth);
     setPickedForMonth(null);
     setSaveError(null);
+    setSheet(null);
+    setVoiceOpen(false);
   }
 
   useEffect(() => {
@@ -122,7 +131,10 @@ function StoryStudio({
       return;
     }
 
-    if (result?.blocked) return;
+    if (result?.blocked) {
+      setSaveError(`You have used your ${ENTITLEMENT_LIMITS.storiesTotal} free stories.`);
+      return;
+    }
 
     if (result?.ok === false) {
       setSaveError(result.error || 'This story could not be saved.');
@@ -194,112 +206,160 @@ function StoryStudio({
   const canReadAloud = isReadAloudSupported()
     && (voiceMode === 'storyteller' || (voiceMode === 'clone' && hasVoiceClone));
 
-  const writeLabel = shownStory ? `Write a new story for month ${month}` : `Write month ${month}’s story`;
-  // With a story on the page, opening the flipbook is the main button; writing another is the quiet one.
-  const writeClass = `baby-book-btn baby-book-btn--${shownStory ? 'ghost' : 'primary'}${generating ? ' baby-book-btn--generating' : ''}`;
+  const mine = useMemo(() => monthPhotos(photos, month), [photos, month]);
+  const states = useMemo(
+    () => bookMonthStates({ photos, stories, currentMonth }),
+    [photos, stories, currentMonth],
+  );
+  const chapter = getBookChapter(month);
+  const age = bookAge(currentMonth);
+  const ahead = age != null && month > age ? month - age : 0;
+  const signedOut = !authLoading && !user;
+  const hasPhotos = mine.length > 0;
+
+  const write = () => {
+    if (signedOut) {
+      // A story is saved to an account: ask for the sign-in before any writing starts.
+      setSheet('signin');
+      return;
+    }
+    setSheet(null);
+    handleGenerate();
+  };
+
+  const closeReader = () => {
+    stopReadAloud();
+    setNarrating(false);
+    setSheet(null);
+  };
 
   return (
-    <div className="baby-book-studio">
-      <MonthHeader month={month} currentMonth={currentMonth} onMonthChange={onMonthChange} />
+    <div className="book-month">
+      <MonthStrip month={month} states={states} />
+      <p className="sr-only" aria-live="polite">Month {month}: {chapter.title}</p>
 
-      <MonthPhotos month={month} photos={photos} onUpload={uploadPhoto} />
+      <div className="book-month__layout">
+        <div className="book-month__photos">
+          <MonthCover
+            month={month}
+            currentMonth={currentMonth}
+            photos={mine}
+            onUpload={uploadPhoto}
+            onOpenPhoto={(index) => { setViewerAt(index); setSheet('viewer'); }}
+          />
 
-      <section className="baby-book-studio__section baby-book-glass" aria-labelledby="month-story-heading">
-        <div className="baby-book-month-story__head">
-          <h2 id="month-story-heading" className="baby-book-studio__section-title">Story</h2>
-          <StoryQuotaChip isPlus={isPlus} storiesRemaining={storiesRemaining} />
-        </div>
-
-        {shownStory ? (
-          <>
-            <StoryPreviewPanel
-              story={shownStory}
-              activeLanguage={activeLanguage}
-              languageVariants={storyVariants}
-            />
-            <StoryPreviewActions
-              story={shownStory}
-              isPlus={isPlus}
-              onOpenBook={() => navigate(ROUTES.babyBookTab('book'))}
-              leading={(
-                <button
-                  type="button"
-                  className="baby-book-btn baby-book-btn--ghost"
-                  onClick={handleReadAloud}
-                  disabled={!canReadAloud}
-                  title={canReadAloud ? 'Read the story aloud' : 'Record your voice, or choose Storyteller below'}
-                >
-                  <Icon name={narrating ? 'stop' : 'play'} size={16} weight="fill" />
-                  {narrating ? 'Stop' : 'Read it aloud'}
-                </button>
-              )}
-            />
-          </>
-        ) : (
-          <p className="baby-book-section-sub baby-book-studio__section-sub">
-            We write an illustrated story for month {month}. You can read it aloud once it is written.
-          </p>
-        )}
-
-        <div className="baby-book-studio__cta-row">
-          {!authLoading && !user ? (
-            // A story is saved to an account: ask for the sign-in before any writing starts.
-            <Link to={ROUTES.login} className="baby-book-btn baby-book-btn--primary">
-              Sign in to write month {month}’s story
-            </Link>
-          ) : canGenerate ? (
-            <button type="button" className={writeClass} onClick={handleGenerate} disabled={generating}>
-              {generating ? 'Writing the story…' : writeLabel}
-            </button>
+          {hasPhotos ? (
+            <ul className="book-photo-grid" aria-label={`Month ${month} photos`}>
+              {mine.map((photo, index) => (
+                <li key={photo.id}>
+                  <button
+                    type="button"
+                    className="book-photo-grid__item"
+                    onClick={() => { setViewerAt(index); setSheet('viewer'); }}
+                    aria-label={`Open photo ${index + 1} of ${mine.length}: ${photoAlt(photo, month)}`}
+                  >
+                    <img src={photo.data_url} alt="" loading="lazy" decoding="async" />
+                  </button>
+                </li>
+              ))}
+              <li>
+                <AddPhotosButton onUpload={uploadPhoto} label="Add" variant="tile" />
+              </li>
+            </ul>
           ) : (
-            <>
-              <button
-                type="button"
-                className="baby-book-btn baby-book-btn--primary"
-                onClick={handleGenerate}
-                disabled={generating}
-              >
-                {generating ? 'Writing…' : 'Try your free story'}
-              </button>
-              <Link to={ROUTES.premium} className="baby-book-btn baby-book-btn--ghost">
-                Upgrade for unlimited
-              </Link>
-            </>
+            <AddPhotosButton
+              onUpload={uploadPhoto}
+              label="Add your photos"
+              variant="primary"
+              className="book-month__add"
+            />
+          )}
+
+          {ahead > 0 && (
+            <p className="book-month__note">
+              Month {month} is about {ahead} {ahead === 1 ? 'month' : 'months'} away. You can add to it now.
+            </p>
           )}
         </div>
-        {saveError && (
-          <p className="baby-book-studio__error" role="alert">{saveError}</p>
-        )}
 
-        <details className="baby-book-fold baby-book-fold--inside">
-          <summary>Change the style</summary>
-          <div className="baby-book-fold__body">
-            <StoryScenePicker sceneId={sceneId} onSceneChange={setSceneId} />
-            <LanguageSwitchDemo
-              activeLanguage={activeLanguage}
-              onLanguageChange={setActiveLanguage}
-            />
-            <StoryPersonaPicker
-              persona={persona}
-              artStyle={artStyle}
-              onPersonaChange={setPersona}
-              onArtStyleChange={setArtStyle}
-              isPlus={isPlus}
-            />
-            <FolkTaleToggle
-              enabled={folkEnabled}
-              onChange={setFolkEnabled}
-              selectedTemplateId={folkTemplateId}
-              onTemplateChange={setFolkTemplateId}
-            />
-          </div>
-        </details>
-      </section>
+        <div className="book-month__story">
+          <StoryCard
+            month={month}
+            story={shownStory}
+            variants={storyVariants}
+            language={activeLanguage}
+            styleLine={storyStyleLine(choices, { isPlus })}
+            allowance={signedOut ? null : storyAllowanceLine({
+              isPlus,
+              remaining: storiesRemaining,
+              total: ENTITLEMENT_LIMITS.storiesTotal,
+            })}
+            canWrite={signedOut || canGenerate}
+            writing={generating}
+            error={saveError}
+            main={hasPhotos}
+            isPlus={isPlus}
+            narrating={narrating}
+            canReadAloud={canReadAloud}
+            onWrite={write}
+            onEditStyle={() => setSheet('style')}
+            onWriteAnother={() => setSheet(signedOut ? 'signin' : 'write')}
+            onRead={() => setSheet('reader')}
+            onReadAloud={handleReadAloud}
+          />
 
-      <details className="baby-book-fold">
-        <summary>Read it in your voice</summary>
-        <div className="baby-book-fold__body">
-          <p className="baby-book-section-sub baby-book-studio__section-sub">
+          {stories.length > 1 && (
+            <StoryHistoryList
+              stories={stories}
+              activeStoryId={shownStory?.id}
+              onSelect={handleSelectHistory}
+            />
+          )}
+        </div>
+      </div>
+
+      {(sheet === 'style' || sheet === 'write') && (
+        <StoryStyleSheet
+          choices={choices}
+          onChoice={setChoice}
+          isPlus={isPlus}
+          onClose={() => setSheet(null)}
+          onWrite={sheet === 'write' ? write : null}
+          writeLabel={`Write a new story for month ${month}`}
+          writing={generating}
+        />
+      )}
+
+      {sheet === 'viewer' && hasPhotos && (
+        <PhotoViewer
+          month={month}
+          photos={mine}
+          startAt={viewerAt}
+          canSetCover={canSetCover && Boolean(setCover)}
+          onSetCover={setCover}
+          onRemove={removePhoto}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
+      {sheet === 'reader' && shownStory && (
+        <StoryReader
+          story={shownStory}
+          variants={storyVariants}
+          language={activeLanguage}
+          onLanguageChange={setActiveLanguage}
+          narrating={narrating}
+          canReadAloud={canReadAloud}
+          onReadAloud={handleReadAloud}
+          voiceLabel={voiceMode === 'clone' ? 'Your voice' : 'Storyteller'}
+          onChooseVoice={() => setVoiceOpen(true)}
+          onClose={closeReader}
+        />
+      )}
+
+      {voiceOpen && (
+        <BookSheet title="Who reads it aloud" onClose={() => setVoiceOpen(false)} size="wide">
+          <p className="book-sheet__text">
             Record once, and every story can be read aloud in your voice.
           </p>
           <StoryVoiceMode
@@ -311,14 +371,10 @@ function StoryStudio({
             onCreateProfile={handleCreateParentProfile}
             showInvite
           />
-        </div>
-      </details>
+        </BookSheet>
+      )}
 
-      <StoryHistoryList
-        stories={stories}
-        activeStoryId={shownStory?.id}
-        onSelect={handleSelectHistory}
-      />
+      {sheet === 'signin' && <StorySignInSheet month={month} onClose={() => setSheet(null)} />}
 
       <AnnualTrialOffer
         open={showTrial}
