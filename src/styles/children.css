@@ -958,21 +958,3 @@
     padding-left: 0;
   }
 }
-
-/* Baby book top bar on narrow phones: the back button is an arrow, so the child's name has room. */
-@media (max-width: 479px) {
-  .baby-book-shell__back-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .baby-book-shell__topbar .baby-book-shell__back {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-}

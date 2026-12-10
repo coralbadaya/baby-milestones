@@ -1,5 +1,6 @@
 import IdeaCard from './IdeaCard';
 
+/** One group of special pages under a short label. */
 function IdeaCollection({
   collection,
   ideasById,
@@ -11,26 +12,25 @@ function IdeaCollection({
     .map((id) => ideasById[id])
     .filter(Boolean);
 
+  if (ideas.length === 0) return null;
+
   return (
     <section className="idea-collection" aria-labelledby={`collection-${collection.id}`}>
-      <header className="idea-collection__head">
-        <h2 id={`collection-${collection.id}`} className="idea-collection__title">
-          {collection.heading}
-        </h2>
-        <p className="idea-collection__sub baby-book-section-sub">{collection.supporting}</p>
-      </header>
-      <div className="idea-collection__grid">
+      <h2 id={`collection-${collection.id}`} className="idea-collection__title">
+        {collection.heading}
+      </h2>
+      <ul className="idea-collection__list">
         {ideas.map((idea) => (
-          <IdeaCard
-            key={idea.id}
-            idea={idea}
-            albumCount={albumCount}
-            generating={generating}
-            onPrimaryAction={onOpenIdea}
-            onCta={onOpenIdea}
-          />
+          <li key={idea.id}>
+            <IdeaCard
+              idea={idea}
+              albumCount={albumCount}
+              generating={generating}
+              onOpen={onOpenIdea}
+            />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

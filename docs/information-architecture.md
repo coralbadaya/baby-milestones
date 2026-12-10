@@ -12,7 +12,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 |-------|-------|-------------|---------|
 | **Today** | `/` | `today` | Personalized dashboard — focus cards, collapsed timeline |
 | **My Baby** | `/baby` | `baby` | Full milestone timeline and life firsts |
-| **Baby book** | `/baby/book` | `book` | Baby book. Stories, the flipbook, voice, HD photos, and export. The open promo is explained on Plus. |
+| **Baby book** | `/baby/book` | `book` | Baby book. Home is its menu: the year month by month, one next step, and rows for the Flipbook, Special pages and Family. Inner screens carry a link back; there is no tab strip. The open promo is explained on Plus. |
 | **My Care** | `/mom-care` | `momCare` | Postpartum timeline + self-care topics |
 | **Essentials** | `/essentials` | `essentials` | Shopping, travel, and the vaccination tracker |
 | **Community** | `/community/feed` | `community` | Feed, recipes, tips |

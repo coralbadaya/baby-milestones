@@ -3,12 +3,16 @@ import { IDEA_COLLECTIONS } from '../../../data/bookIdeasConfig';
 import { buildSelectablePhotos } from '../../../utils/ideaStudioPhotos';
 import { useBabyIdentity } from '../../../hooks/useBabyIdentity';
 import { useVoiceProfiles } from '../../../hooks/useVoiceProfiles';
-import IdeaStudioHero from './IdeaStudioHero';
 import MemorySourceSection from './MemorySourceSection';
 import IdeaCollection from './IdeaCollection';
 import IdeaCreationFlow from './IdeaCreationFlow';
 import { trackIdeaStudio } from './trackIdeaStudio';
 
+/**
+ * Special pages: extra pages for the book, made from the photos already in
+ * it. The screen is a short list; what each page does in detail is said in
+ * the flow that opens when one is picked.
+ */
 function IdeaStudio({
   ideas = [],
   ideasLoading = false,
@@ -29,7 +33,6 @@ function IdeaStudio({
   );
 
   const albumCount = selectablePhotos.length;
-  const heroPhotoUrl = selectablePhotos[0]?.dataUrl || null;
 
   const ideasById = useMemo(() => {
     const map = {};
@@ -47,7 +50,9 @@ function IdeaStudio({
 
   return (
     <div className="idea-studio">
-      <IdeaStudioHero heroPhotoUrl={heroPhotoUrl} albumCount={albumCount} />
+      <p className="baby-book-section-sub idea-studio__lead">
+        Extra pages for the book, made from your photos. Pick one to start it.
+      </p>
 
       <MemorySourceSection
         photos={selectablePhotos}
@@ -56,7 +61,7 @@ function IdeaStudio({
 
       {ideasLoading && (
         <p className="idea-studio__loading baby-book-section-sub" role="status">
-          Loading saved ideas…
+          Loading the pages you have started…
         </p>
       )}
 

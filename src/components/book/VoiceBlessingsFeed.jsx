@@ -1,33 +1,26 @@
-function VoiceBlessingsFeed({ blessings, onInvite }) {
-  if (!blessings?.length) {
-    return (
-      <div className="baby-book-family__blessings-empty">
-        <p className="baby-book-section-sub">
-          No voice messages yet. Invite someone to leave one in their language.
-        </p>
-        {onInvite && (
-          <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={onInvite}>
-            Invite someone
-          </button>
-        )}
-      </div>
-    );
-  }
+const LANGUAGE_NAMES = { hi: 'Hindi', en: 'English', ta: 'Tamil', te: 'Telugu', bn: 'Bengali', es: 'Spanish' };
+
+/** The voice messages family have left, newest first as stored. Nothing is shown when there are none. */
+function VoiceBlessingsFeed({ blessings }) {
+  if (!blessings?.length) return null;
 
   return (
-    <div>
-      {blessings.map((b) => (
-        <article key={b.id} className="baby-book-blessing baby-book-glass">
-          <p className="baby-book-blessing__from">
-            {b.voice_profiles?.display_name || 'Family'}
-            {b.language === 'hi' ? ' · Hindi blessing' : b.language ? ` · ${b.language}` : ''}
-          </p>
-          <p className="baby-book-blessing__text">
-            {b.transcript || 'Voice blessing recorded — tap to play when connected.'}
-          </p>
-        </article>
-      ))}
-    </div>
+    <ul className="baby-book-messages">
+      {blessings.map((b) => {
+        const language = b.language ? (LANGUAGE_NAMES[b.language] || b.language) : '';
+        return (
+          <li key={b.id} className="baby-book-blessing">
+            <p className="baby-book-blessing__from">
+              {b.voice_profiles?.display_name || 'Family'}
+              {language ? ` · in ${language}` : ''}
+            </p>
+            <p className="baby-book-blessing__text">
+              {b.transcript || b.note || 'A voice message, recorded.'}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

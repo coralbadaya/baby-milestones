@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useBabyProfiles } from '../../hooks/useBabyProfiles';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
@@ -8,10 +8,9 @@ import { ROUTES } from '../../routes';
 import { useBillingRegion } from '../../hooks/useBillingRegion';
 import { formatPremiumRateLineForRegion } from '../../utils/premiumPricing';
 import Icon from '../Icon';
+import { printTiersLine } from '../../data/printTiers';
 import FamilyCirclePanel from './FamilyCirclePanel';
 import GrandparentInviteFlow from './GrandparentInviteFlow';
-import PrintTierCards from './PrintTierCards';
-import VoiceBlessingsFeed from './VoiceBlessingsFeed';
 
 function familyPeople(blessings) {
   const people = [];
@@ -30,7 +29,6 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
   const { capsules, createTimeCapsule, updateTimeCapsule, deleteTimeCapsule } = useBabyProfiles();
   const heading = letterBirthdayLine(babyName, birthDate);
   const [letter, setLetter] = useState('');
-  const [mode, setMode] = useState('write');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -96,9 +94,9 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
         <div className="baby-book-capsule__seal baby-book-tile baby-book-tile--gold" aria-hidden="true">
           <Icon name="lock" size={24} />
         </div>
-        <h3 className="baby-book-section-title baby-book-capsule__title">
+        <h2 className="baby-book-studio__section-title baby-book-capsule__title">
           {heading}
-        </h3>
+        </h2>
         <p className="baby-book-section-sub baby-book-capsule__sub">
           Sealed until age 18 for your child, and included as a sealed page in the printed hardcover. You can still read and change it.
         </p>
@@ -132,9 +130,9 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
   if (existing && editing) {
     return (
       <div className="baby-book-glass baby-book-capsule-form">
-        <h3 className="baby-book-section-title baby-book-capsule__title">
+        <h2 className="baby-book-studio__section-title baby-book-capsule__title">
           {heading}
-        </h3>
+        </h2>
         <textarea
           value={letter}
           onChange={(e) => setLetter(e.target.value)}
@@ -166,62 +164,34 @@ function TimeCapsulePanel({ birthDate, babyProfileId }) {
 
   return (
     <div className="baby-book-glass baby-book-capsule-form">
-      <h3 className="baby-book-section-title baby-book-capsule__title">
+      <h2 className="baby-book-studio__section-title baby-book-capsule__title">
         {heading}
-      </h3>
+      </h2>
       <p className="baby-book-section-sub">
         Write it now. It stays sealed — in the app and as a closed page in the printed book — until that birthday.
       </p>
-      <div className="baby-book-pill-row baby-book-capsule-form__modes">
-        <button
-          type="button"
-          className={`baby-book-pill${mode === 'write' ? ' baby-book-pill--active' : ''}`}
-          onClick={() => setMode('write')}
-        >
-          Write it
-        </button>
-        <button
-          type="button"
-          className={`baby-book-pill${mode === 'record' ? ' baby-book-pill--active' : ''}`}
-          onClick={() => setMode('record')}
-        >
-          Record it
-        </button>
-      </div>
-      {mode === 'write' ? (
-        <>
-          <textarea
-            value={letter}
-            onChange={(e) => setLetter(e.target.value)}
-            placeholder="Dear one, on the day you read this…"
-            rows={4}
-            className="baby-book-capsule-form__textarea"
-          />
-          <button
-            type="button"
-            className="baby-book-btn baby-book-btn--primary baby-book-capsule-form__submit"
-            onClick={handleSave}
-            disabled={saving || !letter.trim()}
-          >
-            {saving ? 'Sealing…' : 'Seal letter'}
-          </button>
-          {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
-        </>
-      ) : (
-        <p className="baby-book-section-sub">
-          Voice recording for time capsule — use the{' '}
-          <Link to={ROUTES.babyBookTab('stories')} className="baby-book-studio__link">
-            Stories tab
-          </Link>
-          {' '}voice recorder, then seal from Family settings (coming soon).
-        </p>
-      )}
+      <textarea
+        value={letter}
+        onChange={(e) => setLetter(e.target.value)}
+        placeholder="Dear one, on the day you read this…"
+        aria-label="Your letter"
+        rows={4}
+        className="baby-book-capsule-form__textarea"
+      />
+      <button
+        type="button"
+        className="baby-book-btn baby-book-btn--primary baby-book-capsule-form__submit"
+        onClick={handleSave}
+        disabled={saving || !letter.trim()}
+      >
+        {saving ? 'Sealing…' : 'Seal letter'}
+      </button>
+      {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
     </div>
   );
 }
 
 function FamilyCircleTab({ birthDate }) {
-  const navigate = useNavigate();
   const { babyProfileId: activeProfileId } = useBabyIdentity();
   const { blessings } = useVoiceProfiles();
   const { region } = useBillingRegion();
@@ -231,37 +201,47 @@ function FamilyCircleTab({ birthDate }) {
 
   return (
     <div className="baby-book-family">
-      <h2 className="baby-book-section-title">Family</h2>
-      <p className="baby-book-section-sub">
-        The people who love them most — voice messages, a letter for their 18th birthday, and a printed keepsake.
-      </p>
-
       <FamilyCirclePanel
         people={people}
         blessings={blessings}
+        inviteOpen={inviteOpen}
         onInvite={() => setInviteOpen(true)}
       />
-
-      <section className="baby-book-family__blessings">
-        <h3 className="baby-book-section-title baby-book-family__blessings-title">Voice blessings</h3>
-        <VoiceBlessingsFeed blessings={blessings} onInvite={() => setInviteOpen(true)} />
-      </section>
       {inviteOpen && <GrandparentInviteFlow />}
 
       <TimeCapsulePanel birthDate={birthDate} babyProfileId={activeProfileId} />
 
-      <h3 className="baby-book-family__section-label">Keepsake Press</h3>
-      <PrintTierCards onSelect={() => navigate(ROUTES.premium)} />
-
-      <div className="baby-book-glass baby-book-family__gift">
-        <h3 className="baby-book-section-title baby-book-family__gift-title">Grandparent gift</h3>
-        <p className="baby-book-section-sub">
-          Give the first year — {giftPrice} one-time. View-only feed plus voice blessings.
-        </p>
-        <Link to={ROUTES.premium} className="baby-book-btn baby-book-btn--primary">
-          Gift Yarn Trails Plus · {giftPrice}
-        </Link>
-      </div>
+      <section className="baby-book-glass baby-book-family__keep" aria-labelledby="family-keep-heading">
+        <h2 id="family-keep-heading" className="baby-book-studio__section-title">Print and gift</h2>
+        <ul className="baby-book-doors baby-book-doors--inside">
+          <li>
+            <Link to={ROUTES.premium} className="baby-book-door">
+              <span className="baby-book-tile baby-book-tile--coral" aria-hidden="true">
+                <Icon name="printer" size={22} />
+              </span>
+              <span className="baby-book-door__copy">
+                <span className="baby-book-door__title">A printed book</span>
+                <span className="baby-book-door__desc">{printTiersLine()} Plus members save 20%.</span>
+              </span>
+              <Icon name="caret-right" size={18} className="baby-book-door__go" />
+            </Link>
+          </li>
+          <li>
+            <Link to={ROUTES.premium} className="baby-book-door">
+              <span className="baby-book-tile baby-book-tile--gold" aria-hidden="true">
+                <Icon name="gift" size={22} />
+              </span>
+              <span className="baby-book-door__copy">
+                <span className="baby-book-door__title">Gift Plus to a grandparent</span>
+                <span className="baby-book-door__desc">
+                  {giftPrice} one-time. They can see the book and leave voice messages.
+                </span>
+              </span>
+              <Icon name="caret-right" size={18} className="baby-book-door__go" />
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

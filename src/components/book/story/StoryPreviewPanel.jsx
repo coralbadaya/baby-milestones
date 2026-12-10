@@ -1,6 +1,7 @@
 import { PAGE_TYPE_LABELS } from '../../../utils/storyGeneration';
 
-function StoryPreviewPanel({ story, activeLanguage, languageVariants, hasVoiceProfile }) {
+/** The story itself: its title and its pages, in the language chosen. */
+function StoryPreviewPanel({ story, activeLanguage, languageVariants }) {
   if (!story) return null;
 
   const variant = languageVariants?.[activeLanguage]
@@ -10,8 +11,7 @@ function StoryPreviewPanel({ story, activeLanguage, languageVariants, hasVoicePr
   const pages = variant?.pages || story.pages || [];
 
   return (
-    <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-preview-heading">
-      <h3 id="story-preview-heading" className="baby-book-studio__section-title">Your chapter</h3>
+    <div className="baby-book-story-preview">
       <p className="baby-book-story-preview__title">{variant.title || story.title}</p>
 
       <div className="baby-book-story-pages">
@@ -31,16 +31,7 @@ function StoryPreviewPanel({ story, activeLanguage, languageVariants, hasVoicePr
           </article>
         ))}
       </div>
-
-      <button
-        type="button"
-        className="baby-book-btn baby-book-btn--ghost"
-        disabled={!hasVoiceProfile}
-        title={hasVoiceProfile ? 'Play narration preview' : 'Record your voice first'}
-      >
-        {hasVoiceProfile ? 'Listen (preview)' : 'Listen — record your voice first'}
-      </button>
-    </section>
+    </div>
   );
 }
 

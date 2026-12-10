@@ -13,7 +13,7 @@ function StoryPersonaPicker({
     <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-persona-heading">
       <h3 id="story-persona-heading" className="baby-book-studio__section-title">Story voice & art</h3>
       <p className="baby-book-section-sub baby-book-studio__section-sub">
-        Pick a narrator tone and illustration style for this chapter.
+        Pick a narrator tone and illustration style for this story.
       </p>
 
       <p className="baby-book-studio__field-label">Narrator</p>

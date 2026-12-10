@@ -20,7 +20,8 @@ function MonthlyAlbumSection({ currentMonth = 1 }) {
   const onPick = () => fileRef.current?.click();
 
   const onFile = async (e) => {
-    const files = e.target.files;
+    // Copy the chosen files first: clearing the input empties its own list in Chrome.
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (!files?.length) return;
     setBusy(true);

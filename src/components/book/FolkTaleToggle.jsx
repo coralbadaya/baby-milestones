@@ -49,7 +49,7 @@ function FolkTaleToggle({ enabled, onChange, selectedTemplateId, onTemplateChang
           {selected && (
             <div className="baby-book-folk-detail">
               <p className="baby-book-section-sub">
-                {TEMPLATE_DESCRIPTIONS[selected.id] || 'An original chapter shaped by timeless story beats.'}
+                {TEMPLATE_DESCRIPTIONS[selected.id] || 'An original story shaped by timeless story beats.'}
               </p>
               {beatLabels.length > 0 && (
                 <ol className="baby-book-folk-beats">

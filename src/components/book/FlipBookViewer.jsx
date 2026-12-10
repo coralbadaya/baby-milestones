@@ -1,36 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { buildAlbumHtml } from '../../book/albumHtml';
-import { BOOK_CHAPTERS } from '../../data/bookChapters';
+import { chapterAlbum } from '../../utils/chapterAlbum';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { PREMIUM_FEATURES } from '../../constants/premium';
 import PremiumGate from '../PremiumGate';
-
-function chapterAlbum({ babyName, birthDate, photos }) {
-  const pictures = photos.map((photo) => photo?.data_url).filter(Boolean);
-  const pages = BOOK_CHAPTERS.map((chapter, index) => ({
-    file: pictures[index] || '',
-    src: pictures[index] || '',
-    monthLabel: `Month ${chapter.month}`,
-    title: chapter.title,
-    caption: chapter.caption,
-    when: chapter.milestone,
-  }));
-  pages.push({
-    ending: true,
-    file: '',
-    monthLabel: 'The close',
-    title: 'The close',
-    caption: 'One year of you. The next chapter is still being lived.',
-    when: babyName || '',
-  });
-  return {
-    title: babyName ? `${babyName}'s first year` : 'The first year',
-    babyName: babyName || 'Your little one',
-    dob: birthDate || '',
-    pages,
-  };
-}
 
 function saveHtml(filename, html) {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));

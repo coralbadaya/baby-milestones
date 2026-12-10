@@ -5,96 +5,81 @@ import { ideaPhotoLabel } from '../../../utils/ideaPhotoLabel';
 import { ROUTES } from '../../../routes';
 import Icon from '../../Icon';
 
-function IdeaPreviewArt({ idea, definition }) {
-  const previewClass = definition?.previewClass || 'idea-preview--default';
-  const initial = (idea.title || 'Book')[0];
+/** An icon and a hue for each special page, in place of a letter on a card. */
+const IDEA_LOOKS = {
+  sameSpotSeries: { icon: 'image', tone: 'sky' },
+  growthChart: { icon: 'chart-bar', tone: 'mint' },
+  festivalFirsts: { icon: 'party', tone: 'gold' },
+  littleHandsFeet: { icon: 'raised-hand', tone: 'rose' },
+  firstTastes: { icon: 'plate', tone: 'coral' },
+  alphabetOfYou: { icon: 'book-open', tone: 'lilac' },
+  thenAndNow: { icon: 'users', tone: 'sky' },
+  familyConstellation: { icon: 'star', tone: 'gold' },
+  sleepGallery: { icon: 'crescent-moon', tone: 'lilac' },
+  letterAt18: { icon: 'envelope', tone: 'rose' },
+};
 
-  return (
-    <div className={`idea-card__visual ${previewClass}`} aria-hidden="true">
-      <span className="idea-card__visual-page idea-card__visual-page--back" />
-      <span className="idea-card__visual-page idea-card__visual-page--front">
-        <span className="idea-card__visual-initial">{initial}</span>
-      </span>
-    </div>
-  );
+/** "Makes a page of just hands and feet." reads as "A page of just hands and feet." in a list of pages. */
+function ideaLine(makes) {
+  const text = String(makes || '').trim().replace(/^Makes\s+/i, '');
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
 }
 
-function IdeaCard({
-  idea,
-  albumCount = 0,
-  onPrimaryAction,
-  onCta,
-  generating = false,
-  compact = false,
-}) {
+/**
+ * One special page as a row: what it is, in one line, and what it needs.
+ * The whole row opens it.
+ */
+function IdeaCard({ idea, albumCount = 0, onOpen, generating = false }) {
   const { isPlus } = useEntitlements();
   const definition = getBookIdeaDefinition(idea.id) || {};
-  const photoLabel = ideaPhotoLabel({
+  const look = IDEA_LOOKS[idea.id] || { icon: 'sparkles', tone: 'lilac' };
+  const needs = ideaPhotoLabel({
     creationType: definition.creationType,
     albumCount,
     min: definition.suggestedPhotoCount?.min,
   });
-
-  const cta = definition.cta || 'Open';
+  const line = ideaLine(definition.makes) || definition.emotionalDescription || idea.description;
   const plusRequired = idea.id !== 'letterAt18' && !isPlus;
-
-  const open = () => {
-    if (plusRequired) return;
-    onPrimaryAction?.(idea);
-    onCta?.(idea);
-  };
+  const working = generating === idea.id;
 
   const body = (
-    <div className={`idea-card baby-book-glass${compact ? ' idea-card--compact' : ''}${plusRequired ? ' idea-card--locked' : ''}`}>
-      <IdeaPreviewArt idea={idea} definition={definition} />
-      <div className="idea-card__body">
-        <div className="idea-card__meta">
-          <span className="idea-card__category">{definition.category || idea.tagLine}</span>
+    <>
+      <span className={`baby-book-tile baby-book-tile--${look.tone}`} aria-hidden="true">
+        <Icon name={look.icon} size={22} />
+      </span>
+      <span className="idea-row__copy">
+        <span className="idea-row__title">
+          {idea.title}
           {plusRequired && <span className="baby-book-plus-tag">Plus</span>}
-          {idea.autoDetected && (
-            <span className="idea-card__badge">Suggested</span>
-          )}
-          {idea.savedStatus && (
-            <span className="idea-card__badge idea-card__badge--saved">{idea.savedStatus}</span>
-          )}
-        </div>
-        <h3 className="idea-card__title">{idea.title}</h3>
-        {definition.makes && <p className="idea-card__desc">{definition.makes}</p>}
-        <p className="idea-card__desc">{definition.emotionalDescription || idea.description}</p>
-
-        {definition.aiCapabilities?.length > 0 && (
-          <ul className="idea-card__ai">
-            {definition.aiCapabilities.slice(0, 3).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-
-        <p className="idea-card__requirements">{photoLabel}</p>
-
-        {plusRequired ? (
-          <Link to={ROUTES.premium} className="idea-card__cta idea-card__cta--locked baby-book-btn">
-            <Icon name="lock" size={18} />
-            AI layouts on Plus · Upgrade
-          </Link>
-        ) : (
-          <span className="idea-card__cta baby-book-btn baby-book-btn--primary" role="presentation">
-            {generating === idea.id ? 'Working…' : cta}
-          </span>
-        )}
-      </div>
-    </div>
+          {idea.autoDetected && <span className="idea-row__badge">Suggested</span>}
+          {idea.savedStatus && <span className="idea-row__badge idea-row__badge--saved">{idea.savedStatus}</span>}
+        </span>
+        <span className="idea-row__line">{line}</span>
+        <span className="idea-row__needs">{working ? 'Working…' : needs}</span>
+      </span>
+      <Icon name={plusRequired ? 'lock' : 'caret-right'} size={18} className="idea-row__go" />
+    </>
   );
 
-  if (plusRequired) return body;
+  if (plusRequired) {
+    return (
+      <Link
+        to={ROUTES.premium}
+        className="idea-row baby-book-glass idea-row--locked"
+        aria-label={`${idea.title}. On Plus. Upgrade`}
+      >
+        {body}
+      </Link>
+    );
+  }
 
   return (
     <button
       type="button"
-      className="idea-card-hit"
-      onClick={open}
-      disabled={generating === idea.id}
-      aria-label={`${idea.title} — ${cta}`}
+      className="idea-row baby-book-glass"
+      onClick={() => onOpen?.(idea)}
+      disabled={working}
+      aria-label={`${idea.title}. ${line} ${needs}`}
     >
       {body}
     </button>

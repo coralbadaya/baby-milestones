@@ -22,7 +22,7 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 
 | Element | Spec |
 |---------|------|
-| Route | `/baby/book/:tab` — tabs: `home`, `stories`, `ideas`, `book`, `family`. Stories keeps the first-year chapter in the query: `/baby/book/stories?month=1..12`. Missing or invalid `month` writes the default chapter (current age, capped at 12; Month 6 with no age). |
+| Route | `/baby/book/:tab` — screens: `home`, `stories` (a month), `ideas` (Special pages), `book` (Flipbook), `family`. A month keeps its number in the query: `/baby/book/stories?month=1..12`. Missing or invalid `month` writes the default month (current age, capped at 12; Month 6 with no age). |
 | Prototype | [`docs/prototypes/baby-book.html`](prototypes/baby-book.html) (self-contained stakeholder demo) |
 | Styles | [`src/styles/baby-book.css`](../src/styles/baby-book.css) — scoped under `.baby-book-shell` |
 | Headings | **Bricolage Grotesque** 700, upright (`--book-font-heading`) — the site's display face |
@@ -32,12 +32,14 @@ The baby book uses the site's Daybreak look — warm paper, white cards, plum in
 | Cards | White, 24px radius, hairline border, soft shadow (`.baby-book-glass`). Lilac tint marks the selected or current thing |
 | Icons | Phosphor in a 44px tile in a job's hue (`.baby-book-tile--gold/coral/lilac/mint/rose/sky`). No emoji |
 | Buttons | Pills, 48px tall; primary is plum with white text, secondary is lilac tint. Gold marks Plus |
-| Tab bar | Home · Stories · Ideas · Flipbook · Family. Phone: five equal tabs, icon above the label, so Flipbook and Family stay on screen. From 960px: a centered row under the title. |
+| Navigation | **Home is the menu.** There is no tab strip. Home shows the year and three rows (Flipbook, Special pages, Family); every other screen starts with a **‹ Baby book** link and one title. The phone's bottom bar is the app's own. |
 | Wide screens | Content column widens to 960px; months go four across |
 | Plus gate | While `PLUS_PROMO_OPEN` is on, gates stay closed. The open promo is explained only on the Plus page. Paid Plus checkout is unchanged. |
 | 3D album | The viewer in `src/book/albumHtml.js` is its own document (also the downloadable copy) and keeps its dark stage; it sits in a rounded frame |
 
 Entry CTA: **My Baby** → “Open baby book” band → `/baby/book/home`.
+
+**One vocabulary.** The book has 12 months. A month has photos and a story. Extras are special pages. The words chapter, memory and page are not used for a month.
 
 ---
 
@@ -63,54 +65,55 @@ While the promo is on, Basic accounts can use the Plus column. The table below i
 
 ## Universal native-language storytelling
 
-Three layers (Stories tab):
+Three layers (a month's story):
 
 1. **Language** — 12 locales in [`src/constants/storyLanguages.js`](../src/constants/storyLanguages.js). Live switch demo via `language_variants` jsonb — culturally adapted, not translated.
 2. **Voice** — 60s sample → ElevenLabs clone (Edge Function `clone-voice-profile`). Grandparent invite at `/book/voice-invite/:token` with owner approval gate.
 3. **Folk-tale** — Original templates in [`src/data/folkTaleTemplates.js`](../src/data/folkTaleTemplates.js). UI copy: *“Inspired by folk traditions worldwide — an original Yarn Trails story.”*
 
-### Stories tab layout (Story Studio)
+### A month (the Stories screen)
 
-Full studio lives at `/baby/book/stories` inside the book shell — **not** on My Baby (ivory surfaces). My Baby shows a sand-band teaser linking to the Stories tab.
+`/baby/book/stories?month=N` is one month of the book: its photos first, then its story. It is reached by tapping a month on Home, or from Home's next step. My Baby shows a sand-band teaser linking to it.
 
-Vertical workflow (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-book.css)):
+Top to bottom (`.baby-book-studio` in [`baby-book.css`](../src/styles/baby-book.css)):
 
 | Section | Component |
 |---------|-----------|
-| Selected month | `story/StoryChapterBanner.jsx` — chapter from [`bookChapters.js`](../src/data/bookChapters.js), `?month=`, previous/next (`replace`). Title is **This month's story** when the chapter matches the baby’s age, else **Month N's story**. The month reminder stays on Home, not on this banner. |
-| One line | **We’ll write an illustrated story for this month.** |
-| Quota | `story/StoryQuotaChip.jsx` — while `PLUS_PROMO_OPEN` is on, **Unlimited stories — promo**. After the promo: five free stories on Basic, then Plus unlimited |
-| Generate CTA | `StoryStudio.jsx` — **Generate Month N's story**, immediately under the line, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). A failed save shows **This story could not be saved.** Photos uploaded here use that month as `photo_month`. |
-| Change this story | Closed `<details>`. Dream (`story/StoryScenePicker.jsx`), language pills only (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`), photos (`story/StorySourcePhotos.jsx`). Defaults stay English, Astronaut, gentle, watercolor, and the choices are remembered per child (`yarntrailsStoryChoices`). |
-| Preview | After a story exists: `story/StoryPreviewPanel.jsx` + `story/StoryPreviewActions.jsx` — one story, Open in Flipbook. The language picker does not print the pages. |
-| Read it in your voice | Closed `<details>`. Three short lines in `story/StoryHowItWorks.jsx`, **Read it aloud**, then `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. |
-| History | `story/StoryHistoryList.jsx` — [`useBabyStories`](../src/hooks/useBabyStories.js) |
+| Title, once | `story/MonthHeader.jsx` — **Month N** (with **· This month** only when the baby's real age says so), the month's title from [`bookChapters.js`](../src/data/bookChapters.js) as the screen's one heading, its caption, and buttons to the months either side (`replace`). |
+| Photos | `story/MonthPhotos.jsx` — the photos added to this month (`photo_month`), all of them, and **Add photos**. They are this month's pages in the flipbook. |
+| Story | `StoryStudio.jsx` — the quota chip (`story/StoryQuotaChip.jsx`) and one main button, **Write month N's story**, quota-gated via [`useEntitlements`](../src/hooks/useEntitlements.js). Signed out, the button is **Sign in to write month N's story**: a story is saved to an account, so nothing is written first. A failed save shows **This story could not be saved.** |
+| The story | When this month has a story (the newest with `story_month = N`, or one just written or picked): `story/StoryPreviewPanel.jsx` shows the saved story in the chosen language, then **Read it aloud**, **Open in Flipbook** and share (`story/StoryPreviewActions.jsx`). The main button becomes the quiet **Write a new story for month N**. |
+| Change the style | Closed `<details>` inside the story card. Dream (`story/StoryScenePicker.jsx`), language (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`). Choices apply to the next story, and are remembered per child (`yarntrailsStoryChoices`). |
+| Read it in your voice | Closed `<details>`. One line, then `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. |
+| Stories you have written | `story/StoryHistoryList.jsx` — [`useBabyStories`](../src/hooks/useBabyStories.js). A story written for another month opens on that month. |
 
 Demo content: [`storyGeneration.js`](../src/utils/storyGeneration.js) + [`storyScenes.js`](../src/data/storyScenes.js) — scene lines, month-aware pages, persona/art closing, `getFolkBeatLabels()`.
 
 Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabase/functions/narrate-story-page/index.ts) via [`narrateStory.js`](../src/utils/narrateStory.js) when clone exists.
 
-### Home tab
+### Home
+
+Home is the book, and the book's only menu. Nothing on it guesses: with no birth date there is no month marked, no count, and one question.
 
 | Block | Component |
 |-------|-----------|
-| Hero + stats | `home/BookHomeHero.jsx` — name, month age, memory count |
-| What you can do here | Five rows in `BookHomeTab.jsx`, all visible on a phone. Home is the current page. Stories, Ideas, Flipbook, and Family each say how that tab is different and open it. |
+| Title + progress | `home/BookHomeHero.jsx` — **{Name}'s first year** (or **Your baby's first year**), the page's one heading. **N of 12 months started** with a bar, once there is a birth date or a month that holds something. |
+| One next step | `home/BookNextStep.jsx`, decided by `bookNextStep` in [`bookProgress.js`](../src/utils/bookProgress.js): no birth date → **When was your baby born?** with the birth-date sheet opening on the page; the baby's month has no photos → **Add photos for month N** (uploads here); photos but no story → **Write month N's story**; both → **Flip through the book**. Past the first year it works on month 12. |
+| The year | `home/BookMonthList.jsx` — twelve tiles from `bookMonthStates`: the month's newest photo, a tick when it has a story, **Now** on the baby's month. A tile opens that month. Phone: three across. From 960px: four. |
+| The rest of the book | Three rows in `BookHomeTab.jsx`: Flipbook, Special pages, Family, each with one line. |
 | Sync | Signed in: photos, stories, voice messages, and the letter are saved to this account; flipbook edits stay in this browser. Signed out: sign in to keep them on the account; right now they stay in this browser. |
-| Reminder | existing banner → `/baby/book/stories?month=N` for the month the baby is in now (capped at 12). A 6-month-old writes month 6. |
-| Month list | `home/BookMonthList.jsx` — [`bookChapters.js`](../src/data/bookChapters.js). Tap opens Stories for that month. Phone: a 3×4 grid of compact tiles. From 960px: four columns. |
 
 Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
 
 Prototype reference: [`docs/prototypes/yarntrails-v2.html`](prototypes/yarntrails-v2.html)
 
-Entry points: baby book Stories tab · My Baby teaser · [`GuideStoryCta.jsx`](../src/components/book/GuideStoryCta.jsx) → `ROUTES.babyBookTab('stories')`.
+Entry points: a month on the baby book's Home · My Baby teaser · [`GuideStoryCta.jsx`](../src/components/book/GuideStoryCta.jsx) → `ROUTES.babyBookTab('stories')`.
 
 ---
 
-## AI photo-book ideas (Ideas tab)
+## Special pages (the Ideas screen)
 
-**Idea Studio UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — hero, photo strip, four editorial collections, per-idea creation modal (photo select, letter, milestones, festival confirm). Metadata in [`src/data/bookIdeasConfig.js`](../src/data/bookIdeasConfig.js). Photos are added on the baby book, not on My Baby. My Baby stays milestones and life firsts.
+**Special pages UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — the screen is titled **Special pages**. One line, the **Your photos** strip with **Add photos**, then four labelled groups of short rows (`IdeaCard.jsx`): an icon, the page's name, one plain line (from `makes`), and what it needs. The whole row opens the per-idea creation flow (photo select, letter, milestones, festival confirm), which carries the longer description. Metadata in [`src/data/bookIdeasConfig.js`](../src/data/bookIdeasConfig.js). Photos are added on the baby book, not on My Baby. My Baby stays milestones and life firsts.
 
 10 concepts — detection in [`src/utils/bookIdeaDetection.js`](../src/utils/bookIdeaDetection.js):
 
@@ -122,7 +125,7 @@ Edge Function: `generate-book-idea` (layout job stub).
 
 ## Flipbook
 
-The Flipbook tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **Download a copy** saves that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the tab uses the first-year months and any monthly album photos.
+The Flipbook tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **Download a copy** saves that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the screen uses the first-year months and the album photos ([`chapterAlbum.js`](../src/utils/chapterAlbum.js)): each photo sits on the month it was added to, oldest first, one page per photo; a month with none still gets its page; photos with no first-year month fill the months that have none.
 
 | Style | What the parent sees |
 |-------|--------|
@@ -147,15 +150,14 @@ Depth segmentation: Edge Function `segment-photo-depth` (Replicate when `REPLICA
 
 ---
 
-## Family tab
+## Family
 
-- **Letter** — “A letter to open on {name}’s 18th birthday.” Sealed until that birthday for the child and for print. The parent can read, edit, and delete their own letter.
-- **Invite someone** — the circle button and the empty Voice blessings state open the same invite. The name starts empty. The count is real people only.
-- **Grandparent gift** — $59.99 SKU → Premium page
-- **Voice blessings** — `voice_blessings` feed
+- **Voice messages** — one card (`FamilyCirclePanel.jsx`): who is in the circle, their messages (`VoiceBlessingsFeed.jsx`, from `voice_blessings`), and one **Invite someone** button. One empty message. The count is real people only. The invite's name starts empty.
+- **Letter** — “A letter to open on {name}’s 18th birthday.” Sealed until that birthday for the child and for print. The parent can read, edit, and delete their own letter. Written only: there is no record choice until recording exists.
+- **Print and gift** — one card with two rows, both to the Plus page: a printed book (prices in [`src/data/printTiers.js`](../src/data/printTiers.js)) and the grandparent gift ($59.99 SKU).
 - **Sibling profiles** — `baby_profiles` table (second child = separate subscription check — future)
 
-Smart reminder: [`src/utils/bookReminders.js`](../src/utils/bookReminders.js) on Home tab.
+The letter's heading comes from [`src/utils/bookReminders.js`](../src/utils/bookReminders.js). Home's next step is decided in [`src/utils/bookProgress.js`](../src/utils/bookProgress.js).
 
 ---
 
@@ -186,7 +188,7 @@ Migration: [`supabase/migrations/20250703120000_baby_book_v2.sql`](../supabase/m
 
 | Table | Purpose |
 |-------|---------|
-| `baby_stories` + language columns | Multilingual stories |
+| `baby_stories` + language columns | Multilingual stories. `story_month` (1 to 12, optional; [`20261208120000_baby_stories_story_month.sql`](../supabase/migrations/20261208120000_baby_stories_story_month.sql)) is the month a story was written for. The app saves with or without the column (`insertStoryRow`), so the migration can be applied before or after the code. |
 | `voice_profiles` | Parent/grandparent voice clones |
 | `voice_blessings` | Family voice messages |
 | `time_capsules` | Sealed letters |
@@ -208,16 +210,16 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 
 ## Acceptance criteria (v2)
 
-- [x] `/baby/book` shell with 5 tabs
+- [x] `/baby/book` shell: Home is the menu; four inner screens, each with a back link and one title
 - [x] Stories: EN → हिन्दी → Español live switch (demo + Edge Function)
 - [x] “Tell it as a folk tale” toggle with original templates
 - [x] Voice recorder + grandparent invite + approval flow
-- [x] Ideas: 10 cards with photo counts from album + first moments
+- [x] Special pages: 10 short rows with photo counts from album + first moments
 - [x] Flipbook: parallax renderer + More styles (Lifted photo, Standing photo, Glass ball)
-- [x] Family: letter for the 18th birthday + gift/print tiers + blessings feed + Invite someone
-- [x] Home: monthly reminder + five rows for Home, Stories, Ideas, Flipbook, and Family
-- [x] Home: heading, what you can do, sync line, then the month grid (3×4 on a phone)
-- [x] Stories: `?month=1..12`, banner, and generate CTA follow the selected chapter
+- [x] Family: voice messages with one Invite someone, the letter for the 18th birthday, one print-and-gift card
+- [x] Home: one heading, progress, one next step, the year (3×4 on a phone) with each month's photo and story tick, three rows for the rest, one sync line
+- [x] Home never guesses an age: with no birth date it asks for it on the page
+- [x] A month: `?month=1..12`; photos first, then the story; the style choices are folded
 - [x] Stories: scene picker + storyteller/voice toggle + read-aloud
 - [x] Flipbook: open spread + page-turn animation
 - [x] Ideas/Family v2 card polish
@@ -231,10 +233,11 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 | Area | Files |
 |------|-------|
 | Shell | `src/pages/BabyBook.jsx`, `src/components/book/BabyBookShell.jsx` |
-| Home | `BookHomeTab.jsx`, `home/BookHomeHero.jsx`, `home/BookMonthList.jsx` |
-| Stories | `StoryStudio.jsx`, `story/*`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx` |
-| 3D | `FlipBookViewer.jsx`, `src/book/albumHtml.js` |
-| Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `PrintTierCards.jsx`, `VoiceBlessingsFeed.jsx` |
+| Home | `BookHomeTab.jsx`, `home/BookHomeHero.jsx`, `home/BookNextStep.jsx`, `home/BookMonthList.jsx`, `src/utils/bookProgress.js` |
+| A month | `StoryStudio.jsx`, `story/MonthHeader.jsx`, `story/MonthPhotos.jsx`, `story/*`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
+| Special pages | `idea-studio/IdeaStudio.jsx`, `IdeaCollection.jsx`, `IdeaCard.jsx`, `MemorySourceSection.jsx`, `IdeaCreationFlow.jsx` |
+| Flipbook | `FlipBookViewer.jsx`, `src/book/albumHtml.js`, `src/utils/chapterAlbum.js` |
+| Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `VoiceBlessingsFeed.jsx`, `src/data/printTiers.js` |
 | Hooks | `useBabyStories.js`, `useVoiceProfiles.js`, `useBookIdeas.js`, `useBabyProfiles.js`, `useMonthlyAlbum.js` |
 | Data | `storyLanguages.js`, `storyScenes.js`, `bookChapters.js`, `folkTaleTemplates.js`, `festivalCalendar.js` |
 | Tiers | `src/constants/premium.js`, `src/utils/entitlements.js` |
