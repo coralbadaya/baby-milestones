@@ -9,63 +9,56 @@ const TEMPLATE_DESCRIPTIONS = {
   sleepingForest: 'When the forest rests, dreams carry the sweetest lullaby.',
 };
 
+/** A switch, then, when it is on, the tale to tell and how it goes. */
 function FolkTaleToggle({ enabled, onChange, selectedTemplateId, onTemplateChange }) {
   const selected = FOLK_TALE_TEMPLATES.find((t) => t.id === selectedTemplateId);
   const beatLabels = selected ? getFolkBeatLabels(selected.beatStructure) : [];
 
   return (
-    <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-folk-heading">
-      <h3 id="story-folk-heading" className="baby-book-studio__section-title">Tell it as a folk tale</h3>
-
-      <label className="baby-book-toggle">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(e) => onChange(e.target.checked)}
-        />
+    <div className="book-choice">
+      <label className="baby-book-toggle book-choice__switch">
+        <input type="checkbox" checked={enabled} onChange={(e) => onChange(e.target.checked)} />
         <span>
-          <strong>Tell this story as a folk tale</strong>
-          <span className="baby-book-studio__section-sub">
-            Inspired by folk traditions worldwide — an original Yarn Trails story.
+          <strong>Tell it as a folk tale</strong>
+          <span className="book-choice__caption">
+            An original Yarn Trails story, inspired by folk traditions worldwide.
           </span>
         </span>
       </label>
 
       {enabled && (
         <>
-          <div className="baby-book-pill-row">
-            {FOLK_TALE_TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`baby-book-pill${selectedTemplateId === t.id ? ' baby-book-pill--active' : ''}`}
-                onClick={() => onTemplateChange(t.id)}
-              >
-                {t.title}
-              </button>
-            ))}
+          <div className="book-chip-grid book-chip-grid--2" role="radiogroup" aria-label="Folk tale">
+            {FOLK_TALE_TEMPLATES.map((t) => {
+              const on = selectedTemplateId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={`book-chip book-chip--left${on ? ' book-chip--on' : ''}`}
+                  onClick={() => onTemplateChange(t.id)}
+                >
+                  <span className="book-chip__main">{t.title}</span>
+                </button>
+              );
+            })}
           </div>
 
           {selected && (
-            <div className="baby-book-folk-detail">
-              <p className="baby-book-section-sub">
-                {TEMPLATE_DESCRIPTIONS[selected.id] || 'An original story shaped by timeless story beats.'}
-              </p>
+            <div className="book-choice__detail">
+              <p>{TEMPLATE_DESCRIPTIONS[selected.id] || 'An original story shaped by timeless story beats.'}</p>
               {beatLabels.length > 0 && (
-                <ol className="baby-book-folk-beats">
-                  {beatLabels.map((label, i) => (
-                    <li key={label}>
-                      <span className="baby-book-folk-beats__num">{i + 1}</span>
-                      {label}
-                    </li>
-                  ))}
+                <ol className="book-beats" aria-label="How it goes">
+                  {beatLabels.map((label) => <li key={label}>{label}</li>)}
                 </ol>
               )}
             </div>
           )}
         </>
       )}
-    </section>
+    </div>
   );
 }
 

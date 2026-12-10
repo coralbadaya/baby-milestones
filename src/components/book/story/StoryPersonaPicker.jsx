@@ -2,50 +2,39 @@ import PremiumGate from '../../PremiumGate';
 import { PREMIUM_FEATURES } from '../../../constants/premium';
 import { STORY_ART_STYLES, STORY_PERSONAS } from '../../../utils/storyGeneration';
 
-function StoryPersonaPicker({
-  persona,
-  artStyle,
-  onPersonaChange,
-  onArtStyleChange,
-  isPlus,
-}) {
+function ChoiceGroup({ label, items, value, onChange }) {
+  return (
+    <div className="book-choice__group">
+      <p className="book-choice__label" id={`book-choice-${label}`}>{label}</p>
+      <div className="book-chip-grid book-chip-grid--2" role="radiogroup" aria-labelledby={`book-choice-${label}`}>
+        {items.map((item) => {
+          const on = value === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={`book-chip book-chip--left${on ? ' book-chip--on' : ''}`}
+              onClick={() => onChange(item.id)}
+            >
+              <span className="book-chip__main">{item.label}</span>
+              <span className="book-chip__sub">{item.desc}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Who tells the story and how it is drawn. Plus only. */
+function StoryPersonaPicker({ persona, artStyle, onPersonaChange, onArtStyleChange, isPlus }) {
   const content = (
-    <section className="baby-book-studio__section baby-book-glass" aria-labelledby="story-persona-heading">
-      <h3 id="story-persona-heading" className="baby-book-studio__section-title">Story voice & art</h3>
-      <p className="baby-book-section-sub baby-book-studio__section-sub">
-        Pick a narrator tone and illustration style for this story.
-      </p>
-
-      <p className="baby-book-studio__field-label">Narrator</p>
-      <div className="baby-book-pill-row">
-        {STORY_PERSONAS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`baby-book-pill${persona === p.id ? ' baby-book-pill--active' : ''}`}
-            onClick={() => onPersonaChange(p.id)}
-            title={p.desc}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      <p className="baby-book-studio__field-label">Art style</p>
-      <div className="baby-book-pill-row">
-        {STORY_ART_STYLES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`baby-book-pill${artStyle === s.id ? ' baby-book-pill--active' : ''}`}
-            onClick={() => onArtStyleChange(s.id)}
-            title={s.desc}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-    </section>
+    <div className="book-choice">
+      <ChoiceGroup label="Narrator" items={STORY_PERSONAS} value={persona} onChange={onPersonaChange} />
+      <ChoiceGroup label="Art style" items={STORY_ART_STYLES} value={artStyle} onChange={onArtStyleChange} />
+    </div>
   );
 
   if (isPlus) return content;

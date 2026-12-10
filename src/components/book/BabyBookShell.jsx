@@ -12,6 +12,7 @@ import { useBookIdeas } from '../../hooks/useBookIdeas';
 import { useMonthlyAlbum } from '../../hooks/useMonthlyAlbum';
 import { usePersonalAlbum } from '../../hooks/usePersonalAlbum';
 import '../../styles/baby-book.css';
+import '../../styles/baby-book-flow.css';
 
 const FlipBookViewer = lazy(() => import('./FlipBookViewer'));
 

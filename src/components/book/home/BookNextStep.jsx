@@ -79,7 +79,7 @@ function BookNextStep({ step, state, picture = null, babyName, birthDate, onBirt
       )}
       {step.kind === 'story' && (
         <BookLink to={monthTo} fromHome className="baby-book-btn baby-book-btn--primary">
-          Write month {month}’s story
+          Make month {month}’s story yours
         </BookLink>
       )}
       {step.kind === 'read' && (

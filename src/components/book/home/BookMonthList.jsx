@@ -74,7 +74,7 @@ function MonthTile({ state, picture }) {
   );
 }
 
-/** The year as twelve numbered months, each showing what it already holds. */
+/** The year as twelve numbered months, each showing what it already holds, and a key to its marks. */
 function BookMonthList({ states = [], photos = [], currentMonth = null }) {
   const anyStory = states.some((state) => state.hasStory);
   const pictures = states.map((state) => monthPicture({ month: state.month, currentMonth, photos }));
@@ -83,11 +83,6 @@ function BookMonthList({ states = [], photos = [], currentMonth = null }) {
   return (
     <section className="book-year" aria-labelledby="book-year-heading">
       <h2 id="book-year-heading" className="book-year__heading">The year</h2>
-      <p className="book-year__sub">
-        Tap a month to add its photos and its story.
-        {anySample && ' Sample pictures stay until you add your own.'}
-        {anyStory && ' A tick means the story is written.'}
-      </p>
       <ul className="book-year__tiles">
         {states.map((state, index) => (
           <li key={state.month} style={{ '--i': index }}>
@@ -95,6 +90,19 @@ function BookMonthList({ states = [], photos = [], currentMonth = null }) {
           </li>
         ))}
       </ul>
+      {(anySample || anyStory) && (
+        <p className="book-year__legend">
+          {anySample && (
+            <span><span className="book-year__key book-year__key--sample">Sample</span> until you add your own photo</span>
+          )}
+          {anyStory && (
+            <span>
+              <span className="book-year__key book-year__key--story"><Icon name="check" size={10} weight="bold" /></span>
+              {' '}story in your words
+            </span>
+          )}
+        </p>
+      )}
     </section>
   );
 }

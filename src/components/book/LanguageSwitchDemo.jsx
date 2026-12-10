@@ -1,46 +1,30 @@
-import { useState } from 'react';
 import { STORY_LANGUAGES } from '../../constants/storyLanguages';
 
-function LanguageSwitchDemo({
-  activeLanguage,
-  onLanguageChange,
-}) {
-  const [showAllLanguages, setShowAllLanguages] = useState(false);
-  const visibleLanguages = showAllLanguages ? STORY_LANGUAGES : STORY_LANGUAGES.slice(0, 6);
-  const hiddenCount = STORY_LANGUAGES.length - 6;
-
+/** Every story language at once, as a grid: no "show more" to find your own. */
+function LanguageSwitchDemo({ activeLanguage, onLanguageChange }) {
   return (
-    <section className="baby-book-studio__section" aria-labelledby="story-lang-heading">
-      <h3 id="story-lang-heading" className="baby-book-studio__section-title">Language</h3>
-      <p className="baby-book-section-sub baby-book-studio__section-sub">
-        The language this story is written in.
-      </p>
-
-      <div className="baby-book-pill-row" role="tablist" aria-label="Story language">
-        {visibleLanguages.map((lang) => (
-          <button
-            key={lang.code}
-            type="button"
-            role="tab"
-            aria-selected={activeLanguage === lang.code}
-            className={`baby-book-pill${activeLanguage === lang.code ? ' baby-book-pill--active' : ''}`}
-            onClick={() => onLanguageChange(lang.code)}
-          >
-            {lang.nativeLabel}
-          </button>
-        ))}
+    <div className="book-choice">
+      <p className="book-choice__lead">The language this story is written in.</p>
+      <div className="book-chip-grid book-chip-grid--3" role="radiogroup" aria-label="Story language">
+        {STORY_LANGUAGES.map((lang) => {
+          const on = activeLanguage === lang.code;
+          return (
+            <button
+              key={lang.code}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              lang={lang.code}
+              className={`book-chip${on ? ' book-chip--on' : ''}`}
+              onClick={() => onLanguageChange(lang.code)}
+            >
+              <span className="book-chip__main">{lang.nativeLabel}</span>
+              {lang.nativeLabel !== lang.label && <span className="book-chip__sub" lang="en">{lang.label}</span>}
+            </button>
+          );
+        })}
       </div>
-
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          className="baby-book-studio__link baby-book-lang-expand"
-          onClick={() => setShowAllLanguages((v) => !v)}
-        >
-          {showAllLanguages ? 'Show fewer languages' : `Show all ${STORY_LANGUAGES.length} languages`}
-        </button>
-      )}
-    </section>
+    </div>
   );
 }
 

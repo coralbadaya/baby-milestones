@@ -1,0 +1,140 @@
+import { BOOK_CHAPTERS } from '../data/bookChapters.js';
+import { monthPhotos, photoAlt } from './bookSamples.js';
+import { resolveMonthStory } from './storyDrafts.js';
+
+/**
+ * Sending the year to Lullabook, the book studio at book.yarntrails.com.
+ *
+ * Yarn Trails saves a snapshot of the book (its months, the parent's own
+ * photos as links that expire, and its stories) under a one-time code, then
+ * opens Lullabook with that code. Lullabook trades the code for the snapshot
+ * once (`redeem_lullabook_handoff`) and builds a first-year book from it.
+ * No login is passed between the sites. Sample photos never go; sample
+ * stories go only when the parent says so.
+ */
+
+export const LULLABOOK_URL = (import.meta.env?.VITE_LULLABOOK_URL || 'https://book.yarntrails.com').replace(/\/+$/, '');
+export const HANDOFF_VERSION = 1;
+/** Photo links last a day: long enough to finish the import, short enough not to linger. */
+export const HANDOFF_PHOTO_SECONDS = 24 * 60 * 60;
+export const MAX_PHOTOS_PER_MONTH = 8;
+/** A photo kept as text in the row itself (an older upload) goes only when small. */
+const MAX_INLINE_PHOTO = 700_000;
+
+const storyText = (story) => ({
+  title: String(story?.title || '').slice(0, 120),
+  pages: (story?.pages || [])
+    .map((page) => String(page?.text || '').trim())
+    .filter(Boolean)
+    .slice(0, 12),
+});
+
+/**
+ * What the Print tab shows before sending: months, photos and stories that will go.
+ */
+export function handoffSummary({ photos = [], stories = [], drafts = [], includeSamples = true }) {
+  let months = 0;
+  let photoCount = 0;
+  let own = 0;
+  let samples = 0;
+  const thumbs = [];
+  for (const { month } of BOOK_CHAPTERS) {
+    const mine = monthPhotos(photos, month).slice(0, MAX_PHOTOS_PER_MONTH);
+    const { kind } = resolveMonthStory({ month, stories, drafts });
+    const hasOwn = kind !== 'default';
+    if (hasOwn) own += 1;
+    else if (includeSamples) samples += 1;
+    if (mine.length || hasOwn || includeSamples) months += 1;
+    photoCount += mine.length;
+    if (mine[0]?.data_url && thumbs.length < 4) thumbs.push({ src: mine[0].data_url, month });
+  }
+  return { months, photos: photoCount, ownStories: own, sampleStories: samples, thumbs };
+}
+
+/**
+ * The snapshot Lullabook receives.
+ *
+ * @param {{
+ *   babyName?: string, birthDate?: string|null,
+ *   photos?: object[], stories?: object[], drafts?: object[],
+ *   includeSamples?: boolean,
+ *   photoUrl: (photo: object) => Promise<string|null>,
+ * }} input
+ */
+export async function buildHandoffPayload({
+  babyName = '',
+  birthDate = null,
+  photos = [],
+  stories = [],
+  drafts = [],
+  includeSamples = true,
+  photoUrl,
+}) {
+  const months = [];
+  for (const chapter of BOOK_CHAPTERS) {
+    const { month } = chapter;
+    const mine = monthPhotos(photos, month).slice(0, MAX_PHOTOS_PER_MONTH);
+    const urls = await Promise.all(mine.map((photo) => photoUrl(photo)));
+    const shared = mine
+      .map((photo, i) => ({ url: urls[i], alt: photoAlt(photo, month) }))
+      .filter((photo) => typeof photo.url === 'string' && photo.url);
+
+    const { story, kind } = resolveMonthStory({ month, stories, drafts, babyName });
+    const sendStory = kind !== 'default' || includeSamples;
+
+    months.push({
+      month,
+      title: chapter.title,
+      caption: chapter.caption,
+      photos: shared,
+      story: sendStory ? { ...storyText(story), sample: kind === 'default' } : null,
+    });
+  }
+
+  return {
+    v: HANDOFF_VERSION,
+    source: 'yarntrails',
+    baby: {
+      name: String(babyName || '').trim().slice(0, 60),
+      birthDate: /^\d{4}-\d{2}-\d{2}$/.test(String(birthDate || '').slice(0, 10)) ? String(birthDate).slice(0, 10) : null,
+    },
+    months,
+  };
+}
+
+/** A link Lullabook can fetch for this photo: a fresh signed link, or a small inline copy. */
+export function makePhotoUrl(supabase, createSignedUrl) {
+  return async (photo) => {
+    if (photo?.storage_path) {
+      return createSignedUrl(supabase, 'album-photos', photo.storage_path, HANDOFF_PHOTO_SECONDS);
+    }
+    const url = photo?.data_url;
+    if (typeof url !== 'string') return null;
+    if (url.startsWith('data:image/')) return url.length <= MAX_INLINE_PHOTO ? url : null;
+    return url.startsWith('https://') ? url : null;
+  };
+}
+
+/** The Lullabook address that collects a hand-off. */
+export function lullabookImportUrl(code, base = LULLABOOK_URL) {
+  return `${base}/#/import?code=${encodeURIComponent(code)}`;
+}
+
+/**
+ * Save the snapshot and return the address to open. Needs a signed-in parent.
+ * `create_lullabook_handoff` stores it in the `lullabook` schema as the
+ * signed-in user, so that schema never has to be opened to the API.
+ *
+ * @returns {Promise<{ ok: true, url: string } | { ok: false, error: string }>}
+ */
+export async function createLullabookHandoff({ supabase, userId, babyProfileId = null, payload }) {
+  if (!userId) return { ok: false, error: 'Sign in to send your book.' };
+  const { data: code, error } = await supabase.rpc('create_lullabook_handoff', {
+    p_baby_profile_id: babyProfileId,
+    p_payload: payload,
+  });
+  if (error || typeof code !== 'string' || !code) {
+    return { ok: false, error: 'Your book could not be packed for Lullabook. Please try again.' };
+  }
+  return { ok: true, url: lullabookImportUrl(code) };
+}

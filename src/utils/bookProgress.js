@@ -105,12 +105,12 @@ export function bookNextStep({ hasBirthDate, states, currentMonth = null }) {
   return { kind: 'read', month };
 }
 
-/** "2 photos · story written", for a month's card or its spoken label. */
+/** "2 photos · your story", for a month's card or its spoken label. A month without its own story shows the sample. */
 export function monthSummary(state) {
   if (!state) return '';
   const photos = state.photoCount === 0
     ? 'No photos yet'
     : `${state.photoCount} ${state.photoCount === 1 ? 'photo' : 'photos'}`;
-  const story = state.hasStory ? 'story written' : 'no story yet';
+  const story = state.hasStory ? 'your story' : 'sample story';
   return `${photos} · ${story}`;
 }

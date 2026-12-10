@@ -124,10 +124,10 @@ describe('the one next step', () => {
 describe('a month in a few words', () => {
   it('says how many photos and whether there is a story', () => {
     const [empty] = bookMonthStates();
-    expect(monthSummary(empty)).toBe('No photos yet · no story yet');
+    expect(monthSummary(empty)).toBe('No photos yet · sample story');
     const states = bookMonthStates({ photos: [photo(1), photo(2), photo(2)], stories: [{ story_month: 2 }] });
-    expect(monthSummary(states[0])).toBe('1 photo · no story yet');
-    expect(monthSummary(states[1])).toBe('2 photos · story written');
+    expect(monthSummary(states[0])).toBe('1 photo · sample story');
+    expect(monthSummary(states[1])).toBe('2 photos · your story');
     expect(monthSummary(undefined)).toBe('');
   });
 });

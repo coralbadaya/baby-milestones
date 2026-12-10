@@ -1,0 +1,905 @@
+/*
+ * Baby book: tabs, compact choices, the year's three steps, the month's story
+ * editor and the Print (Lullabook) panel. Loaded after baby-book.css, inside
+ * the same `.baby-book-shell` / `.book-scope` colours.
+ */
+
+/* ---------- Tabs ---------- */
+
+.book-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border: 1px solid var(--book-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--book-accent-soft) 55%, var(--book-glass));
+  -webkit-backdrop-filter: var(--book-glass-blur);
+  backdrop-filter: var(--book-glass-blur);
+}
+
+.book-tabs__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--tab-count));
+  border-radius: 999px;
+  background: var(--book-surface);
+  box-shadow: 0 1px 2px rgba(31, 24, 54, 0.08), 0 6px 16px var(--book-glow);
+  transform: translateX(calc(var(--tab-index) * 100%));
+  transition: transform var(--book-settle) var(--book-spring);
+}
+
+.book-tabs__tab {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.3rem 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--book-text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--book-quick) var(--ease-out);
+}
+
+.book-tabs__tab--on {
+  color: var(--book-accent);
+}
+
+.book-tabs__tab:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: -2px;
+}
+
+.book-tabs__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.book-tabs__hint {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--book-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-tabs__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--book-accent);
+  color: var(--book-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* A panel slides in from the side it was picked from (only when motion is welcome). */
+.book-tab-panel {
+  animation: book-tab-in var(--book-move) var(--book-spring);
+}
+
+@keyframes book-tab-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Compact choices (Story style sheet) ---------- */
+
+.book-style .book-sheet__body {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding: 0.25rem 1rem 1rem;
+}
+
+.book-style__tabs {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+/* The body keeps one height, so the sheet does not jump between tabs. */
+.book-style__panel {
+  min-height: 17.5rem;
+}
+
+.book-style__panel > * {
+  animation: book-tab-in var(--book-move) var(--book-spring);
+}
+
+.book-choice {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.book-choice__lead,
+.book-choice__caption {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.book-choice__group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.book-choice__label {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.book-choice__switch {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--book-border);
+  border-radius: 16px;
+  background: var(--book-surface);
+}
+
+.book-choice__switch strong {
+  font-size: 0.9375rem;
+}
+
+.book-choice__detail {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: var(--book-accent-soft);
+}
+
+.book-choice__detail p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.book-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: beat;
+}
+
+.book-beats li {
+  counter-increment: beat;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--book-surface);
+  color: var(--book-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.book-beats li::before {
+  content: counter(beat) ' · ';
+  opacity: 0.6;
+}
+
+.book-chip-grid {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.book-chip-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.book-chip-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (min-width: 640px) {
+  .book-chip-grid--3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.book-chip {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--book-border);
+  border-radius: 12px;
+  background: var(--book-surface);
+  color: var(--book-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--book-quick) var(--ease-out), border-color var(--book-quick) var(--ease-out),
+    transform var(--book-quick) var(--ease-out);
+}
+
+.book-chip:active { transform: scale(0.97); }
+
+.book-chip--left {
+  justify-items: start;
+  padding-inline: 0.75rem;
+  text-align: left;
+}
+
+.book-chip--on {
+  border-color: var(--book-accent);
+  background: var(--book-accent-soft);
+  color: var(--book-accent);
+  box-shadow: inset 0 0 0 1px var(--book-accent);
+}
+
+.book-chip:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 2px;
+}
+
+.book-chip__main {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-chip__sub {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--book-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.book-scene {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--book-border);
+  border-radius: 16px;
+  background: var(--book-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--book-quick) var(--ease-out), border-color var(--book-quick) var(--ease-out);
+}
+
+.book-scene .baby-book-tile {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.book-scene__copy {
+  display: grid;
+  min-width: 0;
+}
+
+.book-scene__copy strong {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.book-scene__copy span {
+  overflow: hidden;
+  color: var(--book-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-scene--on {
+  border-color: var(--book-accent);
+  background: var(--book-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--book-accent);
+}
+
+.book-scene:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.book-scene:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 2px;
+}
+
+/* The Plus gate inside a tab: no extra card around it. */
+.book-style .premium-gate--compact {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-tabs__pill,
+  .book-tab-panel,
+  .book-style__panel > *,
+  .book-chip {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Book Home: tabs ---------- */
+
+.book-home__tabs {
+  position: sticky;
+  top: calc(var(--header-height, 0px) + 0.5rem);
+  z-index: 15;
+  box-shadow: 0 8px 24px rgba(31, 24, 54, 0.06);
+}
+
+.book-home__panels {
+  min-height: 24rem;
+}
+
+.book-home__panel {
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* ---------- The three steps ---------- */
+
+.book-steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.book-steps__item {
+  min-width: 0;
+}
+
+.book-steps__card {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  width: 100%;
+  height: 100%;
+  min-height: 9.5rem;
+  padding: 0.8rem;
+  border-radius: 20px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--book-quick) var(--ease-out), box-shadow var(--book-quick) var(--ease-out);
+}
+
+.book-steps__card:hover {
+  transform: translateY(-2px);
+}
+
+.book-steps__card:active {
+  transform: scale(0.98);
+}
+
+.book-steps__card:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 2px;
+}
+
+.book-steps__item--on .book-steps__card {
+  border-color: var(--book-accent);
+  box-shadow: 0 0 0 2px var(--book-accent-soft), 0 10px 26px var(--book-glow);
+}
+
+.book-steps__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.book-steps__top .baby-book-tile {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.book-steps__n {
+  color: color-mix(in srgb, var(--book-accent) 30%, transparent);
+  font-family: var(--book-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.book-steps__item--on .book-steps__n {
+  color: var(--book-accent);
+}
+
+.book-steps__title {
+  font-family: var(--book-font-heading);
+  font-size: 0.975rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.book-steps__text {
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.book-steps__progress {
+  align-self: end;
+  justify-self: start;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--book-accent-soft);
+  color: var(--book-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* A phone: the steps become a row to swipe through, the next one peeking in. */
+@media (max-width: 639px) {
+  .book-steps {
+    grid-auto-columns: 74%;
+    margin: 0 -1rem;
+    padding: 0.2rem 1rem 0.4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .book-steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .book-steps__item {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- The year's key ---------- */
+
+.book-year__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0;
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+}
+
+.book-year__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.book-year__key {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.book-year__key--sample {
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--book-border);
+  background: var(--book-surface);
+  color: var(--book-text);
+}
+
+.book-year__key--story {
+  width: 18px;
+  height: 18px;
+  background: var(--mint-dark);
+  color: var(--white);
+}
+
+/* ---------- Print (Lullabook) ---------- */
+
+.book-print__hero {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.25rem 1.1rem 1.1rem;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--book-coral) 16%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--book-accent) 14%, transparent), transparent 60%),
+    var(--book-glass-solid);
+}
+
+.book-print__fan {
+  position: relative;
+  height: 7.5rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.book-print__page {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 6.6rem;
+  overflow: hidden;
+  border: 4px solid var(--white);
+  border-radius: 10px;
+  background: var(--book-accent-soft);
+  color: var(--book-accent);
+  box-shadow: 0 10px 24px rgba(31, 24, 54, 0.16);
+  transform-origin: 50% 100%;
+  animation: book-fan-in var(--book-settle) var(--book-spring) both;
+}
+
+.book-print__page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-print__page--0 { transform: translateX(-120%) rotate(-10deg); animation-delay: 40ms; }
+.book-print__page--1 { z-index: 1; top: 0; transform: translateX(-50%); animation-delay: 0ms; }
+.book-print__page--2 { transform: translateX(20%) rotate(10deg); animation-delay: 80ms; }
+
+@keyframes book-fan-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.book-print__brand {
+  justify-self: center;
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--book-text);
+  color: var(--white);
+  font-family: var(--book-font-display);
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.book-print__title {
+  margin: 0;
+  font-family: var(--book-font-heading);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.book-print__text {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--book-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.book-print__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-print__stats li {
+  display: grid;
+  justify-items: center;
+  padding: 0.6rem 0.3rem;
+  border: 1px solid var(--book-border);
+  border-radius: 16px;
+  background: var(--book-surface);
+}
+
+.book-print__stats strong {
+  font-family: var(--book-font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.book-print__stats span {
+  color: var(--book-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.book-print__toggle {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--book-border);
+  border-radius: 16px;
+  background: var(--book-surface);
+}
+
+.book-print__toggle strong {
+  font-size: 0.9rem;
+}
+
+.book-print__go {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1rem;
+}
+
+.book-print__note {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* ---------- The month's story card ---------- */
+
+.book-story__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.book-story__tag {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.book-story__tag--default {
+  border: 1px solid var(--book-border);
+  background: var(--book-surface);
+  color: var(--book-text-muted);
+}
+
+.book-story__tag--draft {
+  background: var(--book-accent-soft);
+  color: var(--book-accent);
+}
+
+.book-story__hint {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.book-story__write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border: 1px dashed color-mix(in srgb, var(--book-accent) 40%, var(--book-border));
+  border-radius: 18px;
+}
+
+.book-story__write-btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.book-story__write-btn:hover {
+  background: var(--book-surface-hover);
+}
+
+.book-story__write-btn .baby-book-tile {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.book-story__style {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--book-border);
+  border-radius: 999px;
+  background: var(--book-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.book-story__write-btn:focus-visible,
+.book-story__style:focus-visible {
+  outline: 2px solid var(--book-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- The story editor ---------- */
+
+.book-edit .book-sheet__body {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 0.25rem 1rem 1rem;
+}
+
+.book-edit__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.book-edit__title,
+.book-edit__text {
+  width: 100%;
+  border: 1px solid var(--book-border);
+  border-radius: 14px;
+  background: var(--book-surface);
+  color: var(--book-text);
+  font: inherit;
+}
+
+.book-edit__title {
+  min-height: 48px;
+  padding: 0 0.85rem;
+  font-family: var(--book-font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.book-edit__text {
+  min-height: 6rem;
+  padding: 0.7rem 0.85rem;
+  font-family: var(--book-font-display);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.book-edit__title:focus,
+.book-edit__text:focus {
+  border-color: var(--book-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--book-accent-soft);
+}
+
+.book-edit__pages {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-edit__page {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.book-edit__page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.book-edit__remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--book-text-muted);
+  cursor: pointer;
+}
+
+.book-edit__remove:hover {
+  background: var(--book-accent-soft);
+  color: var(--book-coral);
+}
+
+.book-edit__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 48px;
+  border: 1px dashed var(--book-border);
+  border-radius: 14px;
+  background: none;
+  color: var(--book-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-edit__note {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-steps__card,
+  .book-print__page {
+    animation: none;
+    transition: none;
+  }
+}
+
+.book-story__write-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.book-story__write-label {
+  color: var(--book-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.book-story__write-sub {
+  color: var(--book-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}

@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../../constants/premium';
 import { bookMonthStates, bookNextStep } from '../../utils/bookProgress';
 import { bookCoverPhoto, monthCover } from '../../utils/bookSamples';
+import { defaultBookStoryMonth } from '../../utils/bookStoryMonth';
 import { useAuth } from '../../context/AuthContext';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useBabyStories } from '../../hooks/useBabyStories';
@@ -11,8 +12,11 @@ import { useEntitlements } from '../../hooks/useEntitlements';
 import Icon from '../Icon';
 import BookCoverCard from './home/BookCoverCard';
 import BookLink from './BookLink';
+import BookTabs from './BookTabs';
 import BookMonthList from './home/BookMonthList';
 import BookNextStep from './home/BookNextStep';
+import BookSteps from './home/BookSteps';
+import LullabookPanel from './home/LullabookPanel';
 
 /** The other parts of the book. The Flipbook is the cover at the top of this page. */
 const REST = [
@@ -32,24 +36,65 @@ const REST = [
   },
 ];
 
+const VIEWS = ['months', 'more', 'print'];
+const TABS_ID = 'book-home';
+
 const SYNC_SAVED = 'Photos, stories, voice messages, and the letter are saved to this account. Edits you make inside the flipbook stay in this browser.';
 
 /**
- * The book's home: the year itself, one next step, and the ways into the rest.
+ * The book's home: the cover, one next step, then three tabs: the year's
+ * months (with how the book comes together), the other parts of the book,
+ * and Print, which sends the year to Lullabook. The tab is kept in the
+ * address (?view=), replacing the entry, so Back still leaves in one step.
  * `currentMonth` is the baby's real month of life, or null with no birth date;
  * nothing here guesses an age.
  */
 function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPhoto }) {
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
-  const { setBirthDate } = useBabyIdentity();
-  const { stories } = useBabyStories();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { setBirthDate, babyProfileId } = useBabyIdentity();
+  const { stories, drafts } = useBabyStories();
   const { isPlus } = useEntitlements();
 
   const states = useMemo(
-    () => bookMonthStates({ photos, stories, currentMonth }),
-    [photos, stories, currentMonth],
+    () => bookMonthStates({ photos, stories: [...stories, ...drafts], currentMonth }),
+    [photos, stories, drafts, currentMonth],
   );
+
+  const asked = searchParams.get('view');
+  const view = VIEWS.includes(asked) ? asked : 'months';
+  const setView = (next) => {
+    if (next === view) return;
+    const params = new URLSearchParams(searchParams);
+    if (next === 'months') params.delete('view');
+    else params.set('view', next);
+    setSearchParams(params, { replace: true, state: location.state });
+  };
+
+  // A sideways swipe on a phone moves to the next or previous tab. A swipe
+  // that starts inside something that scrolls sideways is that thing's own.
+  const swipe = useRef(null);
+  const onTouchStart = (event) => {
+    if (event.target.closest('[data-no-swipe]')) {
+      swipe.current = null;
+      return;
+    }
+    const t = event.touches[0];
+    swipe.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (event) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const at = VIEWS.indexOf(view);
+    const next = VIEWS[at + (dx < 0 ? 1 : -1)];
+    if (next) setView(next);
+  };
 
   // The Flipbook is one tap away: fetch its code while Home sits idle, so it
   // opens at once. Not on a connection the parent has asked to save data on.
@@ -73,6 +118,20 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
   const bookCover = bookCoverPhoto(photos, currentMonth);
   const coverPicture = bookCover ? { src: bookCover.data_url } : null;
   const needsPlus = !PLUS_PROMO_OPEN && !isPlus;
+  const startedCount = states.filter((state) => state.started).length;
+  const workMonth = defaultBookStoryMonth(currentMonth);
+
+  const tabs = [
+    { id: 'months', label: 'Months', hint: `${startedCount} of 12 started` },
+    { id: 'more', label: 'More pages', hint: 'Special · Family' },
+    { id: 'print', label: 'Print', hint: 'Lullabook' },
+  ];
+  const panelProps = (id) => ({
+    role: 'tabpanel',
+    id: `${TABS_ID}-panel-${id}`,
+    'aria-labelledby': `${TABS_ID}-tab-${id}`,
+    className: 'book-tab-panel book-home__panel',
+  });
 
   return (
     <div className="book-home">
@@ -95,47 +154,82 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
         uploadPhoto={uploadPhoto}
       />
 
-      <BookMonthList states={states} photos={photos} currentMonth={currentMonth} />
+      <BookTabs
+        tabs={tabs}
+        value={view}
+        onChange={setView}
+        idBase={TABS_ID}
+        label="Your baby book"
+        className="book-home__tabs"
+      />
 
-      <section className="book-more" aria-labelledby="book-rest-heading">
-        <h2 id="book-rest-heading" className="book-year__heading">More of the book</h2>
-        <ul className="baby-book-doors book-more__doors">
-          {REST.map((part) => (
-            <li key={part.id}>
-              <BookLink to={ROUTES.babyBookTab(part.id)} fromHome className="baby-book-door baby-book-glass">
-                <span className={`baby-book-tile baby-book-tile--${part.tone}`} aria-hidden="true">
-                  <Icon name={part.icon} size={22} />
-                </span>
-                <span className="baby-book-door__copy">
-                  <span className="baby-book-door__title">{part.title}</span>
-                  <span className="baby-book-door__desc">{part.desc}</span>
-                </span>
-                <Icon name="caret-right" size={18} className="baby-book-door__go" />
-              </BookLink>
-            </li>
-          ))}
-          {!authLoading && !user && (
-            <li className="book-more__wide">
-              <Link
-                to={ROUTES.login}
-                state={{ from: `${location.pathname}${location.search}` }}
-                className="baby-book-door baby-book-glass"
-              >
-                <span className="baby-book-tile baby-book-tile--lilac" aria-hidden="true">
-                  <Icon name="lock" size={22} />
-                </span>
-                <span className="baby-book-door__copy">
-                  <span className="baby-book-door__title">Sign in to keep your book</span>
-                  <span className="baby-book-door__desc">
-                    Right now your photos stay in this browser. An account keeps them, and your stories, on every phone.
-                  </span>
-                </span>
-                <Icon name="caret-right" size={18} className="baby-book-door__go" />
-              </Link>
-            </li>
-          )}
-        </ul>
-      </section>
+      <div className="book-home__panels" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {view === 'months' && (
+          <div key="months" {...panelProps('months')}>
+            <BookSteps states={states} month={workMonth} onPrint={() => setView('print')} />
+            <BookMonthList states={states} photos={photos} currentMonth={currentMonth} />
+          </div>
+        )}
+
+        {view === 'more' && (
+          <div key="more" {...panelProps('more')}>
+            <section className="book-more" aria-labelledby="book-rest-heading">
+              <h2 id="book-rest-heading" className="sr-only">More of the book</h2>
+              <ul className="baby-book-doors book-more__doors">
+                {REST.map((part) => (
+                  <li key={part.id}>
+                    <BookLink to={ROUTES.babyBookTab(part.id)} fromHome className="baby-book-door baby-book-glass">
+                      <span className={`baby-book-tile baby-book-tile--${part.tone}`} aria-hidden="true">
+                        <Icon name={part.icon} size={22} />
+                      </span>
+                      <span className="baby-book-door__copy">
+                        <span className="baby-book-door__title">{part.title}</span>
+                        <span className="baby-book-door__desc">{part.desc}</span>
+                      </span>
+                      <Icon name="caret-right" size={18} className="baby-book-door__go" />
+                    </BookLink>
+                  </li>
+                ))}
+                {!authLoading && !user && (
+                  <li className="book-more__wide">
+                    <Link
+                      to={ROUTES.login}
+                      state={{ from: `${location.pathname}${location.search}` }}
+                      className="baby-book-door baby-book-glass"
+                    >
+                      <span className="baby-book-tile baby-book-tile--lilac" aria-hidden="true">
+                        <Icon name="lock" size={22} />
+                      </span>
+                      <span className="baby-book-door__copy">
+                        <span className="baby-book-door__title">Sign in to keep your book</span>
+                        <span className="baby-book-door__desc">
+                          Right now your photos stay in this browser. An account keeps them, and your stories, on every phone.
+                        </span>
+                      </span>
+                      <Icon name="caret-right" size={18} className="baby-book-door__go" />
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </section>
+          </div>
+        )}
+
+        {view === 'print' && (
+          <div key="print" {...panelProps('print')}>
+            <LullabookPanel
+              user={user}
+              authLoading={authLoading}
+              babyName={babyName}
+              birthDate={birthDate}
+              babyProfileId={babyProfileId}
+              photos={photos}
+              stories={stories}
+              drafts={drafts}
+            />
+          </div>
+        )}
+      </div>
 
       {!authLoading && user && <p className="book-home__note">{SYNC_SAVED}</p>}
       {needsPlus && (

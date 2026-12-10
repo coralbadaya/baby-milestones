@@ -12,6 +12,7 @@ import { getBookChapter } from '../../data/bookChapters';
 import { bookAge, bookMonthStates } from '../../utils/bookProgress';
 import { monthPhotos, photoAlt } from '../../utils/bookSamples';
 import { storyAllowanceLine, storyStyleLine } from '../../utils/storyStyleLine';
+import { resolveMonthStory } from '../../utils/storyDrafts';
 import AddPhotosButton from './AddPhotosButton';
 import AnnualTrialOffer from './AnnualTrialOffer';
 import BookSheet from './BookSheet';
@@ -19,6 +20,7 @@ import MonthStrip from './MonthStrip';
 import MonthCover from './story/MonthCover';
 import PhotoViewer from './story/PhotoViewer';
 import StoryCard from './story/StoryCard';
+import StoryEditSheet from './story/StoryEditSheet';
 import StoryHistoryList from './story/StoryHistoryList';
 import StoryReader from './story/StoryReader';
 import StorySignInSheet from './story/StorySignInSheet';
@@ -48,7 +50,7 @@ function StoryStudio({
   const month = babyAgeMonths;
   const { babyProfileId } = useBabyIdentity();
   const { canUseFeature, recordStoryGeneration, offerAnnualTrial, isPlus, state } = useEntitlements();
-  const { stories, generateStory, generating } = useBabyStories();
+  const { stories, drafts, generateStory, generating, saveEditedStory } = useBabyStories();
   const { profiles, createProfile, uploadVoiceSample } = useVoiceProfiles();
 
   // Story choices are remembered for each child.
@@ -101,14 +103,19 @@ function StoryStudio({
     || parentVoiceProfile?.voice_sample_url,
   );
 
-  // The story already written for this month, newest first, when there is one.
-  const monthStory = stories.find((story) => clampBookMonth(story.story_month) === month) || null;
-  const shownStory = activeStory || monthStory;
+  // Every month has a story: one picked by hand, else the newest saved for
+  // this month, else the parent's edits kept in this browser, else the sample.
+  const resolved = activeStory
+    ? { story: activeStory, kind: 'saved' }
+    : resolveMonthStory({ month, stories, drafts, babyName });
+  const shownStory = resolved.story;
+  const storyKind = resolved.kind;
 
-  // The story on the page is the one that was saved, in each language it was written in.
-  // Changing the style below changes the next story, not this one.
-  const savedVariants = shownStory?.language_variants || shownStory?.languageVariants;
+  // A saved story is shown in each language it was written in. Changing the
+  // style changes the next story, not this one. Samples and drafts are English.
+  const savedVariants = storyKind === 'saved' ? (shownStory?.language_variants || shownStory?.languageVariants) : null;
   const storyVariants = savedVariants && Object.keys(savedVariants).length > 0 ? savedVariants : undefined;
+  const storyLanguage = storyVariants ? activeLanguage : (shownStory?.language || 'en');
 
   const handleGenerate = async () => {
     setSaveError(null);
@@ -189,12 +196,12 @@ function StoryStudio({
         const { narrateStoryPages } = await import('../../utils/narrateStory');
         await narrateStoryPages({
           texts,
-          languageCode: activeLanguage,
+          languageCode: storyLanguage,
           voiceId: parentVoiceProfile.clone_provider_id,
           useClone: true,
         });
       } else if (voiceMode === 'storyteller') {
-        await readAloudPages(texts, activeLanguage);
+        await readAloudPages(texts, storyLanguage);
       }
     } catch {
       /* speech unsupported or blocked */
@@ -208,8 +215,8 @@ function StoryStudio({
 
   const mine = useMemo(() => monthPhotos(photos, month), [photos, month]);
   const states = useMemo(
-    () => bookMonthStates({ photos, stories, currentMonth }),
-    [photos, stories, currentMonth],
+    () => bookMonthStates({ photos, stories: [...stories, ...drafts], currentMonth }),
+    [photos, stories, drafts, currentMonth],
   );
   const chapter = getBookChapter(month);
   const age = bookAge(currentMonth);
@@ -225,6 +232,18 @@ function StoryStudio({
     }
     setSheet(null);
     handleGenerate();
+  };
+
+  const saveEdit = async ({ title, pages }) => {
+    const result = await saveEditedStory({
+      month,
+      title,
+      pages,
+      storyId: storyKind === 'saved' ? shownStory?.id : null,
+      language: storyLanguage,
+    });
+    if (result?.ok && activeStory && result.kind === 'saved') setActiveStory(result.story);
+    return result;
   };
 
   const closeReader = () => {
@@ -286,6 +305,7 @@ function StoryStudio({
           <StoryCard
             month={month}
             story={shownStory}
+            kind={storyKind}
             variants={storyVariants}
             language={activeLanguage}
             styleLine={storyStyleLine(choices, { isPlus })}
@@ -301,9 +321,9 @@ function StoryStudio({
             isPlus={isPlus}
             narrating={narrating}
             canReadAloud={canReadAloud}
-            onWrite={write}
+            onWrite={() => setSheet(signedOut ? 'signin' : 'write')}
             onEditStyle={() => setSheet('style')}
-            onWriteAnother={() => setSheet(signedOut ? 'signin' : 'write')}
+            onEdit={() => setSheet('edit')}
             onRead={() => setSheet('reader')}
             onReadAloud={handleReadAloud}
           />
@@ -330,6 +350,17 @@ function StoryStudio({
         />
       )}
 
+      {sheet === 'edit' && shownStory && (
+        <StoryEditSheet
+          key={`${shownStory.id}:${storyLanguage}`}
+          month={month}
+          story={storyVariants?.[storyLanguage] ? { ...shownStory, ...storyVariants[storyLanguage] } : shownStory}
+          signedOut={signedOut}
+          onSave={saveEdit}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
       {sheet === 'viewer' && hasPhotos && (
         <PhotoViewer
           month={month}
@@ -346,7 +377,7 @@ function StoryStudio({
         <StoryReader
           story={shownStory}
           variants={storyVariants}
-          language={activeLanguage}
+          language={storyVariants ? activeLanguage : storyLanguage}
           onLanguageChange={setActiveLanguage}
           narrating={narrating}
           canReadAloud={canReadAloud}
