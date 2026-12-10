@@ -1,4 +1,5 @@
 import { BOOK_CHAPTERS } from '../data/bookChapters.js';
+import { isStandInName } from '../data/defaultMonthStories.js';
 import { monthPhotos, photoAlt } from './bookSamples.js';
 import { resolveMonthStory } from './storyDrafts.js';
 
@@ -13,7 +14,8 @@ import { resolveMonthStory } from './storyDrafts.js';
  * stories go only when the parent says so.
  */
 
-export const LULLABOOK_URL = (import.meta.env?.VITE_LULLABOOK_URL || 'https://book.yarntrails.com').replace(/\/+$/, '');
+// book.yarntrails.com is the planned address; until its DNS exists, the Worker's own one.
+export const LULLABOOK_URL = (import.meta.env?.VITE_LULLABOOK_URL || 'https://lullabook.lullabook.workers.dev').replace(/\/+$/, '');
 export const HANDOFF_VERSION = 1;
 /** Photo links last a day: long enough to finish the import, short enough not to linger. */
 export const HANDOFF_PHOTO_SECONDS = 24 * 60 * 60;
@@ -95,7 +97,8 @@ export async function buildHandoffPayload({
     v: HANDOFF_VERSION,
     source: 'yarntrails',
     baby: {
-      name: String(babyName || '').trim().slice(0, 60),
+      // A stand-in ("Your baby") is sent as no name, so the book is not titled "Your’s first year".
+      name: isStandInName(babyName) ? '' : String(babyName || '').trim().slice(0, 60),
       birthDate: /^\d{4}-\d{2}-\d{2}$/.test(String(birthDate || '').slice(0, 10)) ? String(birthDate).slice(0, 10) : null,
     },
     months,

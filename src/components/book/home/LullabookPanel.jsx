@@ -21,6 +21,8 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const [includeSamples, setIncludeSamples] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  // A photo that will not load shows the picture icon instead of a broken image.
+  const [broken, setBroken] = useState(() => new Set());
 
   const summary = useMemo(
     () => handoffSummary({ photos, stories, drafts, includeSamples }),
@@ -69,7 +71,15 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             const thumb = summary.thumbs[i];
             return (
               <span key={i} className={`book-print__page book-print__page--${i}`}>
-                {thumb ? <img src={thumb.src} alt="" decoding="async" loading="lazy" /> : <Icon name="image" size={22} />}
+                {thumb && !broken.has(thumb.src) ? (
+                  <img
+                    src={thumb.src}
+                    alt=""
+                    decoding="async"
+                    loading="lazy"
+                    onError={() => setBroken((prev) => new Set(prev).add(thumb.src))}
+                  />
+                ) : <Icon name="image" size={22} />}
               </span>
             );
           })}

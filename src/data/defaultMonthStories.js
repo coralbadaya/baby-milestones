@@ -132,6 +132,9 @@ export const DEFAULT_MONTH_STORIES = [
 
 const STAND_INS = /^(?:(?:your|our|the)\s+)?(?:little one|baby)$/i;
 
+/** The app's stand-ins for a baby with no name yet ("Your baby", "Your little one") are not names. */
+export const isStandInName = (name) => STAND_INS.test(String(name || '').trim());
+
 const BY_MONTH = new Map(DEFAULT_MONTH_STORIES.map((story) => [story.month, story]));
 
 /**

@@ -55,6 +55,16 @@ describe('buildHandoffPayload', () => {
   });
 });
 
+describe('the baby’s name', () => {
+  it('sends a stand-in name as no name', async () => {
+    const payload = await buildHandoffPayload({ babyName: 'Your baby', includeSamples: false, photoUrl });
+    expect(payload.baby.name).toBe('');
+    // Samples, if asked for, still read naturally.
+    const withSamples = await buildHandoffPayload({ babyName: 'Your baby', includeSamples: true, photoUrl });
+    expect(withSamples.months[0].story.pages.join(' ')).toContain('Our little one');
+  });
+});
+
 describe('makePhotoUrl', () => {
   it('signs stored photos for a day, and sends only small inline ones', async () => {
     const calls = [];
