@@ -13,7 +13,7 @@ They share one login and one Supabase project. A person can have an account on o
 
 ## What is in production
 
-**Yarn Trails.** `main` is `d48d4a4` (“One account, two sites”). That includes the baby book revamp and the Print action that opens Lullabook at book.yarntrails.com. Pushing `main` deploys yarntrails.com on its own. The shared-login database changes are applied. As checked on 11 December, the live site was still the previous build (`47c53d8`). The new `main` had not finished replacing it.
+**Yarn Trails.** Production is `b656585` on https://yarntrails.com. It includes the baby book revamp and Print → Open in Lullabook, which points at book.yarntrails.com. Pushing `main` deploys this site on its own. The shared-login database changes are applied.
 
 **Lullabook.** book.yarntrails.com is serving the studio from commit `1a690bd` on `mohittambi/lullabook`, deployed by hand. The sign-in screen is “Lullabook — Baby book studio”. https://book.yarntrails.com/api/health returns `{"ok":true,"ai":false}`. The health check is the Cloudflare Worker, reached through the rewrite already in `vercel.json`. DNS was not changed.
 
