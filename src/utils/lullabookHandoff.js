@@ -14,8 +14,8 @@ import { resolveMonthStory } from './storyDrafts.js';
  * stories go only when the parent says so.
  */
 
-// book.yarntrails.com is the planned address; until its DNS exists, the Worker's own one.
-export const LULLABOOK_URL = (import.meta.env?.VITE_LULLABOOK_URL || 'https://lullabook.lullabook.workers.dev').replace(/\/+$/, '');
+// Lullabook on Vercel. (Its Cloudflare address, *.workers.dev, is throttled on some Indian networks.)
+export const LULLABOOK_URL = (import.meta.env?.VITE_LULLABOOK_URL || 'https://book.yarntrails.com').replace(/\/+$/, '');
 export const HANDOFF_VERSION = 1;
 /** Photo links last a day: long enough to finish the import, short enough not to linger. */
 export const HANDOFF_PHOTO_SECONDS = 24 * 60 * 60;
