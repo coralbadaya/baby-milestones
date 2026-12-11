@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { sharedAuthStorageForThisPage } from './sharedAuthStorage.js';
 
 // Load Supabase URL and Anon Key from environment variables
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -8,7 +9,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase credentials missing. Check your environment variables (.env).');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// On yarntrails.com the sign-in is kept where book.yarntrails.com (Lullabook)
+// can read it too, so one sign-in covers both. Elsewhere: localStorage, as before.
+const sharedStorage = sharedAuthStorageForThisPage({ override: import.meta.env.VITE_AUTH_COOKIE_DOMAIN || '' });
+
+export const supabase = createClient(
+  supabaseUrl,
+  supabaseAnonKey,
+  sharedStorage ? { auth: { storage: sharedStorage } } : undefined,
+);
 
 /**
  * True when this browser holds a saved Supabase session (`sb-<project>-auth-token`).

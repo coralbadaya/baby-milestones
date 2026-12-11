@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import AuthForm, { AuthPageShell } from '../components/auth/AuthForm';
 import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
 import { usePageMeta } from '../utils/pageMeta';
+import { nextSiteAfterSignIn } from '../utils/afterSignIn';
 import { ROUTES } from '../routes';
 
 /** Sign in (plan P1-6). Creating an account has its own screen. */
@@ -18,7 +19,17 @@ function Login() {
   const { signInWithEmail, user } = useAuth();
   const from = location.state?.from || ROUTES.account;
   const [errorCode, setErrorCode] = useState(null);
+  // Sent here by another Yarn Trails site (Lullabook): go back there once signed in.
+  const nextSite = nextSiteAfterSignIn(location.search, {
+    hostname: window.location.hostname,
+    override: import.meta.env.VITE_AUTH_COOKIE_DOMAIN || '',
+  });
 
+  useEffect(() => {
+    if (user && nextSite) window.location.replace(nextSite);
+  }, [user, nextSite]);
+
+  if (user && nextSite) return null;
   if (user) return <Navigate to={from} replace />;
 
   const handleSubmit = async (values) => {
@@ -26,7 +37,7 @@ function Login() {
     try {
       await signInWithEmail(values);
       trackEvent('login_completed');
-      navigate(from, { replace: true });
+      if (!nextSite) navigate(from, { replace: true });
     } catch (error) {
       setErrorCode(error.code || null);
       throw error;

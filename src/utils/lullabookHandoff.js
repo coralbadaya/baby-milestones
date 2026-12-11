@@ -10,8 +10,9 @@ import { resolveMonthStory } from './storyDrafts.js';
  * photos as links that expire, and its stories) under a one-time code, then
  * opens Lullabook with that code. Lullabook trades the code for the snapshot
  * once (`redeem_lullabook_handoff`) and builds a first-year book from it.
- * No login is passed between the sites. Sample photos never go; sample
- * stories go only when the parent says so.
+ * The code carries the book, not the login: Lullabook knows the parent from
+ * the sign-in both sites share (utils/sharedAuthStorage.js). Sample photos
+ * never go; sample stories go only when the parent says so.
  */
 
 // Lullabook on Vercel. (Its Cloudflare address, *.workers.dev, is throttled on some Indian networks.)
