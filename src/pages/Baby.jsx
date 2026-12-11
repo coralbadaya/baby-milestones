@@ -65,36 +65,15 @@ function Baby({
         subtitle="Track baby monthly milestones, DIY activities, and care — month by month."
       />
 
-      <PageSection surface="ivory" width="wide" className="page-section--flush">
-        <div className="baby-month-strip">
-          {currentMonth && (
-            <Link
-              to={ROUTES.month(currentMonth)}
-              className="baby-month-strip__pill"
-              onClick={onLink}
-              aria-label={`Current month, month ${currentMonth}`}
-            >
-              <Icon name="calendar" size={16} />
-              Month {currentMonth}
-            </Link>
-          )}
-          <p className="baby-month-strip__copy">
-            Baby monthly milestones from newborn to 36 months.{' '}
-            <Link to={ROUTES.guide('baby-monthly-milestones')} onClick={onLink}>
-              Read the month-by-month guide
-            </Link>
-            , then tick this month on the timeline.
-          </p>
-        </div>
-
-        {!birthDate && (
+      {!birthDate && (
+        <PageSection surface="ivory" width="wide" className="page-section--flush">
           <p className="hub-banner">
             Add your baby&apos;s birth date on{' '}
             <Link to={ROUTES.home} onClick={onLink}>Today</Link>
             {' '}to highlight the current month.
           </p>
-        )}
-      </PageSection>
+        </PageSection>
+      )}
 
       <PageSection surface="sand" width="wide">
         <SectionHeader

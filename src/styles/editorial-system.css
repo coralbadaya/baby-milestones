@@ -119,10 +119,6 @@
     padding-top: var(--space-4);
     padding-bottom: 0;
   }
-
-  .page-section--flush .baby-month-strip {
-    margin-bottom: 0;
-  }
 }
 
 @media (min-width: 769px) {
