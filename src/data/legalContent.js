@@ -150,7 +150,7 @@ export const PAGES = {
     icon: 'shield',
     layout: 'policy',
     related: [RELATED.disclaimer, RELATED.research, RELATED.sources],
-    updated: EFFECTIVE,
+    updated: 'December 11, 2026',
     note: REVIEW_NOTE,
     intro: `Your privacy matters to us. This policy explains what information ${BRAND_NAME} handles and how.`,
     body: [
@@ -161,6 +161,13 @@ export const PAGES = {
           'Optional contact details you provide (e.g. newsletter email)',
           'Cookieless page counts from Vercel Web Analytics on public pages. These are not tied to your account.',
           'First-party operational analytics if you accept analytics (page views and key product events). Raw IP is kept for 30 days for fraud and debugging, then hashed. This data is for staff product insights only and is not sold. Optional Google Analytics may also load when configured.',
+        ],
+      },
+      {
+        heading: 'One account for Yarn Trails and Lullabook',
+        paragraphs: [
+          `Your ${BRAND_NAME} account also signs you in to Lullabook, our baby book studio at book.yarntrails.com, and an account made there signs you in here. Signing in or out on one signs you in or out on the other in the same browser. To make this work, your sign-in is kept in a cookie that both sites can read.`,
+          'Each site keeps its own record of whether you use it, when you first did, and how you arrived (for example by signing up, or by sending your baby book to Lullabook). Your baby and care data here is not shared with Lullabook unless you send a book there yourself.',
         ],
       },
       {

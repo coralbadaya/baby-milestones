@@ -25,6 +25,9 @@ function Login() {
     override: import.meta.env.VITE_AUTH_COOKIE_DOMAIN || '',
   });
 
+  // "Create an account" keeps the way back, so a new parent returns there too.
+  const signupLink = { pathname: ROUTES.signup, search: nextSite ? location.search : '' };
+
   useEffect(() => {
     if (user && nextSite) window.location.replace(nextSite);
   }, [user, nextSite]);
@@ -49,10 +52,10 @@ function Login() {
       <AuthForm
         mode="signin"
         onSubmit={handleSubmit}
-        errorAction={errorCode === 'invalid_credentials' ? <Link to={ROUTES.signup} state={{ from }}>New here? Create an account</Link> : null}
+        errorAction={errorCode === 'invalid_credentials' ? <Link to={signupLink} state={{ from }}>New here? Create an account</Link> : null}
       />
       <p className="auth-switch">
-        New to Yarn Trails? <Link to={ROUTES.signup} state={{ from }}>Create a free account</Link>
+        New to Yarn Trails? <Link to={signupLink} state={{ from }}>Create a free account</Link>
       </p>
     </AuthPageShell>
   );

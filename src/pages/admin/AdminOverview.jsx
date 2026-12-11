@@ -16,18 +16,21 @@ function AdminOverview() {
     pendingCommunity: 0,
   });
   const [kpis, setKpis] = useState(null);
+  const [sources, setSources] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       const range = analyticsRange(7);
-      const [contacts, memberships, promos, diyImages, communityPending, overview] = await Promise.all([
+      const [contacts, memberships, promos, diyImages, communityPending, overview, userSources] = await Promise.all([
         supabase.from('contact_submissions').select('id', { count: 'exact', head: true }).eq('status', 'new'),
         supabase.from('memberships').select('status'),
         supabase.from('promo_codes').select('id', { count: 'exact', head: true }).eq('active', true),
         supabase.from('diy_activity_images').select('activity_id', { count: 'exact', head: true }),
         supabase.from('community_memories').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         supabase.rpc('analytics_overview', { p_from: range.from, p_to: range.to }),
+        // Absent on a database without 20261212120000_platform_members.sql: the section is left out.
+        supabase.rpc('admin_user_sources'),
       ]);
 
       const rows = memberships.data || [];
@@ -40,6 +43,7 @@ function AdminOverview() {
         pendingCommunity: communityPending.count ?? 0,
       });
       setKpis(overview.data || null);
+      setSources(userSources.data || null);
       setLoading(false);
     }
     load();
@@ -94,6 +98,36 @@ function AdminOverview() {
               to={ROUTES.adminCommunity}
             />
           </div>
+
+          {sources ? (
+            <>
+              <h2 className="admin-section-label">One account, two sites</h2>
+              <div className="admin-stat-grid admin-stat-grid--flat">
+                <AdminStatCard
+                  value={(sources.yarntrails_users ?? 0).toLocaleString()}
+                  label="Yarn Trails users"
+                  to={ROUTES.adminUsers}
+                />
+                <AdminStatCard
+                  value={(sources.lullabook_users ?? 0).toLocaleString()}
+                  label="Lullabook users"
+                  hint={`${(sources.lullabook_from_yarntrails ?? 0).toLocaleString()} came from Yarn Trails`}
+                  to={ROUTES.adminUsers}
+                />
+                <AdminStatCard
+                  value={(sources.use_both ?? 0).toLocaleString()}
+                  label="Use both"
+                  to={ROUTES.adminUsers}
+                />
+                <AdminStatCard
+                  value={(sources.made_at_lullabook ?? 0).toLocaleString()}
+                  label="Started at Lullabook"
+                  hint={`${(sources.yarntrails_from_lullabook ?? 0).toLocaleString()} went on to Yarn Trails`}
+                  to={ROUTES.adminUsers}
+                />
+              </div>
+            </>
+          ) : null}
 
           <h2 className="admin-section-label">Last 7 days</h2>
           <div className="admin-stat-grid admin-stat-grid--flat">

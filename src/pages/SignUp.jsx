@@ -4,6 +4,7 @@ import AuthForm, { AuthPageShell } from '../components/auth/AuthForm';
 import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
 import { usePageMeta } from '../utils/pageMeta';
+import { nextSiteAfterSignIn } from '../utils/afterSignIn';
 import { ROUTES } from '../routes';
 
 /** Create an account (plan P1-6). Signing in has its own screen. */
@@ -18,9 +19,20 @@ function SignUp() {
   const { createAccountWithEmail, user } = useAuth();
   const from = location.state?.from || ROUTES.account;
   const [errorCode, setErrorCode] = useState(null);
+  // Sent here by another Yarn Trails site (Lullabook): go back there once the account exists.
+  const nextSite = nextSiteAfterSignIn(location.search, {
+    hostname: window.location.hostname,
+    override: import.meta.env.VITE_AUTH_COOKIE_DOMAIN || '',
+  });
+  const loginLink = { pathname: ROUTES.login, search: nextSite ? location.search : '' };
 
   useEffect(() => { trackEvent('signup_view'); }, []);
 
+  useEffect(() => {
+    if (user && nextSite) window.location.replace(nextSite);
+  }, [user, nextSite]);
+
+  if (user && nextSite) return null;
   if (user) return <Navigate to={from} replace />;
 
   const handleSubmit = async (values) => {
@@ -32,7 +44,7 @@ function SignUp() {
         navigate(ROUTES.verifyEmail, { replace: true, state: { email: values.email, from } });
         return;
       }
-      navigate(from, { replace: true });
+      if (!nextSite) navigate(from, { replace: true });
     } catch (error) {
       setErrorCode(error.code || null);
       throw error;
@@ -47,10 +59,10 @@ function SignUp() {
       <AuthForm
         mode="signup"
         onSubmit={handleSubmit}
-        errorAction={errorCode === 'account_exists' ? <Link to={ROUTES.login} state={{ from }}>Sign in instead</Link> : null}
+        errorAction={errorCode === 'account_exists' ? <Link to={loginLink} state={{ from }}>Sign in instead</Link> : null}
       />
       <p className="auth-switch">
-        Already have an account? <Link to={ROUTES.login} state={{ from }}>Sign in</Link>
+        Already have an account? <Link to={loginLink} state={{ from }}>Sign in</Link>
       </p>
     </AuthPageShell>
   );

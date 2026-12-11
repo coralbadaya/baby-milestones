@@ -29,7 +29,35 @@ function isNotConfirmed(error) {
   return msg.includes('email not confirmed') || msg.includes('not confirmed');
 }
 
+/**
+ * Lullabook (book.yarntrails.com) shares these accounts and opens a new one
+ * the same way, so its pages may call this too. Nothing else may.
+ */
+function allowedOrigins() {
+  const extra = String(process.env.AUTH_CONFIRM_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return new Set(['https://book.yarntrails.com', ...extra]);
+}
+
+export function corsHeadersFor(origin, allowed = allowedOrigins()) {
+  if (!origin || !allowed.has(origin)) return null;
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  };
+}
+
 export default async function handler(req, res) {
+  const cors = corsHeadersFor(req.headers?.origin);
+  if (cors) for (const [name, value] of Object.entries(cors)) res.setHeader(name, value);
+  if (req.method === 'OPTIONS') {
+    return res.status(cors ? 204 : 403).end();
+  }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });

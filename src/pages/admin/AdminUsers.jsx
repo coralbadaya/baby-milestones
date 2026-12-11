@@ -10,7 +10,8 @@ import AdminToolbar from '../../components/admin/AdminToolbar';
 import { ROUTES } from '../../routes';
 import Select from '../../components/Select';
 import { useAuth } from '../../context/AuthContext';
-import { formatAdminDateTime } from '../../utils/adminFormat';
+import { formatAdminDate, formatAdminDateTime } from '../../utils/adminFormat';
+import { cameFromLabel, hasSourceColumns, lullabookViaLabel, matchesSourceFilter, USER_SOURCE_FILTERS } from '../../utils/userSource';
 import { supabase } from '../../utils/supabaseClient';
 import { interact } from '../../utils/haptics';
 
@@ -33,6 +34,8 @@ const USER_COLUMNS = [
   { key: 'email', header: 'Email' },
   { key: 'role', header: 'Role' },
   { key: 'membership', header: 'Membership' },
+  { key: 'cameFrom', header: 'Came from' },
+  { key: 'lullabook', header: 'Lullabook' },
   { key: 'joined', header: 'Joined', className: 'admin-cell-date' },
   { key: 'lastLogin', header: 'Last login', className: 'admin-cell-date' },
   { key: 'lastActive', header: 'Last on site', className: 'admin-cell-date' },
@@ -47,14 +50,18 @@ function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [sources, setSources] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
 
-    const [{ data: profiles, error: listError }, { data: userMetrics }] = await Promise.all([
+    const [{ data: profiles, error: listError }, { data: userMetrics }, { data: userSources }] = await Promise.all([
       supabase.rpc('admin_list_users'),
       supabase.rpc('admin_users_metrics'),
+      // Absent on a database without 20261212120000_platform_members.sql: the cards are left out.
+      supabase.rpc('admin_user_sources'),
     ]);
 
     if (listError || !profiles) {
@@ -73,12 +80,17 @@ function AdminUsers() {
 
     setRows(profiles.map((p) => ({ ...p, membership: memMap[p.id] || null })));
     setMetrics(userMetrics || null);
+    setSources(userSources || null);
     setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
+  const showSources = hasSourceColumns(rows);
+  const columns = showSources ? USER_COLUMNS : USER_COLUMNS.filter((c) => c.key !== 'cameFrom' && c.key !== 'lullabook');
+
   const filtered = rows.filter((r) => {
+    if (showSources && !matchesSourceFilter(r, sourceFilter)) return false;
     if (!query.trim()) return true;
     const q = query.toLowerCase();
     return (r.display_name || '').toLowerCase().includes(q)
@@ -161,6 +173,17 @@ function AdminUsers() {
         ) : (
           row.membership?.status || 'free'
         );
+      case 'cameFrom':
+        return <span className="admin-users-source">{cameFromLabel(row)}</span>;
+      case 'lullabook':
+        return row.lullabook_joined_at ? (
+          <span className="admin-users-source">
+            Since <time dateTime={row.lullabook_joined_at}>{formatAdminDate(row.lullabook_joined_at)}</time>
+            {lullabookViaLabel(row) ? ` · ${lullabookViaLabel(row)}` : ''}
+          </span>
+        ) : (
+          '—'
+        );
       case 'joined':
         return (
           <time dateTime={row.created_at || undefined}>
@@ -212,6 +235,18 @@ function AdminUsers() {
         <span className="admin-card-label">Membership</span>
         <span className="admin-card-value">{renderCell(row, { key: 'membership' })}</span>
       </div>
+      {showSources ? (
+        <>
+          <div className="admin-card-row">
+            <span className="admin-card-label">Came from</span>
+            <span className="admin-card-value">{cameFromLabel(row)}</span>
+          </div>
+          <div className="admin-card-row">
+            <span className="admin-card-label">Lullabook</span>
+            <span className="admin-card-value">{renderCell(row, { key: 'lullabook' })}</span>
+          </div>
+        </>
+      ) : null}
       <div className="admin-card-row">
         <span className="admin-card-label">Joined</span>
         <span className="admin-card-value">{formatAdminDateTime(row.created_at)}</span>
@@ -251,6 +286,43 @@ function AdminUsers() {
         </div>
       ) : null}
 
+      {sources ? (
+        <>
+          <h2 className="admin-section-label">Where they came from</h2>
+          <div className="admin-stat-grid admin-stat-grid--flat">
+            <AdminStatCard value={(sources.yarntrails_users ?? 0).toLocaleString()} label="Yarn Trails users" />
+            <AdminStatCard
+              value={(sources.lullabook_users ?? 0).toLocaleString()}
+              label="Lullabook users"
+              hint={`${(sources.lullabook_from_yarntrails ?? 0).toLocaleString()} came from Yarn Trails`}
+            />
+            <AdminStatCard value={(sources.use_both ?? 0).toLocaleString()} label="Use both" />
+            <AdminStatCard
+              value={(sources.made_at_lullabook ?? 0).toLocaleString()}
+              label="Started at Lullabook"
+              hint={`${(sources.yarntrails_from_lullabook ?? 0).toLocaleString()} went on to Yarn Trails`}
+            />
+          </div>
+        </>
+      ) : null}
+
+      {showSources ? (
+        <div className="admin-tabs admin-users-tabs" role="tablist" aria-label="Where users came from">
+          {USER_SOURCE_FILTERS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={sourceFilter === item.value}
+              className={`admin-tab${sourceFilter === item.value ? ' active' : ''}`}
+              onClick={() => setSourceFilter(item.value)}
+            >
+              {item.label} ({rows.filter((r) => matchesSourceFilter(r, item.value)).length.toLocaleString()})
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <AdminToolbar
         left={(
           <input
@@ -269,11 +341,11 @@ function AdminUsers() {
       ) : error ? (
         <AdminEmpty message={error} />
       ) : filtered.length === 0 ? (
-        <AdminEmpty message={query.trim() ? 'No users match your search.' : 'No users found.'} />
+        <AdminEmpty message={query.trim() || sourceFilter !== 'all' ? 'No users match.' : 'No users found.'} />
       ) : (
         <AdminPanel padding={false}>
           <AdminDataTable
-            columns={USER_COLUMNS}
+            columns={columns}
             rows={filtered}
             rowKey={(row) => row.id}
             renderCell={renderCell}

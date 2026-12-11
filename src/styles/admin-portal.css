@@ -714,6 +714,15 @@ a.admin-stat-card:hover {
   word-break: break-all;
 }
 
+.admin-users-tabs {
+  margin-top: var(--space-6);
+}
+
+.admin-users-source {
+  display: inline-block;
+  min-width: 11rem;
+}
+
 .admin-users-email {
   color: var(--admin-text-primary);
   word-break: break-all;

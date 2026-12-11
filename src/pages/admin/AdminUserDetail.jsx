@@ -10,7 +10,8 @@ import AdminStatCard from '../../components/admin/AdminStatCard';
 import Select from '../../components/Select';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes';
-import { formatAdminDateTime } from '../../utils/adminFormat';
+import { formatAdminDate, formatAdminDateTime } from '../../utils/adminFormat';
+import { LULLABOOK_VIA_LABELS, siteLabel, YARNTRAILS_VIA_LABELS } from '../../utils/userSource';
 import {
   formatActivityEventName,
   formatSessionEndReason,
@@ -55,6 +56,7 @@ function AdminUserDetail() {
   const [days, setDays] = useState('30');
   const [eventFilter, setEventFilter] = useState('all');
   const [detail, setDetail] = useState(null);
+  const [source, setSource] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [billingCountry, setBillingCountry] = useState('');
@@ -65,10 +67,15 @@ function AdminUserDetail() {
     if (!userId) return;
     setLoading(true);
     setError(null);
-    const { data, error: rpcError } = await supabase.rpc('admin_user_detail', {
-      p_days: Number(days) || 30,
-      p_user_id: userId,
-    });
+    const [{ data, error: rpcError }, { data: userSource }] = await Promise.all([
+      supabase.rpc('admin_user_detail', {
+        p_days: Number(days) || 30,
+        p_user_id: userId,
+      }),
+      // Absent on a database without 20261212120000_platform_members.sql: the lines are left out.
+      supabase.rpc('admin_user_source', { p_user_id: userId }),
+    ]);
+    setSource(userSource || null);
     if (rpcError) {
       setDetail(null);
       setError(rpcError.message);
@@ -206,6 +213,27 @@ function AdminUserDetail() {
             <div><dt>User id</dt><dd className="admin-mono">{detail.profile?.id}</dd></div>
             <div><dt>Role</dt><dd><AdminBadge variant="neutral">{detail.profile?.role}</AdminBadge></dd></div>
             <div><dt>Joined</dt><dd>{formatAdminDateTime(detail.profile?.created_at)}</dd></div>
+            {source ? (
+              <>
+                <div><dt>Account made at</dt><dd>{siteLabel(source.created_on)}</dd></div>
+                <div>
+                  <dt>Yarn Trails</dt>
+                  <dd>
+                    {source.yarntrails?.joined_at
+                      ? `Since ${formatAdminDate(source.yarntrails.joined_at)} · ${YARNTRAILS_VIA_LABELS[source.yarntrails.came_via] || 'way in not recorded'}`
+                      : 'Not opened yet'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Lullabook</dt>
+                  <dd>
+                    {source.lullabook
+                      ? `Since ${formatAdminDate(source.lullabook.joined_at)} · ${LULLABOOK_VIA_LABELS[source.lullabook.came_via] || 'way in not recorded'} · last there ${formatAdminDate(source.lullabook.last_seen_at)}`
+                      : 'Not a Lullabook user'}
+                  </dd>
+                </div>
+              </>
+            ) : null}
             <div><dt>Email verified</dt><dd>{detail.auth?.email_confirmed_at ? formatAdminDateTime(detail.auth.email_confirmed_at) : 'Pending'}</dd></div>
             <div><dt>Membership</dt><dd><AdminBadge variant={membershipStatus === 'active' || membershipStatus === 'comp' ? 'active' : 'neutral'}>{membershipStatus}</AdminBadge></dd></div>
             {isAdmin && (

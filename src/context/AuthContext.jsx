@@ -5,20 +5,40 @@ import { readLocalPremium } from '../utils/localPremium';
 import { PREMIUM_STORAGE_KEY, PLANS, PLUS_PROMO_OPEN } from '../constants/premium';
 import { isEmailNotConfirmedError, isEmailVerified, isInvalidCredentialsError } from '../utils/auth';
 import { trackEvent } from '../utils/analytics';
+import { joinVia, noteArrival, signupVia, THIS_APP } from '../utils/arrival';
 
 const AuthContext = createContext(null);
 
 export { isEmailVerified };
 
+const PROFILE_FIELDS = 'id, display_name, role, created_at';
+// Where the account was made and how this user arrived (20261212120000_platform_members.sql).
+const SOURCE_FIELDS = 'created_on, came_from, came_via, joined_at';
+
 async function fetchProfile(userId) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, display_name, role, created_at')
-    .eq('id', userId)
-    .maybeSingle();
+  const read = (fields) => supabase.from('profiles').select(fields).eq('id', userId).maybeSingle();
+  let { data, error } = await read(`${PROFILE_FIELDS}, ${SOURCE_FIELDS}`);
+  // A database without the source columns yet: carry on without them.
+  if (error?.code === '42703') ({ data, error } = await read(PROFILE_FIELDS));
   if (error) throw error;
   return data;
 }
+
+/**
+ * An account made at Lullabook is not a Yarn Trails user until it opens Yarn
+ * Trails. This is that moment: record it, once, with the way in.
+ */
+async function markJoinedIfNew(profile) {
+  if (!profile || profile.joined_at !== null) return profile;
+  const { data, error } = await supabase.rpc('yarntrails_mark_joined', { p_via: joinVia() });
+  if (error || !data) return profile;
+  return { ...profile, joined_at: data, came_via: profile.came_via || joinVia() };
+}
+
+/** What a new account says about itself: the site it was made on and the way in. */
+const signUpSource = () => ({ signup_app: THIS_APP, signup_via: signupVia() });
+
+noteArrival();
 
 async function fetchMembership(userId) {
   const { data, error } = await supabase
@@ -47,7 +67,7 @@ export function AuthProvider({ children }) {
     }
     setProfileLoading(true);
     try {
-      const [p, m] = await Promise.all([fetchProfile(userId), fetchMembership(userId)]);
+      const [p, m] = await Promise.all([fetchProfile(userId).then(markJoinedIfNew), fetchMembership(userId)]);
       setProfile(p);
       setMembership(m);
     } finally {
@@ -95,7 +115,7 @@ export function AuthProvider({ children }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName } },
+      options: { data: { display_name: displayName, ...signUpSource() } },
     });
     if (error) throw error;
     return data;
@@ -149,7 +169,7 @@ export function AuthProvider({ children }) {
     const { data: signedUp, error: signUpError } = await supabase.auth.signUp({
       email: trimmed,
       password,
-      options: { data: { display_name: displayName || undefined } },
+      options: { data: { display_name: displayName || undefined, ...signUpSource() } },
     });
     if (signUpError) {
       if (/already registered|already exists/i.test(signUpError.message || '')) {
