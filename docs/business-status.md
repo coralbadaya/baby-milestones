@@ -1,43 +1,46 @@
-# Yarn Trails and Lullabook — business status
+# Yarn Trails and Lullabook
 
-11 December 2026. For the nestmile team. What is live, what was just put on `main`, and the one connection that is still wrong.
+11 December 2026. For the nestmile org and the developers.
 
-## The two products
+## What parents use
 
-| Product | What a parent uses it for | Address | Code |
-|---------|---------------------------|---------|------|
-| Yarn Trails | Milestones, care, and the baby book | https://yarntrails.com | `coralbadaya/baby-milestones` |
-| Lullabook | The book studio. Yarn Trails sends a parent here to open the year as a designed book | https://book.yarntrails.com | `mohittambi/lullabook` |
+| Product | Address | What it is | Code |
+|---------|---------|------------|------|
+| Yarn Trails | https://yarntrails.com | Milestones, care, and the baby book | `coralbadaya/baby-milestones` |
+| Lullabook | https://book.yarntrails.com | The book studio. Print in Yarn Trails opens the year here as a designed book | `coralbadaya/lullabook` |
 
-They share one login and one Supabase project. A person can have an account on one site without yet being a user of the other. Opening the second site is what joins them there.
+Both sites use one login and one Supabase project. An account can exist on one site before the person has opened the other. Opening the second site is what joins them there.
 
-## What is in production
+## Who owns it
 
-**Yarn Trails.** Production is `b656585` on https://yarntrails.com. It includes the baby book revamp and Print → Open in Lullabook, which points at book.yarntrails.com. Pushing `main` deploys this site on its own. The shared-login database changes are applied.
+Coral owns both products.
 
-**Lullabook.** book.yarntrails.com is serving the studio from commit `1a690bd` on `mohittambi/lullabook`, deployed by hand. The sign-in screen is “Lullabook — Baby book studio”. https://book.yarntrails.com/api/health returns `{"ok":true,"ai":false}`. The health check is the Cloudflare Worker, reached through the rewrite already in `vercel.json`. DNS was not changed.
+- GitHub owner: **coralbadaya**
+- Vercel team: **nestmile**, account **badayacoral23596@gmail.com**
+- **mohittambi** can push to `coralbadaya/lullabook`. Coral remains the owner.
+- Yarn Trails stays `coralbadaya/baby-milestones`. That repository is not connected to the Lullabook project.
 
-## Git connection — checked, and corrected
+The Lullabook repository was moved from `mohittambi/lullabook` to `coralbadaya/lullabook`. Push to the new address. GitHub still redirects the old one.
 
-Mohit connected Git on [the Lullabook project](https://vercel.com/nestmile/lullabook/settings/git) and opened [the Vercel GitHub app install](https://github.com/apps/vercel/installations/new) as mohittambi.
+## What is live
 
-What Vercel actually stored was the wrong repository: `coralbadaya/baby-milestones`, production branch `main`. That is the only repository the Vercel GitHub app on the nestmile team can see. Left in place, the next push to Yarn Trails would have replaced book.yarntrails.com with the Yarn Trails site. That link has been removed. Lullabook is not connected to Git.
+**Yarn Trails.** https://yarntrails.com is on `main` and deploys when that branch is pushed. Production includes the baby book and Print → Open in Lullabook, which sends the parent to https://book.yarntrails.com. The shared-login database changes are applied.
 
-The mohittambi install does not yet appear on the nestmile team. The team’s GitHub account is still only coralbadaya, and a search for `lullabook` still returns nothing.
+**Lullabook.** https://book.yarntrails.com is serving the studio from commit `1a690bd`. The Vercel project `lullabook` is connected to `coralbadaya/lullabook`, production branch `main`, and Git deployments are on. The sign-in screen is “Lullabook — Baby book studio”. https://book.yarntrails.com/api/health returns `{"ok":true,"ai":false}`. DNS was not changed.
 
-To finish it: sign in to GitHub as **mohittambi**, install the Vercel app on `mohittambi/lullabook` only, then on the Lullabook project connect that repository and set the production branch to `main`. Do not choose `baby-milestones`.
+## How a change ships
 
-## What was put on main
+- Yarn Trails: push to `coralbadaya/baby-milestones` `main`.
+- Lullabook: push to `coralbadaya/lullabook` `main`.
 
-These were not on `main` this morning. They are now.
+The nestmile team is on the Hobby plan, and the Lullabook repository is private. Vercel publishes a Lullabook commit only when the commit author is **coralbadaya**. mohittambi can push, and that push updates GitHub. It does not update book.yarntrails.com. To publish Mohit’s commits, upgrade nestmile to Pro and add Mohit to the team, or make the commit author coralbadaya.
 
-- Baby book revamp, including Print → Open in Lullabook at book.yarntrails.com (`47c53d8`).
-- One sign-in for both sites, and a record of which site the account was created on (`d48d4a4`).
-- A guard so a signed-in parent cannot change their own role to admin.
+Do not connect `baby-milestones` to the Lullabook Vercel project. That would replace book.yarntrails.com with the Yarn Trails site.
 
-Not merged: `redesign/modern-today`. It is an older search-and-pages branch, 25 commits behind `main`, and it is not part of this launch.
+## Not in this launch
 
-## Still open
+`redesign/modern-today` is an older search-and-pages branch. It is behind `main` and is not part of this release.
 
-1. Connect `mohittambi/lullabook` to the Lullabook project, as above. Until then, a push to that repo does not update book.yarntrails.com.
-2. Walk the parent path once on the live sites: yarntrails.com → Baby book → Print → Open in Lullabook. A first-year book should open with its months, photos, and stories.
+## Still to do
+
+Walk the parent path once on the live sites: yarntrails.com → Baby book → Print → Open in Lullabook. A first-year book should open with its months, photos, and stories.
