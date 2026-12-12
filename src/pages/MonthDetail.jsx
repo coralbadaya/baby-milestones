@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import milestones from '../data/milestones';
-import sources from '../data/sources';
 import { getGuideBySlug } from '../data/guides';
 import { interact, sounds } from '../utils/haptics';
 import { useSwipe } from '../utils/gestures';
@@ -102,53 +101,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
     interact('tap', 'light');
     window.print();
   };
-
-  const sourceUrlMap = {
-    "WHO Motor Development Study (2006)": "https://www.who.int/publications/i/item/9241563257",
-    "WHO MGRS (2006)": "https://www.who.int/tools/child-growth-standards/standards/motor-development-milestones",
-    "WHO Motor Development Study": "https://www.who.int/tools/child-growth-standards/standards/motor-development-milestones",
-    "CDC Milestone Tracker (2022)": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
-    "CDC Milestones (2022)": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
-    "CDC Milestones": "https://www.cdc.gov/ncbddd/actearly/milestones/index.html",
-    "AAP Bright Futures Guidelines": "https://www.aap.org/en/practice-management/bright-futures/bright-futures-materials-and-tools/bright-futures-guidelines-and-pocket-guide/",
-    "AAP Bright Futures": "https://www.aap.org/en/practice-management/bright-futures/bright-futures-materials-and-tools/bright-futures-guidelines-and-pocket-guide/",
-    "AAP Caring for Your Baby": "https://www.healthychildren.org/English/ages-stages/baby/Pages/default.aspx",
-    "AAP Guidelines": "https://www.healthychildren.org/English/ages-stages/Pages/default.aspx",
-    "IAP Textbook of Pediatrics": "https://www.iapindia.org/guidelines/",
-    "IAP Growth Charts": "https://www.iapindia.org/iap-growth-charts/",
-    "IAP Developmental Guidelines": "https://www.iapindia.org/guidelines/",
-    "IAP Position Paper on Language Development": "https://www.indianpediatrics.net/",
-    "IAP Guidelines": "https://www.iapindia.org/guidelines/",
-    "Zero to Three": "https://www.zerotothree.org/resource/your-childs-development-age-based-tips-from-birth-to-36-months/",
-    "Zero to Three Guidelines": "https://www.zerotothree.org/resource/your-childs-development-age-based-tips-from-birth-to-36-months/",
-    "Denver II Screening Test Norms": "https://denverii.com/",
-    "Denver II Norms": "https://denverii.com/",
-    "DASII Indian Norms": "https://nimhans.ac.in/child-and-adolescent-psychiatry/",
-    "NIMHANS Developmental Battery": "https://nimhans.ac.in/child-and-adolescent-psychiatry/",
-    "Bayley-III Norms": "https://www.pearsonassessments.com/store/usassessments/en/Store/Professional-Assessments/Developmental-Early-Childhood/Bayley-Scales-of-Infant-and-Toddler-Development/p/100000123.html",
-    "Bayley-III Motor Scales": "https://www.pearsonassessments.com/store/usassessments/en/Store/Professional-Assessments/Developmental-Early-Childhood/Bayley-Scales-of-Infant-and-Toddler-Development/p/100000123.html",
-    "Bayley-III Social-Emotional Scales": "https://www.pearsonassessments.com/store/usassessments/en/Store/Professional-Assessments/Developmental-Early-Childhood/Bayley-Scales-of-Infant-and-Toddler-Development/p/100000123.html",
-    "RBSK Screening Manual": "https://nhm.gov.in/index1.php?lang=1&level=4&sublinkid=1190&lid=583",
-    "AIIMS Pediatric Protocols": "https://www.aiims.edu/en/departments/clinical/pediatrics.html",
-    "Mayo Clinic Guidelines": "https://www.mayoclinic.org/healthy-lifestyle/infant-and-toddler-health/in-depth/infant-development/art-20048012",
-    "UNICEF Nurturing Care Framework": "https://nurturing-care.org/",
-    "ICDS ECCE Framework": "https://wcd.nic.in/integrated-child-development-services-icds-scheme"
-  };
-
-  const getSourceBadges = (type) => {
-    const relevantCitations = sources.citations[type === 'physical' ? 'physical' : 'emotional'];
-    const monthNum = data.month;
-    return relevantCitations.filter(c => {
-      const match = c.milestone.match(/Month (\d+)-?(\d+)?/);
-      if (!match) return false;
-      const start = parseInt(match[1]);
-      const end = match[2] ? parseInt(match[2]) : start;
-      return monthNum >= start && monthNum <= end;
-    });
-  };
-
-  const physicalCites = getSourceBadges('physical');
-  const emotionalCites = getSourceBadges('emotional');
 
   return (
     <div className="month-detail fade-in">
@@ -253,16 +205,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
               </div>
             </div>
           ))}
-          {physicalCites.length > 0 && (
-            <div className="inline-citations">
-              <span className="cite-label"><Icon name="paperclip" size={14} /> Sources:</span>
-              {physicalCites.flatMap((c) => c.sources).filter((v, i, a) => a.indexOf(v) === i).map((s, i) => (
-                sourceUrlMap[s]
-                  ? <a key={i} href={sourceUrlMap[s]} target="_blank" rel="noopener noreferrer" className="cite-badge cite-link" title={physicalCites.find(c => c.sources.includes(s))?.note}>{s} ↗</a>
-                  : <span key={i} className="cite-badge">{s}</span>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="detail-section">
@@ -289,16 +231,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
               </div>
             </div>
           ))}
-          {emotionalCites.length > 0 && (
-            <div className="inline-citations">
-              <span className="cite-label"><Icon name="paperclip" size={14} /> Sources:</span>
-              {emotionalCites.flatMap((c) => c.sources).filter((v, i, a) => a.indexOf(v) === i).map((s, i) => (
-                sourceUrlMap[s]
-                  ? <a key={i} href={sourceUrlMap[s]} target="_blank" rel="noopener noreferrer" className="cite-badge cite-link" title={emotionalCites.find(c => c.sources.includes(s))?.note}>{s} ↗</a>
-                  : <span key={i} className="cite-badge">{s}</span>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
@@ -347,24 +279,6 @@ function MonthDetail({ month, checkedItems, toggleCheck, onBack, onNavigate, cur
               <div className="week-label">Week {tip.week}</div>
               <p>{tip.tip}</p>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="sources-badge-bar">
-        <span className="sources-bar-label"><Icon name="books" size={16} /> Read more from these sources:</span>
-        <div className="source-links-list">
-          {sources.monthToLinks(data.month).map((link, i) => (
-            <a
-              key={i}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="source-link-badge"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {link.label} ↗
-            </a>
           ))}
         </div>
       </div>
