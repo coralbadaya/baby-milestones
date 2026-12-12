@@ -477,25 +477,49 @@
   font-weight: 700;
 }
 
-/* A phone: the steps become a row to swipe through, the next one peeking in. */
+/* A phone: all three steps stack in full — no horizontal swipe. */
 @media (max-width: 639px) {
   .book-steps {
-    grid-auto-columns: 74%;
-    margin: 0 -1rem;
-    padding: 0.2rem 1rem 0.4rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: 1rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
   }
 
-  .book-steps::-webkit-scrollbar {
-    display: none;
+  .book-steps__card {
+    min-height: 0;
+    padding: 0.65rem 0.75rem;
+    border-radius: 16px;
+    gap: 0.2rem;
   }
 
-  .book-steps__item {
-    scroll-snap-align: start;
+  .book-steps__top {
+    margin-bottom: 0.1rem;
+  }
+
+  .book-steps__top .baby-book-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .book-steps__n {
+    font-size: 1.35rem;
+  }
+
+  .book-steps__title {
+    font-size: 0.9rem;
+  }
+
+  .book-steps__text {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .book-steps__progress {
+    margin-top: 0.15rem;
   }
 }
 
