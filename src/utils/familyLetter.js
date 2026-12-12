@@ -20,6 +20,27 @@ export function letterUnlockLabel(birthDate, now = new Date()) {
   return unlock.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
+/**
+ * The first seal writes a capsule. A later one changes that same capsule,
+ * so a child never has two letters.
+ */
+export function letterSavePlan(existing, text, { babyProfileId, unlockAt } = {}) {
+  const contentText = String(text || '');
+  if (existing?.id) return { action: 'update', id: existing.id, contentText };
+  return {
+    action: 'seal',
+    babyProfileId,
+    contentText,
+    unlockAt,
+    sealedForPrint: true,
+  };
+}
+
+/** Delete runs only after the parent confirms it. */
+export function letterDeleteAllowed(confirmed) {
+  return confirmed === true;
+}
+
 /** The first words of a sealed letter, for its card. Cut at a word, never mid-word. */
 export function letterOpening(text, max = 90) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();

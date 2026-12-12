@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.delete-my-account]
 verify_jwt = true
+
+[functions.generate-book-idea]
+verify_jwt = true

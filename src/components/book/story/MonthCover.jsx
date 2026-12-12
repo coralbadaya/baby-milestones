@@ -9,8 +9,8 @@ import AddPhotosButton from '../AddPhotosButton';
  * The top of a month's page: its photos to swipe through, with the month's
  * name over them. This is the page's one heading.
  *
- * With no photo yet, a month the baby has reached shows the sample picture,
- * marked "Sample"; a month still ahead shows its number.
+ * With no photo yet, a month the baby has reached shows a stand-in picture;
+ * a month still ahead shows its number.
  */
 function MonthCover({ month, currentMonth, photos = [], onUpload, onOpenPhoto }) {
   const [slide, setSlide] = useState(0);
@@ -56,7 +56,7 @@ function MonthCover({ month, currentMonth, photos = [], onUpload, onOpenPhoto })
           <img
             className="book-cover__still"
             src={sample.cover}
-            alt={`Sample picture: ${sample.alt}`}
+            alt={sample.alt}
             width="640"
             height="480"
             fetchPriority="high"
@@ -68,7 +68,6 @@ function MonthCover({ month, currentMonth, photos = [], onUpload, onOpenPhoto })
 
         {/* Over the photo, in the flow of the frame: at large text sizes the frame grows with them. */}
         <div className="book-cover__top">
-          {sample && <span className="book-chip">Sample</span>}
           {count > 1 && (
             <span className="book-chip" aria-hidden="true">
               {Math.min(slide, count - 1) + 1} / {count}

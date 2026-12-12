@@ -8,6 +8,7 @@ export const ROUTES = {
   babyBook: '/baby/book',
   babyBookTab: (tab) => `/baby/book/${tab}`,
   babyBookStories: (month) => babyBookStoriesPath(month),
+  bookIdeaMade: (id) => `/baby/book/ideas/made/${id}`,
   voiceInvite: (token) => `/book/voice-invite/${token}`,
   babyStory: '/baby#story',
   essentials: '/essentials',
@@ -95,7 +96,7 @@ export const PRIMARY_NAV = [
     ],
   },
   { key: 'baby', to: ROUTES.baby, label: 'My Baby', mobileLabel: 'Baby', icon: 'baby' },
-  { key: 'book', to: ROUTES.babyBook, label: 'Baby book', mobileLabel: 'Baby book', icon: 'books' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Album', mobileLabel: 'Album', icon: 'books' },
   { key: 'momCare', to: ROUTES.momCare, label: 'My Care', mobileLabel: 'Care', icon: 'heart' },
   {
     key: 'essentials',
@@ -134,7 +135,7 @@ export const MOBILE_TABS = [
   { key: 'today', to: ROUTES.home, label: 'Today', icon: 'home' },
   { key: 'baby', to: ROUTES.baby, label: 'Baby', icon: 'baby' },
   { key: 'essentials', to: ROUTES.essentials, label: 'Essentials', icon: 'shopping-cart' },
-  { key: 'book', to: ROUTES.babyBook, label: 'Baby book', icon: 'books' },
+  { key: 'book', to: ROUTES.babyBook, label: 'Album', icon: 'books' },
   { key: 'more', to: null, label: 'More', icon: 'list' },
 ];
 

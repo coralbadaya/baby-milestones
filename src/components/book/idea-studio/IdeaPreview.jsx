@@ -2,7 +2,7 @@
  * A special page, drawn small: the layout it makes, filled with the pictures
  * it is given. Decorative: the card beside it says what the page is.
  */
-function IdeaPreview({ layout = 'quad', pictures = [], sample = false, className = '' }) {
+function IdeaPreview({ layout = 'quad', pictures = [], className = '' }) {
   const img = (index, extra = '') => {
     const picture = pictures[index];
     return (
@@ -85,8 +85,6 @@ function IdeaPreview({ layout = 'quad', pictures = [], sample = false, className
           <span className="idea-preview__seal">18</span>
         </span>
       )}
-
-      {sample && <span className="idea-preview__sample">Sample</span>}
     </span>
   );
 }

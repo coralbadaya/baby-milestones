@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
 import { useBabyIdentity } from './useBabyIdentity';
 import { scanAllBookIdeas } from '../utils/bookIdeaDetection';
+import { ideaInvokeBody, ideaOutcome } from '../utils/bookIdeaLayout';
 
 export function useBookIdeas(albumPhotos, firstMoments, context = {}) {
   const { user } = useAuth();
@@ -36,46 +37,50 @@ export function useBookIdeas(albumPhotos, firstMoments, context = {}) {
     refresh();
   }, [refresh]);
 
-  const generateIdea = useCallback(async (conceptId, matchedPhotoIds, _meta) => {
-    if (!user?.id) return null;
+  const generateIdea = useCallback(async (conceptId, matchedPhotoIds, meta) => {
+    if (!user?.id) return ideaOutcome({ signedIn: false });
     setGenerating(conceptId);
     try {
-      let result;
+      let data = null;
+      let errorBody = null;
       try {
-        const { data, error } = await supabase.functions.invoke('generate-book-idea', {
-          body: {
+        const invoked = await supabase.functions.invoke('generate-book-idea', {
+          body: ideaInvokeBody({
             conceptId,
             matchedPhotoIds,
-            occasionId: _meta?.occasionId,
-          },
+            occasionId: meta?.occasionId,
+            milestones: meta?.milestones,
+            babyProfileId,
+          }),
         });
-        if (error || !data?.previewUrl) throw error || new Error('no preview');
-        result = data;
-      } catch {
-        return { status: 'failed', conceptId, message: 'The layout could not be made.' };
+        data = invoked.data;
+        if (invoked.error?.context && typeof invoked.error.context.json === 'function') {
+          errorBody = await invoked.error.context.json().catch(() => null);
+        } else if (invoked.error?.message) {
+          errorBody = { message: invoked.error.message };
+        }
+      } catch (err) {
+        errorBody = { message: err?.message };
       }
 
-      const { data: saved, error: saveErr } = await supabase
-        .from('book_ideas')
-        .upsert({
-          user_id: user.id,
-          baby_profile_id: babyProfileId || null,
-          concept_id: conceptId,
-          status: result.status || 'preview',
-          matched_photo_ids: matchedPhotoIds,
-          preview_url: result.previewUrl || null,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'user_id,baby_profile_id,concept_id' })
-        .select()
-        .single();
-
-      if (!saveErr && saved) {
+      const outcome = ideaOutcome({ data, errorBody, signedIn: true });
+      if (outcome.status === 'preview') {
         setSavedIdeas((prev) => {
-          const filtered = prev.filter((i) => i.concept_id !== conceptId);
-          return [saved, ...filtered];
+          const row = {
+            id: outcome.id,
+            user_id: user.id,
+            baby_profile_id: babyProfileId || null,
+            concept_id: conceptId,
+            status: 'preview',
+            matched_photo_ids: matchedPhotoIds,
+            preview_url: outcome.previewUrl,
+            layout: outcome.layout,
+            updated_at: new Date().toISOString(),
+          };
+          return [row, ...prev.filter((item) => item.concept_id !== conceptId)];
         });
       }
-      return result;
+      return outcome;
     } finally {
       setGenerating(null);
     }

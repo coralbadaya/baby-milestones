@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { familyMainAction, familyPeople, letterOpening, letterUnlockDate, letterUnlockLabel } from './familyLetter.js';
+import {
+  familyMainAction,
+  familyPeople,
+  letterDeleteAllowed,
+  letterOpening,
+  letterSavePlan,
+  letterUnlockDate,
+  letterUnlockLabel,
+} from './familyLetter.js';
 
 describe('letterUnlockDate', () => {
   it('is the 18th birthday', () => {
@@ -20,6 +28,33 @@ describe('letterUnlockLabel', () => {
 
   it('names only the year when it is not', () => {
     expect(letterUnlockLabel('', new Date('2026-12-10T00:00:00Z'))).toBe('2044');
+  });
+});
+
+describe('letterSavePlan', () => {
+  it('writes a new letter the first time', () => {
+    expect(letterSavePlan(null, 'hello', { babyProfileId: 'b', unlockAt: '2044-02-05' })).toEqual({
+      action: 'seal',
+      babyProfileId: 'b',
+      contentText: 'hello',
+      unlockAt: '2044-02-05',
+      sealedForPrint: true,
+    });
+  });
+
+  it('updates the existing letter on a second seal', () => {
+    expect(letterSavePlan({ id: 'cap-1' }, 'hello again', { babyProfileId: 'b', unlockAt: '2044-02-05' })).toEqual({
+      action: 'update',
+      id: 'cap-1',
+      contentText: 'hello again',
+    });
+  });
+});
+
+describe('letterDeleteAllowed', () => {
+  it('waits until the parent confirms', () => {
+    expect(letterDeleteAllowed(false)).toBe(false);
+    expect(letterDeleteAllowed(true)).toBe(true);
   });
 });
 

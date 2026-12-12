@@ -8,6 +8,7 @@ import IdeaCollection from './IdeaCollection';
 import IdeaCreationFlow from './IdeaCreationFlow';
 import { LetterSheet } from '../FamilyLetter';
 import { trackIdeaStudio } from './trackIdeaStudio';
+import { openIdeaDestination } from '../../../utils/bookIdeaLayout';
 
 /**
  * Special pages: extra pages for the book, made from the photos already in
@@ -72,7 +73,7 @@ function IdeaStudio({
             onOpenIdea={(idea) => {
               trackIdeaStudio('card_view', { ideaId: idea.id });
               // The letter is the same one Family holds: it opens the same sheet.
-              if (idea.id === 'letterAt18') setLetterOpen(true);
+              if (openIdeaDestination(idea.id) === 'letter') setLetterOpen(true);
               else setActiveIdea(idea);
             }}
           />

@@ -6,6 +6,7 @@ import { ROUTES } from '../../../routes';
 import PhotoSelection from './PhotoSelection';
 import { trackIdeaStudio } from './trackIdeaStudio';
 import { ideaLine, ideaPreview } from '../../../utils/ideaPreview';
+import { canSubmitIdea, IDEA_LIMITS } from '../../../utils/bookIdeaLayout';
 import BookSheet from '../BookSheet';
 import IdeaPreview from './IdeaPreview';
 
@@ -66,6 +67,7 @@ function FestivalConfirmFlow({
         selectedIds={selectedIds}
         onChange={onChange}
         min={1}
+        max={IDEA_LIMITS.festivalFirsts.max}
         title="Photos for this celebration"
         onUpload={onUpload}
         uploading={uploading}
@@ -193,15 +195,13 @@ function IdeaCreationFlow({
     if (row?.id) setSelectedIds((prev) => (prev.includes(row.id) ? prev : [...prev, row.id]));
   }, [uploadPhoto]);
 
-  const canSubmit = useMemo(() => {
-    if (def.creationType === 'text-based') return false;
-    if (def.creationType === 'milestone-based') {
-      return milestoneEntries.some((e) => e.date && (e.weightKg || e.heightCm));
-    }
-    if (idea?.id === 'thenAndNow') return selectedIds.length === 2;
-    if (idea?.id === 'festivalFirsts') return Boolean(occasionId) && selectedIds.length >= 1;
-    return selectedIds.length >= Math.max(minPhotos, 1);
-  }, [def.creationType, idea?.id, milestoneEntries, minPhotos, occasionId, selectedIds.length]);
+  const canSubmit = useMemo(() => canSubmitIdea({
+    conceptId: idea?.id,
+    selectedIds,
+    occasionId,
+    milestones: milestoneEntries,
+    creationType: def.creationType,
+  }), [def.creationType, idea?.id, milestoneEntries, occasionId, selectedIds]);
 
   const startCreate = async () => {
     trackIdeaStudio('create_start', { ideaId: idea.id, creationType: def.creationType });

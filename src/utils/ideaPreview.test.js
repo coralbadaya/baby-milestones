@@ -11,7 +11,7 @@ describe('IDEA_PREVIEWS', () => {
 });
 
 describe('ideaPreview', () => {
-  it('shows samples, and says so, until the parent has enough photos', () => {
+  it('shows stand-in pictures until the parent has enough photos', () => {
     const preview = ideaPreview('littleHandsFeet', own(3));
     expect(preview.sample).toBe(true);
     expect(preview.pictures).toHaveLength(4);

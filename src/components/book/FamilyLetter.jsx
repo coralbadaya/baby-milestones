@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { letterOpening } from '../../utils/familyLetter';
+import { letterOpening, letterDeleteAllowed, letterSavePlan } from '../../utils/familyLetter';
 import { ROUTES } from '../../routes';
 import Icon from '../Icon';
 import BookSheet from './BookSheet';
@@ -77,7 +77,10 @@ export function LetterSheet({ letter: sealed, onClose }) {
             <button
               type="button"
               className="baby-book-btn baby-book-btn--danger"
-              onClick={() => run(remove, 'This letter could not be deleted.')}
+              onClick={() => {
+                if (!letterDeleteAllowed(asking)) return;
+                run(remove, 'This letter could not be deleted.');
+              }}
               disabled={busy}
             >
               {busy ? 'Deleting…' : 'Delete letter'}
@@ -89,7 +92,11 @@ export function LetterSheet({ letter: sealed, onClose }) {
           <button
             type="button"
             className="baby-book-btn baby-book-btn--primary"
-            onClick={() => run(() => (existing ? update(text) : seal(text)), 'This letter could not be saved.')}
+            onClick={() => {
+              const plan = letterSavePlan(existing, text);
+              const work = plan.action === 'update' ? () => update(text) : () => seal(text);
+              run(work, 'This letter could not be saved.');
+            }}
             disabled={busy || !text || !canSeal}
           >
             {busy ? 'Saving…' : existing ? 'Save letter' : 'Seal letter'}

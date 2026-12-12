@@ -9,8 +9,8 @@ import BookLink from '../BookLink';
 
 /**
  * One month of the year, as a numbered tile. It shows the parent's photo when
- * the month has one. A month the baby has reached shows the sample picture,
- * marked "Sample", until then; a month still ahead shows its number alone.
+ * the month has one. A month the baby has reached shows a stand-in picture
+ * until then; a month still ahead shows its number alone.
  * The month the baby is in has a ring, and the word "Now" before its name.
  */
 function MonthTile({ state, picture }) {
@@ -22,14 +22,12 @@ function MonthTile({ state, picture }) {
     `Month ${state.month}, ${chapter.title}`,
     monthSummary(state),
     state.isCurrent ? 'This month' : '',
-    shown?.sample ? 'Showing a sample picture' : '',
   ].filter(Boolean).join('. ');
   const className = [
     'book-tile',
     state.isCurrent && 'book-tile--now',
     state.isFuture && 'book-tile--ahead',
     shown && 'book-tile--picture',
-    shown?.sample && 'book-tile--sample',
   ].filter(Boolean).join(' ');
 
   return (
@@ -64,7 +62,6 @@ function MonthTile({ state, picture }) {
             <Icon name="check" size={12} weight="bold" />
           </span>
         )}
-        {shown?.sample && <span className="book-tile__sample">Sample</span>}
       </span>
       <span className="book-tile__title" aria-hidden="true">
         {state.isCurrent && <span className="book-tile__now">Now</span>}
@@ -78,7 +75,6 @@ function MonthTile({ state, picture }) {
 function BookMonthList({ states = [], photos = [], currentMonth = null }) {
   const anyStory = states.some((state) => state.hasStory);
   const pictures = states.map((state) => monthPicture({ month: state.month, currentMonth, photos }));
-  const anySample = pictures.some((picture) => picture?.sample);
 
   return (
     <section className="book-year" aria-labelledby="book-year-heading">
@@ -90,17 +86,12 @@ function BookMonthList({ states = [], photos = [], currentMonth = null }) {
           </li>
         ))}
       </ul>
-      {(anySample || anyStory) && (
+      {anyStory && (
         <p className="book-year__legend">
-          {anySample && (
-            <span><span className="book-year__key book-year__key--sample">Sample</span> until you add your own photo</span>
-          )}
-          {anyStory && (
-            <span>
-              <span className="book-year__key book-year__key--story"><Icon name="check" size={10} weight="bold" /></span>
-              {' '}story in your words
-            </span>
-          )}
+          <span>
+            <span className="book-year__key book-year__key--story"><Icon name="check" size={10} weight="bold" /></span>
+            {' '}story in your words
+          </span>
         </p>
       )}
     </section>

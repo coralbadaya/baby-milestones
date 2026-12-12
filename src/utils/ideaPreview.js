@@ -5,8 +5,8 @@ import { bookSampleFor } from './bookSamples.js';
  * pictures go in it.
  *
  * A parent's own photos fill it once they have enough for that layout.
- * Until then it shows the project's own pictures, and says so: the card is
- * tagged "Sample". Own photos and samples are never mixed in one preview.
+ * Until then it shows the project's own stand-in pictures. Own photos and
+ * stand-ins are never mixed in one preview.
  */
 
 /** layout: how the page is drawn. slots: how many pictures it shows. months: which sample pictures stand in. */

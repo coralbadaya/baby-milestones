@@ -58,6 +58,7 @@ const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity'));
 const AdminCommunityPost = lazy(() => import('./pages/admin/AdminCommunityPost'));
 const NewsletterUnsubscribe = lazy(() => import('./pages/NewsletterUnsubscribe'));
 const BabyBook = lazy(() => import('./pages/BabyBook'));
+const BookIdeaMade = lazy(() => import('./pages/BookIdeaMade'));
 const VoiceInvite = lazy(() => import('./pages/VoiceInvite'));
 const MilestoneCardsTool = lazy(() => import('./pages/MilestoneCardsTool'));
 const StoryPreview = lazy(() => import('./pages/StoryPreview'));
@@ -228,6 +229,7 @@ function App() {
           path={ROUTES.essentials}
           element={<Essentials />}
         />
+        <Route path="/baby/book/ideas/made/:id" element={<BookIdeaMade />} />
         <Route
           path="/baby/book/:tab?"
           element={(

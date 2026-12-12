@@ -1,7 +1,7 @@
 import { useBabyProfiles } from './useBabyProfiles';
 import { useBabyIdentity } from './useBabyIdentity';
 import { letterBirthdayLine } from '../utils/bookReminders';
-import { letterUnlockDate, letterUnlockLabel } from '../utils/familyLetter';
+import { letterSavePlan, letterUnlockDate, letterUnlockLabel } from '../utils/familyLetter';
 
 /**
  * The one sealed letter a child has: what it is called, when it opens, and
@@ -18,12 +18,19 @@ export function useFamilyLetter(birthDate) {
     opens: letterUnlockLabel(birthDate),
     existing,
     canSeal: Boolean(babyProfileId),
-    seal: (text) => createTimeCapsule({
-      babyProfileId,
-      contentText: text,
-      unlockAt: letterUnlockDate(birthDate).toISOString(),
-      sealedForPrint: true,
-    }),
+    seal: (text) => {
+      const plan = letterSavePlan(existing, text, {
+        babyProfileId,
+        unlockAt: letterUnlockDate(birthDate).toISOString(),
+      });
+      if (plan.action === 'update') return updateTimeCapsule(plan.id, plan.contentText);
+      return createTimeCapsule({
+        babyProfileId: plan.babyProfileId,
+        contentText: plan.contentText,
+        unlockAt: plan.unlockAt,
+        sealedForPrint: plan.sealedForPrint,
+      });
+    },
     update: (text) => updateTimeCapsule(existing.id, text),
     remove: () => deleteTimeCapsule(existing.id),
   };
