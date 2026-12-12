@@ -477,11 +477,12 @@
   font-weight: 700;
 }
 
-/* A phone: all three steps visible, each card kept short (title + progress only). */
+/* A phone: three compact steps in one row — no swipe, title + progress only. */
 @media (max-width: 639px) {
   .book-steps {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.35rem;
     margin: 0;
     padding: 0;
@@ -489,39 +490,29 @@
   }
 
   .book-steps__card {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas:
-      'icon title n'
-      'icon progress n';
-    column-gap: 0.55rem;
-    row-gap: 0.1rem;
-    align-items: center;
+    justify-items: start;
+    gap: 0.2rem;
     min-height: 0;
-    padding: 0.5rem 0.65rem;
+    padding: 0.55rem 0.5rem;
     border-radius: 14px;
   }
 
   .book-steps__top {
-    grid-area: icon;
-    display: contents;
+    margin-bottom: 0;
   }
 
   .book-steps__top .baby-book-tile {
-    grid-area: icon;
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
   }
 
   .book-steps__n {
-    grid-area: n;
-    align-self: center;
-    font-size: 1.15rem;
+    font-size: 1rem;
   }
 
   .book-steps__title {
-    grid-area: title;
-    font-size: 0.85rem;
+    font-size: 0.72rem;
     line-height: 1.2;
   }
 
@@ -530,10 +521,9 @@
   }
 
   .book-steps__progress {
-    grid-area: progress;
-    margin-top: 0;
-    padding: 0.12rem 0.4rem;
-    font-size: 0.625rem;
+    margin-top: 0.1rem;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.5625rem;
   }
 }
 
