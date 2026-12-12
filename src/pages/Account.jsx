@@ -4,7 +4,6 @@ import RequireAuth from '../components/auth/RequireAuth';
 import Icon from '../components/Icon';
 import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
-import SectionHeader from '../components/SectionHeader';
 import { useAuth } from '../context/AuthContext';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
 import ChildrenPanel from '../components/children/ChildrenPanel';
@@ -25,16 +24,22 @@ import { BRAND_NAME } from '../constants/brand';
 import { PLUS_PROMO_OPEN } from '../constants/premium';
 
 const QUICK_LINKS = [
-  { to: ROUTES.home, icon: 'home', title: 'Today', meta: 'Your daily dashboard' },
-  { to: ROUTES.baby, icon: 'baby', title: 'My Baby', meta: 'Milestones & firsts' },
-  { to: ROUTES.babyBookTab('home'), icon: 'book-open', title: 'Album', meta: 'Months · Special pages · Flipbook' },
-  { to: ROUTES.babyMoments, icon: 'camera', title: 'Life firsts', meta: 'Photo journal' },
+  { to: ROUTES.home, icon: 'home', title: 'Today', meta: 'Your daily dashboard', place: 'chip' },
+  { to: ROUTES.baby, icon: 'baby', title: 'My Baby', meta: 'Milestones & firsts', place: 'chip' },
+  { to: ROUTES.babyBookTab('home'), icon: 'book-open', title: 'Album', meta: 'Months · Special pages · Flipbook', place: 'chip' },
+  { to: ROUTES.momCare, icon: 'heart', title: 'My Care', meta: 'Postpartum & self-care', place: 'chip' },
   { to: ROUTES.vaccination, icon: 'medical', title: 'Vaccination', meta: 'Schedules & records' },
-  { to: ROUTES.momCare, icon: 'heart', title: 'My Care', meta: 'Postpartum & self-care' },
-  { to: ROUTES.essentials, icon: 'shopping-cart', title: 'Essentials', meta: 'Shopping & travel' },
-  { to: ROUTES.communityTab('feed'), icon: 'speech-bubble', title: 'Community', meta: 'Feed & tips' },
+  { to: ROUTES.babyMoments, icon: 'camera', title: 'Life firsts', meta: 'Photo journal' },
   { to: ROUTES.progress, icon: 'chart-bar', title: 'Progress', meta: 'Milestone journey' },
   { to: ROUTES.guides, icon: 'book-open', title: 'Guides', meta: 'Articles & research' },
+  { to: ROUTES.communityTab('feed'), icon: 'speech-bubble', title: 'Community', meta: 'Feed & tips' },
+  { to: ROUTES.essentials, icon: 'shopping-cart', title: 'Essentials', meta: 'Shopping & travel' },
+];
+
+const ACCOUNT_TABS = [
+  { id: 'go', label: 'Go' },
+  { id: 'you', label: 'You' },
+  { id: 'more', label: 'More' },
 ];
 
 function readVaccineSnapshot(birthDate) {
@@ -89,6 +94,9 @@ function AccountContent() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [tab, setTab] = useState('go');
+  const chipLinks = QUICK_LINKS.filter((item) => item.place === 'chip');
+  const gridLinks = QUICK_LINKS.filter((item) => item.place !== 'chip');
 
   useEffect(() => {
     if (profile?.display_name) setDisplayName(profile.display_name);
@@ -232,10 +240,15 @@ function AccountContent() {
   };
 
   const onLink = () => interact('tap', 'light');
+  const chooseTab = (id) => {
+    interact('tap', 'selection');
+    setTab(id);
+  };
 
   return (
     <>
       <PageHero
+        className="account-hero"
         imageKey="momCare"
         layout="split"
         size="md"
@@ -254,76 +267,155 @@ function AccountContent() {
           </div>
         )}
 
+        <ChildrenPanel />
         <AccountSnapshot tiles={snapshotTiles} />
 
-        <div className="account-hub__layout">
-          <div className="account-hub__main">
-            <SectionHeader
-              eyebrow="Navigate"
-              title="Across the app"
-              subtitle="The same journeys as the bottom bar — tuned for your account."
-            />
-            <div className="account-quick-links hub-quick-links account-quick-links--dense">
-              {QUICK_LINKS.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="hub-quick-link card-accent-top card-hover-lift"
-                  onClick={onLink}
-                >
-                  <Icon name={item.icon} size={20} />
-                  <span>
+        <div className="account-tabs" role="tablist" aria-label="Account">
+          {ACCOUNT_TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`account-tab-${item.id}`}
+              aria-selected={tab === item.id}
+              aria-controls="account-tab-panel"
+              className={tab === item.id ? 'is-on' : undefined}
+              onClick={() => chooseTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          id="account-tab-panel"
+          key={tab}
+          role="tabpanel"
+          aria-labelledby={`account-tab-${tab}`}
+          className="account-tab-panel"
+        >
+          {tab === 'go' && (
+            <div className="account-go">
+              <div className="account-chip-row">
+                {chipLinks.map((item) => (
+                  <Link key={item.to} to={item.to} className="account-chip" onClick={onLink}>
+                    <Icon name={item.icon} size={16} />
+                    {item.title}
+                  </Link>
+                ))}
+              </div>
+              <div className="account-link-grid">
+                {gridLinks.map((item) => (
+                  <Link key={item.to} to={item.to} className="account-grid-card" onClick={onLink}>
+                    <Icon name={item.icon} size={20} />
                     <strong>{item.title}</strong>
-                    <span className="hub-quick-link__meta">{item.meta}</span>
+                    <span>{item.meta}</span>
+                  </Link>
+                ))}
+              </div>
+              {vaccineSnap.due > 0 && birthDate ? (
+                <Link to={ROUTES.vaccination} className="account-nudge" onClick={onLink}>
+                  <Icon name="medical" size={20} />
+                  <span>
+                    <strong>{vaccineSnap.due} vaccine{vaccineSnap.due === 1 ? '' : 's'} due</strong>
+                    <span className="hub-quick-link__meta">Open vaccination tracker</span>
                   </span>
                 </Link>
-              ))}
+              ) : null}
             </div>
+          )}
 
-            <div className="account-panels">
-              <section className="account-panel card-accent-top">
-                <h2 className="account-panel__title">You</h2>
-                <p className="account-panel__meta">{user?.email}</p>
-                {!verified && (
-                  <p className="account-panel__verify">
-                    Verify when you can.{' '}
-                    <Link to={ROUTES.verifyEmail} state={{ email: user?.email }} onClick={onLink}>
-                      Enter the code from your email
-                    </Link>
-                    . You can use Yarn Trails in the meantime.
-                  </p>
-                )}
-                <ul className="account-panel__facts">
+          {tab === 'you' && (
+            <section className="account-panel account-you">
+              <h2 className="account-panel__title">You</h2>
+              <p className="account-panel__meta">{user?.email}</p>
+              {!verified && (
+                <p className="account-panel__verify">
+                  Verify when you can.{' '}
+                  <Link to={ROUTES.verifyEmail} state={{ email: user?.email }} onClick={onLink}>
+                    Enter the code from your email
+                  </Link>
+                  . You can use Yarn Trails in the meantime.
+                </p>
+              )}
+              <ul className="account-panel__facts">
+                <li>
+                  <span>Email verified</span>
+                  <span>{verified ? 'Yes' : 'Pending'}</span>
+                </li>
+                {profile?.created_at ? (
                   <li>
-                    <span>Email verified</span>
-                    <span>{verified ? 'Yes' : 'Pending'}</span>
+                    <span>Member since</span>
+                    <span>{new Date(profile.created_at).toLocaleDateString()}</span>
                   </li>
-                  {profile?.created_at ? (
-                    <li>
-                      <span>Member since</span>
-                      <span>{new Date(profile.created_at).toLocaleDateString()}</span>
-                    </li>
-                  ) : null}
-                </ul>
-                <form className="account-panel__form" onSubmit={handleSaveName}>
-                  <label htmlFor="account-name" className="auth-field-label">Display name</label>
+                ) : null}
+              </ul>
+              <form className="account-panel__form" onSubmit={handleSaveName}>
+                <label htmlFor="account-name" className="auth-field-label">Display name</label>
+                <input
+                  id="account-name"
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="account-input"
+                  autoComplete="nickname"
+                />
+                <button type="submit" className="btn-primary account-panel__submit" disabled={busy}>
+                  Save name
+                </button>
+              </form>
+
+              <div className={`account-you__split account-membership${isPremium ? ' account-membership--plus' : ''}`}>
+                <div className="account-membership__head">
+                  <Icon name={isPremium ? 'sparkles' : 'user'} size={24} />
+                  <div>
+                    <p className="account-membership__eyebrow">Membership</p>
+                    <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
+                      {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : label)}
+                    </p>
+                  </div>
+                </div>
+                {expiry ? (
+                  <p className="account-expiry">Active until {new Date(expiry).toLocaleDateString()}</p>
+                ) : null}
+                {membership?.status === 'comp' ? (
+                  <p className="account-expiry">Early access — no charge during preview</p>
+                ) : null}
+                {!isPremium && !PLUS_PROMO_OPEN ? (
+                  <p className="account-hint">
+                    Plus unlocks the album, cloud firsts, and premium guides.
+                  </p>
+                ) : null}
+                <Link to={ROUTES.premium} className="btn-primary account-membership__cta" onClick={onLink}>
+                  {isPremium ? 'View Plus benefits' : 'Explore Plus'}
+                </Link>
+                <button type="button" className="btn-ghost account-refresh" onClick={handleRefreshMembership}>
+                  Refresh status
+                </button>
+              </div>
+
+              <div className="account-you__split">
+                <h2 className="account-panel__title">Access code</h2>
+                <form className="account-promo-form" onSubmit={handleRedeem}>
                   <input
-                    id="account-name"
                     type="text"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="account-input"
-                    autoComplete="nickname"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                    placeholder="e.g. FOUNDING30"
+                    aria-label="Access code"
+                    className="account-promo-input"
                   />
-                  <button type="submit" className="btn-primary account-panel__submit" disabled={busy}>
-                    Save name
+                  <button type="submit" className="btn-primary" disabled={busy}>
+                    Redeem
                   </button>
                 </form>
-              </section>
+              </div>
+            </section>
+          )}
 
-              <ChildrenPanel />
-
-              <section className="account-panel card-accent-top">
+          {tab === 'more' && (
+            <div className="account-more">
+              <section className="account-panel">
                 <h2 className="account-panel__title">Privacy & data</h2>
                 <p className="account-panel__meta">
                   JSON export includes profile, tracking, and vaccine records. Media paths are listed, not attached.
@@ -351,137 +443,54 @@ function AccountContent() {
                       >
                         Delete permanently
                       </button>
-                      <button
-                        type="button"
-                        className="btn-ghost"
-                        onClick={() => setConfirmDelete(false)}
-                        disabled={busy}
-                      >
+                      <button type="button" className="btn-ghost" onClick={() => setConfirmDelete(false)} disabled={busy}>
                         Cancel
                       </button>
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn-ghost account-delete-start"
-                      onClick={() => setConfirmDelete(true)}
-                    >
+                    <button type="button" className="btn-ghost account-delete-start" onClick={() => setConfirmDelete(true)}>
                       I want to delete my account
                     </button>
                   )}
                 </details>
               </section>
-            </div>
-          </div>
 
-          <aside className="account-hub__aside">
-            <section className={`account-membership card-accent-top${isPremium ? ' account-membership--plus' : ''}`}>
-              <div className="account-membership__head">
-                <Icon name={isPremium ? 'sparkles' : 'user'} size={24} />
-                <div>
-                  <p className="account-membership__eyebrow">Membership</p>
-                  <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
-                    {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : label)}
+              {(isAdmin || isStaff) && (
+                <Link to={ROUTES.admin} className="btn-primary account-admin-link" onClick={onLink}>
+                  Open admin center
+                </Link>
+              )}
+
+              <nav className="account-legal" aria-label="Trust links">
+                <Link to={ROUTES.privacy} onClick={onLink}>Privacy</Link>
+                <Link to={ROUTES.medicalDisclaimer} onClick={onLink}>Medical disclaimer</Link>
+                <Link to={ROUTES.cookies} onClick={onLink}>Cookies</Link>
+                <Link to={ROUTES.feedback} onClick={onLink}>Feedback</Link>
+              </nav>
+
+              {confirmSignOut ? (
+                <div className="account-sign-out-confirm" role="alertdialog" aria-labelledby="sign-out-title">
+                  <p id="sign-out-title" className="account-sign-out-confirm__title">Sign out of {BRAND_NAME}?</p>
+                  <p className="account-sign-out-confirm__text">
+                    Everything stays saved to your account. Sign in again on any device to pick up where you left off.
                   </p>
+                  <div className="account-sign-out-confirm__actions">
+                    <button type="button" className="btn-primary" onClick={handleSignOut}>Sign out</button>
+                    <button type="button" className="btn-ghost" onClick={() => setConfirmSignOut(false)}>Stay signed in</button>
+                  </div>
                 </div>
-              </div>
-              {expiry ? (
-                <p className="account-expiry">Active until {new Date(expiry).toLocaleDateString()}</p>
-              ) : null}
-              {membership?.status === 'comp' ? (
-                <p className="account-expiry">Early access — no charge during preview</p>
-              ) : null}
-              {!isPremium && !PLUS_PROMO_OPEN ? (
-                <p className="account-hint">
-                  Plus unlocks the album, cloud firsts, and premium guides.
-                </p>
-              ) : null}
-              <Link
-                to={ROUTES.premium}
-                className="btn-primary account-membership__cta"
-                onClick={onLink}
-              >
-                {isPremium ? 'View Plus benefits' : 'Explore Plus'}
-              </Link>
-              <button
-                type="button"
-                className="btn-ghost account-refresh"
-                onClick={handleRefreshMembership}
-              >
-                Refresh status
-              </button>
-            </section>
-
-            <section className="account-panel card-accent-top">
-              <h2 className="account-panel__title">Access code</h2>
-              <form className="account-promo-form" onSubmit={handleRedeem}>
-                <input
-                  type="text"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                  placeholder="e.g. FOUNDING30"
-                  aria-label="Access code"
-                  className="account-promo-input"
-                />
-                <button type="submit" className="btn-primary" disabled={busy}>
-                  Redeem
+              ) : (
+                <button
+                  type="button"
+                  className="account-sign-out"
+                  onClick={() => { interact('tap', 'light'); setConfirmSignOut(true); }}
+                >
+                  <Icon name="sign-out" size={20} />
+                  Sign out
                 </button>
-              </form>
-            </section>
-
-            {vaccineSnap.due > 0 && birthDate ? (
-              <Link
-                to={ROUTES.vaccination}
-                className="account-nudge card-accent-top"
-                onClick={onLink}
-              >
-                <Icon name="medical" size={20} />
-                <span>
-                  <strong>{vaccineSnap.due} vaccine{vaccineSnap.due === 1 ? '' : 's'} due</strong>
-                  <span className="hub-quick-link__meta">Open vaccination tracker</span>
-                </span>
-              </Link>
-            ) : null}
-
-            {(isAdmin || isStaff) && (
-              <Link
-                to={ROUTES.admin}
-                className="btn-primary account-admin-link"
-                onClick={onLink}
-              >
-                Open admin center
-              </Link>
-            )}
-
-            <nav className="account-legal" aria-label="Trust links">
-              <Link to={ROUTES.privacy} onClick={onLink}>Privacy</Link>
-              <Link to={ROUTES.medicalDisclaimer} onClick={onLink}>Medical disclaimer</Link>
-              <Link to={ROUTES.cookies} onClick={onLink}>Cookies</Link>
-              <Link to={ROUTES.feedback} onClick={onLink}>Feedback</Link>
-            </nav>
-
-            {confirmSignOut ? (
-              <div className="account-sign-out-confirm" role="alertdialog" aria-labelledby="sign-out-title">
-                <p id="sign-out-title" className="account-sign-out-confirm__title">Sign out of {BRAND_NAME}?</p>
-                <p className="account-sign-out-confirm__text">
-                  Everything stays saved to your account. Sign in again on any device to pick up where you left off.
-                </p>
-                <div className="account-sign-out-confirm__actions">
-                  <button type="button" className="btn-primary" onClick={handleSignOut}>Sign out</button>
-                  <button type="button" className="btn-ghost" onClick={() => setConfirmSignOut(false)}>Stay signed in</button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="account-sign-out"
-                onClick={() => { interact('tap', 'light'); setConfirmSignOut(true); }}
-              >
-                <Icon name="sign-out" size={20} />
-                Sign out
-              </button>
-            )}
-          </aside>
+              )}
+            </div>
+          )}
         </div>
       </PageSection>
     </>

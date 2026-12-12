@@ -976,3 +976,73 @@
     padding-left: 0;
   }
 }
+
+/* Account children: a horizontal glass row on a phone, a wrapping grid from 768px. */
+.account-panel--children .kid-list {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.account-panel--children .kid-row {
+  flex: 0 0 11.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 0;
+  scroll-snap-align: start;
+  background: var(--account-glass, rgba(255, 255, 255, 0.8));
+  border: 1px solid var(--account-glass-line, rgba(255, 255, 255, 0.65));
+  backdrop-filter: var(--account-glass-blur, saturate(1.5) blur(16px));
+  -webkit-backdrop-filter: var(--account-glass-blur, saturate(1.5) blur(16px));
+  box-shadow: var(--account-glass-shadow, 0 8px 24px rgba(43, 38, 34, 0.06));
+  transition: transform 200ms ease;
+}
+
+.account-panel--children .kid-row.is-on {
+  flex-basis: 15.5rem;
+}
+
+.account-panel--children .kid-row:active {
+  transform: scale(0.98);
+}
+
+.account-panel--children .kid-row__copy,
+.account-panel--children .kid-row.is-on .kid-row__copy {
+  flex: none;
+  flex-basis: auto;
+  width: 100%;
+}
+
+.account-panel--children .kid-row__name {
+  flex-wrap: wrap;
+}
+
+.account-panel--children .kid-row__actions,
+.account-panel--children .kid-row.is-on .kid-row__actions {
+  width: 100%;
+  margin-top: auto;
+  padding-left: 0;
+  justify-content: flex-end;
+}
+
+@media (min-width: 768px) {
+  .account-panel--children .kid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    overflow: visible;
+  }
+
+  .account-panel--children .kid-row,
+  .account-panel--children .kid-row.is-on {
+    flex-basis: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-panel--children .kid-row:active {
+    transform: none;
+  }
+}

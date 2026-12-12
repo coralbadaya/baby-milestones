@@ -9097,7 +9097,7 @@ a {
 }
 
 .account-hub__toast {
-  margin: 0 var(--space-5) var(--space-4);
+  margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--coral-primary-soft);
@@ -9111,22 +9111,35 @@ a {
 }
 
 .account-snapshot {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: var(--space-3);
-  padding: 0 var(--space-5) var(--space-6);
+  margin: var(--space-4) 0;
+  padding: 0 0 var(--space-1);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
 }
 
 @media (min-width: 768px) {
   .account-snapshot {
+    display: grid;
     grid-template-columns: repeat(4, 1fr);
+    overflow: visible;
   }
 }
 
 .account-snapshot__tile {
+  flex: 0 0 9.25rem;
   padding: var(--space-4);
   background: var(--surface-elevated);
   border-radius: var(--radius-md);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .account-snapshot__tile {
+    flex: none;
+  }
 }
 
 .account-snapshot__icon {
@@ -9158,14 +9171,7 @@ a {
 .account-hub__layout {
   display: grid;
   gap: var(--space-6);
-  padding: 0 var(--space-5) var(--space-8);
-}
-
-@media (min-width: 960px) {
-  .account-hub__layout {
-    grid-template-columns: 1fr min(20rem, 34%);
-    align-items: start;
-  }
+  padding: 0 0 var(--space-8);
 }
 
 .account-hub__aside {
