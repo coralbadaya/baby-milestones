@@ -2782,7 +2782,9 @@ a {
     background: color-mix(in srgb, var(--white) 90%, transparent);
     -webkit-backdrop-filter: saturate(160%) blur(18px);
     backdrop-filter: saturate(160%) blur(18px);
-    border-top: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
     box-shadow: 0 -8px 28px rgba(31, 24, 54, 0.06);
     padding: 6px var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
     justify-content: space-around;
