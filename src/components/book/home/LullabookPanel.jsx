@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { BOOK_CHAPTERS } from '../../../data/bookChapters';
 import { ROUTES } from '../../../routes';
+import { monthPhotos } from '../../../utils/bookSamples';
 import { supabase } from '../../../utils/supabaseClient';
 import { createSignedUrl } from '../../../utils/storageUrl';
 import {
@@ -16,9 +18,9 @@ import Icon from '../../Icon';
  * Lullabook is the book studio at book.yarntrails.com. The months arrive
  * there as pages, with the parent's photos and stories already in place.
  */
-function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId, photos, stories, drafts }) {
+function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId, photos, stories, drafts, onAddPhotos }) {
   const location = useLocation();
-  const [includeSamples, setIncludeSamples] = useState(true);
+  const [includeSamples, setIncludeSamples] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
   // A photo that will not load shows the picture icon instead of a broken image.
@@ -27,6 +29,10 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const summary = useMemo(
     () => handoffSummary({ photos, stories, drafts, includeSamples }),
     [photos, stories, drafts, includeSamples],
+  );
+  const monthsWithPhotos = useMemo(
+    () => BOOK_CHAPTERS.filter(({ month }) => monthPhotos(photos, month).length > 0).length,
+    [photos],
   );
   const signedOut = !authLoading && !user;
   const empty = summary.photos === 0 && summary.ownStories === 0;
@@ -99,6 +105,15 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             </li>
           ))}
         </ul>
+
+        {monthsWithPhotos < 12 && (
+          <p className="book-print__ask">
+            Photos for {monthsWithPhotos} of 12 months. You can send the year as it is.
+            {onAddPhotos && (
+              <button type="button" onClick={onAddPhotos}>Add photos</button>
+            )}
+          </p>
+        )}
 
         <label className="baby-book-toggle book-print__toggle">
           <input

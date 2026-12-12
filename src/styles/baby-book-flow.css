@@ -553,13 +553,6 @@
   line-height: 1;
 }
 
-.book-year__key--sample {
-  padding: 0.2rem 0.4rem;
-  border: 1px solid var(--book-border);
-  background: var(--book-surface);
-  color: var(--book-text);
-}
-
 .book-year__key--story {
   width: 18px;
   height: 18px;
@@ -701,6 +694,27 @@
   width: 100%;
   min-height: 56px;
   font-size: 1rem;
+}
+
+.book-print__ask {
+  margin: 0;
+  color: var(--book-text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.book-print__ask button {
+  display: inline;
+  margin-left: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--book-accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .book-print__note {

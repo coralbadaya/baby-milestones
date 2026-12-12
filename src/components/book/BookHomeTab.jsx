@@ -36,16 +36,16 @@ const REST = [
   },
 ];
 
-const VIEWS = ['months', 'more', 'print'];
+const VIEWS = ['print', 'months', 'more'];
 const TABS_ID = 'book-home';
 
 const SYNC_SAVED = 'Photos, stories, voice messages, and the letter are saved to this account. Edits you make inside the flipbook stay in this browser.';
 
 /**
- * The book's home: the cover, one next step, then three tabs: the year's
- * months (with how the book comes together), the other parts of the book,
- * and Print, which sends the year to Lullabook. The tab is kept in the
- * address (?view=), replacing the entry, so Back still leaves in one step.
+ * The book's home: the cover, one next step, then three tabs: Print (sends
+ * the year to Lullabook), the year's months, then the other parts of the book.
+ * Print is the tab with no ?view=. The tab is kept in the address, replacing
+ * the entry, so Back still leaves in one step.
  * `currentMonth` is the baby's real month of life, or null with no birth date;
  * nothing here guesses an age.
  */
@@ -63,11 +63,11 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
   );
 
   const asked = searchParams.get('view');
-  const view = VIEWS.includes(asked) ? asked : 'months';
+  const view = VIEWS.includes(asked) ? asked : 'print';
   const setView = (next) => {
     if (next === view) return;
     const params = new URLSearchParams(searchParams);
-    if (next === 'months') params.delete('view');
+    if (next === 'print') params.delete('view');
     else params.set('view', next);
     setSearchParams(params, { replace: true, state: location.state });
   };
@@ -122,9 +122,9 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
   const workMonth = defaultBookStoryMonth(currentMonth);
 
   const tabs = [
+    { id: 'print', label: 'Print', hint: 'Lullabook' },
     { id: 'months', label: 'Months', hint: `${startedCount} of 12 started` },
     { id: 'more', label: 'More pages', hint: 'Special · Family' },
-    { id: 'print', label: 'Print', hint: 'Lullabook' },
   ];
   const panelProps = (id) => ({
     role: 'tabpanel',
@@ -164,6 +164,22 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
       />
 
       <div className="book-home__panels" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {view === 'print' && (
+          <div key="print" {...panelProps('print')}>
+            <LullabookPanel
+              user={user}
+              authLoading={authLoading}
+              babyName={babyName}
+              birthDate={birthDate}
+              babyProfileId={babyProfileId}
+              photos={photos}
+              stories={stories}
+              drafts={drafts}
+              onAddPhotos={() => setView('months')}
+            />
+          </div>
+        )}
+
         {view === 'months' && (
           <div key="months" {...panelProps('months')}>
             <BookSteps states={states} month={workMonth} onPrint={() => setView('print')} />
@@ -215,20 +231,6 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
           </div>
         )}
 
-        {view === 'print' && (
-          <div key="print" {...panelProps('print')}>
-            <LullabookPanel
-              user={user}
-              authLoading={authLoading}
-              babyName={babyName}
-              birthDate={birthDate}
-              babyProfileId={babyProfileId}
-              photos={photos}
-              stories={stories}
-              drafts={drafts}
-            />
-          </div>
-        )}
       </div>
 
       {!authLoading && user && <p className="book-home__note">{SYNC_SAVED}</p>}
