@@ -42,7 +42,7 @@ function BookLink({ to, replace = false, fromHome = false, morphMonth, onClick, 
 }
 
 /**
- * "‹ Baby book". When Home is the step before, it goes back to it, so the
+ * "‹ Album". When Home is the step before, it goes back to it, so the
  * phone's Back button does not loop into the screen just left. Reached any
  * other way (a shared link, a reminder), Home takes this screen's place.
  */
@@ -64,7 +64,7 @@ export function BookBackLink({ month = null }) {
   return (
     <Link to={ROUTES.babyBook} className="baby-book-shell__back" onClick={go}>
       <Icon name="caret-left" size={18} weight="bold" />
-      Baby book
+      Album
     </Link>
   );
 }

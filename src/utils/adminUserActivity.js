@@ -25,7 +25,7 @@ export const EVENT_LABELS = {
   first_saved: 'Life first saved',
   guide_view: 'Guide view',
   community_tab: 'Community tab',
-  baby_book_idea: 'Baby book idea',
+  baby_book_idea: 'Album idea',
   content_shared: 'Content shared',
 };
 

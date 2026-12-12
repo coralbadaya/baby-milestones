@@ -54,13 +54,13 @@ export const HOMEPAGE_COPY = {
       heading: 'What you can do free',
       paragraphs: [
         'Follow baby monthly milestones from newborn to three years, open the India vaccination schedule, and read guides on development and recovery — without an account. A birth date is enough to see this month. Create a free account when you want that record on another phone.',
-        `${homePlusLine(false)} It is optional. A private baby book is not required to track the month. Start from Today: My Baby, the baby book, My Care, Essentials, Guides, or Plus.`,
+        `${homePlusLine(false)} It is optional. A private album is not required to track the month. Start from Today: My Baby, the album, My Care, Essentials, Guides, or Plus.`,
       ],
     },
   ],
   links: [
     { to: ROUTES.baby, label: 'My Baby' },
-    { to: ROUTES.babyBook, label: 'Baby book' },
+    { to: ROUTES.babyBook, label: 'Album' },
     { to: ROUTES.momCare, label: 'My Care' },
     { to: ROUTES.essentials, label: 'Essentials' },
     { to: ROUTES.guide('vaccination-tracker-india'), label: 'India vaccination tracker' },
@@ -75,7 +75,7 @@ export const HOME_JOBS = [
   { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones, free', icon: 'baby', tone: 'peach' },
   { to: ROUTES.essentials, label: 'Essentials', detail: 'Shopping, travel, vaccines', icon: 'shopping-cart', tone: 'mint' },
   { to: ROUTES.momCare, label: 'My Care', detail: 'Your recovery', icon: 'heart', tone: 'rose' },
-  { to: ROUTES.babyBook, label: 'Baby book', detail: PLUS_PROMO_OPEN ? 'Stories and a flipbook' : `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
+  { to: ROUTES.babyBook, label: 'Album', detail: PLUS_PROMO_OPEN ? 'Stories and a flipbook' : `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
   { to: ROUTES.premium, label: 'Plus', detail: PLUS_PROMO_OPEN ? 'Stories and the flipbook' : 'Unlimited stories and the flipbook', icon: 'sparkles', tone: 'plus' },
 ];

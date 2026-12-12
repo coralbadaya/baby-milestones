@@ -36,7 +36,7 @@ function PremiumGate({ feature, children, compact = false }) {
   const { isPlus, user, startLocalTrial } = useAuth();
   const copy = PREMIUM_FEATURE_COPY[feature] || {
     title: 'Yarn Trails Plus',
-    teaser: 'Unlock the full AI baby book experience.',
+    teaser: 'Unlock the full AI album experience.',
   };
 
   useEffect(() => {

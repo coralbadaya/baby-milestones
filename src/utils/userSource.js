@@ -21,7 +21,7 @@ export const YARNTRAILS_VIA_LABELS = {
 
 /** Ways in to Lullabook (`lullabook.members.came_via`). */
 export const LULLABOOK_VIA_LABELS = {
-  baby_book_print: 'sent a baby book',
+  baby_book_print: 'sent an album',
   continue_with_yarn_trails: '“Continue with Yarn Trails”',
   shared_sign_in: 'already signed in',
   signup: 'sign-up',

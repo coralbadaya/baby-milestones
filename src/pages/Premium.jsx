@@ -117,7 +117,7 @@ function Premium() {
       <PageHero
         imageKey="premium"
         layout="split"
-        eyebrow="Baby book"
+        eyebrow="Album"
         title="Turn milestones into their story"
         subtitle={PLUS_PROMO_OPEN
           ? 'Plus features are open as a promo on every account. Checkout stays here if you want Plus on the membership.'

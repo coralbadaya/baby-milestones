@@ -7,8 +7,8 @@ describe('homepage Plus copy', () => {
     if (!PLUS_PROMO_OPEN) return;
     expect(homePlusLine(false)).not.toMatch(/promo/i);
     expect(bookPlusLine(false)).not.toMatch(/promo/i);
-    expect(HOME_JOBS.find((job) => job.label === 'Baby book')?.detail).not.toMatch(/promo/i);
+    expect(HOME_JOBS.find((job) => job.label === 'Album')?.detail).not.toMatch(/promo/i);
     expect(HOME_JOBS.find((job) => job.label === 'Plus')?.detail).not.toMatch(/promo/i);
-    expect(HOME_JOBS.find((job) => job.label === 'Baby book')?.detail).toMatch(/flipbook/i);
+    expect(HOME_JOBS.find((job) => job.label === 'Album')?.detail).toMatch(/flipbook/i);
   });
 });

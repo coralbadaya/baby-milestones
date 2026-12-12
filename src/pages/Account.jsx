@@ -27,7 +27,7 @@ import { PLUS_PROMO_OPEN } from '../constants/premium';
 const QUICK_LINKS = [
   { to: ROUTES.home, icon: 'home', title: 'Today', meta: 'Your daily dashboard' },
   { to: ROUTES.baby, icon: 'baby', title: 'My Baby', meta: 'Milestones & firsts' },
-  { to: ROUTES.babyBookTab('home'), icon: 'book-open', title: 'Baby book', meta: 'Months · Special pages · Flipbook' },
+  { to: ROUTES.babyBookTab('home'), icon: 'book-open', title: 'Album', meta: 'Months · Special pages · Flipbook' },
   { to: ROUTES.babyMoments, icon: 'camera', title: 'Life firsts', meta: 'Photo journal' },
   { to: ROUTES.vaccination, icon: 'medical', title: 'Vaccination', meta: 'Schedules & records' },
   { to: ROUTES.momCare, icon: 'heart', title: 'My Care', meta: 'Postpartum & self-care' },
@@ -393,7 +393,7 @@ function AccountContent() {
               ) : null}
               {!isPremium && !PLUS_PROMO_OPEN ? (
                 <p className="account-hint">
-                  Plus unlocks the baby book, cloud firsts, and premium guides.
+                  Plus unlocks the album, cloud firsts, and premium guides.
                 </p>
               ) : null}
               <Link

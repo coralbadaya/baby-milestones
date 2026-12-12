@@ -12,7 +12,7 @@ function GuideStoryCta({ month }) {
   return (
     <aside className="guide-story-cta card-accent-top">
       <Icon name="sparkles" size={28} className="guide-story-cta__icon" />
-      <h2 className="font-display">Your AI baby book</h2>
+      <h2 className="font-display">Your AI album</h2>
       <p>
         Log milestones free forever — then let Yarn Trails weave photos and moments into
         an illustrated story with narration.

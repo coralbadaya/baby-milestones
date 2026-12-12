@@ -50,7 +50,7 @@ function ChildrenPanel() {
     >
       <h2 id="account-children-title" className="account-panel__title">Children</h2>
       <p className="account-panel__meta">
-        Each child keeps their own milestones, vaccines, firsts and baby book. Today and My Baby
+        Each child keeps their own milestones, vaccines, firsts and album. Today and My Baby
         show the one marked <strong>Open</strong>; switch any time from the top of the page.
       </p>
 

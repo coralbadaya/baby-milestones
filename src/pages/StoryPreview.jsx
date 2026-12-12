@@ -13,7 +13,7 @@ function StoryPreview() {
 
   usePageMeta({
     title: story?.title || 'Story preview',
-    description: 'A preview page from a Yarn Trails AI baby book story.',
+    description: 'A preview page from a Yarn Trails AI album story.',
     robots: 'noindex, nofollow',
   });
 
@@ -44,7 +44,7 @@ function StoryPreview() {
     <div className="story-preview page-body--with-mobile-nav">
       <h1 className="font-display">{story.title}</h1>
       <FlipBookViewer pages={story.pages} isPlus={false} theme="glow" />
-      <Link to={ROUTES.signup} className="btn-primary">Start your free baby book</Link>
+      <Link to={ROUTES.signup} className="btn-primary">Start your free album</Link>
     </div>
   );
 }

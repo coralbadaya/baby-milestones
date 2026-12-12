@@ -37,7 +37,7 @@ function BookCoverCard({ babyName, states = [], picture = null, showFlip = true,
       </BookLink>
 
       <div className="book-home-cover__copy">
-        <p className="book-home-cover__eyebrow">Baby book</p>
+        <p className="book-home-cover__eyebrow">Album</p>
         <h1 className="book-home-cover__title" tabIndex={-1}>
           {name ? `${name}’s first year` : 'Your baby’s first year'}
         </h1>

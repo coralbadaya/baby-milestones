@@ -78,7 +78,7 @@ function Baby({
       <PageSection surface="sand" width="wide">
         <SectionHeader
           eyebrow="Yarn Trails Plus"
-          title="Your baby book"
+          title="Your album"
           subtitle="AI stories in your language, photo-book ideas, and a flipbook."
         />
         <div className="hub-plus-stack">
@@ -89,7 +89,7 @@ function Baby({
           >
             <Icon name="book-open" size={20} />
             <span>
-              <strong>Open baby book</strong>
+              <strong>Open album</strong>
               <span className="hub-quick-link__meta">Your photos and a story for every month</span>
             </span>
           </Link>

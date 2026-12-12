@@ -42,7 +42,7 @@ describe('page metadata', () => {
     expect(about.canonical).toBe('https://yarntrails.com/about');
     expect(home.robots).toBe(ROBOTS_INDEX);
     expect(formatPageTitle('My Baby')).toBe('My Baby | Yarn Trails');
-    expect(formatPageTitle('Yarn Trails Plus — Baby Book')).toBe('Yarn Trails Plus — Baby Book');
+    expect(formatPageTitle('Yarn Trails Plus — Album')).toBe('Yarn Trails Plus — Album');
   });
 });
 
@@ -259,7 +259,7 @@ describe('prerender HTML', () => {
     expect(html).toContain('<div id="root"></div>');
     expect(html).toMatch(/<main id="seo-prerender">[\s\S]*<h1>See this month with your baby\.<\/h1>/);
     expect(html).toContain('baby milestone tracker');
-    expect(html).toContain('private baby book');
+    expect(html).toContain('private album');
     expect(html).toContain('href="/baby/book"');
     expect(html).toContain('href="/premium"');
     expect(html).toContain('<h2>What Yarn Trails is</h2>');

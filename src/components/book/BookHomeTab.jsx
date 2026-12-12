@@ -159,7 +159,7 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
         value={view}
         onChange={setView}
         idBase={TABS_ID}
-        label="Your baby book"
+        label="Your album"
         className="book-home__tabs"
       />
 

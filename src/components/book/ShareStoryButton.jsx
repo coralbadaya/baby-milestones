@@ -13,7 +13,7 @@ function ShareStoryButton({ story, isPlus, className = 'btn-ghost', icon = false
     trackEvent('share_story', { is_plus: isPlus, story_id: story.id });
     const text = isPlus
       ? `A page from ${story.title} — made with Yarn Trails`
-      : `A preview from ${story.title} — Yarn Trails AI baby book`;
+      : `A preview from ${story.title} — Yarn Trails AI album`;
 
     if (navigator.share) {
       try {

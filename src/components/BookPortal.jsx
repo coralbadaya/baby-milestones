@@ -17,13 +17,13 @@ function BookPortal({ showTrial = false, onLocalPreview, isPlus = false }) {
     <section className="td-wrap" aria-labelledby="td-portal-title">
       <div className="td-portal">
         <div className="td-portal__copy">
-          <p className="td-portal__eyebrow">Baby book</p>
+          <p className="td-portal__eyebrow">Album</p>
           <h2 id="td-portal-title" className="td-portal__title">A year you can hold.</h2>
           <p className="td-portal__text">
             Stories and photos, month by month.{plusLine ? ` ${plusLine}` : ''}
           </p>
           <Link to={ROUTES.babyBook} className="td-portal__btn" onClick={onTap}>
-            Open the baby book
+            Open the album
             <Icon name="arrow-right" size={18} weight="bold" />
           </Link>
           {showTrial && !PLUS_PROMO_OPEN && (

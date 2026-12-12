@@ -11,13 +11,13 @@ const VALID_TABS = ['home', 'stories', 'ideas', 'book', 'family'];
 
 /** Each screen of the book has its own title, so history and tabs say where you are. */
 const SCREEN_TITLES = {
-  ideas: 'Special pages · Baby book',
-  book: 'Flipbook · Baby book',
-  family: 'Family · Baby book',
+  ideas: 'Special pages · Album',
+  book: 'Flipbook · Album',
+  family: 'Family · Album',
 };
 
 function screenTitle(tab, month) {
-  if (tab === 'stories') return `Month ${month}: ${getBookChapter(month).title} · Baby book`;
+  if (tab === 'stories') return `Month ${month}: ${getBookChapter(month).title} · Album`;
   return SCREEN_TITLES[tab] || BABY_BOOK_META.title;
 }
 

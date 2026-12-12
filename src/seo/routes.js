@@ -83,7 +83,7 @@ export const INDEXABLE_STATIC_PAGES = [
   },
   {
     path: ROUTES.premium,
-    title: 'Yarn Trails Plus — Baby Book',
+    title: 'Yarn Trails Plus — Album',
     description: PLUS_PROMO_OPEN
       ? 'Plus features are open as a promo on every account. Paid Plus in India is from ₹399/month or ₹2,499/year.'
       : 'Basic milestone tracking is free. Plus in India from ₹399/month or ₹2,499/year — AI stories, the flip-book, and HD memories.',
@@ -252,7 +252,7 @@ export const ROBOTS_DISALLOW = [
 
 /** The baby book is a private tool; the page that answers baby-book searches is the guide. */
 export const BABY_BOOK_META = {
-  title: 'Baby book',
+  title: 'Album',
   description: 'Your baby’s first year, month by month: your photos, an illustrated story for each month, and a flipbook to share with family.',
   robots: ROBOTS_NOINDEX,
 };

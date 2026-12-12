@@ -17,7 +17,7 @@ const HEADLINE_MARK = 'your baby.';
 const PHOTO_TAGS = [
   { key: 'month', icon: 'baby', tone: 'peach', label: 'This month', detail: 'A range, not a race' },
   { key: 'essentials', icon: 'shopping-cart', tone: 'mint', label: 'Essentials', detail: 'Shopping, travel, vaccines' },
-  { key: 'book', icon: 'books', tone: 'plus', label: 'Baby book', detail: 'Stories and photos' },
+  { key: 'book', icon: 'books', tone: 'plus', label: 'Album', detail: 'Stories and photos' },
 ];
 
 function Headline({ text }) {

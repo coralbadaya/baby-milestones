@@ -25,7 +25,7 @@ describe('cameFromLabel', () => {
 
 describe('lullabookViaLabel', () => {
   it('names the way in to Lullabook, for those who use it', () => {
-    expect(lullabookViaLabel(both)).toBe('sent a baby book');
+    expect(lullabookViaLabel(both)).toBe('sent an album');
     expect(lullabookViaLabel(studio)).toBe('sign-up');
     expect(lullabookViaLabel(yt)).toBe('');
   });
