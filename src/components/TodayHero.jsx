@@ -37,6 +37,8 @@ function MonthRing({ checked, total }) {
 
 /**
  * Returning-visit hero: the baby's age, then this month as one card.
+ * The birth date is asked only until one is saved. After that it is edited
+ * from the child in the header.
  */
 function TodayHero({
   greeting,
@@ -54,6 +56,9 @@ function TodayHero({
   const monthData = currentMonth ? milestones.find((m) => m.month === currentMonth) : null;
   const ids = monthData ? [...monthData.physical, ...monthData.emotional].map((item) => item.id) : [];
   const checked = ids.filter((id) => checkedItems[id]).length;
+  const showName = !childName;
+  const showDob = !birthDate;
+  const showMeta = showName || showDob || showAccountCta;
 
   return (
     <section className="td-wrap td-hero td-hero--today" aria-labelledby="today-hero-title">
@@ -63,32 +68,36 @@ function TodayHero({
         <p className="td-hero__sub">{subtitle}</p>
       </div>
 
-      <div className="td-hero__meta">
-        {!childName && <BabyNameField onSave={setBabyName} />}
-        <div className="td-dob">
-          <span id="today-birthdate-label" className="td-dob__label">
-            {firstName ? `${firstName}'s birth date` : 'Baby\u2019s birth date'}
-          </span>
-          <BirthDatePicker
-            value={birthDate}
-            onChange={setBirthDate}
-            labelId="today-birthdate-label"
-            variant="row"
-            subjectName={firstName}
-          />
-        </div>
+      {showMeta && (
+        <div className="td-hero__meta">
+          {showName && <BabyNameField onSave={setBabyName} />}
+          {showDob && (
+            <div className="td-dob">
+              <span id="today-birthdate-label" className="td-dob__label">
+                {firstName ? `${firstName}'s birth date` : 'Baby\u2019s birth date'}
+              </span>
+              <BirthDatePicker
+                value={birthDate}
+                onChange={setBirthDate}
+                labelId="today-birthdate-label"
+                variant="row"
+                subjectName={firstName}
+              />
+            </div>
+          )}
 
-        {showAccountCta && (
-          <Link
-            to={ROUTES.signup}
-            className="td-link"
-            onClick={() => interact('tap', 'light')}
-          >
-            Create a free account to keep it
-            <Icon name="arrow-right" size={18} weight="bold" />
-          </Link>
-        )}
-      </div>
+          {showAccountCta && (
+            <Link
+              to={ROUTES.signup}
+              className="td-link"
+              onClick={() => interact('tap', 'light')}
+            >
+              Create a free account to keep it
+              <Icon name="arrow-right" size={18} weight="bold" />
+            </Link>
+          )}
+        </div>
+      )}
 
       {monthData && (
         <Link
