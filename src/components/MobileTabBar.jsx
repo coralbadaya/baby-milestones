@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 import { useAuth } from '../context/AuthContext';
+import { accountHolderName } from './HeaderMobileActions';
 import { interact } from '../utils/haptics';
 import { MOBILE_TABS, MORE_MENU, PREMIUM_NAV, ROUTES, mobileTabFromPath } from '../routes';
 
 /** The More sheet: every page that isn't one of the four tabs, plus account and Plus. */
 function MoreSheet({ onClose, pathname }) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const holder = user ? accountHolderName(profile, user) : '';
   const sheetRef = useRef(null);
   const titleId = useId();
 
@@ -66,7 +68,7 @@ function MoreSheet({ onClose, pathname }) {
             onClick={() => { interact('tap', 'selection'); onClose(); }}
           >
             <Icon name="user" size={18} />
-            {user ? 'Account' : 'Sign in'}
+            <span className="more-sheet__account-name">{user ? holder : 'Sign in'}</span>
           </Link>
           <Link
             to={PREMIUM_NAV.to}

@@ -4,7 +4,7 @@ import { interact } from '../utils/haptics';
 import { PRIMARY_NAV, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes';
 import { useAuth } from '../context/AuthContext';
 import CoralLogo from './CoralLogo';
-import HeaderMobileActions from './HeaderMobileActions';
+import HeaderMobileActions, { accountHolderName } from './HeaderMobileActions';
 import ChildSwitcher from './children/ChildSwitcher';
 import MobileTabBar from './MobileTabBar';
 
@@ -25,7 +25,8 @@ function isNamedPage(pathname, to) {
 function Header() {
   const { pathname } = useLocation();
   const section = navSectionFromPath(pathname);
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
+  const holder = user ? accountHolderName(profile, user) : '';
 
   // The section whose menu was just used. Its menu stays shut until the pointer or focus comes back.
   const [dismissedMenu, setDismissedMenu] = useState(null);
@@ -89,8 +90,9 @@ function Header() {
                     to={ROUTES.account}
                     className={`header-auth ${pathname === ROUTES.account ? 'active' : ''}`}
                     onClick={onNav}
+                    title={holder}
                   >
-                    Account
+                    <span className="header-auth-name">{holder}</span>
                   </Link>
                 ) : (
                   <Link

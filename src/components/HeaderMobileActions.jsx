@@ -5,9 +5,17 @@ import { MOBILE_USER_MENU, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../ro
 import { useAuth } from '../context/AuthContext';
 import Icon from './Icon';
 
+/** The signed-in person's name. The email name is used until a display name is saved. */
+export function accountHolderName(profile, user) {
+  const saved = profile?.display_name?.trim();
+  if (saved) return saved;
+  const fromEmail = user?.email?.split('@')[0]?.trim();
+  return fromEmail || 'Account';
+}
+
 function userInitial(profile, user) {
-  const name = profile?.display_name?.trim() || user?.email?.split('@')[0]?.trim();
-  if (!name) return '';
+  const name = accountHolderName(profile, user);
+  if (name === 'Account') return '';
   return name.charAt(0).toUpperCase();
 }
 
