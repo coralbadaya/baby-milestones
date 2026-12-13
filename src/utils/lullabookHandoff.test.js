@@ -8,6 +8,7 @@ import {
   lullabookImportUrl,
   lullabookThumbPath,
   makePhotoUrl,
+  removeLullabookBook,
 } from './lullabookHandoff';
 
 const photo = (id, month, extra = {}) => ({
@@ -144,6 +145,45 @@ describe('booksFromPull', () => {
     expect(booksFromPull([{ kind: 'book', id: 'b1', rev: 4, doc }])).toEqual([
       { id: 'b1', title: 'Mia’s first year', rev: 4, previews: bookPreviews(doc) },
     ]);
+  });
+});
+
+describe('removeLullabookBook', () => {
+  function client(answers) {
+    const revs = [];
+    return {
+      revs,
+      rpc: async (_name, args) => {
+        revs.push(args.p_base_rev);
+        return answers[revs.length - 1] ?? answers.at(-1);
+      },
+    };
+  }
+
+  it('deletes when the revision on the page is still current', async () => {
+    const supabase = client([{ data: { applied: true, rev: 5, doc: null }, error: null }]);
+    expect(await removeLullabookBook(supabase, { id: 'b1', rev: 4 })).toEqual({ ok: true });
+    expect(supabase.revs).toEqual([4]);
+  });
+
+  it('deletes again with the revision the server just reported', async () => {
+    const supabase = client([
+      { data: { applied: false, rev: 7, doc: { title: 'Siya’s first year' } }, error: null },
+      { data: { applied: true, rev: 8, doc: null }, error: null },
+    ]);
+    expect(await removeLullabookBook(supabase, { id: 'b1', rev: 0 })).toEqual({ ok: true });
+    expect(supabase.revs).toEqual([0, 7]);
+  });
+
+  it('treats a book that is already gone as deleted', async () => {
+    const supabase = client([{ data: { applied: false, rev: 3, doc: null }, error: null }]);
+    expect(await removeLullabookBook(supabase, { id: 'b1', rev: 2 })).toEqual({ ok: true });
+    expect(supabase.revs).toEqual([2]);
+  });
+
+  it('stops when the server refuses the call', async () => {
+    const supabase = client([{ data: null, error: { message: 'not signed in' } }]);
+    expect(await removeLullabookBook(supabase, { id: 'b1', rev: 2 })).toEqual({ ok: false });
   });
 });
 

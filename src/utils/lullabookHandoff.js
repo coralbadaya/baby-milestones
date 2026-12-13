@@ -204,16 +204,48 @@ export function booksFromPull(rows) {
   return books;
 }
 
-/** Remove a book from this account. The revision must be the one just pulled. */
+/** The remove call answers with JSON, sometimes as text. */
+function removalAnswer(data) {
+  let row = data;
+  if (typeof row === 'string') {
+    try { row = JSON.parse(row); } catch { return null; }
+  }
+  if (Array.isArray(row)) row = row[0];
+  if (!row || typeof row !== 'object') return null;
+  const rev = Number(row.rev);
+  return {
+    applied: row.applied === true,
+    rev: Number.isFinite(rev) ? rev : null,
+    gone: row.doc == null,
+  };
+}
+
+/**
+ * Remove a book from this account.
+ * The server keeps the book when the revision on this page is no longer current.
+ * One more try uses the revision it just reported. A book that is already gone counts as deleted.
+ */
 export async function removeLullabookBook(supabase, book) {
-  try {
+  const ask = async (rev) => {
     const { data, error } = await supabase.rpc('lullabook_remove', {
       p_kind: 'book',
       p_id: book.id,
-      p_base_rev: book.rev,
+      p_base_rev: rev,
     });
-    if (error || data?.applied !== true) return { ok: false };
-    return { ok: true };
+    if (error) return { ok: false };
+    const answer = removalAnswer(data);
+    if (!answer) return { ok: false };
+    if (answer.applied || answer.gone) return { ok: true };
+    return { ok: false, rev: answer.rev };
+  };
+
+  try {
+    const sent = Number.isFinite(Number(book.rev)) ? Number(book.rev) : 0;
+    const first = await ask(sent);
+    if (first.ok) return { ok: true };
+    if (first.rev == null || first.rev === sent) return { ok: false };
+    const second = await ask(first.rev);
+    return { ok: second.ok === true };
   } catch {
     return { ok: false };
   }
