@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  booksFromPull,
   buildHandoffPayload,
   handoffSummary,
+  lullabookBookUrl,
   lullabookImportUrl,
   makePhotoUrl,
 } from './lullabookHandoff';
@@ -81,7 +83,39 @@ describe('handoffSummary', () => {
   it('counts what will go', () => {
     const summary = handoffSummary({ photos: [photo('a', 2)], stories: [], drafts: [], includeSamples: false });
     expect(summary).toMatchObject({ months: 1, photos: 1, ownStories: 0, sampleStories: 0 });
+    expect(summary.thumbs).toEqual([{ src: 'https://cdn.example/a', month: 2 }]);
     expect(handoffSummary({ includeSamples: true })).toMatchObject({ months: 12, sampleStories: 12 });
+  });
+
+  it('fills the three cards from the next photos, even in one month', () => {
+    const summary = handoffSummary({
+      photos: [photo('a', 4), photo('b', 4), photo('c', 4), photo('d', 4)],
+      includeSamples: false,
+    });
+    expect(summary.photos).toBe(4);
+    expect(summary.thumbs.map((thumb) => thumb.src)).toEqual([
+      'https://cdn.example/a',
+      'https://cdn.example/b',
+      'https://cdn.example/c',
+    ]);
+  });
+});
+
+describe('booksFromPull', () => {
+  it('keeps book titles and drops removals and samples', () => {
+    const rows = [
+      { kind: 'book', id: 'b1', removed: false, doc: { title: 'Mia’s first year' } },
+      { kind: 'book', id: 'gone', removed: true, doc: { title: 'Old book' } },
+      { kind: 'book', id: 'sample', doc: { title: 'A year of firsts · sample' } },
+      { kind: 'kid', id: 'k1', doc: { title: 'Mia' } },
+      { kind: 'book', id: 'b2', doc: { title: '  The second year  ' } },
+    ];
+    expect(booksFromPull(rows)).toEqual([
+      { id: 'b1', title: 'Mia’s first year' },
+      { id: 'b2', title: 'The second year' },
+    ]);
+    expect(booksFromPull(null)).toEqual([]);
+    expect(lullabookBookUrl('b1', 'https://book.example')).toBe('https://book.example/#/book/b1');
   });
 });
 
