@@ -23,6 +23,7 @@ alwaysApply: true
 - [`.cursor/skills/image-curation/SKILL.md`](.cursor/skills/image-curation/SKILL.md) — hero images, AI prompts, legal sourcing.
 - [`.cursor/skills/brand-assets/SKILL.md`](.cursor/skills/brand-assets/SKILL.md) — logo, favicon/app icons, palette, SEO/PWA.
 - [`.cursor/skills/seo-keywords/SKILL.md`](.cursor/skills/seo-keywords/SKILL.md) — keyword pillars, matrix, URL mapping, guide/meta workflow.
+- [`.cursor/skills/review-merge-deploy/SKILL.md`](.cursor/skills/review-merge-deploy/SKILL.md) — review, merge, push, and publish a Hobby-blocked deploy from the nestmile owner account.
 
 ## Mobile-first, elite
 

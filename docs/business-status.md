@@ -33,7 +33,7 @@ The Lullabook repository was moved from `mohittambi/lullabook` to `coralbadaya/l
 - Yarn Trails: push to `coralbadaya/baby-milestones` `main`.
 - Lullabook: push to `coralbadaya/lullabook` `main`.
 
-The nestmile team is on the Hobby plan, and the Lullabook repository is private. Vercel publishes a Lullabook commit only when the commit author is **coralbadaya**. mohittambi can push, and that push updates GitHub. It does not update book.yarntrails.com. To publish Mohit’s commits, upgrade nestmile to Pro and add Mohit to the team, or make the commit author coralbadaya.
+The nestmile team is on the Hobby plan, and the Lullabook repository is private. A push by **mohittambi** updates GitHub. Vercel blocks that Git webhook (`TEAM_ACCESS_REQUIRED`) because the commit author is not **coralbadaya**. Publish the same SHA from the nestmile owner account. The steps are in [`.cursor/skills/review-merge-deploy/SKILL.md`](../.cursor/skills/review-merge-deploy/SKILL.md). Hobby has no second private-repo seat to approve.
 
 Do not connect `baby-milestones` to the Lullabook Vercel project. That would replace book.yarntrails.com with the Yarn Trails site.
 
