@@ -28,12 +28,20 @@ export function getPremiumPrices(currencyCode) {
  * @param {string} currencyCode
  */
 export function formatPremiumAmount(amount, currencyCode) {
-  const locale = currencyCode === 'INR' ? 'en-IN' : currencyCode === 'GBP' ? 'en-GB' : undefined;
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  if (currencyCode === 'INR') {
+    const grouped = new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(amount);
+    return `₹${grouped}`;
+  }
+  const locale = currencyCode === 'GBP' ? 'en-GB' : undefined;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currencyCode,
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(amount);
 }
 

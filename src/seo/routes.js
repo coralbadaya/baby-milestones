@@ -3,7 +3,7 @@
  * Source of truth for sitemap, robots, and prerender (not Next.js — this is Vite + React Router).
  */
 import { SEO_DEFAULT_DESCRIPTION } from '../constants/brand.js';
-import { PLUS_PROMO_OPEN } from '../constants/premium.js';
+import { PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { normalizePath } from './urls.js';
 import { ROBOTS_NOINDEX } from './metadata.js';
@@ -85,7 +85,7 @@ export const INDEXABLE_STATIC_PAGES = [
     path: ROUTES.premium,
     title: 'Yarn Trails Plus — Album',
     description: PLUS_PROMO_OPEN
-      ? 'Plus features are open as a promo on every account. Paid Plus in India is from ₹399/month or ₹2,499/year.'
+      ? `Plus features are open as a promo through ${PLUS_PROMO_ENDS_LABEL}. Paid Plus in India is from ₹399/month or ₹2,499/year.`
       : 'Basic milestone tracking is free. Plus in India from ₹399/month or ₹2,499/year — AI stories, the flip-book, and HD memories.',
     changefreq: 'monthly',
     priority: 0.7,

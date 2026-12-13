@@ -35,8 +35,10 @@ describe('formatPremiumRateLineForRegion', () => {
   it('formats India (INR · Razorpay)', () => {
     const result = formatPremiumRateLineForRegion('IN');
     expect(result.currencyCode).toBe('INR');
-    expect(result.annual).toMatch(/2,?499/);
-    expect(result.monthly).toMatch(/399/);
+    expect(result.monthly).toBe('₹399');
+    expect(result.annual).toBe('₹2,499');
+    expect(result.bundle).toBe('₹3,999');
+    expect(result.gift).toBe('₹2,999');
     expect(result.regionNote).toMatch(/INR/i);
     expect(result.savingsPct).toBeGreaterThan(40);
   });
@@ -55,15 +57,17 @@ describe('formatPremiumAmount', () => {
     expect(monthly).toMatch(/\$/);
   });
 
-  it('formats INR amounts with rupee symbol', () => {
-    const annual = formatPremiumAmount(2499, 'INR');
-    expect(annual).toMatch(/₹|INR/);
+  it('formats INR amounts with a rupee symbol', () => {
+    expect(formatPremiumAmount(2499, 'INR')).toBe('₹2,499');
+    expect(formatPremiumAmount(399, 'INR')).toBe('₹399');
+    expect(formatPremiumAmount(3999, 'INR')).toBe('₹3,999');
+    expect(formatPremiumAmount(2999, 'INR')).toBe('₹2,999');
   });
 });
 
 describe('formatPremiumRateLine (legacy)', () => {
   it('defaults to INR without overrides', () => {
     expect(formatPremiumRateLine().currencyCode).toBe('INR');
-    expect(formatPremiumRateLine().annual).toMatch(/2,?499/);
+    expect(formatPremiumRateLine().annual).toBe('₹2,499');
   });
 });

@@ -3,18 +3,27 @@
 export const PREMIUM_STORAGE_KEY = 'yarntrailsPremium';
 
 /**
- * Open promo: every account, signed in or not, can use Plus features.
- * Paid Plus, checkout, and membership records stay as they are.
- * Off, so Basic limits hold until an admin approves a UPI payment.
- * The row app_flags.plus_promo_open must stay in step.
+ * Open promo: every account, signed in or not, can use Plus features
+ * through the end of 31 March 2027, India time. Paid Plus stays as it is.
+ * The row app_flags.plus_promo_open (enabled, ends_at) must stay in step.
  */
-export const PLUS_PROMO_OPEN = false;
+/** End of 31 March 2027 in India (UTC+5:30). */
+export const PLUS_PROMO_ENDS_AT = '2027-03-31T18:29:59.999Z';
+
+export const PLUS_PROMO_ENDS_LABEL = '31 March 2027';
+
+/** @param {number} now epoch milliseconds */
+export function promoOpenAt(now) {
+  return now <= Date.parse(PLUS_PROMO_ENDS_AT);
+}
+
+export const PLUS_PROMO_OPEN = promoOpenAt(Date.now());
 
 export const PLUS_PROMO_INCLUDES =
   'unlimited stories, the flipbook, your voice, HD photos, and family seats';
 
 export const PLUS_PROMO_LINE =
-  `Plus is open as a promo: ${PLUS_PROMO_INCLUDES}.`;
+  `Plus is open as a promo through ${PLUS_PROMO_ENDS_LABEL}: ${PLUS_PROMO_INCLUDES}.`;
 
 /** Free-tier usage caps (Basic). Plus = unlimited unless noted. */
 export const ENTITLEMENT_LIMITS = {

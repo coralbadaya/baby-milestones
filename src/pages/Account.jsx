@@ -21,7 +21,7 @@ import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
 import { BRAND_NAME } from '../constants/brand';
-import { PLUS_PROMO_OPEN } from '../constants/premium';
+import { PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN } from '../constants/premium';
 import { listMyUpiPayments } from '../utils/upiCheckout';
 
 const QUICK_LINKS = [
@@ -392,6 +392,9 @@ function AccountContent() {
                 </div>
                 {expiry ? (
                   <p className="account-expiry">Active until {new Date(expiry).toLocaleDateString()}</p>
+                ) : null}
+                {!isPremium && PLUS_PROMO_OPEN ? (
+                  <p className="account-expiry">Open through {PLUS_PROMO_ENDS_LABEL}.</p>
                 ) : null}
                 {membership?.status === 'comp' ? (
                   <p className="account-expiry">Early access — no charge during preview</p>

@@ -183,7 +183,7 @@ function Premium() {
         eyebrow="Album"
         title="Turn milestones into their story"
         subtitle={PLUS_PROMO_OPEN
-          ? 'Plus features are open as a promo on every account. Checkout stays here if you want Plus on the membership.'
+          ? `${PLUS_PROMO_LINE} Checkout stays here if you want Plus on the membership.`
           : 'Log photos and milestones free forever. Plus unlocks the magic — AI stories, the full flip-book, and keepsakes worth sharing.'}
         size="md"
       >
@@ -365,7 +365,7 @@ function Premium() {
                       )}
                       <p className="premium-plan__note">
                         {PLUS_PROMO_OPEN
-                          ? 'Plus features are already open as a promo. Sign in to keep them on this account. '
+                          ? `${PLUS_PROMO_LINE} Sign in to keep them on this account. `
                           : '7-day trial on annual only — offered after your first AI story. '}
                         <Link to={ROUTES.login}>Sign in</Link>.
                       </p>
@@ -377,7 +377,7 @@ function Premium() {
               <p className="premium-trial-note">
                 <Icon name="sparkles" size={18} />
                 {PLUS_PROMO_OPEN
-                  ? 'Plus features are open as a promo. Paid Plus is still here if you want the membership on this account.'
+                  ? `${PLUS_PROMO_LINE} Paid Plus is still here if you want the membership on this account.`
                   : 'Generate one full AI story free — then unlock Plus when the moment lands.'}
               </p>
             </>

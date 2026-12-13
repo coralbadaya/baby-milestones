@@ -1,11 +1,6 @@
--- UPI claims. Plus turns on only when an admin approves.
+-- UPI claims. Plus turns on only when an admin approves a payment.
 -- Amounts match INR_PRICE_ANCHOR in src/constants/premium.js.
--- plus_promo_open stays in step with PLUS_PROMO_OPEN in that file.
-
-update public.app_flags
-set enabled = false,
-    updated_at = now()
-where key = 'plus_promo_open';
+-- The open promo is dated in a later migration. This file does not turn it off.
 
 alter table public.memberships drop constraint if exists memberships_source_check;
 alter table public.memberships
