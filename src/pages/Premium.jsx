@@ -101,7 +101,9 @@ function Premium() {
     try {
       await startPlusCheckout(sku, checkoutRegion);
     } catch (err) {
-      setCheckoutError(err.message || 'Checkout unavailable — try a promo code during early access.');
+      const detail = err?.message || 'Razorpay is not configured yet.';
+      const which = sku === 'plus_monthly' ? `${pricing.monthly} a month` : 'Plus';
+      setCheckoutError(`Could not start checkout for ${which}. ${detail}`);
     } finally {
       setBusy(false);
     }
@@ -226,6 +228,7 @@ function Premium() {
                   </div>
                   <PlanLimits tier="plus" />
                   <div className="premium-plan__actions">
+                  {checkoutError && <p className="auth-error" role="alert" data-checkout-error="">{checkoutError}</p>}
                   <button
                     type="button"
                     className="btn-primary premium-plan__cta"
@@ -260,8 +263,6 @@ function Premium() {
                       {`Gift a first year — ${pricing.gift}`}
                     </button>
                   </div>
-
-                  {checkoutError && <p className="auth-error" role="alert">{checkoutError}</p>}
 
                   {user && (
                     <>
