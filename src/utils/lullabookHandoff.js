@@ -49,7 +49,11 @@ export function handoffSummary({ photos = [], stories = [], drafts = [], include
     else if (includeSamples) samples += 1;
     if (mine.length || hasOwn || includeSamples) months += 1;
     photoCount += mine.length;
-    if (mine[0]?.data_url && thumbs.length < 4) thumbs.push({ src: mine[0].data_url, month });
+    // The three cards show the next photos, cover first, from any month.
+    for (const photo of mine) {
+      if (thumbs.length >= 3) break;
+      if (photo.data_url) thumbs.push({ src: photo.data_url, month });
+    }
   }
   return { months, photos: photoCount, ownStories: own, sampleStories: samples, thumbs };
 }
@@ -122,6 +126,41 @@ export function makePhotoUrl(supabase, createSignedUrl) {
 /** The Lullabook address that collects a hand-off. */
 export function lullabookImportUrl(code, base = LULLABOOK_URL) {
   return `${base}/#/import?code=${encodeURIComponent(code)}`;
+}
+
+/** The Lullabook address of a book that already exists. Opening it does not make a copy. */
+export function lullabookBookUrl(id, base = LULLABOOK_URL) {
+  return `${base}/#/book/${encodeURIComponent(id)}`;
+}
+
+/**
+ * Books from `lullabook_pull`: kept books only, never a removal or a sample.
+ * A sample title ends in "· sample".
+ * @param {unknown} rows
+ * @returns {{ id: string, title: string }[]}
+ */
+export function booksFromPull(rows) {
+  if (!Array.isArray(rows)) return [];
+  const books = [];
+  for (const row of rows) {
+    if (!row || row.kind !== 'book' || row.removed) continue;
+    const id = typeof row.id === 'string' ? row.id.trim() : '';
+    const title = typeof row.doc?.title === 'string' ? row.doc.title.trim() : '';
+    if (!id || !title || /· sample$/.test(title)) continue;
+    books.push({ id, title });
+  }
+  return books;
+}
+
+/** This account's books in Lullabook. An empty list when the pull cannot be read. */
+export async function listLullabookBooks(supabase) {
+  try {
+    const { data, error } = await supabase.rpc('lullabook_pull', { p_since: null });
+    if (error) return [];
+    return booksFromPull(data);
+  } catch {
+    return [];
+  }
 }
 
 /**

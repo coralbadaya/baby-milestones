@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BOOK_CHAPTERS } from '../../../data/bookChapters';
 import { ROUTES } from '../../../routes';
@@ -9,6 +9,8 @@ import {
   buildHandoffPayload,
   createLullabookHandoff,
   handoffSummary,
+  listLullabookBooks,
+  lullabookBookUrl,
   makePhotoUrl,
 } from '../../../utils/lullabookHandoff';
 import Icon from '../../Icon';
@@ -23,6 +25,8 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const [includeSamples, setIncludeSamples] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  // Books already in Lullabook. Opening one does not pack a new copy.
+  const [books, setBooks] = useState([]);
   // A photo that will not load shows the picture icon instead of a broken image.
   const [broken, setBroken] = useState(() => new Set());
 
@@ -36,6 +40,22 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   );
   const signedOut = !authLoading && !user;
   const empty = summary.photos === 0 && summary.ownStories === 0;
+
+  useEffect(() => {
+    if (authLoading || !user?.id) {
+      setBooks([]);
+      return undefined;
+    }
+    let live = true;
+    listLullabookBooks(supabase).then((rows) => {
+      if (live) setBooks(rows);
+    }).catch(() => {
+      if (live) setBooks([]);
+    });
+    return () => {
+      live = false;
+    };
+  }, [authLoading, user?.id]);
 
   const send = async () => {
     setSending(true);
@@ -129,6 +149,22 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
           </span>
         </label>
 
+        {books.length > 0 && (
+          <div className="book-print__books">
+            <p className="book-print__books-label">Your books</p>
+            <ul>
+              {books.map((book) => (
+                <li key={book.id}>
+                  <a className="book-print__book" href={lullabookBookUrl(book.id)}>
+                    <span>{book.title}</span>
+                    <Icon name="caret-right" size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {error && <p className="baby-book-studio__error" role="alert">{error}</p>}
 
         {signedOut ? (
@@ -149,7 +185,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             aria-busy={sending}
           >
             <Icon name="paper-plane" size={18} />
-            {sending ? 'Packing your book…' : 'Open in Lullabook'}
+            {sending ? 'Packing your book…' : books.length ? 'Create a new book' : 'Open in Lullabook'}
           </button>
         )}
 
