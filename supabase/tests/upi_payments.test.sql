@@ -1,4 +1,4 @@
--- Checks for 20261213223000_upi_payments.sql. See local-prelude.sql for how to run.
+-- Checks for 20261213224000_upi_payments.sql. See local-prelude.sql for how to run.
 -- Every check raises on failure. The last line printed is "upi_payments: all checks passed".
 -- Runs in one transaction and rolls back.
 
