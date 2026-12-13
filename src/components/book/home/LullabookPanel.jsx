@@ -11,7 +11,9 @@ import {
   handoffSummary,
   listLullabookBooks,
   lullabookBookUrl,
+  lullabookThumbPath,
   makePhotoUrl,
+  removeLullabookBook,
 } from '../../../utils/lullabookHandoff';
 import Icon from '../../Icon';
 
@@ -27,6 +29,9 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const [error, setError] = useState(null);
   // Books already in Lullabook. Opening one does not pack a new copy.
   const [books, setBooks] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [previewUrls, setPreviewUrls] = useState({});
+  const [deletingId, setDeletingId] = useState(null);
   // A photo that will not load shows the picture icon instead of a broken image.
   const [broken, setBroken] = useState(() => new Set());
 
@@ -56,6 +61,67 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
       live = false;
     };
   }, [authLoading, user?.id]);
+
+  useEffect(() => {
+    if (!books.length) {
+      setSelectedId(null);
+      return;
+    }
+    if (!books.some((book) => book.id === selectedId)) setSelectedId(books[0].id);
+  }, [books, selectedId]);
+
+  useEffect(() => {
+    if (!user?.id || !books.length) {
+      setPreviewUrls({});
+      return undefined;
+    }
+    const paths = [];
+    const owners = [];
+    for (const book of books) {
+      for (const preview of book.previews) {
+        paths.push(lullabookThumbPath(user.id, book.id, preview));
+        owners.push(book.id);
+      }
+    }
+    if (!paths.length) {
+      setPreviewUrls({});
+      return undefined;
+    }
+    let live = true;
+    supabase.storage.from('lullabook').createSignedUrls(paths, 60 * 60).then(({ data, error }) => {
+      if (!live || error || !Array.isArray(data)) return;
+      const next = {};
+      data.forEach((row, index) => {
+        if (!row?.signedUrl) return;
+        const id = owners[index];
+        next[id] = next[id] || [];
+        next[id].push(row.signedUrl);
+      });
+      setPreviewUrls(next);
+    }).catch(() => {
+      if (live) setPreviewUrls({});
+    });
+    return () => {
+      live = false;
+    };
+  }, [books, user?.id]);
+
+  const selected = books.find((book) => book.id === selectedId) || null;
+  const albumThumbs = selected ? (previewUrls[selected.id] || []) : [];
+  const fan = albumThumbs.length ? albumThumbs.map((src) => ({ src })) : summary.thumbs;
+
+  const removeBook = async (book) => {
+    if (!window.confirm(`Delete “${book.title}”? This removes it from Lullabook.`)) return;
+    setDeletingId(book.id);
+    setError(null);
+    const result = await removeLullabookBook(supabase, book);
+    setDeletingId(null);
+    if (!result.ok) {
+      setError('That book could not be deleted. Please try again.');
+      return;
+    }
+    setBooks((current) => current.filter((row) => row.id !== book.id));
+  };
 
   const send = async () => {
     setSending(true);
@@ -94,7 +160,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
       <div className="book-print__hero baby-book-glass">
         <div className="book-print__fan" aria-hidden="true">
           {[0, 1, 2].map((i) => {
-            const thumb = summary.thumbs[i];
+            const thumb = fan[i];
             return (
               <span key={i} className={`book-print__page book-print__page--${i}`}>
                 {thumb && !broken.has(thumb.src) ? (
@@ -110,6 +176,9 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             );
           })}
         </div>
+        {selected && albumThumbs.length > 0 && (
+          <p className="book-print__preview-label">{selected.title}</p>
+        )}
         <p className="book-print__brand">Lullabook</p>
         <h2 id="book-print-title" className="book-print__title">Turn this year into a printed book</h2>
         <p className="book-print__text">
@@ -153,14 +222,36 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
           <div className="book-print__books">
             <p className="book-print__books-label">Your books</p>
             <ul>
-              {books.map((book) => (
-                <li key={book.id}>
-                  <a className="book-print__book" href={lullabookBookUrl(book.id)}>
-                    <span>{book.title}</span>
-                    <Icon name="caret-right" size={18} />
-                  </a>
-                </li>
-              ))}
+              {books.map((book) => {
+                const thumb = previewUrls[book.id]?.[0];
+                const chosen = book.id === selected?.id;
+                return (
+                  <li key={book.id} className="book-print__book-row">
+                    <button
+                      type="button"
+                      className={`book-print__book${chosen ? ' is-selected' : ''}`}
+                      aria-pressed={chosen}
+                      onClick={() => setSelectedId(book.id)}
+                    >
+                      <span className="book-print__thumb">
+                        {thumb && !broken.has(thumb) ? (
+                          <img src={thumb} alt="" onError={() => setBroken((prev) => new Set(prev).add(thumb))} />
+                        ) : <Icon name="image" size={16} />}
+                      </span>
+                      <span className="book-print__book-title">{book.title}</span>
+                    </button>
+                    <a className="book-print__open" href={lullabookBookUrl(book.id)}>Open</a>
+                    <button
+                      type="button"
+                      className="book-print__delete"
+                      onClick={() => removeBook(book)}
+                      disabled={deletingId === book.id}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

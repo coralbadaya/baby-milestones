@@ -133,11 +133,57 @@ export function lullabookBookUrl(id, base = LULLABOOK_URL) {
   return `${base}/#/book/${encodeURIComponent(id)}`;
 }
 
+const PREVIEW_EXT = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+};
+
+function previewExt(mime) {
+  const key = String(mime || '').split(';')[0].trim().toLowerCase();
+  return PREVIEW_EXT[key] || 'jpg';
+}
+
+/** Up to three photos from a book: the cover first, then the pages after it. */
+export function bookPreviews(doc) {
+  if (!doc || typeof doc !== 'object') return [];
+  const media = Array.isArray(doc.media) ? doc.media : [];
+  const byId = new Map();
+  for (const item of media) {
+    if (item && typeof item.id === 'string') byId.set(item.id, item);
+  }
+  const ids = [];
+  const push = (id) => {
+    if (typeof id !== 'string' || !id || ids.includes(id) || ids.length >= 3) return;
+    const item = byId.get(id);
+    if (item?.kind && item.kind !== 'image') return;
+    ids.push(id);
+  };
+  for (const page of Array.isArray(doc.pages) ? doc.pages : []) {
+    if (ids.length >= 3) break;
+    if (page?.background?.mediaId) push(page.background.mediaId);
+    for (const el of page?.elements || []) push(el?.mediaId);
+  }
+  if (!ids.length) {
+    for (const item of media) push(item?.id);
+  }
+  return ids.map((id) => ({ id, ext: previewExt(byId.get(id)?.mime) }));
+}
+
+/** Where a book's thumbnail lives in the lullabook bucket. */
+export function lullabookThumbPath(userId, bookId, preview) {
+  return `${userId}/${bookId}/${preview.id}/thumb.${preview.ext || 'jpg'}`;
+}
+
 /**
  * Books from `lullabook_pull`: kept books only, never a removal or a sample.
- * A sample title ends in "· sample".
+ * A sample title ends in "· sample". `rev` is what a delete must send back.
  * @param {unknown} rows
- * @returns {{ id: string, title: string }[]}
+ * @returns {{ id: string, title: string, rev: number, previews: { id: string, ext: string }[] }[]}
  */
 export function booksFromPull(rows) {
   if (!Array.isArray(rows)) return [];
@@ -147,9 +193,30 @@ export function booksFromPull(rows) {
     const id = typeof row.id === 'string' ? row.id.trim() : '';
     const title = typeof row.doc?.title === 'string' ? row.doc.title.trim() : '';
     if (!id || !title || /· sample$/.test(title)) continue;
-    books.push({ id, title });
+    const rev = Number(row.rev);
+    books.push({
+      id,
+      title,
+      rev: Number.isFinite(rev) ? rev : 0,
+      previews: bookPreviews(row.doc),
+    });
   }
   return books;
+}
+
+/** Remove a book from this account. The revision must be the one just pulled. */
+export async function removeLullabookBook(supabase, book) {
+  try {
+    const { data, error } = await supabase.rpc('lullabook_remove', {
+      p_kind: 'book',
+      p_id: book.id,
+      p_base_rev: book.rev,
+    });
+    if (error || data?.applied !== true) return { ok: false };
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
 }
 
 /** This account's books in Lullabook. An empty list when the pull cannot be read. */

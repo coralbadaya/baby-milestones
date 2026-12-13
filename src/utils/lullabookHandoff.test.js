@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bookPreviews,
   booksFromPull,
   buildHandoffPayload,
   handoffSummary,
   lullabookBookUrl,
   lullabookImportUrl,
+  lullabookThumbPath,
   makePhotoUrl,
 } from './lullabookHandoff';
 
@@ -111,11 +113,37 @@ describe('booksFromPull', () => {
       { kind: 'book', id: 'b2', doc: { title: '  The second year  ' } },
     ];
     expect(booksFromPull(rows)).toEqual([
-      { id: 'b1', title: 'Mia’s first year' },
-      { id: 'b2', title: 'The second year' },
+      { id: 'b1', title: 'Mia’s first year', rev: 0, previews: [] },
+      { id: 'b2', title: 'The second year', rev: 0, previews: [] },
     ]);
     expect(booksFromPull(null)).toEqual([]);
     expect(lullabookBookUrl('b1', 'https://book.example')).toBe('https://book.example/#/book/b1');
+  });
+
+  it('keeps the next three photos for the preview on this screen', () => {
+    const doc = {
+      title: 'Mia’s first year',
+      pages: [
+        { background: { mediaId: 'cover' }, elements: [{ mediaId: 'frame' }] },
+        { elements: [{ mediaId: 'later' }, { mediaId: 'voice', kind: 'audio' }] },
+      ],
+      media: [
+        { id: 'cover', kind: 'image', mime: 'image/jpeg' },
+        { id: 'frame', kind: 'image', mime: 'image/png' },
+        { id: 'later', kind: 'image', mime: 'image/webp' },
+        { id: 'voice', kind: 'audio', mime: 'audio/mpeg' },
+        { id: 'spare', kind: 'image', mime: 'image/jpeg' },
+      ],
+    };
+    expect(bookPreviews(doc)).toEqual([
+      { id: 'cover', ext: 'jpg' },
+      { id: 'frame', ext: 'png' },
+      { id: 'later', ext: 'webp' },
+    ]);
+    expect(lullabookThumbPath('user-1', 'b1', { id: 'cover', ext: 'jpg' })).toBe('user-1/b1/cover/thumb.jpg');
+    expect(booksFromPull([{ kind: 'book', id: 'b1', rev: 4, doc }])).toEqual([
+      { id: 'b1', title: 'Mia’s first year', rev: 4, previews: bookPreviews(doc) },
+    ]);
   });
 });
 
