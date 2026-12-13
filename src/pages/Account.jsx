@@ -22,6 +22,7 @@ import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
 import { BRAND_NAME } from '../constants/brand';
 import { PLUS_PROMO_OPEN } from '../constants/premium';
+import { listMyUpiPayments } from '../utils/upiCheckout';
 
 const QUICK_LINKS = [
   { to: ROUTES.home, icon: 'home', title: 'Today', meta: 'Your daily dashboard', place: 'chip' },
@@ -95,12 +96,26 @@ function AccountContent() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [tab, setTab] = useState('go');
+  const [upiWaiting, setUpiWaiting] = useState(false);
   const chipLinks = QUICK_LINKS.filter((item) => item.place === 'chip');
   const gridLinks = QUICK_LINKS.filter((item) => item.place !== 'chip');
 
   useEffect(() => {
     if (profile?.display_name) setDisplayName(profile.display_name);
   }, [profile?.display_name]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    listMyUpiPayments()
+      .then((rows) => {
+        if (!cancelled) setUpiWaiting(rows.some((row) => row.status === 'pending'));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const expiry = membershipExpiry(membership);
   const label = membershipLabel(membership);
@@ -380,6 +395,9 @@ function AccountContent() {
                 ) : null}
                 {membership?.status === 'comp' ? (
                   <p className="account-expiry">Early access — no charge during preview</p>
+                ) : null}
+                {upiWaiting ? (
+                  <p className="account-expiry">Waiting for approval.</p>
                 ) : null}
                 {!isPremium && !PLUS_PROMO_OPEN ? (
                   <p className="account-hint">

@@ -6,12 +6,19 @@ import EditorialBand from '../components/EditorialBand';
 import Icon from '../components/Icon';
 import { interact } from '../utils/haptics';
 import { PLANS, PLAN_LIMIT_ROWS, PLUS_PROMO_LINE, PLUS_PROMO_OPEN } from '../constants/premium';
-import { useBillingRegion } from '../hooks/useBillingRegion';
 import { useAuth } from '../context/AuthContext';
+import UpiPayPanel from '../components/premium/UpiPayPanel';
 import { membershipExpiry, membershipLabel } from '../utils/membership';
 import { readLocalPremium } from '../utils/localPremium';
 import { formatPremiumRateLineForRegion } from '../utils/premiumPricing';
-import { startPlusCheckout } from '../utils/plusCheckout';
+import {
+  claimUpiPayment,
+  listMyUpiPayments,
+  notifyUpiClaim,
+  submitUpiPayment,
+  upiWhatsappUrl,
+  upiClaimMessage,
+} from '../utils/upiCheckout';
 import { ROUTES } from '../routes';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
@@ -54,14 +61,28 @@ function Premium() {
   const [promoMessage, setPromoMessage] = useState(null);
   const [busy, setBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
+  const [claim, setClaim] = useState(null);
+  const [payNotice, setPayNotice] = useState(null);
 
-  const billing = useBillingRegion();
-  /** Shown and used at checkout; updates when `/api/billing-region` resolves (no loading placeholders). */
-  const checkoutRegion = billing.region ?? 'IN';
   const plusPlan = PLANS.plus;
   const expiry = membershipExpiry(membership);
   const label = membershipLabel(membership);
-  const pricing = formatPremiumRateLineForRegion(checkoutRegion);
+  const pricing = formatPremiumRateLineForRegion('IN');
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    listMyUpiPayments()
+      .then((rows) => {
+        if (cancelled || rows.length === 0) return;
+        const waiting = rows.find((row) => row.status === 'pending') || rows[0];
+        setClaim(waiting);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
   const isMember = isPremium && user;
   const isLocalPreview = isPremium && !user;
   const localPreviewEnds = isLocalPreview && readLocalPremium().trialEndsAt
@@ -92,6 +113,7 @@ function Premium() {
 
   const handleCheckout = async (sku) => {
     setCheckoutError(null);
+    setPayNotice(null);
     interact('tap', 'light');
     if (!user) {
       window.location.href = `${ROUTES.signup}?next=${encodeURIComponent(ROUTES.premium)}`;
@@ -99,13 +121,52 @@ function Premium() {
     }
     setBusy(true);
     try {
-      await startPlusCheckout(sku, checkoutRegion);
+      setClaim(await claimUpiPayment(sku));
     } catch (err) {
-      const detail = err?.message || 'Razorpay is not configured yet.';
+      const detail = err?.message || 'Try again in a moment.';
       const which = sku === 'plus_monthly' ? `${pricing.monthly} a month` : 'Plus';
-      setCheckoutError(`Could not start checkout for ${which}. ${detail}`);
+      setCheckoutError(`Could not start payment for ${which}. ${detail}`);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handlePaid = async () => {
+    if (!claim) return;
+    const popup = window.open('about:blank', '_blank');
+    setBusy(true);
+    setCheckoutError(null);
+    try {
+      const submitted = await submitUpiPayment(claim.id);
+      setClaim(submitted);
+      if (submitted.fresh) {
+        const { emailed } = await notifyUpiClaim(submitted, popup);
+        if (popup && emailed) {
+          setPayNotice('We emailed Yarn Trails and opened WhatsApp with this note. Send that message.');
+        } else if (popup) {
+          setPayNotice('WhatsApp is open with this note. Send it so we can match the payment.');
+        } else if (emailed) {
+          setPayNotice('We emailed Yarn Trails. Send the note on WhatsApp so we can match the payment.');
+        } else {
+          setPayNotice('Send the note on WhatsApp so we can match the payment.');
+        }
+      } else if (popup) {
+        popup.close();
+      }
+    } catch (err) {
+      popup?.close();
+      setCheckoutError(err?.message || 'Could not record the payment.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyPayText = async (value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setPayNotice(`Copied ${value}`);
+    } catch {
+      setPayNotice(value);
     }
   };
 
@@ -228,6 +289,21 @@ function Premium() {
                   </div>
                   <PlanLimits tier="plus" />
                   <div className="premium-plan__actions">
+                  {claim && (
+                    <UpiPayPanel
+                      claim={claim}
+                      busy={busy}
+                      notice={payNotice}
+                      whatsappHref={upiWhatsappUrl(upiClaimMessage({
+                        amountInr: claim.amountInr,
+                        note: claim.note,
+                        sku: claim.sku,
+                        email: user?.email,
+                      }))}
+                      onPaid={handlePaid}
+                      onCopy={copyPayText}
+                    />
+                  )}
                   {checkoutError && <p className="auth-error" role="alert" data-checkout-error="">{checkoutError}</p>}
                   <button
                     type="button"

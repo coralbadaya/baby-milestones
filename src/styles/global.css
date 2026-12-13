@@ -8871,6 +8871,81 @@ a {
   background: color-mix(in srgb, var(--mushroom) 52%, var(--white));
 }
 
+.upi-pay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--mushroom);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  text-align: center;
+}
+
+.upi-pay__plan,
+.upi-pay__when,
+.upi-pay__notice,
+.upi-pay__fallback,
+.upi-pay__waiting {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.upi-pay__amount {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.upi-pay__qr {
+  width: 220px;
+  height: 220px;
+}
+
+.upi-pay__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.upi-pay__label {
+  font-size: var(--text-xs);
+  color: var(--text-light);
+}
+
+.upi-pay__copy {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-sm);
+  color: var(--coral-primary-dark);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.upi-pay__paid {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.upi-pay__whatsapp {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--coral-primary-dark);
+}
+
 .premium-plan__note {
   font-size: var(--text-xs);
   color: var(--text-light);

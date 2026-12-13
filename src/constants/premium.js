@@ -5,9 +5,10 @@ export const PREMIUM_STORAGE_KEY = 'yarntrailsPremium';
 /**
  * Open promo: every account, signed in or not, can use Plus features.
  * Paid Plus, checkout, and membership records stay as they are.
- * Set to false to restore Basic limits.
+ * Off, so Basic limits hold until an admin approves a UPI payment.
+ * The row app_flags.plus_promo_open must stay in step.
  */
-export const PLUS_PROMO_OPEN = true;
+export const PLUS_PROMO_OPEN = false;
 
 export const PLUS_PROMO_INCLUDES =
   'unlimited stories, the flipbook, your voice, HD photos, and family seats';
