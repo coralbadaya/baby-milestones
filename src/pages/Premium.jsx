@@ -324,19 +324,11 @@ function Premium() {
                     </button>
                     <button
                       type="button"
-                      className="premium-plan__alt-btn premium-plan__alt-btn--bundle"
-                      disabled={busy}
-                      onClick={() => handleCheckout('first_year_bundle')}
-                    >
-                      {`Bundle + linen hardcover — ${pricing.bundle}`}
-                    </button>
-                    <button
-                      type="button"
                       className="premium-plan__alt-btn premium-plan__alt-btn--gift"
                       disabled={busy}
                       onClick={() => handleCheckout('gift_subscription')}
                     >
-                      {`Gift a first year — ${pricing.gift}`}
+                      {`Gift Plus to a grandparent — ${pricing.gift}`}
                     </button>
                   </div>
 

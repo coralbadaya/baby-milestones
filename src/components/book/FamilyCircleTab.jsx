@@ -43,7 +43,7 @@ function FamilyCircleTab({ birthDate }) {
         <ul className="family-keep__items">
           {PRINT_TIERS.map((tier) => (
             <li key={tier.id}>
-              <Link to={ROUTES.premium} className="family-print baby-book-glass">
+              <Link to={ROUTES.babyBook} className="family-print baby-book-glass">
                 <span className={`family-print__book family-print__book--${tier.id}`} aria-hidden="true">
                   <span className="family-print__spine" />
                 </span>
