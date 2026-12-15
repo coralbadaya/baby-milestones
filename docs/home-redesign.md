@@ -83,6 +83,21 @@ Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yar
 
 The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the baby book** → `/baby/book`.
 
+### 7. Continue your journey (`Timeline` carousel)
+
+- Props: `collapsed`, `variant="carousel"`, `rangeStart`, `rangeEnd` — show current month ±2 only
+- Horizontal carousel: prev/next arrows, dot indicators, auto-centers on current month
+- Swipe on mobile; keyboard left/right when track is focused
+- Link in section header: **View full timeline →** `/baby`
+- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months stay number + title only. Same card on My Baby’s grid. No upload on the carousel.
+
+### 8. Life firsts
+
+- **Not on Home** — lives on **My Baby** only (`FirstsCarousel`, `#moments`). Today links to the baby book and full timeline, not firsts capture.
+- Spec: [`docs/first-moments-ui-design.md`](first-moments-ui-design.md)
+
+### 9. Save your progress (`ConversionBand`)
+
 Logged out with a birth date set: one white card at the end — *"Save your progress across devices…"* · **Create free account**.
 
 ### Not on Home
