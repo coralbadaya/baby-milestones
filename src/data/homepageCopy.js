@@ -7,24 +7,6 @@ import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
 
-const PLUS_INCLUDES = 'unlimited stories, the flipbook, your voice, HD photos, and family seats';
-
-/** What Basic includes and what Plus adds. Shown under the home tiles. */
-export function homePlusLine(isPlus) {
-  if (PLUS_PROMO_OPEN) return `Stories, the flipbook, your voice, HD photos, and family seats.`;
-  const stories = ENTITLEMENT_LIMITS.storiesTotal;
-  if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
-  return `Basic is milestones, vaccines, recovery, and ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
-}
-
-/** Same split on the baby-book card. The open promo is explained only on Plus. */
-export function bookPlusLine(isPlus) {
-  if (PLUS_PROMO_OPEN) return '';
-  const stories = ENTITLEMENT_LIMITS.storiesTotal;
-  if (isPlus) return `Plus is on this account: ${PLUS_INCLUDES}.`;
-  return `Basic includes ${stories} stories. Plus is ${PLUS_INCLUDES}.`;
-}
-
 export const HOMEPAGE_COPY = {
   h1: 'See this month with your baby.',
   subtitle:
@@ -54,7 +36,7 @@ export const HOMEPAGE_COPY = {
       heading: 'What you can do free',
       paragraphs: [
         'Follow baby monthly milestones from newborn to three years, open the India vaccination schedule, and read guides on development and recovery — without an account. A birth date is enough to see this month. Create a free account when you want that record on another phone.',
-        `${homePlusLine(false)} It is optional. A private album is not required to track the month. Start from Today: My Baby, the album, My Care, Essentials, Guides, or Plus.`,
+        'The private album holds stories and photos, month by month. It is optional, and is not required to track the month. Start from Today: My Baby, the album, My Care, Essentials, or Guides.',
       ],
     },
   ],
@@ -66,18 +48,20 @@ export const HOMEPAGE_COPY = {
     { to: ROUTES.guide('vaccination-tracker-india'), label: 'India vaccination tracker' },
     { to: ROUTES.guide('baby-monthly-milestones'), label: 'Baby monthly milestones' },
     { to: ROUTES.guides, label: 'Guides' },
-    { to: ROUTES.premium, label: 'Plus' },
   ],
 };
 
-/** One-tap jobs on Today. Welcome intro may list extra crawler links (milestone guide). */
+/**
+ * One-tap jobs on Today. Welcome intro may list extra crawler links (milestone guide).
+ * Plus is not sold on Today: it has its own page, reached from the header and the footer.
+ * Five tiles: today.css lays them out as three and two.
+ */
 export const HOME_JOBS = [
   { to: ROUTES.baby, label: 'My Baby', detail: 'Milestones, free', icon: 'baby', tone: 'peach' },
   { to: ROUTES.essentials, label: 'Essentials', detail: 'Shopping, travel, vaccines', icon: 'shopping-cart', tone: 'mint' },
   { to: ROUTES.momCare, label: 'My Care', detail: 'Your recovery', icon: 'heart', tone: 'rose' },
   { to: ROUTES.babyBook, label: 'Album', detail: PLUS_PROMO_OPEN ? 'Stories and a flipbook' : `${ENTITLEMENT_LIMITS.storiesTotal} stories free`, icon: 'books', tone: 'lilac' },
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
-  { to: ROUTES.premium, label: 'Plus', detail: PLUS_PROMO_OPEN ? 'Stories and the flipbook' : 'Unlimited stories and the flipbook', icon: 'sparkles', tone: 'plus' },
 ];
 
 /**

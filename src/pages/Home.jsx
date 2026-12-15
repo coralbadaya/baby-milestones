@@ -54,7 +54,7 @@ function Home({
   vaccineRecords,
   customVaccines,
 }) {
-  const { user, loading, startLocalTrial, isPlus } = useAuth();
+  const { user, loading } = useAuth();
   const { babyName, setBabyName } = useBabyIdentity();
   const childName = (babyName || '').trim();
   const isLoggedOut = !loading && !user;
@@ -66,11 +66,6 @@ function Home({
   const showPersonalized = Boolean(birthDate && currentMonth);
 
   usePageMeta({ homepage: true, path: ROUTES.home });
-
-  const onLocalPreview = () => {
-    interact('tap', 'light');
-    startLocalTrial();
-  };
 
   const ageLine = birthDate ? formatAge(birthDate, childName) : null;
   const rangeStart = currentMonth ? Math.max(1, currentMonth - 2) : 1;
@@ -102,7 +97,7 @@ function Home({
         />
       )}
 
-      <HomeJobs compact={!isWelcomeMode} isPlus={isPlus} />
+      <HomeJobs compact={!isWelcomeMode} />
 
       {showPersonalized && (
         <section className="td-wrap td-section" aria-labelledby="today-focus-heading">
@@ -158,7 +153,7 @@ function Home({
         </section>
       )}
 
-      <BookPortal showTrial={isLoggedOut} onLocalPreview={onLocalPreview} isPlus={isPlus} />
+      <BookPortal />
 
       {birthDate && (
         <section className="td-wrap td-section td-journey">
@@ -190,8 +185,6 @@ function Home({
             text="Save your progress across devices — milestones, memories, and routines in one place."
             primaryLabel="Create free account"
             primaryTo={ROUTES.signup}
-            secondaryLabel="Explore Premium"
-            secondaryTo={ROUTES.premium}
           />
         </section>
       )}
