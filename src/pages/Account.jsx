@@ -58,6 +58,18 @@ function readVaccineSnapshot(birthDate) {
   return { done: stats.done, total: stats.total, due: stats.due + stats.overdue };
 }
 
+/** "16 Nov 2026" (or the reader's own order), never the ambiguous 11/16/2026. */
+function formatDate(value) {
+  return new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Up to two initials for the avatar: from the name, else the email. */
+function initialsOf(name, email) {
+  const words = (name || '').trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || email || '').slice(0, 1);
+  return letters.toUpperCase();
+}
+
 function AccountSnapshot({ tiles }) {
   return (
     <div className="account-snapshot" role="list">
@@ -135,7 +147,7 @@ function AccountContent() {
         label: 'Membership',
         value: membershipValue,
         hint: isPremium && expiry
-          ? `Through ${new Date(expiry).toLocaleDateString()}`
+          ? `Through ${formatDate(expiry)}`
           : (isPremium && membership?.status === 'comp'
             ? 'Founding access'
             : 'See Plus below'),
@@ -341,94 +353,113 @@ function AccountContent() {
           )}
 
           {tab === 'you' && (
-            <section className="account-panel account-you">
-              <h2 className="account-panel__title">You</h2>
-              <p className="account-panel__meta">{user?.email}</p>
-              {!verified && (
-                <p className="account-panel__verify">
-                  Verify when you can.{' '}
-                  <Link to={ROUTES.verifyEmail} state={{ email: user?.email }} onClick={onLink}>
-                    Enter the code from your email
-                  </Link>
-                  . You can use Yarn Trails in the meantime.
-                </p>
-              )}
-              <ul className="account-panel__facts">
-                <li>
-                  <span>Email verified</span>
-                  <span>{verified ? 'Yes' : 'Pending'}</span>
-                </li>
-                {profile?.created_at ? (
-                  <li>
-                    <span>Member since</span>
-                    <span>{new Date(profile.created_at).toLocaleDateString()}</span>
-                  </li>
-                ) : null}
-              </ul>
-              <form className="account-panel__form" onSubmit={handleSaveName}>
-                <label htmlFor="account-name" className="auth-field-label">Display name</label>
-                <input
-                  id="account-name"
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="account-input"
-                  autoComplete="nickname"
-                />
-                <button type="submit" className="btn-primary account-panel__submit" disabled={busy}>
-                  Save name
-                </button>
-              </form>
-
-              <div className={`account-you__split account-membership${isPremium ? ' account-membership--plus' : ''}`}>
-                <div className="account-membership__head">
-                  <Icon name={isPremium ? 'sparkles' : 'user'} size={24} />
-                  <div>
-                    <p className="account-membership__eyebrow">Membership</p>
-                    <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
-                      {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : label)}
-                    </p>
+            <section className="account-panel account-you" aria-labelledby="account-you-title">
+              <div className="account-you__col">
+                <div className="account-id">
+                  <span className="account-id__avatar" aria-hidden="true">
+                    {initialsOf(displayName || profile?.display_name, user?.email) || <Icon name="user" size={24} />}
+                  </span>
+                  <div className="account-id__copy">
+                    <h2 id="account-you-title" className="account-panel__title">You</h2>
+                    <p className="account-id__email">{user?.email}</p>
                   </div>
                 </div>
-                {expiry ? (
-                  <p className="account-expiry">Active until {new Date(expiry).toLocaleDateString()}</p>
-                ) : null}
-                {!isPremium && PLUS_PROMO_OPEN ? (
-                  <p className="account-expiry">Open through {PLUS_PROMO_ENDS_LABEL}.</p>
-                ) : null}
-                {membership?.status === 'comp' ? (
-                  <p className="account-expiry">Early access — no charge during preview</p>
-                ) : null}
-                {upiWaiting ? (
-                  <p className="account-expiry">Waiting for approval.</p>
-                ) : null}
-                {!isPremium && !PLUS_PROMO_OPEN ? (
-                  <p className="account-hint">
-                    Plus unlocks the album, cloud firsts, and premium guides.
+                <ul className="account-facts">
+                  <li className={`account-fact${verified ? ' account-fact--ok' : ' account-fact--wait'}`}>
+                    <Icon name={verified ? 'check' : 'envelope'} size={16} />
+                    {verified ? 'Verified' : 'Not verified yet'}
+                  </li>
+                  {profile?.created_at ? (
+                    <li className="account-fact">
+                      <Icon name="calendar" size={16} />
+                      Joined {formatDate(profile.created_at)}
+                    </li>
+                  ) : null}
+                </ul>
+                {!verified && (
+                  <p className="account-panel__verify">
+                    Verify when you can.{' '}
+                    <Link to={ROUTES.verifyEmail} state={{ email: user?.email }} onClick={onLink}>
+                      Enter the code from your email
+                    </Link>
+                    . You can use Yarn Trails in the meantime.
                   </p>
-                ) : null}
-                <Link to={ROUTES.premium} className="btn-primary account-membership__cta" onClick={onLink}>
-                  {isPremium ? 'View Plus benefits' : 'Explore Plus'}
-                </Link>
-                <button type="button" className="btn-ghost account-refresh" onClick={handleRefreshMembership}>
-                  Refresh status
-                </button>
+                )}
+                <form className="account-you__form" onSubmit={handleSaveName}>
+                  <label htmlFor="account-name" className="auth-field-label">Display name</label>
+                  <div className="account-inline-form">
+                    <input
+                      id="account-name"
+                      type="text"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className="account-input"
+                      autoComplete="nickname"
+                    />
+                    <button type="submit" className="btn-primary" disabled={busy}>
+                      Save
+                    </button>
+                  </div>
+                </form>
               </div>
 
-              <div className="account-you__split">
-                <h2 className="account-panel__title">Access code</h2>
-                <form className="account-promo-form" onSubmit={handleRedeem}>
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. FOUNDING30"
-                    aria-label="Access code"
-                    className="account-promo-input"
-                  />
-                  <button type="submit" className="btn-primary" disabled={busy}>
-                    Redeem
-                  </button>
+              <div className="account-you__col account-you__col--plan">
+                <div className={`account-membership${isPremium ? ' account-membership--plus' : ''}`}>
+                  <div className="account-membership__head">
+                    <span className="account-membership__icon" aria-hidden="true">
+                      <Icon name="sparkles" size={22} />
+                    </span>
+                    <div className="account-membership__copy">
+                      <p className="account-membership__eyebrow">Membership</p>
+                      <p className={`account-badge${isPremium || PLUS_PROMO_OPEN ? ' account-badge--premium' : ''}`}>
+                        {isPremium ? label : (PLUS_PROMO_OPEN ? 'Plus' : label)}
+                      </p>
+                    </div>
+                    <button type="button" className="btn-ghost account-refresh" onClick={handleRefreshMembership}>
+                      <Icon name="refresh" size={16} />
+                      <span className="account-refresh__label">Refresh</span>
+                    </button>
+                  </div>
+                  {expiry ? (
+                    <p className="account-expiry">Active until {formatDate(expiry)}</p>
+                  ) : null}
+                  {!isPremium && PLUS_PROMO_OPEN ? (
+                    <p className="account-expiry">Open through {PLUS_PROMO_ENDS_LABEL}.</p>
+                  ) : null}
+                  {membership?.status === 'comp' ? (
+                    <p className="account-expiry">Early access — no charge during preview</p>
+                  ) : null}
+                  {upiWaiting ? (
+                    <p className="account-expiry">Waiting for approval.</p>
+                  ) : null}
+                  {!isPremium && !PLUS_PROMO_OPEN ? (
+                    <p className="account-hint">
+                      Plus unlocks the album, cloud firsts, and premium guides.
+                    </p>
+                  ) : null}
+                  <Link to={ROUTES.premium} className="btn-primary account-membership__cta" onClick={onLink}>
+                    {isPremium ? 'View Plus benefits' : 'Explore Plus'}
+                    <Icon name="arrow-right" size={18} />
+                  </Link>
+                </div>
+
+                <form className="account-you__code" onSubmit={handleRedeem}>
+                  <label htmlFor="account-code" className="auth-field-label">Access code</label>
+                  <div className="account-inline-form">
+                    <input
+                      id="account-code"
+                      type="text"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                      placeholder="e.g. FOUNDING30"
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      className="account-promo-input"
+                    />
+                    <button type="submit" className="btn-primary" disabled={busy}>
+                      Redeem
+                    </button>
+                  </div>
                 </form>
               </div>
             </section>
