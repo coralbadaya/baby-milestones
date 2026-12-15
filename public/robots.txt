@@ -13,4 +13,26 @@ Disallow: /newsletter/unsubscribe
 Disallow: /community/create
 Disallow: /dev/
 
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /verify-email
+Disallow: /account
+Disallow: /api/
+Disallow: /book/voice-invite
+Disallow: /story/preview
+Disallow: /newsletter/unsubscribe
+Disallow: /community/create
+Disallow: /dev/
+
 Sitemap: https://yarntrails.com/sitemap.xml

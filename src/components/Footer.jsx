@@ -94,7 +94,16 @@ function Footer({ mode = 'full' }) {
           {FOOTER_SECTIONS.map((section) => (
             <nav key={section.heading} className="site-footer-col" aria-label={section.heading}>
               <h2 className="site-footer-heading">{section.heading}</h2>
-              {section.links.map(({ to, label }) => (
+              {section.links.map(({ to, href, label }) => (href ? (
+                <a
+                  key={`${section.heading}-${label}`}
+                  href={href}
+                  className="site-footer-link"
+                  onClick={() => interact('tap', 'light')}
+                >
+                  {label}
+                </a>
+              ) : (
                 <Link
                   key={`${section.heading}-${label}`}
                   to={to}
@@ -103,7 +112,7 @@ function Footer({ mode = 'full' }) {
                 >
                   {label}
                 </Link>
-              ))}
+              )))}
             </nav>
           ))}
         </div>

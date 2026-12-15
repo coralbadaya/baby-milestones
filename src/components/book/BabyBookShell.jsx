@@ -48,7 +48,7 @@ function BabyBookShell({
     : activeTab === 'home'
       ? defaultBookStoryMonth(currentMonth)
       : (currentMonth ?? null);
-  const { photos, uploadPhoto, removePhoto, setCover, canSetCover } = useMonthlyAlbum(albumMonth);
+  const { photos, loading: photosLoading, uploadPhoto, removePhoto, setCover, canSetCover } = useMonthlyAlbum(albumMonth);
   const { album: personalAlbum, ready: albumReady } = usePersonalAlbum();
   const { ideas, generateIdea, generating, loading: ideasLoading } = useBookIdeas(
     photos,
@@ -103,6 +103,7 @@ function BabyBookShell({
             babyName={babyName}
             currentMonth={currentMonth}
             photos={photos}
+            photosLoading={photosLoading}
             uploadPhoto={uploadPhoto}
           />
         )}

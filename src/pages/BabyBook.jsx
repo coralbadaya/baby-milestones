@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { getBookChapter } from '../data/bookChapters';
 import { resolveBookStoryMonth } from '../utils/bookStoryMonth';
 import { BABY_BOOK_META } from '../seo/routes';
+import { ROUTES } from '../routes';
 import BabyBookShell from '../components/book/BabyBookShell';
 
 const VALID_TABS = ['home', 'stories', 'ideas', 'book', 'family'];
@@ -18,7 +19,7 @@ const SCREEN_TITLES = {
 
 function screenTitle(tab, month) {
   if (tab === 'stories') return `Month ${month}: ${getBookChapter(month).title} · Album`;
-  return SCREEN_TITLES[tab] || BABY_BOOK_META.title;
+  return SCREEN_TITLES[tab] || BABY_BOOK_META.screenTitle;
 }
 
 function BabyBook({ birthDate, currentMonth, firstMoments, babyName: babyNameProp }) {
@@ -31,11 +32,14 @@ function BabyBook({ birthDate, currentMonth, firstMoments, babyName: babyNamePro
   // The same month the shell shows: the one in the address, else the baby's own.
   const month = resolveBookStoryMonth(searchParams.get('month'), currentMonth || 6);
 
+  // The front page (/baby/book) says what the Album is and is listed in search.
+  // The screens inside it are a parent's own book, and are not.
+  const frontPage = !tab;
   usePageMeta({
-    title: screenTitle(activeTab, month),
+    title: frontPage ? BABY_BOOK_META.title : screenTitle(activeTab, month),
     description: BABY_BOOK_META.description,
-    // A private tool: the page that answers baby-book searches is the guide.
-    robots: BABY_BOOK_META.robots,
+    path: activeTab === 'home' ? ROUTES.babyBook : undefined,
+    robots: frontPage ? undefined : BABY_BOOK_META.robots,
   });
 
   if (tab && !VALID_TABS.includes(tab)) {

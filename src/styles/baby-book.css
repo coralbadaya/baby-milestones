@@ -2722,6 +2722,21 @@ a.baby-book-door.baby-book-glass:hover {
   gap: 0.6rem;
 }
 
+/* What the Album is, under the book: an intro line and the common questions. */
+.book-home__about {
+  display: grid;
+  gap: var(--space-4, 1rem);
+  margin-top: var(--space-5, 1.5rem);
+}
+
+.book-home__about .hub-banner {
+  margin: 0;
+}
+
+.book-home__about .guide-faq {
+  margin: 0;
+}
+
 .book-home__note {
   margin: 0;
   color: var(--book-text-muted);

@@ -3,12 +3,19 @@
  * can be rendered via <StructuredData /> or prerendered into HTML.
  */
 import {
+  ALBUM_NAME,
+  ALBUM_SITE_URL,
   BRAND_ALTERNATE_NAMES,
+  BRAND_DESCRIPTION,
   BRAND_NAME,
   BRAND_TAGLINE,
+  GIFTS_NAME,
+  GIFTS_SITE_URL,
   LOGO_URL,
   SEO_DEFAULT_DESCRIPTION,
   SITE_URL,
+  SOCIAL_LINKS,
+  isLiveSocialUrl,
 } from '../constants/brand.js';
 import { buildCanonicalUrl } from '../seo/urls.js';
 import { stripGuideMarks } from './guideRichText.js';
@@ -19,7 +26,13 @@ function isPendingAttribution(value) {
   return !value || /^pending/i.test(String(value).trim());
 }
 
+/** Profiles elsewhere that are really ours. Placeholders are left out, so nothing points at a stranger. */
+export function liveSocialUrls(links = SOCIAL_LINKS) {
+  return links.map((link) => link.url).filter(isLiveSocialUrl);
+}
+
 export function organizationSchema() {
+  const sameAs = liveSocialUrls();
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -29,6 +42,10 @@ export function organizationSchema() {
     url: `${SITE_URL}/`,
     logo: { '@type': 'ImageObject', url: LOGO_URL },
     slogan: BRAND_TAGLINE,
+    // Says what the brand is. The name alone reads as a knitting shop.
+    description: BRAND_DESCRIPTION,
+    areaServed: 'IN',
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
@@ -43,6 +60,11 @@ export function websiteSchema() {
     description: SEO_DEFAULT_DESCRIPTION,
     inLanguage: 'en-IN',
     publisher: { '@id': `${SITE_URL}/#organization` },
+    // The album studio and the gift shop are sites of their own, under the same organization.
+    hasPart: [
+      { '@type': 'WebSite', '@id': `${ALBUM_SITE_URL}/#website`, url: `${ALBUM_SITE_URL}/`, name: ALBUM_NAME },
+      { '@type': 'WebSite', '@id': `${GIFTS_SITE_URL}/#website`, url: `${GIFTS_SITE_URL}/`, name: GIFTS_NAME },
+    ],
   };
 }
 

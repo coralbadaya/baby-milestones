@@ -201,3 +201,19 @@ Do not add `<meta name="keywords">`; use phrases in titles, headings, prerender 
   `npm run generate:sitemap`.
 - **Auth routes** (`/login`, `/signup`, `/verify-email`, `/account`, `/admin/*`) are
   intentionally omitted from the sitemap — account flows, not SEO landing pages.
+
+## Being found by search engines and AI assistants
+
+Checked on 15 Dec 2026: a search for "yarntrails" returned knitting pages and none of ours, and ChatGPT did not know the sites. Crawlers were never blocked; the pages did not say what Yarn Trails is, the Album had no page search could list, and only Google had been told the site exists. What is in place now:
+
+| What | Where | Why |
+|---|---|---|
+| One sentence saying what Yarn Trails is | `BRAND_DESCRIPTION` in `src/constants/brand.js`: Organization data, `/faq`, the Album page, `llms.txt`. The book studio repo uses the same words. | The name alone reads as a knitting shop. |
+| The Album's front page is listed | `/baby/book` is in `INDEXABLE_STATIC_PAGES`; its inner screens (`/baby/book/stories` …) stay `noindex`. The screen shows the same intro and questions crawlers get (`hubSeoIntros.js`, `productPageFaqs.js`). | "Yarn Trails Album" had no page to find. |
+| The three sites point at each other | Home page links, footer, `WebSite.hasPart`. Sister sites: `ALBUM_SITE_URL`, `GIFTS_SITE_URL`. | A search engine could not tell they are one brand. |
+| `llms.txt` | Written by `scripts/generate-sitemap.mjs` from the sitemap's own page list (`src/seo/llms.js`). | A plain-text map for assistants; it cannot list a page the sitemap does not. |
+| AI crawlers named in `robots.txt` | `AI_CRAWLERS` in `src/seo/robots.js`. | Says on purpose that public pages may be read and quoted. |
+| IndexNow | `public/<key>.txt` and `npm run indexnow` (all three sites; `-- --dry` to look first). Run by hand after a production deploy that adds or changes pages. | Bing fetches the pages within minutes. ChatGPT search and Copilot draw on Bing. |
+| Bing ownership tag | `BING_SITE_VERIFICATION` in Vercel, added to every page at build (`withBingVerification`). Not needed if Bing imports the site from Google Search Console. | Bing Webmaster Tools needs proof the site is ours. |
+
+Still to do by hand, outside the code: add the three sites in Bing Webmaster Tools and submit their sitemaps; add book.yarntrails.com and gifts.yarntrails.com in Google Search Console; create the social profiles and put their addresses in `SOCIAL_LINKS` (they then appear as `sameAs` on the Organization, which is how an assistant confirms the brand is real).

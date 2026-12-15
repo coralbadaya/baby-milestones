@@ -1,5 +1,5 @@
 /**
- * Writes public/sitemap.xml and public/robots.txt from the live route inventory.
+ * Writes public/sitemap.xml, public/robots.txt and public/llms.txt from the live route inventory.
  * Run: npm run generate:sitemap (also runs as part of npm run build).
  *
  * lastmod uses a content date when one exists, otherwise the latest git commit day.
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import guides from '../src/data/guides.js';
 import milestones from '../src/data/milestones.js';
 import { getIndexableEntries } from '../src/seo/routes.js';
+import { buildLlmsTxt } from '../src/seo/llms.js';
 import { buildRobotsTxt } from '../src/seo/robots.js';
 import { buildSitemapDocuments, withSitemapLastmod } from '../src/seo/sitemap.js';
 
@@ -35,4 +36,6 @@ for (const file of files) {
 }
 
 writeFileSync(join(publicDir, 'robots.txt'), buildRobotsTxt());
-console.log(`Wrote robots.txt and ${urls.length} sitemap URLs`);
+// The same page list, as plain text for AI assistants (llmstxt.org).
+writeFileSync(join(publicDir, 'llms.txt'), buildLlmsTxt(entries));
+console.log(`Wrote robots.txt, llms.txt and ${urls.length} sitemap URLs`);

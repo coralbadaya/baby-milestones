@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOOK_HOME_VIEWS,
   bookAge,
+  bookHomeOpensOn,
+  bookHomeViewParam,
   bookMonthNow,
   bookMonthStates,
   bookNextStep,
@@ -129,5 +132,34 @@ describe('a month in a few words', () => {
     expect(monthSummary(states[0])).toBe('1 photo · sample story');
     expect(monthSummary(states[1])).toBe('2 photos · your story');
     expect(monthSummary(undefined)).toBe('');
+  });
+});
+
+describe('the tab the book’s home opens on', () => {
+  const empty = bookMonthStates();
+  const begun = bookMonthStates({ photos: [photo(3)] });
+
+  it('is not decided until the photos and stories have loaded', () => {
+    expect(bookHomeOpensOn({ loaded: false, states: empty })).toBeNull();
+    expect(bookHomeOpensOn({ loaded: false, states: begun })).toBeNull();
+  });
+
+  it('is the months for a book with nothing in it, and Print once it has something', () => {
+    expect(bookHomeOpensOn({ loaded: true, states: empty })).toBe('months');
+    expect(bookHomeOpensOn({ loaded: true, states: begun })).toBe('print');
+    expect(bookHomeOpensOn({ loaded: true })).toBe('months');
+  });
+
+  it('leaves that tab out of the address and names every other, so each can be reached', () => {
+    for (const opensOn of ['months', 'print']) {
+      const named = BOOK_HOME_VIEWS.map((view) => bookHomeViewParam(view, opensOn));
+      expect(named.filter((value) => value === null)).toHaveLength(1);
+      expect(bookHomeViewParam(opensOn, opensOn)).toBeNull();
+    }
+    // An empty book: Print is asked for by name, or it could never be opened.
+    expect(bookHomeViewParam('print', 'months')).toBe('print');
+    expect(bookHomeViewParam('months', 'print')).toBe('months');
+    // Before the book has loaded the address behaves as it always did.
+    expect(bookHomeViewParam('print', null)).toBeNull();
   });
 });

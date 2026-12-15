@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BOOK_CHAPTERS } from '../../../data/bookChapters';
+import { ALBUM_NAME } from '../../../constants/brand';
 import { ROUTES } from '../../../routes';
 import { monthPhotos } from '../../../utils/bookSamples';
 import { supabase } from '../../../utils/supabaseClient';
@@ -111,7 +112,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const fan = albumThumbs.length ? albumThumbs.map((src) => ({ src })) : summary.thumbs;
 
   const removeBook = async (book) => {
-    if (!window.confirm(`Delete “${book.title}”? This removes it from Lullabook.`)) return;
+    if (!window.confirm(`Delete “${book.title}”? This removes it from the book studio.`)) return;
     setDeletingId(book.id);
     setError(null);
     const result = await removeLullabookBook(supabase, book);
@@ -144,7 +145,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
       }
       window.location.assign(result.url);
     } catch {
-      setError('Your book could not be packed for Lullabook. Please try again.');
+      setError('Your book could not be packed for the book studio. Please try again.');
       setSending(false);
     }
   };
@@ -179,23 +180,33 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
         {selected && albumThumbs.length > 0 && (
           <p className="book-print__preview-label">{selected.title}</p>
         )}
-        <p className="book-print__brand">Lullabook</p>
+        <p className="book-print__brand">{ALBUM_NAME}</p>
         <h2 id="book-print-title" className="book-print__title">Turn this year into a printed book</h2>
         <p className="book-print__text">
-          Lullabook is our book studio. Your months arrive as pages, with your photos and stories already in
-          place. Pick a design, change anything, then print or download it.
+          Our book studio is at book.yarntrails.com. Your months arrive as pages, with your photos and stories
+          already in place. Pick a design, change anything, then print or download it.
         </p>
 
-        <ul className="book-print__stats" aria-label="What will be sent">
-          {stats.map((stat) => (
-            <li key={stat.label}>
-              <strong>{stat.n}</strong>
-              <span>{stat.label}</span>
-            </li>
-          ))}
-        </ul>
+        {/* An album with nothing in it has no numbers worth showing: say what to do first. */}
+        {empty ? (
+          <p className="book-print__ask book-print__ask--first">
+            Nothing in the album yet. Add a few photos first, then send the year here.
+            {onAddPhotos && (
+              <button type="button" onClick={onAddPhotos}>Add photos</button>
+            )}
+          </p>
+        ) : (
+          <ul className="book-print__stats" aria-label="What will be sent">
+            {stats.map((stat) => (
+              <li key={stat.label}>
+                <strong>{stat.n}</strong>
+                <span>{stat.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-        {monthsWithPhotos < 12 && (
+        {!empty && monthsWithPhotos < 12 && (
           <p className="book-print__ask">
             Photos for {monthsWithPhotos} of 12 months. You can send the year as it is.
             {onAddPhotos && (
@@ -276,7 +287,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             aria-busy={sending}
           >
             <Icon name="paper-plane" size={18} />
-            {sending ? 'Packing your book…' : books.length ? 'Create a new book' : 'Open in Lullabook'}
+            {sending ? 'Packing your book…' : books.length ? 'Create a new book' : 'Open in the book studio'}
           </button>
         )}
 

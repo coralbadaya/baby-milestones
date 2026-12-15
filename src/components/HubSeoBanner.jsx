@@ -9,6 +9,8 @@ function HubSeoBanner({ pathname, onLink }) {
       {intro.parts.map((part, i) => (
         part.to ? (
           <Link key={i} to={part.to} onClick={onLink}>{part.label}</Link>
+        ) : part.href ? (
+          <a key={i} href={part.href} onClick={onLink}>{part.label}</a>
         ) : (
           <span key={i}>{part.text}</span>
         )
