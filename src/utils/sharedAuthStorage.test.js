@@ -156,7 +156,7 @@ describe('createSharedAuthStorage', () => {
 
 describe('nextSiteAfterSignIn', () => {
   it('goes back to another Yarn Trails site', () => {
-    const next = 'https://book.yarntrails.com/#/import?code=1';
+    const next = 'https://book.yarntrails.com/import?code=1';
     expect(nextSiteAfterSignIn(`?next=${encodeURIComponent(next)}`)).toBe(next);
   });
 

@@ -123,14 +123,14 @@ export function makePhotoUrl(supabase, createSignedUrl) {
   };
 }
 
-/** The Lullabook address that collects a hand-off. */
+/** The Lullabook address that collects a hand-off. (Lullabook uses real paths; old `#/` links still work there.) */
 export function lullabookImportUrl(code, base = LULLABOOK_URL) {
-  return `${base}/#/import?code=${encodeURIComponent(code)}`;
+  return `${base}/import?code=${encodeURIComponent(code)}`;
 }
 
 /** The Lullabook address of a book that already exists. Opening it does not make a copy. */
 export function lullabookBookUrl(id, base = LULLABOOK_URL) {
-  return `${base}/#/book/${encodeURIComponent(id)}`;
+  return `${base}/book/${encodeURIComponent(id)}`;
 }
 
 const PREVIEW_EXT = {

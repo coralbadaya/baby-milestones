@@ -118,7 +118,7 @@ describe('booksFromPull', () => {
       { id: 'b2', title: 'The second year', rev: 0, previews: [] },
     ]);
     expect(booksFromPull(null)).toEqual([]);
-    expect(lullabookBookUrl('b1', 'https://book.example')).toBe('https://book.example/#/book/b1');
+    expect(lullabookBookUrl('b1', 'https://book.example')).toBe('https://book.example/book/b1');
   });
 
   it('keeps the next three photos for the preview on this screen', () => {
@@ -189,6 +189,6 @@ describe('removeLullabookBook', () => {
 
 describe('lullabookImportUrl', () => {
   it('opens the import screen with the code', () => {
-    expect(lullabookImportUrl('abc-1', 'https://book.example')).toBe('https://book.example/#/import?code=abc-1');
+    expect(lullabookImportUrl('abc-1', 'https://book.example')).toBe('https://book.example/import?code=abc-1');
   });
 });
