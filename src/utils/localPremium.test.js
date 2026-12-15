@@ -40,7 +40,9 @@ describe('parseLocalPremium', () => {
 
 describe('readLocalPremium', () => {
   it('reads via injected getItem', () => {
-    const ends = '2026-12-01T00:00:00Z';
+    // A trial that ends tomorrow, whenever the test runs. A fixed date here made the
+    // test fail by itself the day that date passed.
+    const ends = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
     const result = readLocalPremium(() => JSON.stringify({ tier: 'premium', trialEndsAt: ends }));
     expect(result.trialEndsAt).toBe(ends);
     expect(result.active).toBe(true);

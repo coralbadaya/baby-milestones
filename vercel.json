@@ -67,6 +67,15 @@
   ],
   "headers": [
     {
+      "source": "/baby/book/:tab(home|stories|ideas|book|family)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

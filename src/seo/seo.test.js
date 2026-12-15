@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildCanonicalUrl, isCanonicalProductionUrl, normalizePath } from './urls.js';
 import { formatPageTitle, buildPageMetadata, ROBOTS_INDEX, ROBOTS_NOINDEX } from './metadata.js';
@@ -174,6 +175,28 @@ describe('robots.txt', () => {
     const sitemapPaths = getIndexableEntries([], []).map((entry) => entry.path);
     expect(sitemapPaths).toContain('/baby/book');
     expect(sitemapPaths.filter((path) => path.startsWith('/baby/book/'))).toEqual([]);
+  });
+});
+
+describe('the Album’s inner screens', () => {
+  // They are served the front page's file (vercel.json rewrites them to it), and that file says
+  // "index, follow". The page's script corrects it, but a crawler that runs no script never sees
+  // that. A response header says it for everyone.
+  const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  const tabs = (source) => source.match(/^\/baby\/book\/:tab\(([^)]+)\)$/)?.[1].split('|').sort();
+
+  it('are sent a noindex header, for every screen that is rewritten to the front page', () => {
+    const rewritten = tabs(vercel.rewrites.find((rule) => rule.destination === '/baby/book/index.html').source);
+    const rule = vercel.headers.find((entry) => tabs(entry.source));
+    expect(tabs(rule.source)).toEqual(rewritten);
+    expect(rule.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
+    for (const tab of rewritten) expect(isNonIndexablePath(`/baby/book/${tab}`), tab).toBe(true);
+  });
+
+  it('leave the front page itself without that header', () => {
+    const sources = vercel.headers.filter((entry) => entry.headers.some((h) => h.key === 'X-Robots-Tag')).map((entry) => entry.source);
+    expect(sources).toHaveLength(1);
+    expect(sources[0]).not.toBe('/baby/book');
   });
 });
 
