@@ -79,4 +79,13 @@ describe('page layouts', () => {
     expect(spread.take).toBe(2);
     expect(spread.right.page.title).toBe('Two');
   });
+
+  it('keeps a page of words for a page that carries a story', () => {
+    const story = { ...photo('C'), story: ['Once.'] };
+    const pages = assignLayouts([photo('A'), photo('B'), story, photo('D'), { ending: true, title: 'Close' }]);
+    // The third spread would be two facing photos; the story keeps its words page.
+    expect(pages[2].layout).toBe('photo-story');
+    const plain = assignLayouts([photo('A'), photo('B'), photo('C'), photo('D'), { ending: true, title: 'Close' }]);
+    expect(plain[2].layout).toBe('facing');
+  });
 });

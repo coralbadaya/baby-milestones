@@ -17,6 +17,8 @@ function VoiceCloneRecorder({ profile, onComplete, onCreateProfile, skipGate = f
   const timerRef = useRef(null);
   const analyserRef = useRef(null);
   const animRef = useRef(null);
+  // The length when recording stops: the stop handler was made when it began.
+  const secondsRef = useRef(0);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current?.state === 'recording') {
@@ -58,28 +60,26 @@ function VoiceCloneRecorder({ profile, onComplete, onCreateProfile, skipGate = f
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         audioCtx.close();
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        onComplete?.(blob, seconds);
+        // Phones differ in what they record (Safari makes MP4, not WebM).
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        onComplete?.(blob, secondsRef.current);
       };
 
       mediaRecorderRef.current = recorder;
       recorder.start();
       setRecording(true);
       setSeconds(0);
+      secondsRef.current = 0;
 
       timerRef.current = setInterval(() => {
-        setSeconds((s) => {
-          if (s + 1 >= MAX_SECONDS) {
-            stopRecording();
-            return MAX_SECONDS;
-          }
-          return s + 1;
-        });
+        secondsRef.current = Math.min(MAX_SECONDS, secondsRef.current + 1);
+        setSeconds(secondsRef.current);
+        if (secondsRef.current >= MAX_SECONDS) stopRecording();
       }, 1000);
     } catch {
       /* mic permission denied */
     }
-  }, [consent, onComplete, seconds, stopRecording]);
+  }, [consent, onComplete, stopRecording]);
 
   useEffect(() => () => {
     stopRecording();

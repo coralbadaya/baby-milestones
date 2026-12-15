@@ -39,4 +39,20 @@ describe('buildAlbumHtml', () => {
     expect(html).toContain('keep this file beside the photos');
     expect(html).toContain('height: 100dvh');
   });
+
+  it("carries a month's story to the page that has room for words", () => {
+    const withStory = {
+      ...album,
+      pages: [
+        { file: 'a.jpg', monthLabel: 'Month 10', title: 'Cruising', caption: 'One hand.', when: 'x', storyTitle: 'The sofa', story: ['Once </script> upon.', 'Goodnight.'] },
+        ...album.pages,
+      ],
+    };
+    const html = buildAlbumHtml(withStory);
+    expect(html).toContain('"storyTitle":"The sofa"');
+    expect(html).toContain('"story":["Once \\u003c/script> upon.","Goodnight."]');
+    expect(html).toContain("tale.className = 'tale'");
+    // A page without a story carries no empty one.
+    expect(buildAlbumHtml(album)).not.toContain('"story":');
+  });
 });

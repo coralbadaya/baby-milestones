@@ -103,6 +103,8 @@ export function assignLayouts(pages) {
     }
     let id = CYCLE[n % CYCLE.length];
     if (layoutById(id).take === 2 && (!next[cursor + 1] || next[cursor + 1].ending)) id = 'photo-story';
+    // Two facing photos leave no page for words: a page with a story keeps one.
+    if (id === 'facing' && Array.isArray(page.story) && page.story.length) id = 'photo-story';
     page.layout = id;
     n += 1;
     const step = cursor + layoutById(id).take;

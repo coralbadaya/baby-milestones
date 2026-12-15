@@ -145,6 +145,17 @@ import {
   Trash,
   UserPlus,
 } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwise,
+  CopySimple,
+  DownloadSimple,
+  FilePdf,
+  Headphones,
+  Microphone,
+  Pause,
+  SkipBack,
+  SkipForward,
+} from '@phosphor-icons/react';
 
 /** @type {Record<string, import('@phosphor-icons/react').Icon>} */
 export const PHOSPHOR_ICON_MAP = {
@@ -162,6 +173,15 @@ export const PHOSPHOR_ICON_MAP = {
   'music-notes': MusicNotes,
   lock: LockKey,
   stop: Stop,
+  pause: Pause,
+  restart: ArrowCounterClockwise,
+  'skip-back': SkipBack,
+  'skip-forward': SkipForward,
+  headphones: Headphones,
+  microphone: Microphone,
+  download: DownloadSimple,
+  'file-pdf': FilePdf,
+  'copy-text': CopySimple,
   'arrow-right': ArrowRight,
   puzzle: PuzzlePiece,
   stethoscope: Stethoscope,

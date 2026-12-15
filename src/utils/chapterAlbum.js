@@ -10,13 +10,26 @@ import { clampBookMonth } from './bookStoryMonth.js';
  * recorded, or after the first birthday) fill the months that have none, so
  * nothing a parent added goes missing from the book.
  *
+ * A month's story is printed on that month's first page: the parent's own
+ * words, or the story written for them. The newest story for a month wins.
+ * The sample story every month starts with stays out, like sample pictures.
+ *
  * @param {{
  *   babyName?: string,
  *   birthDate?: string,
  *   photos?: Array<{ data_url?: string, photo_month?: number }>,
+ *   stories?: Array<{ title?: string, pages?: Array<{ text?: string }>, story_month?: number }>,
  * }} input
  */
-export function chapterAlbum({ babyName = '', birthDate = '', photos = [] } = {}) {
+export function chapterAlbum({ babyName = '', birthDate = '', photos = [], stories = [] } = {}) {
+  const storyByMonth = new Map();
+  for (const story of stories || []) {
+    const month = clampBookMonth(story?.story_month);
+    if (month == null || storyByMonth.has(month)) continue;
+    const words = (story.pages || []).map((page) => String(page?.text ?? '').trim()).filter(Boolean);
+    if (words.length) storyByMonth.set(month, { title: String(story.title || '').trim(), words });
+  }
+
   const byMonth = new Map();
   const loose = [];
   // Photos arrive newest first; a month reads oldest first.
@@ -36,7 +49,8 @@ export function chapterAlbum({ babyName = '', birthDate = '', photos = [] } = {}
     let pictures = byMonth.get(chapter.month) || [];
     if (pictures.length === 0 && loose.length > 0) pictures = [loose.shift()];
     if (pictures.length === 0) pictures = [''];
-    for (const src of pictures) {
+    const story = storyByMonth.get(chapter.month);
+    pictures.forEach((src, index) => {
       pages.push({
         file: src,
         src,
@@ -44,8 +58,10 @@ export function chapterAlbum({ babyName = '', birthDate = '', photos = [] } = {}
         title: chapter.title,
         caption: chapter.caption,
         when: chapter.milestone,
+        // The story sits beside the month's first photo.
+        ...(story && index === 0 ? { storyTitle: story.title || chapter.title, story: story.words } : {}),
       });
-    }
+    });
   }
 
   pages.push({

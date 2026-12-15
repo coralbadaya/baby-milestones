@@ -1,61 +1,117 @@
 /**
- * ElevenLabs TTS for cloned voice narration (Plus).
+ * Reads one page of a story aloud and returns the sound (MP3).
+ *
+ * Two kinds of voice:
+ *  - a storyteller voice (`voice`: warm, calm, storybook, deep), from OpenAI
+ *    speech. Secret: OPENAI_API_KEY.
+ *  - the parent's own voice (`profileId`), from ElevenLabs. The profile must
+ *    belong to the caller. Secret: ELEVENLABS_API_KEY.
+ *
+ * Only for signed-in parents, one page at a time. With the secret missing the
+ * answer is 503 `voice_off`, and the browser reads with the phone's own voice.
  */
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import {
+  getStoryVoice,
+  NARRATION_STYLE,
+  NARRATION_TEXT_MAX,
+} from '../../../src/utils/storyPrompt.js';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const SPEECH_MODEL = Deno.env.get('STORY_SPEECH_MODEL') || 'gpt-4o-mini-tts';
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+function sound(audio: ArrayBuffer) {
+  return new Response(audio, {
+    headers: { ...corsHeaders, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=31536000' },
+  });
+}
+
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { text, voiceId, languageCode } = await req.json();
-    const apiKey = Deno.env.get('ELEVENLABS_API_KEY');
+    const authHeader = req.headers.get('Authorization');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    if (!authHeader || !supabaseUrl || !anonKey) {
+      return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
+    }
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData } = await userClient.auth.getUser();
+    const user = userData?.user;
+    if (!user?.id) return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
 
-    if (!apiKey || !voiceId || !text) {
-      return new Response(JSON.stringify({
-        ok: false,
-        message: 'Set ELEVENLABS_API_KEY and provide voiceId + text',
-      }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const body = await req.json().catch(() => ({}));
+    const text = String(body.text ?? '').replace(/\s+/g, ' ').trim().slice(0, NARRATION_TEXT_MAX);
+    if (!text) return json({ code: 'no_text', message: 'There is nothing to read.' }, 400);
+
+    // The parent's own voice. Row-level rules only let the caller read their own profile.
+    if (body.profileId) {
+      const elevenKey = Deno.env.get('ELEVENLABS_API_KEY');
+      if (!elevenKey) return json({ code: 'voice_off', message: 'Your own voice is not switched on yet.' }, 503);
+      const { data: profile } = await userClient
+        .from('voice_profiles')
+        .select('id, clone_provider_id, status')
+        .eq('id', String(body.profileId))
+        .eq('owner_user_id', user.id)
+        .maybeSingle();
+      if (!profile?.clone_provider_id || profile.status === 'revoked') {
+        return json({ code: 'voice_not_ready', message: 'Your voice is not ready yet.' }, 409);
+      }
+      const res = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${profile.clone_provider_id}?output_format=mp3_44100_128`,
+        {
+          method: 'POST',
+          headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+          body: JSON.stringify({
+            text,
+            model_id: 'eleven_multilingual_v2',
+            voice_settings: { stability: 0.55, similarity_boost: 0.8, style: 0.15 },
+          }),
+        },
+      );
+      if (!res.ok) {
+        console.error('own voice', res.status, (await res.text()).slice(0, 300));
+        return json({ code: 'voice_failed', message: 'Your voice could not read this page.' }, 502);
+      }
+      return sound(await res.arrayBuffer());
     }
 
-    const ttsRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openaiKey) return json({ code: 'voice_off', message: 'The storyteller is not switched on yet.' }, 503);
+
+    const res = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
-      headers: {
-        'xi-api-key': apiKey,
-        'Content-Type': 'application/json',
-        Accept: 'audio/mpeg',
-      },
+      headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        text,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-        language_code: languageCode || 'en',
+        model: SPEECH_MODEL,
+        voice: getStoryVoice(body.voice).voice,
+        input: text,
+        // Older speech models take no reading directions.
+        ...(SPEECH_MODEL.startsWith('gpt-') ? { instructions: NARRATION_STYLE } : {}),
+        response_format: 'mp3',
       }),
     });
-
-    if (!ttsRes.ok) {
-      const err = await ttsRes.text();
-      throw new Error(err.slice(0, 200));
+    if (!res.ok) {
+      console.error('storyteller', res.status, (await res.text()).slice(0, 300));
+      return json({ code: 'voice_failed', message: 'The storyteller could not read this page.' }, 502);
     }
-
-    const audio = await ttsRes.arrayBuffer();
-    return new Response(audio, {
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'audio/mpeg',
-      },
-    });
+    return sound(await res.arrayBuffer());
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    console.error('narrate-story-page', e);
+    return json({ code: 'voice_failed', message: 'The storyteller could not read this page.' }, 500);
   }
 });

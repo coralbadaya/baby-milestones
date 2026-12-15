@@ -1,31 +1,70 @@
+import { useRef, useState } from 'react';
 import { PAGE_TYPE_LABELS } from '../../../utils/storyGeneration';
 import { getStoryLanguage } from '../../../constants/storyLanguages';
-import Carousel from '../../Carousel';
 import Icon from '../../Icon';
 import BookSheet from '../BookSheet';
 
+const SWIPE = 44;
+
 /**
- * The story, a page at a time, in large type. Read aloud and the choice of
- * voice sit at the bottom, in reach of a thumb.
+ * The story as a storybook: one page at a time, each with a picture from the
+ * month, and a player in reach of a thumb. Pages turn with the voice, or by
+ * swiping, the arrow keys, or the buttons. Start again plays it from the top.
+ *
+ * `player` is the read-aloud player (`useStoryPlayer`): the page shown is the
+ * page it is on. `pictures` are the month's own photos; `sample` stands in
+ * for a month with none, and is marked as a sample.
  */
 function StoryReader({
   story,
   variants,
   language,
   onLanguageChange,
-  narrating = false,
-  canReadAloud = false,
-  onReadAloud,
-  voiceLabel = 'Storyteller',
+  month,
+  pictures = [],
+  sample = null,
+  player,
+  voiceLabel = 'Warm',
   onChooseVoice,
   onClose,
 }) {
+  const touch = useRef(null);
+  // Which way the page came from, for the turn.
+  const [seen, setSeen] = useState(player.page);
+  const [turn, setTurn] = useState('next');
+  if (seen !== player.page) {
+    setTurn(player.page > seen ? 'next' : 'back');
+    setSeen(player.page);
+  }
+
   if (!story) return null;
 
   const written = Object.keys(variants || {});
   const variant = variants?.[language] ?? { title: story.title, pages: story.pages };
   const pages = (variant?.pages || story.pages || []).filter((page) => page?.text);
   const title = variant?.title || story.title;
+  const total = pages.length;
+  const at = Math.min(player.page, Math.max(total - 1, 0));
+  const page = pages[at];
+  const { status } = player;
+  const reading = status === 'playing' || status === 'loading';
+
+  const own = pictures.length ? pictures[at % pictures.length] : null;
+  const art = own ? { src: own.data_url, sample: false } : sample ? { src: sample.cover, sample: true } : null;
+
+  const go = (next) => {
+    if (next < 0 || next >= total) return;
+    player.seek(next);
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); go(at + 1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); go(at - 1); }
+  };
+
+  const playLabel = reading
+    ? 'Pause'
+    : status === 'paused' ? 'Carry on reading' : status === 'ended' ? 'Read it again' : 'Read aloud';
 
   return (
     <BookSheet
@@ -33,23 +72,32 @@ function StoryReader({
       onClose={onClose}
       size="tall"
       className="book-reader"
-      footer={(
-        <div className="book-reader__controls">
+      footer={total > 0 ? (
+        <div className="reader-controls">
+          <button type="button" className="reader-ctl" onClick={() => player.play(0)} aria-label="Start again from the first page">
+            <Icon name="restart" size={20} weight="bold" />
+          </button>
+          <button type="button" className="reader-ctl" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous page">
+            <Icon name="skip-back" size={20} weight="fill" />
+          </button>
           <button
             type="button"
-            className="baby-book-btn baby-book-btn--primary"
-            onClick={onReadAloud}
-            disabled={!narrating && !canReadAloud}
+            className={`reader-play${status === 'loading' ? ' reader-play--loading' : ''}`}
+            onClick={player.toggle}
+            aria-label={playLabel}
             data-autofocus
           >
-            <Icon name={narrating ? 'stop' : 'play'} size={16} weight="fill" />
-            {narrating ? 'Stop reading' : 'Read aloud'}
+            <Icon name={reading ? 'pause' : 'play'} size={26} weight="fill" />
           </button>
-          <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onChooseVoice}>
-            Voice: {voiceLabel}
+          <button type="button" className="reader-ctl" onClick={() => go(at + 1)} disabled={at >= total - 1} aria-label="Next page">
+            <Icon name="skip-forward" size={20} weight="fill" />
+          </button>
+          <button type="button" className="reader-voice" onClick={onChooseVoice} aria-label={`Voice: ${voiceLabel}. Change the voice`}>
+            <Icon name="headphones" size={18} />
+            <span>{voiceLabel}</span>
           </button>
         </div>
-      )}
+      ) : null}
     >
       {written.length > 1 && (
         <div className="baby-book-pill-row book-reader__languages" role="group" aria-label="Story language">
@@ -67,19 +115,56 @@ function StoryReader({
         </div>
       )}
 
-      {pages.length > 0 ? (
-        <Carousel
-          key={`${story.id}:${language}`}
-          label={title}
-          slideName="Page"
-          count="number"
-          className="book-reader__carousel"
-        >
-          {pages.map((page, index) => (
-            <article key={index} className="book-reader__page">
-              <p className="book-reader__label">{PAGE_TYPE_LABELS[page.type] || 'Page'}</p>
-              <p className={`baby-book-story-text book-reader__text${page.type === 'opening' ? ' baby-book-story-text--opening' : ''}`}>
-                {page.type === 'opening' ? <em>{page.text}</em> : page.text}
+      {total > 0 ? (
+        <>
+          <div className="reader-progress" aria-hidden="true">
+            {pages.map((_, index) => (
+              <span
+                key={index}
+                className={`reader-progress__step${index < at ? ' is-done' : ''}${index === at ? ' is-now' : ''}${index === at && status === 'playing' ? ' is-reading' : ''}`}
+              />
+            ))}
+          </div>
+
+          <div
+            className="reader-stage"
+            role="group"
+            aria-roledescription="story page"
+            aria-label={`Page ${at + 1} of ${total}`}
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+            onPointerDown={(event) => { touch.current = { x: event.clientX, y: event.clientY }; }}
+            onPointerUp={(event) => {
+              const from = touch.current;
+              touch.current = null;
+              if (!from) return;
+              const dx = event.clientX - from.x;
+              if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(event.clientY - from.y)) return;
+              go(dx < 0 ? at + 1 : at - 1);
+            }}
+            onPointerCancel={() => { touch.current = null; }}
+          >
+            {/* The picture stays while the words turn, unless the page has another picture. */}
+            <div key={art?.src || 'plain'} className={`reader-page__art${art ? '' : ' reader-page__art--plain'}`}>
+              {art ? (
+                <img src={art.src} alt="" decoding="async" draggable="false" />
+              ) : (
+                <span aria-hidden="true">{month}</span>
+              )}
+              {art?.sample && <span className="book-chip reader-page__sample">Sample photo</span>}
+            </div>
+            <article key={`${language}:${at}`} className={`reader-page reader-page--${turn}`}>
+              <p className="book-reader__label">
+                {PAGE_TYPE_LABELS[page.type] || 'Story'}
+                <span> · {at + 1} of {total}</span>
+              </p>
+              {/* While the voice reads, a screen reader is not asked to read too. */}
+              <p
+                className={`baby-book-story-text book-reader__text${page.type === 'opening' ? ' baby-book-story-text--opening' : ''}`}
+                aria-live={reading ? 'off' : 'polite'}
+                lang={language}
+              >
+                {page.text}
               </p>
               {page.culturalCaption && (
                 <p className="baby-book-story-page__caption">
@@ -87,8 +172,9 @@ function StoryReader({
                 </p>
               )}
             </article>
-          ))}
-        </Carousel>
+          </div>
+          {player.notice && <p className="story-notice" role="status">{player.notice}</p>}
+        </>
       ) : (
         <p className="baby-book-section-sub">This story has no pages to show yet.</p>
       )}

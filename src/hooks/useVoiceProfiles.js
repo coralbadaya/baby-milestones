@@ -1,6 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
+import { callEdge } from '../utils/edgeCall';
+
+/** The kinds of recording the voice bucket takes, and the file ending for each. */
+const SAMPLE_TYPES = {
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'audio/ogg': 'ogg',
+};
+
+/** Where a parent's recording is kept: under their own folder, as the bucket's rules require. */
+export function voiceSamplePath(userId, profileId, blobType = '', now = Date.now()) {
+  const type = String(blobType || '').split(';')[0].trim().toLowerCase();
+  const contentType = SAMPLE_TYPES[type] ? type : 'audio/webm';
+  return {
+    path: `${userId}/voice-samples/${profileId}-${now}.${SAMPLE_TYPES[contentType]}`,
+    contentType,
+  };
+}
 
 export function useVoiceProfiles() {
   const { user } = useAuth();
@@ -8,7 +28,16 @@ export function useVoiceProfiles() {
   const [blessings, setBlessings] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const userId = user?.id;
+
   const refresh = useCallback(async () => {
+    // Voices belong to an account: there are none to load when signed out.
+    if (!userId) {
+      setProfiles([]);
+      setBlessings([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [profilesRes, blessingsRes] = await Promise.all([
@@ -23,7 +52,7 @@ export function useVoiceProfiles() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     refresh();
@@ -68,12 +97,42 @@ export function useVoiceProfiles() {
     return data;
   }, []);
 
-  const uploadVoiceSample = useCallback(async (profileId, blob, durationSeconds) => {
-    const path = `voice-samples/${profileId}-${Date.now()}.webm`;
+  /**
+   * Make (or make again) the voice from a profile's saved recording.
+   * Never throws: `{ ok, profile?, code?, message }` says what happened.
+   */
+  const makeVoice = useCallback(async (profileId) => {
+    try {
+      const result = await callEdge('clone-voice-profile', { profileId });
+      if (result?.profile) {
+        setProfiles((prev) => prev.map((p) => (p.id === profileId ? result.profile : p)));
+      }
+      return { ok: true, profile: result?.profile, message: result?.message || 'Your voice is ready.' };
+    } catch (error) {
+      const code = error?.code || 'failed';
+      const message = code === 'off'
+        ? 'Your recording is saved. Reading in your own voice is not switched on yet.'
+        : code === 'offline'
+          ? 'You seem to be offline. Your recording is saved; try again when you are back.'
+          : error?.message && code !== 'failed'
+            ? error.message
+            : 'Your voice could not be made just now. Your recording is saved.';
+      return { ok: false, code, message };
+    }
+  }, []);
+
+  /**
+   * Save a parent's recording and make their voice from it.
+   * Never throws: `{ ok, profile?, code?, message }`.
+   */
+  const uploadVoiceSample = useCallback(async (profileId, blob) => {
+    if (!userId) return { ok: false, code: 'signed_out', message: 'Sign in to record your voice.' };
+    // The bucket only takes files under the parent's own folder.
+    const { path, contentType } = voiceSamplePath(userId, profileId, blob?.type);
     const { error: uploadErr } = await supabase.storage
       .from('voice-notes')
-      .upload(path, blob, { contentType: 'audio/webm', upsert: true });
-    if (uploadErr) throw uploadErr;
+      .upload(path, blob, { contentType, upsert: true });
+    if (uploadErr) return { ok: false, code: 'upload_failed', message: 'Your recording could not be saved. Please try again.' };
 
     const { data, error } = await supabase
       .from('voice_profiles')
@@ -85,19 +144,12 @@ export function useVoiceProfiles() {
       .eq('id', profileId)
       .select()
       .single();
-    if (error) throw error;
-
-    try {
-      await supabase.functions.invoke('clone-voice-profile', {
-        body: { profileId, durationSeconds },
-      });
-    } catch {
-      /* clone runs async; profile saved regardless */
-    }
-
+    if (error || !data) return { ok: false, code: 'upload_failed', message: 'Your recording could not be saved. Please try again.' };
     setProfiles((prev) => prev.map((p) => (p.id === profileId ? data : p)));
-    return data;
-  }, []);
+
+    const made = await makeVoice(profileId);
+    return made.ok ? made : { ...made, profile: data };
+  }, [makeVoice, userId]);
 
   const getInviteUrl = useCallback((profile) => {
     if (!profile?.invite_token) return '';
@@ -114,6 +166,7 @@ export function useVoiceProfiles() {
     createGrandparentInvite,
     approveProfile,
     uploadVoiceSample,
+    makeVoice,
     getInviteUrl,
   };
 }
