@@ -114,3 +114,30 @@ export function monthSummary(state) {
   const story = state.hasStory ? 'your story' : 'sample story';
   return `${photos} · ${story}`;
 }
+
+/** The tabs of the book's home, in the order they sit. */
+export const BOOK_HOME_VIEWS = ['print', 'months', 'more'];
+
+/**
+ * The tab the book's home opens on when the address names none: Print once
+ * the book has something in it, the months (which say how to begin) while it
+ * has nothing. Unknown until the photos and stories have loaded, so an empty
+ * list that is only "not loaded yet" is not mistaken for an empty book.
+ * @param {{ loaded: boolean, states: { started?: boolean }[] }} book
+ * @returns {'print'|'months'|null}
+ */
+export function bookHomeOpensOn({ loaded, states = [] }) {
+  if (!loaded) return null;
+  return states.some((state) => state.started) ? 'print' : 'months';
+}
+
+/**
+ * What `?view=` should say for a tab: nothing for the one the book opens on,
+ * its name for the others, so every tab can be reached and linked to.
+ * @param {string} view
+ * @param {'print'|'months'|null} opensOn
+ * @returns {string|null}
+ */
+export function bookHomeViewParam(view, opensOn) {
+  return view === (opensOn || 'print') ? null : view;
+}

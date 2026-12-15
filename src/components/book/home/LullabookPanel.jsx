@@ -187,16 +187,26 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
           already in place. Pick a design, change anything, then print or download it.
         </p>
 
-        <ul className="book-print__stats" aria-label="What will be sent">
-          {stats.map((stat) => (
-            <li key={stat.label}>
-              <strong>{stat.n}</strong>
-              <span>{stat.label}</span>
-            </li>
-          ))}
-        </ul>
+        {/* An album with nothing in it has no numbers worth showing: say what to do first. */}
+        {empty ? (
+          <p className="book-print__ask book-print__ask--first">
+            Nothing in the album yet. Add a few photos first, then send the year here.
+            {onAddPhotos && (
+              <button type="button" onClick={onAddPhotos}>Add photos</button>
+            )}
+          </p>
+        ) : (
+          <ul className="book-print__stats" aria-label="What will be sent">
+            {stats.map((stat) => (
+              <li key={stat.label}>
+                <strong>{stat.n}</strong>
+                <span>{stat.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-        {monthsWithPhotos < 12 && (
+        {!empty && monthsWithPhotos < 12 && (
           <p className="book-print__ask">
             Photos for {monthsWithPhotos} of 12 months. You can send the year as it is.
             {onAddPhotos && (

@@ -10334,6 +10334,42 @@ picture {
   }
 }
 
+/* On a phone, the first-visit bar is one row: the question beside its two answers.
+   At 137px tall it covered the birth-date button on a 740px-high screen; this is under 70. */
+@media (max-width: 560px) {
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-wide {
+    display: none;
+  }
+
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
+  }
+
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-copy {
+    flex: 1 1 0;
+  }
+
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-desc--short {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-actions {
+    width: auto;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .cookie-consent:not(.cookie-consent--full) .cookie-consent-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+}
+
 /* Only one floating thing at a time. The chat button steps aside for the cookie
    bar, the install card, a save notice and any bottom sheet; the install card
    waits for the cookie bar. */

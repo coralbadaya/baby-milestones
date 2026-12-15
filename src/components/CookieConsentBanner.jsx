@@ -36,11 +36,14 @@ function CookieConsentBanner() {
               </p>
             </>
           ) : (
-            // First visit: two short lines, the detail one tap away. A slim bar, not a wall of text.
+            // First visit: the question, the detail one tap away. On a phone only the question
+            // shows (the rest is `cookie-consent-wide`), so the bar is one short row that leaves
+            // the page's first action in sight.
             <p id="cookie-consent-desc" className="cookie-consent-desc cookie-consent-desc--short">
-              <strong id="cookie-consent-title">Your privacy.</strong>
-              {' '}Essential storage keeps the app working. May we also count visits to improve
-              Yarn Trails? Never sold.
+              <strong id="cookie-consent-title" className="cookie-consent-wide">Your privacy. </strong>
+              <span className="cookie-consent-wide">Essential storage keeps the app working. </span>
+              May we count visits to improve Yarn Trails?
+              <span className="cookie-consent-wide"> Never sold.</span>
               {' '}
               <Link to={ROUTES.cookies} className="cookie-consent-link">Details</Link>
             </p>

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../routes';
 import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../../constants/premium';
-import { bookMonthStates, bookNextStep } from '../../utils/bookProgress';
+import { BOOK_HOME_VIEWS as VIEWS, bookHomeOpensOn, bookHomeViewParam, bookMonthStates, bookNextStep } from '../../utils/bookProgress';
 import { bookCoverPhoto, monthCover } from '../../utils/bookSamples';
 import { defaultBookStoryMonth } from '../../utils/bookStoryMonth';
 import { useAuth } from '../../context/AuthContext';
@@ -41,25 +41,26 @@ const REST = [
   },
 ];
 
-const VIEWS = ['print', 'months', 'more'];
 const TABS_ID = 'book-home';
 
 const SYNC_SAVED = 'Photos, stories, voice messages, and the letter are saved to this account. Edits you make inside the flipbook stay in this browser.';
 
 /**
  * The book's home: the cover, one next step, then three tabs: Print (sends
- * the year to Lullabook), the year's months, then the other parts of the book.
- * Print is the tab with no ?view=. The tab is kept in the address, replacing
- * the entry, so Back still leaves in one step.
+ * the year to the book studio), the year's months, then the other parts of the
+ * book. The tab with no ?view= is Print once the book has something in it;
+ * a book with nothing in it yet opens on the months, which say how to begin.
+ * The tab is kept in the address, replacing the entry, so Back still leaves
+ * in one step.
  * `currentMonth` is the baby's real month of life, or null with no birth date;
  * nothing here guesses an age.
  */
-function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPhoto }) {
+function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], photosLoading = false, uploadPhoto }) {
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setBirthDate, babyProfileId } = useBabyIdentity();
-  const { stories, drafts } = useBabyStories();
+  const { stories, drafts, loading: storiesLoading } = useBabyStories();
   const { isPlus } = useEntitlements();
 
   const states = useMemo(
@@ -67,13 +68,21 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
     [photos, stories, drafts, currentMonth],
   );
 
+  // Which tab opens when the address names none. Decided once the photos and
+  // stories have loaded, and then kept: the tab must not change under a
+  // parent's thumb when their first photo lands.
+  const decided = bookHomeOpensOn({ loaded: !photosLoading && !storiesLoading, states });
+  const [opensOn, setOpensOn] = useState(null);
+  if (decided && opensOn === null) setOpensOn(decided);
+
   const asked = searchParams.get('view');
-  const view = VIEWS.includes(asked) ? asked : 'print';
+  const view = VIEWS.includes(asked) ? asked : opensOn;
   const setView = (next) => {
     if (next === view) return;
     const params = new URLSearchParams(searchParams);
-    if (next === 'print') params.delete('view');
-    else params.set('view', next);
+    const named = bookHomeViewParam(next, opensOn);
+    if (named) params.set('view', named);
+    else params.delete('view');
     setSearchParams(params, { replace: true, state: location.state });
   };
 
@@ -163,7 +172,8 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
 
       <BookTabs
         tabs={tabs}
-        value={view}
+        // Until the book has loaded no tab is chosen; Print is shown as current so the row does not jump.
+        value={view || 'print'}
         onChange={setView}
         idBase={TABS_ID}
         label="Your album"
