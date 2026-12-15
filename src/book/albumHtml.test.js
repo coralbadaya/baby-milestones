@@ -28,7 +28,7 @@ describe('buildAlbumHtml', () => {
     expect(html).toContain('"index":true');
     expect(html).toContain('classList.toggle(\'closed\'');
     expect(html).toContain('body.embedded.reel .tools { display: flex; }');
-    expect(html).toContain("this.textContent = on ? 'Book' : 'Reel'");
+    expect(html).toContain("this.textContent = on ? 'Turn pages' : 'Make a video'");
     expect(html.slice(html.indexOf('<script>'))).not.toContain('`');
   });
 
