@@ -138,6 +138,17 @@ The three story functions need a signed-in caller and these secrets. Without a s
 | `narrate-story-page` | `OPENAI_API_KEY` (storytellers), `ELEVENLABS_API_KEY` (a parent's own voice) | `STORY_SPEECH_MODEL` (default `gpt-4o-mini-tts`) |
 | `clone-voice-profile` | `ELEVENLABS_API_KEY` | |
 
+**Daily cap.** Each function takes one from the caller's allowance for the day before it asks an AI service for anything, and hands it back if the service fails. The count is kept in `ai_usage_daily` and taken with `use_ai_allowance` (migration `20261215230000_ai_usage_daily.sql`), which only the functions may call; the rules and the wording are in [`aiAllowance.js`](../src/utils/aiAllowance.js). The day is the UTC day (it turns over at 5:30 am in India). Past the limit a function answers 429 `daily_limit` with a sentence for the parent; reading aloud then carries on in the phone's own voice.
+
+| Use | Function | A day, per parent | Secret to change it |
+|-----|----------|-------------------|---------------------|
+| A story written | `generate-baby-story` | 10 | `STORY_DAILY_LIMIT` |
+| A page read aloud (not replays: the browser keeps those) | `narrate-story-page` | 150 | `NARRATION_DAILY_LIMIT` |
+| A voice made from a recording | `clone-voice-profile` | 3 | `VOICE_DAILY_LIMIT` |
+| A special page laid out from photos | `generate-book-idea` | 20 | `IDEA_DAILY_LIMIT` |
+
+If the counter cannot be reached (the migration is missing, say) the call goes through and the function logs `ai allowance not counted`.
+
 ```bash
 supabase functions deploy generate-baby-story narrate-story-page clone-voice-profile
 supabase secrets set OPENAI_API_KEY=… ELEVENLABS_API_KEY=…

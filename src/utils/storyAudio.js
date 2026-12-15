@@ -133,6 +133,7 @@ export function fallbackNotice(code, voice) {
   if (code === 'signed_out') return 'Sign in to hear the storyteller. This is your phone’s own voice.';
   if (code === 'offline') return 'You seem to be offline. This is your phone’s own voice.';
   if (code === 'voice_not_ready') return 'Your voice is not ready yet. This is your phone’s own voice.';
+  if (code === 'daily_limit') return 'The storyteller has read as much as it can for today. This is your phone’s own voice.';
   if (voice?.kind === 'own') return 'Your voice could not read just now. This is your phone’s own voice.';
   return 'The storyteller could not read just now. This is your phone’s own voice.';
 }
