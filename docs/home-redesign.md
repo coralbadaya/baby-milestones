@@ -55,7 +55,20 @@ Plus is not sold on Today (removed 2026-12-15). It keeps its own page, reached f
 
 Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative.
 
-### 3. This week's focus (`TodayFocus.jsx`)
+### 3. Baby book (`BookPortal.jsx`)
+
+The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the album** → `/baby/book`. It sits straight under the jobs grid, above the week's cards (moved up 2026-12-15).
+
+### 4. Continue your journey (`Timeline` carousel)
+
+- Follows the baby book card, above This week's focus.
+- Props: `collapsed`, `variant="carousel"`, `rangeStart`, `rangeEnd` — show current month ±2 only
+- Horizontal carousel: prev/next arrows, dot indicators, auto-centers on current month
+- Swipe on mobile; keyboard left/right when track is focused
+- Link in section header: **View full timeline →** `/baby`
+- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months stay number + title only. Same card on My Baby’s grid. No upload on the carousel.
+
+### 5. This week's focus (`TodayFocus.jsx`)
 
 Today mode only. Four tinted cards, no photos. One column on a phone, two from 640px, four from 1100px.
 
@@ -68,28 +81,16 @@ Today mode only. Four tinted cards, no photos. One column on a phone, two from 6
 
 The vaccination card names the doses on the schedule around now, or the next ones with the age they are commonly given. Earlier doses with no record are described as not yet logged — never as missed or overdue. The old no-birth-date "Editorial" Plus teaser is gone.
 
-### 4. Current month preview (`CurrentMonthPanel.jsx`)
+### 6. Current month preview (`CurrentMonthPanel.jsx`)
 
 - **Today (compact):** full list for this month, physical then emotional, **checked stay visible** (strike). Phone: in-card scroll with a bottom fade. **≥960px on Today:** two columns, no inner scroll. Whole row is the 56px tap. Footer **View all milestones →**.
 - **My Baby (full):** 4-item preview, prefers unchecked; header link + summary stay.
 - Tick control: **20px round** check. Inline checkboxes — same `checkedItems` / `toggleCheck` as month detail.
 - **Welcome / no birth date:** Month 1 sample with a banner to set the birth date.
 
-### 5. Welcome copy (welcome mode only)
+### 7. Welcome copy (welcome mode only)
 
 Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yarn Trails is*, *Who it is for* and *What you can do free* as three white cards (one column on a phone, three from 960px), then the crawler links as pills. Logged-in Today does not show this block.
-
-### 6. Baby book (`BookPortal.jsx`)
-
-The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the baby book** → `/baby/book`.
-
-### 7. Continue your journey (`Timeline` carousel)
-
-- Props: `collapsed`, `variant="carousel"`, `rangeStart`, `rangeEnd` — show current month ±2 only
-- Horizontal carousel: prev/next arrows, dot indicators, auto-centers on current month
-- Swipe on mobile; keyboard left/right when track is focused
-- Link in section header: **View full timeline →** `/baby`
-- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months stay number + title only. Same card on My Baby’s grid. No upload on the carousel.
 
 ### 8. Life firsts
 
@@ -112,7 +113,7 @@ Unchanged — floating on home.
 
 ## Empty state (no birth date)
 
-**Welcome mode** (logged out): the welcome hero, the jobs grid, a Month 1 sample, the welcome copy, and the baby book card. The journey carousel stays hidden until a birth date is set.
+**Welcome mode** (logged out): the welcome hero, the jobs grid, the baby book card, a Month 1 sample, and the welcome copy. The journey carousel stays hidden until a birth date is set.
 
 **Logged-in, no birth date:** greeting hero with the birth-date row, compact jobs, and the Month 1 sample.
 
