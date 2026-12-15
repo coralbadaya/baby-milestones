@@ -11,7 +11,7 @@
  * @typedef {{ heading: string, list: string[] }} ContentOfferings
  * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', surface?: 'ivory' | 'sand' | 'white', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
-import { BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
+import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
 
 const RELATED = {
@@ -164,10 +164,10 @@ export const PAGES = {
         ],
       },
       {
-        heading: 'One account for Yarn Trails and Lullabook',
+        heading: `One account for Yarn Trails and ${ALBUM_NAME}`,
         paragraphs: [
-          `Your ${BRAND_NAME} account also signs you in to Lullabook, our baby book studio at book.yarntrails.com, and an account made there signs you in here. Signing in or out on one signs you in or out on the other in the same browser. To make this work, your sign-in is kept in a cookie that both sites can read.`,
-          'Each site keeps its own record of whether you use it, when you first did, and how you arrived (for example by signing up, or by sending your baby book to Lullabook). Your baby and care data here is not shared with Lullabook unless you send a book there yourself.',
+          `Your ${BRAND_NAME} account also signs you in to ${ALBUM_NAME}, our baby album and book studio at book.yarntrails.com, and an account made there signs you in here. Signing in or out on one signs you in or out on the other in the same browser. To make this work, your sign-in is kept in a cookie that both sites can read.`,
+          'Each site keeps its own record of whether you use it, when you first did, and how you arrived (for example by signing up, or by sending your baby book to the book studio). Your baby and care data here is not shared with the book studio unless you send a book there yourself.',
         ],
       },
       {
@@ -323,6 +323,18 @@ export const FAQS = [
   {
     q: `What is ${BRAND_NAME}?`,
     a: BRAND_NAME + ' is a baby milestone tracker and companion for early motherhood: month-by-month development, postpartum care, parenting guides, and a private baby book. It is not a knitting yarn crawl. It is educational, not medical advice.',
+  },
+  {
+    q: `Is ${BRAND_NAME} a knitting or yarn shop?`,
+    a: `No. ${BRAND_DESCRIPTION}`,
+  },
+  {
+    q: `What is ${ALBUM_NAME}?`,
+    a: `${ALBUM_NAME} is the baby album: the first year month by month, with your photos, a story for each month, and a flipbook to share. It starts on this site under Album, and the book studio at book.yarntrails.com turns it into a designed book you can print or download.`,
+  },
+  {
+    q: `What are ${BRAND_NAME} gift boxes?`,
+    a: 'Keepsake gift boxes for a baby or child, at gifts.yarntrails.com: a book made for them, a toy, something to wear and a card in your words, packed in one box. You choose the age and what goes in, then send a request.',
   },
   {
     q: 'Is it Yarn Trails or yarntrails?',

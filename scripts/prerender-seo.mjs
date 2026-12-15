@@ -15,8 +15,9 @@ import guides from '../src/data/guides.js';
 import { PAGES, FAQS } from '../src/data/legalContent.js';
 import milestones from '../src/data/milestones.js';
 import { ROUTES } from '../src/routes.js';
-import { applySeoToHtml, escapeHtml } from '../src/seo/prerenderHtml.js';
+import { applySeoToHtml, escapeHtml, withBingVerification } from '../src/seo/prerenderHtml.js';
 import { monthPrerenderHtml } from '../src/seo/monthPrerender.js';
+import { premiumBodyHtml } from '../src/seo/premiumPrerender.js';
 import { getIndexableEntries, SPA_SHELL_PAGES } from '../src/seo/routes.js';
 import { ROBOTS_NOINDEX } from '../src/seo/metadata.js';
 import { buildCanonicalUrl } from '../src/seo/urls.js';
@@ -31,7 +32,8 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dist = join(__dirname, '..', 'dist');
-const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
+// Every page is made from this one, so a Bing ownership tag set in Vercel reaches all of them.
+const indexHtml = withBingVerification(readFileSync(join(dist, 'index.html'), 'utf8'), process.env.BING_SITE_VERIFICATION);
 
 // ---------------------------------------------------------------------------
 // Preload each page's own code chunk (plan P1-1). Pages are lazy-loaded, so
@@ -284,6 +286,13 @@ for (const entry of entries) {
       { name: `Month ${monthData.month}`, path: entry.path },
     ]));
     bodyHtml = monthBodyHtml(monthData);
+  } else if (entry.path === ROUTES.premium) {
+    jsonLd = pageGraph(breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: entry.title || 'Yarn Trails', path: entry.path },
+    ]));
+    // The page's own headline, then the plan comparison it shows.
+    bodyHtml = premiumBodyHtml({ heading: 'Turn milestones into their story', lead: entry.description || '' });
   } else if (PRODUCT_PAGE_FAQS[entry.path]) {
     const productFaq = PRODUCT_PAGE_FAQS[entry.path];
     jsonLd = pageGraph(breadcrumbSchema([

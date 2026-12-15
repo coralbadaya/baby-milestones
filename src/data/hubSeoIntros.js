@@ -1,13 +1,28 @@
 /**
  * First-line copy on product hubs. Same words in the UI and prerender (AISO — no cloaking).
  */
+import { ALBUM_NAME, ALBUM_SITE_URL, GIFTS_SITE_URL } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
 
-/** @typedef {{ text?: string, to?: string, label?: string }} HubSeoPart */
+/**
+ * `to` is a page on this site; `href` is one of our other sites.
+ * @typedef {{ text?: string, to?: string, href?: string, label?: string }} HubSeoPart
+ */
 
 /** @type {Record<string, { parts: HubSeoPart[] }>} */
 export const HUB_SEO_INTROS = {
+  [ROUTES.babyBook]: {
+    // The cover card shows the same two lines: the name above, the heading under it.
+    h1: `${ALBUM_NAME}: your baby’s first year`,
+    parts: [
+      { text: `${ALBUM_NAME} keeps your baby’s first year month by month: your photos, a story for each month, voice messages from family, and a flipbook to share. When the year is ready, ` },
+      { href: `${ALBUM_SITE_URL}/`, label: 'the book studio at book.yarntrails.com' },
+      { text: ' turns it into a designed book you can print, and ' },
+      { href: `${GIFTS_SITE_URL}/`, label: 'a gift box' },
+      { text: ' packs it with a toy, something to wear and a card.' },
+    ],
+  },
   [ROUTES.vaccination]: {
     h1: 'Vaccination tracker',
     parts: [
@@ -54,7 +69,7 @@ export function hubSeoIntroHtml(pathname) {
   const intro = HUB_SEO_INTROS[pathname];
   if (!intro) return '';
   const inner = intro.parts.map((part) => {
-    if (part.to) return `<a href="${escapeHtml(part.to)}">${escapeHtml(part.label)}</a>`;
+    if (part.to || part.href) return `<a href="${escapeHtml(part.to || part.href)}">${escapeHtml(part.label)}</a>`;
     return escapeHtml(part.text || '');
   }).join('');
   return `<p>${inner}</p>`;

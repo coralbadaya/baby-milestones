@@ -1,3 +1,4 @@
+import { ALBUM_SITE_URL, GIFTS_SITE_URL } from './constants/brand.js';
 import { babyBookStoriesPath } from './utils/bookStoryMonth.js';
 
 /** App route paths — use these for links and redirects */
@@ -195,7 +196,8 @@ export const MOBILE_USER_MENU = {
 
 /**
  * Grouped footer columns (data-driven). E-E-A-T / trust surface for a YMYL site.
- * @type {{ heading: string, links: { to: string, label: string }[] }[]}
+ * A link with `href` goes to one of our other sites (the book studio, the gift shop).
+ * @type {{ heading: string, links: { to?: string, href?: string, label: string }[] }[]}
  */
 export const FOOTER_SECTIONS = [
   {
@@ -207,6 +209,9 @@ export const FOOTER_SECTIONS = [
       { to: ROUTES.travel, label: 'Travel' },
       { to: ROUTES.communityTab('feed'), label: 'Community' },
       { to: ROUTES.progress, label: 'Progress' },
+      { to: ROUTES.babyBook, label: 'Album' },
+      { href: `${ALBUM_SITE_URL}/`, label: 'Book studio' },
+      { href: `${GIFTS_SITE_URL}/`, label: 'Gift boxes' },
     ],
   },
   {

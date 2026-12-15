@@ -52,6 +52,19 @@ function upsertJsonLd(html, json) {
  *   bodyHtml?: string,
  * }} page
  */
+/**
+ * Bing Webmaster Tools proves ownership with a tag in the home page's head.
+ * The code is not a secret. Anything that is not a plain code is ignored,
+ * so a mistyped setting cannot put markup in the page.
+ * @param {string} html
+ * @param {string} [code] BING_SITE_VERIFICATION
+ */
+export function withBingVerification(html, code) {
+  const value = String(code || '').trim();
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(value) || html.includes('name="msvalidate.01"')) return html;
+  return html.replace('</head>', `  <meta name="msvalidate.01" content="${value}" />\n  </head>`);
+}
+
 export function applySeoToHtml(html, page) {
   const title = formatPageTitle(page.title, { homepage: page.homepage });
   const description = page.description || '';

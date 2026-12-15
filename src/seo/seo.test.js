@@ -165,10 +165,15 @@ describe('robots.txt', () => {
     expect(txt).not.toContain('Disallow: /css');
   });
 
-  it('leaves the baby book crawlable so its noindex can be read', () => {
+  it('lists the Album’s front page, and leaves its inner screens crawlable so their noindex can be read', () => {
     expect(txt).not.toContain('Disallow: /baby/book');
-    expect(isNonIndexablePath('/baby/book')).toBe(true);
-    expect(isNonIndexablePath('/baby/book/stories')).toBe(true);
+    expect(isNonIndexablePath('/baby/book')).toBe(false);
+    for (const tab of ['home', 'stories', 'ideas', 'book', 'family']) {
+      expect(isNonIndexablePath(`/baby/book/${tab}`), tab).toBe(true);
+    }
+    const sitemapPaths = getIndexableEntries([], []).map((entry) => entry.path);
+    expect(sitemapPaths).toContain('/baby/book');
+    expect(sitemapPaths.filter((path) => path.startsWith('/baby/book/'))).toEqual([]);
   });
 });
 

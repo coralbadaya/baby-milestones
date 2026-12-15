@@ -143,10 +143,14 @@ function Home({
           </div>
           <ul className="td-intro__links">
             {HOMEPAGE_COPY.links.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to} onClick={() => interact('tap', 'light')}>
-                  {link.label}
-                </Link>
+              <li key={link.to || link.href}>
+                {link.href ? (
+                  <a href={link.href} onClick={() => interact('tap', 'light')}>{link.label}</a>
+                ) : (
+                  <Link to={link.to} onClick={() => interact('tap', 'light')}>
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

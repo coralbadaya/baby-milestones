@@ -8,6 +8,18 @@ import { ROUTES } from '../routes.js';
 import { normalizePath } from './urls.js';
 import { ROBOTS_NOINDEX } from './metadata.js';
 
+/**
+ * The Album. Its front page is listed in search (it is what "Yarn Trails
+ * Album" should find); the screens inside hold a parent's own book and are not.
+ * `screenTitle` is the short name those inner screens and the tab bar use.
+ */
+export const BABY_BOOK_META = {
+  title: 'Baby photo album and book, month by month',
+  screenTitle: 'Album',
+  description: 'Yarn Trails Album: your baby’s first year, month by month. Your photos, a story for each month, a flipbook to share with family, and a printed book when you want one.',
+  robots: ROBOTS_NOINDEX,
+};
+
 /** Static marketing / product pages that should be indexed. */
 export const INDEXABLE_STATIC_PAGES = [
   {
@@ -80,6 +92,15 @@ export const INDEXABLE_STATIC_PAGES = [
     description: 'WHO, CDC, AAP, and IAP citations behind Yarn Trails. India tracker copy uses IAP/UIP as a reference, not an endorsement.',
     changefreq: 'yearly',
     priority: 0.6,
+  },
+  {
+    // The Album's front page: what it is, shown with sample pages, before any photo is added.
+    // The screens inside it (a month, the flipbook, family) stay out of search.
+    path: ROUTES.babyBook,
+    title: BABY_BOOK_META.title,
+    description: BABY_BOOK_META.description,
+    changefreq: 'monthly',
+    priority: 0.8,
   },
   {
     path: ROUTES.premium,
@@ -219,7 +240,12 @@ export const NON_INDEXABLE_PREFIXES = [
   '/verify-email',
   '/account',
   '/api/',
-  '/baby/book',
+  // The Album's front page (/baby/book) is public; the screens inside it are a parent's own.
+  '/baby/book/home',
+  '/baby/book/stories',
+  '/baby/book/ideas',
+  '/baby/book/book',
+  '/baby/book/family',
   '/book/voice-invite',
   '/story/preview',
   '/newsletter/unsubscribe',
@@ -230,11 +256,11 @@ export const NON_INDEXABLE_PREFIXES = [
 /**
  * robots.txt Disallow values — public content is allowed by default.
  *
- * `/baby/book` is deliberately NOT here although it is noindex. Guides, Plus
- * and Today all link to it, so search engines find the address. A page that
- * is blocked cannot have its "noindex" read, and the bare address can then be
- * listed anyway. Left crawlable, the noindex is seen and the page stays out.
- * It serves nothing private: a parent's book loads only in their own browser.
+ * The Album's inner screens (`/baby/book/stories` and so on) are deliberately
+ * NOT here although they are noindex. A page that is blocked cannot have its
+ * "noindex" read, and the bare address can then be listed anyway. Left
+ * crawlable, the noindex is seen and the page stays out. They serve nothing
+ * private: a parent's book loads only in their own browser.
  */
 export const ROBOTS_DISALLOW = [
   '/admin',
@@ -249,13 +275,6 @@ export const ROBOTS_DISALLOW = [
   '/community/create',
   '/dev/',
 ];
-
-/** The baby book is a private tool; the page that answers baby-book searches is the guide. */
-export const BABY_BOOK_META = {
-  title: 'Album',
-  description: 'Your baby’s first year, month by month: your photos, an illustrated story for each month, and a flipbook to share with family.',
-  robots: ROBOTS_NOINDEX,
-};
 
 export const COMMUNITY_CREATE_META = {
   title: 'Share a Memory',
@@ -283,7 +302,6 @@ export const SPA_SHELL_PAGES = [
   { path: ROUTES.adminCommunity, title: 'Admin Community' },
   { path: ROUTES.adminDiy, title: 'Admin DIY' },
   { path: ROUTES.adminGuides, title: 'Admin Guides' },
-  { path: ROUTES.babyBook, title: BABY_BOOK_META.title, description: BABY_BOOK_META.description },
   { path: ROUTES.newsletterUnsubscribe, title: 'Unsubscribe' },
   { path: ROUTES.communityTab('create'), title: 'Share a Memory' },
 ];

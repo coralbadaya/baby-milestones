@@ -37,7 +37,7 @@ function BookSteps({ states = [], month, onPrint }) {
       n: 3,
       icon: 'printer',
       tone: 'gold',
-      title: 'Print it with Lullabook',
+      title: 'Print it in the book studio',
       text: 'Send the year to our book studio to design and print it.',
       progress: 'Any time',
       onClick: onPrint,

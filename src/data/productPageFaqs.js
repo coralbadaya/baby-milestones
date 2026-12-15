@@ -3,8 +3,36 @@
  * Keys match ROUTES paths.
  */
 
+import { ALBUM_NAME, BRAND_DESCRIPTION } from '../constants/brand.js';
+import { ENTITLEMENT_LIMITS, PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN } from '../constants/premium.js';
+
 /** @type {Record<string, { title: string, faqs: { q: string, a: string }[] }>} */
 export const PRODUCT_PAGE_FAQS = {
+  '/baby/book': {
+    title: `${ALBUM_NAME} — common questions`,
+    faqs: [
+      {
+        q: `What is ${ALBUM_NAME}?`,
+        a: `${ALBUM_NAME} is the baby album on Yarn Trails. It keeps the first year month by month: your photos, a story for each month, voice messages from family, and a flipbook you can share. The same year opens in the book studio at book.yarntrails.com, where it becomes a designed book.`,
+      },
+      {
+        q: 'Is the Album free?',
+        a: `It is free to start. Basic includes ${ENTITLEMENT_LIMITS.photosPerMonth} photos a month, ${ENTITLEMENT_LIMITS.storiesTotal} AI stories and a flipbook preview. Plus removes those limits.${PLUS_PROMO_OPEN ? ` Plus features are open to everyone through ${PLUS_PROMO_ENDS_LABEL}.` : ''}`,
+      },
+      {
+        q: 'How do I turn the Album into a printed book?',
+        a: 'Open Print in the Album and send the year to the book studio at book.yarntrails.com. Your months arrive as pages, with your photos and stories already in place. Pick a design, change anything, then print or download it.',
+      },
+      {
+        q: 'Who can see my Album?',
+        a: `Only you, unless you share it. A story reaches family when you send them its link, and Plus adds ${ENTITLEMENT_LIMITS.viewerSeats} viewer seats for grandparents or a partner.`,
+      },
+      {
+        q: 'Is Yarn Trails a knitting or yarn shop?',
+        a: `No. ${BRAND_DESCRIPTION}`,
+      },
+    ],
+  },
   '/vaccination': {
     title: 'Baby vaccination tracker — common questions',
     faqs: [

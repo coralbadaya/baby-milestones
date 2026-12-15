@@ -27,6 +27,20 @@ export const SEO_DEFAULT_DESCRIPTION =
 /** Canonical origin. Always the production hostname — never localhost or staging. */
 export const SITE_URL = 'https://yarntrails.com';
 
+/** The album and book studio, and the gift shop: sister sites under the same brand. */
+export const ALBUM_NAME = 'Yarn Trails Album';
+export const ALBUM_SITE_URL = 'https://book.yarntrails.com';
+export const GIFTS_NAME = 'Yarn Trails gift boxes';
+export const GIFTS_SITE_URL = 'https://gifts.yarntrails.com';
+
+/**
+ * What Yarn Trails is, in one sentence, for search engines and assistants.
+ * The name alone reads as a knitting shop; this sentence is on all three sites
+ * (the studio keeps the same words in its src/seo/render.ts).
+ */
+export const BRAND_DESCRIPTION =
+  'Yarn Trails is a website for parents in India: baby milestones month by month and an India vaccination schedule at yarntrails.com, a baby album and book studio at book.yarntrails.com, and keepsake gift boxes at gifts.yarntrails.com.';
+
 export const OG_IMAGE = `${SITE_URL}/og-default.png`;
 
 export const LOGO_URL = `${SITE_URL}/icon-512.png`;

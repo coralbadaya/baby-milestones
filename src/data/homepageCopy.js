@@ -2,7 +2,7 @@
  * Logged-out welcome copy — shared by WelcomeHero, Home intro, and prerender.
  * Keep crawler HTML and the visible welcome UI in lockstep (no cloaking).
  */
-import { BRAND_NAME, BRAND_SLUG, SITE_URL } from '../constants/brand.js';
+import { ALBUM_SITE_URL, BRAND_NAME, BRAND_SLUG, GIFTS_SITE_URL, SITE_URL } from '../constants/brand.js';
 import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
@@ -48,6 +48,9 @@ export const HOMEPAGE_COPY = {
     { to: ROUTES.guide('vaccination-tracker-india'), label: 'India vaccination tracker' },
     { to: ROUTES.guide('baby-monthly-milestones'), label: 'Baby monthly milestones' },
     { to: ROUTES.guides, label: 'Guides' },
+    // Our two other sites. `href` leaves this one.
+    { href: `${ALBUM_SITE_URL}/`, label: 'Book studio' },
+    { href: `${GIFTS_SITE_URL}/`, label: 'Gift boxes' },
   ],
 };
 
@@ -78,7 +81,7 @@ export function homepageBodyHtml() {
     return `${heading}${paragraphs}`;
   }).join('');
   const nav = `<p>${links
-    .map((link) => `<a href="${escapeHtml(link.to)}">${escapeHtml(link.label)}</a>`)
+    .map((link) => `<a href="${escapeHtml(link.to || link.href)}">${escapeHtml(link.label)}</a>`)
     .join(' · ')}</p>`;
   return `<article>
     <h1>${escapeHtml(h1)}</h1>

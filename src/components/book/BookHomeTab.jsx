@@ -9,7 +9,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useBabyStories } from '../../hooks/useBabyStories';
 import { useEntitlements } from '../../hooks/useEntitlements';
+import { getProductPageFaqs } from '../../data/productPageFaqs';
+import { faqSchema } from '../../utils/structuredData';
+import GuideFaqSection from '../GuideFaqSection';
+import HubSeoBanner from '../HubSeoBanner';
 import Icon from '../Icon';
+import StructuredData from '../StructuredData';
 import BookCoverCard from './home/BookCoverCard';
 import BookLink from './BookLink';
 import BookTabs from './BookTabs';
@@ -121,8 +126,10 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
   const startedCount = states.filter((state) => state.started).length;
   const workMonth = defaultBookStoryMonth(currentMonth);
 
+  const albumFaq = getProductPageFaqs(ROUTES.babyBook);
+
   const tabs = [
-    { id: 'print', label: 'Print', hint: 'Lullabook' },
+    { id: 'print', label: 'Print', hint: 'Book studio' },
     { id: 'months', label: 'Months', hint: `${startedCount} of 12 started` },
     { id: 'more', label: 'More pages', hint: 'Special · Family' },
   ];
@@ -232,6 +239,15 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], uploadPho
         )}
 
       </div>
+
+      {/* What the Album is, in the same words search engines are given (src/data/hubSeoIntros.js, productPageFaqs.js). */}
+      {albumFaq && (
+        <section className="book-home__about" aria-label="About the Album">
+          <HubSeoBanner pathname={ROUTES.babyBook} />
+          <GuideFaqSection faqs={albumFaq.faqs} heading={albumFaq.title} />
+          <StructuredData id="faq-baby-book" data={faqSchema(albumFaq.faqs)} />
+        </section>
+      )}
 
       {!authLoading && user && <p className="book-home__note">{SYNC_SAVED}</p>}
       {needsPlus && (
