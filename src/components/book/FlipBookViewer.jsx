@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { buildAlbumHtml } from '../../book/albumHtml';
 import { chapterAlbum } from '../../utils/chapterAlbum';
 import { useEntitlements } from '../../hooks/useEntitlements';
+import { useBabyStories } from '../../hooks/useBabyStories';
 import { PREMIUM_FEATURES } from '../../constants/premium';
 import PremiumGate from '../PremiumGate';
 
@@ -26,9 +27,14 @@ function FlipBookViewer({
   const { isPlus } = useEntitlements();
   const [downloading, setDownloading] = useState(false);
   const personal = Boolean(personalAlbum?.pages?.length);
+  // Each month's story is printed on that month's page: saved ones first, then
+  // words kept in this browser.
+  const { stories, drafts } = useBabyStories();
   const album = useMemo(
-    () => (personal ? personalAlbum : chapterAlbum({ babyName, birthDate, photos: albumPhotos })),
-    [personal, personalAlbum, babyName, birthDate, albumPhotos],
+    () => (personal
+      ? personalAlbum
+      : chapterAlbum({ babyName, birthDate, photos: albumPhotos, stories: [...stories, ...drafts] })),
+    [personal, personalAlbum, babyName, birthDate, albumPhotos, stories, drafts],
   );
   const html = useMemo(
     () => (albumReady ? buildAlbumHtml(album, { embedded: true, inlinePhotos: true }) : ''),

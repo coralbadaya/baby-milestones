@@ -45,6 +45,10 @@ export function buildAlbumHtml(album, options = {}) {
       caption: page.caption,
       when: page.when,
       layout: page.layout || '',
+      // The month's story, on the page that has room for words.
+      ...(Array.isArray(page.story) && page.story.length
+        ? { storyTitle: page.storyTitle || page.title, story: page.story }
+        : {}),
     })),
   };
 
@@ -188,6 +192,13 @@ export function buildAlbumHtml(album, options = {}) {
   .kicker { margin: 0; font: 700 0.68rem/1 system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8a6a22; }
   .face h2 { font-style: italic; font-weight: 500; font-size: 1.65rem; line-height: 1.1; margin: 0.3rem 0; }
   .cap { margin: 0; font: 0.95rem/1.45 system-ui, sans-serif; }
+  .tale { display: grid; gap: 0.5em; font-family: Georgia, 'Times New Roman', serif; font-size: 0.86rem; line-height: 1.5; text-wrap: pretty; }
+  .tale p { margin: 0; }
+  .tale p:first-child { font-style: italic; }
+  .tale[data-long="1"] { font-size: 0.76rem; line-height: 1.42; }
+  .tale[data-long="2"] { font-size: 0.68rem; line-height: 1.36; gap: 0.4em; }
+  .face[data-role="story"]:has(.tale), .face[data-role="chapter"]:has(.tale) { overflow: hidden; }
+  .face:has(.tale) h2 { font-size: clamp(1.1rem, 2.6vw, 1.8rem); margin: 0.2rem 0 0.35rem; }
   .when { margin: 0.55rem 0 0; font: 0.78rem/1.3 system-ui, sans-serif; color: #4a564f; }
   .ending { height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1.6rem;
     background: radial-gradient(circle at 50% 20%, #fffaf2, #f0e4cc 70%); }
@@ -498,11 +509,26 @@ function photoArt(page) {
   art.append(dim, img);
   return art;
 }
-function wordsBlock(page) {
+function wordsBlock(page, roomy) {
   const words = document.createElement('div');
   words.className = 'words';
   const rule = document.createElement('div');
   rule.className = 'rule';
+  // A page of words has room for the month's whole story; a photo keeps its one line.
+  if (roomy && page.story && page.story.length) {
+    const tale = document.createElement('div');
+    tale.className = 'tale';
+    const length = page.story.join(' ').length;
+    if (length > 420) tale.dataset.long = length > 640 ? '2' : '1';
+    page.story.forEach(function (text) { tale.append(textEl('p', '', text)); });
+    words.append(
+      textEl('p', 'kicker', page.monthLabel || ''),
+      rule,
+      textEl('h2', '', page.storyTitle || page.title || ''),
+      tale
+    );
+    return words;
+  }
   words.append(
     textEl('p', 'kicker', page.monthLabel || ''),
     rule,
@@ -511,6 +537,22 @@ function wordsBlock(page) {
     textEl('p', 'when', page.when || '')
   );
   return words;
+}
+// A long story on a small page: the type steps down until every word is on the page.
+function fitTale(face) {
+  const tale = face.querySelector('.tale');
+  const words = tale && tale.closest('.words');
+  if (!words || !face.clientHeight) return;
+  const style = getComputedStyle(face);
+  const room = face.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  let size = parseFloat(getComputedStyle(tale).fontSize);
+  let steps = 0;
+  while (words.scrollHeight > room && size > 7 && steps < 24) {
+    size -= 0.5;
+    tale.style.fontSize = size + 'px';
+    tale.style.lineHeight = '1.34';
+    steps += 1;
+  }
 }
 function mark(node, name) {
   node.classList.add('piece');
@@ -655,7 +697,7 @@ function fill(node, slot, folioAt) {
       });
       node.append(mark(stack, 'photo'), mark(wordsBlock(page), 'words'));
     } else if (role === 'story') {
-      node.append(mark(wordsBlock(page), 'words'));
+      node.append(mark(wordsBlock(page, true), 'words'));
     } else if (role === 'cover') {
       const words = wordsBlock(page);
       const kick = words.querySelector('.kicker');
@@ -690,7 +732,7 @@ function fill(node, slot, folioAt) {
       node.append(
         mark(textEl('span', 'ghost', String(page.monthLabel || '').replace('Month ', '')), 'month'),
         mark(textEl('span', 'who', DATA.baby), 'name'),
-        mark(wordsBlock(page), 'words')
+        mark(wordsBlock(page, true), 'words')
       );
     } else {
       node.append(
@@ -702,6 +744,13 @@ function fill(node, slot, folioAt) {
     }
   }
   applyPieces(node);
+  if (node.querySelector('.tale')) {
+    // Now, and again once the book has finished opening or turning: a page is
+    // not always its final size while it is being filled.
+    fitTale(node);
+    requestAnimationFrame(function () { fitTale(node); });
+    setTimeout(function () { fitTale(node); }, 500);
+  }
   if (role === 'cover' || role === 'endpaper' || role === 'index') return;
   if (typeof folioAt === 'number') {
     const nums = bookPages(folioAt);

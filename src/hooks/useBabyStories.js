@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabaseClient';
 import { useBabyIdentity } from './useBabyIdentity';
-import { generateDemoStory } from '../utils/storyGeneration';
+import { callEdge } from '../utils/edgeCall';
 import { buildStoryInsert, insertStoryRow } from '../utils/storyInsert';
 import { cleanStory, clearStoryDrafts, readStoryDrafts, writeStoryDraft } from '../utils/storyDrafts';
 import { clampBookMonth } from '../utils/bookStoryMonth';
@@ -13,12 +13,12 @@ import { clampBookMonth } from '../utils/bookStoryMonth';
  */
 let storyMonthColumn = true;
 
-function usableStory(data, opts) {
-  if (data?.title && Array.isArray(data.pages) && data.pages.length) return data;
-  return generateDemoStory({
-    ...opts,
-    sceneId: opts.sceneId || 'astronaut',
-  });
+/** What a parent is told when the writer could not write. Nothing is used up. */
+export function writerMessage(code, message = '') {
+  if (code === 'signed_out') return 'Sign in to have a story written.';
+  if (code === 'offline') return 'You seem to be offline. Try again when you are back.';
+  if (code === 'off') return 'The story writer is not switched on yet. Your story is still here, and you can edit every word.';
+  return message || 'The story could not be written just now. Please try again.';
 }
 
 export function useBabyStories() {
@@ -164,39 +164,43 @@ export function useBabyStories() {
     return { ok: true, story: data, kind: 'saved' };
   }, [babyProfileId, stories, userId]);
 
+  /**
+   * Have a month's story written, and save it. The writer is asked first and
+   * a free story is only counted once there is a story: a failure costs the
+   * parent nothing, and nothing made from a template is passed off as written.
+   */
   const generateStory = useCallback(async (opts, recordGeneration) => {
     // A story is saved to an account, so there is nothing to write when signed out.
     if (!user?.id) {
-      return { ok: false, error: 'Sign in to save this story.' };
+      return { ok: false, code: 'signed_out', error: writerMessage('signed_out') };
     }
     setGenerating(true);
     try {
       let storyPayload;
+      try {
+        storyPayload = await callEdge('generate-baby-story', opts);
+      } catch (error) {
+        return { ok: false, code: error?.code || 'failed', error: writerMessage(error?.code, error?.code === 'failed' ? '' : error?.message) };
+      }
+      if (!storyPayload?.title || !Array.isArray(storyPayload.pages) || !storyPayload.pages.length) {
+        return { ok: false, code: 'failed', error: writerMessage('failed') };
+      }
+
       let quotaResult = null;
       if (recordGeneration) {
         const { data: quota, error: quotaErr } = await recordGeneration();
-        if (quotaErr) throw quotaErr;
+        if (quotaErr) return { ok: false, code: 'failed', error: 'This story could not be saved.' };
         quotaResult = quota;
         if (!quota?.allowed) {
           return { ok: false, blocked: true, quota };
         }
       }
 
-      try {
-        const { data, error } = await supabase.functions.invoke('generate-baby-story', {
-          body: opts,
-        });
-        if (error) throw error;
-        storyPayload = usableStory(data, opts);
-      } catch {
-        storyPayload = usableStory(null, opts);
-      }
-
       const row = buildStoryInsert({
         userId: user.id,
         babyProfileId,
         story: storyPayload,
-        language: opts.language,
+        language: storyPayload.language || opts.language,
         folkTemplateId: opts.folkTemplateId,
         persona: opts.persona,
         artStyle: opts.artStyle,

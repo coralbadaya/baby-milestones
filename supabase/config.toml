@@ -11,3 +11,12 @@ verify_jwt = true
 
 [functions.generate-book-idea]
 verify_jwt = true
+
+[functions.generate-baby-story]
+verify_jwt = true
+
+[functions.narrate-story-page]
+verify_jwt = true
+
+[functions.clone-voice-profile]
+verify_jwt = true

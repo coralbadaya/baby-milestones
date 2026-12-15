@@ -1,6 +1,6 @@
 import PremiumGate from '../../PremiumGate';
 import { PREMIUM_FEATURES } from '../../../constants/premium';
-import { STORY_ART_STYLES, STORY_PERSONAS } from '../../../utils/storyGeneration';
+import { STORY_PERSONAS } from '../../../utils/storyGeneration';
 
 function ChoiceGroup({ label, items, value, onChange }) {
   return (
@@ -28,12 +28,11 @@ function ChoiceGroup({ label, items, value, onChange }) {
   );
 }
 
-/** Who tells the story and how it is drawn. Plus only. */
-function StoryPersonaPicker({ persona, artStyle, onPersonaChange, onArtStyleChange, isPlus }) {
+/** The tone the story is told in. Plus only. */
+function StoryPersonaPicker({ persona, onPersonaChange, isPlus }) {
   const content = (
     <div className="book-choice">
-      <ChoiceGroup label="Narrator" items={STORY_PERSONAS} value={persona} onChange={onPersonaChange} />
-      <ChoiceGroup label="Art style" items={STORY_ART_STYLES} value={artStyle} onChange={onArtStyleChange} />
+      <ChoiceGroup label="Tone" items={STORY_PERSONAS} value={persona} onChange={onPersonaChange} />
     </div>
   );
 

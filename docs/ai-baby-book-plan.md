@@ -87,130 +87,61 @@ Top to bottom on a phone (`.book-month` in [`baby-book.css`](../src/styles/baby-
 | Month strip | `MonthStrip.jsx` — twelve chips in one row, sticky and frosted. The open month is filled, the baby's month is ringed, a month with a photo or a story has a dot. A chip replaces the history entry. |
 | Cover | `story/MonthCover.jsx` — 4:3 (square on a tall phone, 3:2 on a short one). The month's photos in a carousel with a count (**2 / 5**) and a small **+ Add**. Over the bottom, on glass: **Month N** (with **· This month** only when the baby's real age says so), the month's title from [`bookChapters.js`](../src/data/bookChapters.js) as the screen's one heading, and its quote. Tapping a photo opens the photo viewer. With no photo, a month the baby has reached shows the sample picture, tagged **Sample**, with the main button **Add your photos** under it; a month still ahead shows its number and one line (**Month N is about X months away. You can add to it now.**). |
 | Photo grid | From 900px only: every photo and an **Add** tile, under the cover. |
-| Story | `story/StoryCard.jsx`, by state. *Not written:* the style in one row (`storyStyleLine`, e.g. **Astronaut · English**; on Plus also narrator and art) that opens the style sheet, and **Write month N's story**. *Writing:* a shimmer and **Writing month N's story…**. *Written* (the newest story with `story_month = N`, or one just written or picked): its title and opening lines, **Read the story**, then three small actions: **Read aloud**, **Flipbook**, **Share**; **Write a new story** is a quiet link that opens the style sheet first. *Failed:* the message and **Try again**. The allowance (**3 of 5 free stories left**) shows only when there is a limit. |
+| Story | `story/StoryCard.jsx`. Every month has a story from the start (the month's starter from [`defaultMonthStories.js`](../src/data/defaultMonthStories.js), with no label on it); it becomes the parent's when they edit it or have one written. Top to bottom: the story's cover (the month's own photo, or its number), title, **4 pages · 1 min aloud**; **Listen** (play, pause, carry on, listen again) and **Read**; the pages side by side in a row to swipe, each opening the storybook on that page; **Edit the words** and **Write it with AI**; then **Where this story goes**: *In your album* (to the Flipbook; a starter story says *Into your album* and opens the editor), *At bedtime* (the voice), *Keep and share*. While a story is being written the card is a shimmer. The allowance (**3 of 5 free stories left**) shows only when there is a limit. |
 | Stories you have written | `story/StoryHistoryList.jsx`, only when there is more than one. A story written for another month opens on that month. |
 
 Sheets on this screen:
 
 | Sheet | Opens from | Holds |
 |-------|-----------|-------|
-| Story style (`story/StoryStyleSheet.jsx`) | **Edit** on the style row, or **Write a new story** | Dream (`story/StoryScenePicker.jsx`), language (`LanguageSwitchDemo.jsx`), narrator and art (`story/StoryPersonaPicker.jsx`), folk tale (`FolkTaleToggle.jsx`). Choices apply to the next story and are remembered per child (`yarntrailsStoryChoices`). |
+| Month N's story (`story/StoryEditSheet.jsx`) | **Edit the words**, **Write it with AI** | Two tabs. *Your words*: the title and each page as a box to type in. *Write with AI*: **What happened this month?** (up to 600 characters), a switch to let the writer look at up to three of the month's photos, and the style (`story/StoryStylePanels.jsx`: Dream, Language, Tone, Folk tale; remembered per child in `yarntrailsStoryChoices`). Signed out, its button asks for the sign-in. |
 | Photo viewer (`story/PhotoViewer.jsx`) | Tapping a photo | The month's photos to swipe, shown whole. **Use as cover**, and **Remove** with a confirm in place. |
-| Story reader (`story/StoryReader.jsx`) | **Read the story** | One page per slide in large type, the languages the story was written in, **Read aloud**, and **Voice**. |
-| Voice | **Voice** in the reader | `story/StoryVoiceMode.jsx`, `VoiceCloneRecorder.jsx`, `GrandparentInviteFlow.jsx`. It sits over the reader; Back closes it first. |
+| Storybook (`story/StoryReader.jsx`) | **Read**, or a page in the row | One page at a time: a picture from the month (the parent's photos in turn; a tagged sample for a month with none), the words in large type, a bar per page, and a player (start again, back, play or pause, on, voice). Pages turn with the voice, a swipe, or the arrow keys. |
+| Who reads it aloud (`story/StoryVoiceSheet.jsx`) | **At bedtime**, or the voice button in the storybook | Four storyteller voices, each with a button to hear a line of this story first, and **Your own voice**: a passage to read (25 to 60 seconds), consent, then what happened to the recording in words (ready, saved but not made, why it failed). It sits over the storybook; Back closes it first. The pick is kept in `yarntrailsStoryVoice`. |
+| Keep and share (`story/StoryShareSheet.jsx`) | **Keep and share** | The story as a picture (made as the sheet opens, 1080 × 1350, with the month's own photo) to send or save; **Print, or save as a PDF**; **Save the sound** (MP3, signed in); **Copy the words**; and, for a saved story, **Share a link** (`/story/preview/:token`, [`StoryPreview.jsx`](../src/pages/StoryPreview.jsx), which shows the story and can read it aloud). |
 | Sign in (`story/StorySignInSheet.jsx`) | **Write…** when signed out | Why a story needs an account. Signing in returns to the same month (`location.state.from`). |
 
 **Photos.** Add from Home or the month. **Remove** (`removePhoto` in [`useMonthlyAlbum.js`](../src/hooks/useMonthlyAlbum.js)) deletes the album row and its stored file, or the local entry when signed out. **Cover** (`setCover`) marks one photo per month; it needs `album_photos.is_cover`. Until that column exists the newest photo is the cover and the choice is hidden (`canChooseCover`).
 
 **Samples.** [`src/utils/bookSamples.js`](../src/utils/bookSamples.js): a parent's own photo always wins; until there is one, a month the baby has reached shows the project's own picture of that month ([`journeyMonthImages.js`](../src/data/journeyMonthImages.js)), always tagged **Sample**. A month ahead, or any month with no birth date, shows its number only. A sample is never uploaded, never goes on the drawn book's cover, and never enters the Flipbook or a download. The small copies (320px and 640px WebP in `public/images/journey/book/`) come from `node scripts/build-journey-thumbs.mjs`.
 
-Demo content: [`storyGeneration.js`](../src/utils/storyGeneration.js) + [`storyScenes.js`](../src/data/storyScenes.js) — scene lines, month-aware pages, persona/art closing, `getFolkBeatLabels()`.
+**Reading aloud.** One player ([`storyAudio.js`](../src/utils/storyAudio.js), [`useStoryPlayer.js`](../src/hooks/useStoryPlayer.js)) is shared by the card and the storybook. Signed in, each page is asked of [`narrate-story-page`](../supabase/functions/narrate-story-page/index.ts) once per voice and kept in the browser (Cache Storage `yt-story-audio-v1`), so replaying is instant and free, and the saved MP3 is those pages joined. Signed out, or when the function cannot answer, the phone's own voice reads (the best one it has, never a novelty voice) and a line says so.
 
-Read aloud: `speechSynthesis` (Storyteller) or [`narrate-story-page`](../supabase/functions/narrate-story-page/index.ts) via [`narrateStory.js`](../src/utils/narrateStory.js) when clone exists.
-
-### Home
-
-Home is the book, and the book's only menu. Nothing on it guesses: with no birth date there is no month marked, no sample, and one question.
-
-| Block | Component |
-|-------|-----------|
-| The book | `home/BookCoverCard.jsx` — a drawn hardcover with the baby's name and the parent's own cover photo (`bookCoverPhoto`), beside the eyebrow **Baby book** and the page's one heading, **{Name}'s first year** (or **Your baby's first year**). The hardcover opens the Flipbook, as does **Flip through** (hidden when the next step already says it). |
-| Progress | `home/ProgressDots.jsx` — twelve dots: filled for a month with a photo or a story, ringed for the baby's month, with **N of 12 months started**. It reads at zero. |
-| One next step | `home/BookNextStep.jsx`, decided by `bookNextStep` in [`bookProgress.js`](../src/utils/bookProgress.js). One row (the month's own photo or its number, **This month · Month N**, its title, what it holds) that opens the month, and the page's one plum button: no birth date → **When was your baby born?** with the birth-date sheet opening on the page; no photos → **Add photos for month N** (uploads here); photos but no story → **Write month N's story**; both → **Flip through the book**. Past the first year it works on month 12. |
-| The year | `home/BookMonthList.jsx` — twelve numbered tiles from `bookMonthStates` and `monthPicture`: the parent's photo, or a tagged sample for a month the baby has reached, or the number alone for a month ahead. A tick when the story is written; a ring and the word **Now** on the baby's month. Phone: three across. 600px: four. 960px: six. |
-| More of the book | Two rows in `BookHomeTab.jsx`: Special pages and Family, side by side from 600px. Signed out, a third row: **Sign in to keep your book**. |
-| Sync | Signed in: one line saying what is saved to the account, and that flipbook edits stay in this browser. |
-
-Personalization: [`babyName`](../src/utils/babyName.js) localStorage key + auth profile fallback.
-
-Prototype reference: [`docs/prototypes/yarntrails-v2.html`](prototypes/yarntrails-v2.html)
-
-Entry points: a month on the baby book's Home · My Baby teaser · [`GuideStoryCta.jsx`](../src/components/book/GuideStoryCta.jsx) → `ROUTES.babyBookTab('stories')`.
-
----
-
-## Special pages (the Ideas screen)
-
-**Special pages UI:** [`src/components/book/idea-studio/`](../src/components/book/idea-studio/) — the screen is titled **Special pages**.
-
-| Block | Component |
-|-------|-----------|
-| Top | `MemorySourceSection.jsx` — one line (**Extra pages for the book, made from the N photos in it.**) and **Add more photos**. The photos are on the months; they are not listed again here. With no photos, the line says the pages are shown with sample pictures, and **Add photos** is the screen's one plum button. |
-| Shelves | Four labelled groups (`IdeaCollection.jsx`). A phone swipes each shelf sideways, the next card showing at the edge; from 900px every card shows in a three-column grid. |
-| A card | `IdeaCard.jsx` — a small drawing of the page it makes (`IdeaPreview.jsx`), its name, and one plain line (from `makes`). A count shows only when the parent has some photos but not enough (**Needs 1 more photo**). **Suggested for you** and a saved status show as a badge. Without Plus the card links to the Plus page. |
-| The drawing | [`src/utils/ideaPreview.js`](../src/utils/ideaPreview.js) gives each page a layout (`series`, `quad`, `trio`, `pair`, `feature`, `alphabet`, `orbit`, `chart`, `night`, `letter`) and its pictures: the parent's own once there are enough for that layout, else the project's sample pictures with a **Sample** tag. Own photos and samples are never mixed in one drawing. |
-| Making a page | `IdeaCreationFlow.jsx`, in the shared sheet: the drawing, one line, the photo picker, **Make this page**. While it is made: a shimmer. |
-| The letter | **Letter to you at 18** opens the same letter sheet as Family (`FamilyLetter.jsx`). It is one letter, written one way. |
-
-10 concepts — detection in [`src/utils/bookIdeaDetection.js`](../src/utils/bookIdeaDetection.js):
-
-`sameSpotSeries` · `littleHandsFeet` · `thenAndNow` · `sleepGallery` · `firstTastes` · `letterAt18` · `familyConstellation` · `festivalFirsts` · `growthChart` · `alphabetOfYou`
-
-Edge Function: `generate-book-idea` (layout job stub).
-
----
-
-## Flipbook
-
-The Flipbook tab plays the same album as `personal/first-year-3d-album.html`. [`src/book/albumHtml.js`](../src/book/albumHtml.js) builds that document, and [`FlipBookViewer.jsx`](../src/components/book/FlipBookViewer.jsx) shows it in the page. It opens on the linen hardcover, then the contents, then the photographs. **Download a copy** saves that same book. The closed cover is how the printed hardcover looks. A private folder still feeds localhost. Without it, the screen uses the first-year months and the album photos ([`chapterAlbum.js`](../src/utils/chapterAlbum.js)): each photo sits on the month it was added to, oldest first, one page per photo; a month with none still gets its page; photos with no first-year month fill the months that have none.
-
-**In the app the book has the stage.** The screen is one screen tall and nothing scrolls: the album fills it, with one row of controls under the book, **Cover · ‹ · Play · › · Options** (48px each; Play is the gold one). **Options** opens the rest in named groups (Speed, Look, Layout, Page, Share): a drawer over the bottom of the book on a phone, a side panel from 800px. Escape or a tap on the book closes it; **Make a video**, **Edit page** and **Add text** close it themselves, because they need the whole book in view. This is `body.embedded` in `albumHtml.js`; the downloaded copy keeps every control on the page (`.option-groups` is `display: contents` there). While the album is put together the stage shows a shimmering book and **Opening the book…**.
-
-| Style | What the parent sees |
-|-------|--------|
-| Printed | Photograph flat on the page. This is the look that starts open. |
-| Lifted photo | Under **More styles**. That photograph lifts off a darkened copy. Engine id `parallax`. |
-| Standing photo | Under **More styles**. The photograph lifts further off the page. Engine id `popup`. |
-| Glass ball | Under **More styles**. The photograph sits in a glass orb. Engine id `snowglobe`. |
-
-The page turn is one engine, [`src/book/engine`](../src/book/engine). The open book eases one sheet for 1.9 seconds. The reel uses the five rigid poses. The phone uses those Y angles and its own X curve, still for 1.9 seconds, with cubic in-out on the native driver. [`src/book/pageFold.js`](../src/book/pageFold.js) keeps the old names and writes the same math into the downloaded album, which has to open with no imports. Until the sheet is edge-on you see the right-hand page. After that you see its back, the next left page, right-reading. There is no crease line and no mirrored text. Going back reverses that. The open book stays a left page and a right page, and each page carries its number.
-
-On a settled page, **Edit page** turns the spread into a slide: drag a photograph, the words, the month, or the name; resize from the corner; add a text line; nudge with the arrow keys. Those positions stay in the browser for that file (`yt-album-pieces`). Reset page clears the two pages on screen. Inside the app the toolbar stays visible while editing and while making a video. **Turn pages** leaves the video. On a phone the controls stack in full-width rows under the book. The downloaded file still hides the toolbar for a full-screen video. The Flipbook tab uses the same column width as the other tabs.
-
-Each spread has a layout from [`src/book/pageLayouts.js`](../src/book/pageLayouts.js): photo and story, story and photo, two facing photographs, two photographs with the words beside them, or a month page. The phone book uses the same five.
-
-Lifted photo, Standing photo, and Glass ball are looks of that same album, not separate books. The downloaded file keeps all three, plus hand turns, a timer, a closing page, and a vertical video for Instagram, WhatsApp, or Facebook. The button is **Make a video**.
-
-A private folder `personal/` (gitignored) feeds this tab on localhost. `personal/album.json` orders photos by capture time. The dev server serves them at `/api/personal-album`. When that folder is absent the route returns `{ pages: [] }` so the book shell does not see a 404. Download writes `personal/first-year-3d-album.html` beside the photos. Those photos are never bundled or deployed. The player itself is part of the app.
-
-Plus books are generated per login. [`src/book/albumStore.js`](../src/book/albumStore.js) is the store: `save(accountId, book)` and `read(accountId)`. The local driver writes `data/books/{accountId}/` (gitignored). `publishBook` in [`scripts/personal-album.mjs`](../scripts/personal-album.mjs) fills that folder with `book.json` and `book.html`. Image files stay beside that HTML; `page.file` is the file name. A Supabase or Vercel Blob driver can replace the local one later if it keeps the same two methods. The local preview account is `local-preview` and only records a manifest, because its HTML has to stay next to the photos.
-
-Depth segmentation: Edge Function `segment-photo-depth` (Replicate when `REPLICATE_API_TOKEN` set). Cache: `book_page_layers` table.
-
----
-
-## Family
-
-- **Voice messages** — one card (`FamilyCirclePanel.jsx`). With no one in the circle: one line and **Invite someone**. Once someone has left a message: a row of the people (a letter on a tint, their name) ending in a dashed **Invite** circle, then their messages (`VoiceBlessingsFeed.jsx`, from `voice_blessings`), one to a card in the story voice, as a carousel when there is more than one. The count is real people only. A message plays as text: there is no audio playback yet.
-- **Inviting** — **Invite someone** opens `GrandparentInviteFlow.jsx` in a sheet. The name starts empty.
-- **Letter** — `FamilyLetter.jsx`: an envelope beside “A letter to open on {name}’s 18th birthday (year)”. Unwritten, the flap stands open and the button is **Write the letter**. Sealed, the flap is down under a wax seal, with **Sealed until {day}** and the letter's first words, and the button is **Read or change it**. Both open the letter sheet: ruled paper in the story voice, **Seal letter** or **Save letter**, and **Delete letter**, which asks first (**Delete this letter? It cannot be brought back.**). Signed out, the sheet says why an account is needed before anything is typed. `src/hooks/useFamilyLetter.js` holds the one copy of the letter that the card and the sheet share; dates and the first-words line are in [`src/utils/familyLetter.js`](../src/utils/familyLetter.js). Written only: there is no record choice until recording exists.
-- **One plum button** — `familyMainAction`: **Invite someone** while the circle is empty, then **Write the letter**, then none.
-- **Print and gift** — two drawn books, Softcover and Linen hardcover, with what each holds and its price (from [`src/data/printTiers.js`](../src/data/printTiers.js)), and a row for the grandparent gift ($59.99 SKU). All three go to the Plus page.
-- **Wide screens** — from 900px, voice messages and the letter sit side by side, with print and gift across three columns under them.
-- **Sibling profiles** — `baby_profiles` table (second child = separate subscription check — future)
-
-The letter's heading comes from [`src/utils/bookReminders.js`](../src/utils/bookReminders.js). Home's next step is decided in [`src/utils/bookProgress.js`](../src/utils/bookProgress.js).
-
----
+**In the album.** [`chapterAlbum.js`](../src/utils/chapterAlbum.js) puts a month's story (saved, or the words kept in this browser; never the starter) on that month's first page; [`albumHtml.js`](../src/book/albumHtml.js) prints it on the page of words and steps the type down until it fits; [`pageLayouts.js`](../src/book/pageLayouts.js) never gives that page the two-facing-photos layout.
 
 ## Story pipeline
 
 ```mermaid
 sequenceDiagram
   participant UI as StoryStudio
-  participant RPC as record_story_generation
   participant EF as generate-baby-story
+  participant RPC as record_story_generation
   participant DB as baby_stories
 
-  UI->>RPC: check quota (Basic only)
+  UI->>EF: name, month, style, notes, photo ids
+  EF-->>UI: title + pages (+ English beside another language), or why not
+  UI->>RPC: count it (Basic only), now that there is a story
   RPC-->>UI: allowed / blocked
-  UI->>EF: age, language, folkTemplate
-  EF-->>UI: pages + language_variants
   UI->>DB: persist story
   UI->>UI: AnnualTrialOffer if first story
 ```
 
+What the writer is asked, and how its answer is checked, is in [`storyPrompt.js`](../src/utils/storyPrompt.js) (shared with the function). A failure costs the parent nothing and is said in words; no template is passed off as a written story.
+
 **Edge Functions:** `generate-baby-story`, `clone-voice-profile`, `narrate-story-page`, `generate-book-idea`, `segment-photo-depth`, `cleanup-photo`
+
+The three story functions need a signed-in caller and these secrets. Without a secret each answers "not switched on" and the app says so.
+
+| Function | Secret | Optional |
+|----------|--------|----------|
+| `generate-baby-story` | `OPENAI_API_KEY` | `STORY_MODEL` (default `gpt-4o`) |
+| `narrate-story-page` | `OPENAI_API_KEY` (storytellers), `ELEVENLABS_API_KEY` (a parent's own voice) | `STORY_SPEECH_MODEL` (default `gpt-4o-mini-tts`) |
+| `clone-voice-profile` | `ELEVENLABS_API_KEY` | |
+
+```bash
+supabase functions deploy generate-baby-story narrate-story-page clone-voice-profile
+supabase secrets set OPENAI_API_KEY=… ELEVENLABS_API_KEY=…
+```
 
 ---
 
@@ -268,7 +199,7 @@ Base tables: [`20250702120000_plus_entitlements.sql`](../supabase/migrations/202
 | Shell | `src/pages/BabyBook.jsx`, `src/components/book/BabyBookShell.jsx` |
 | Shared | `src/components/Sheet.jsx`, `src/components/Carousel.jsx` (+ `src/styles/carousel.css`), `src/hooks/useBackToClose.js`, `src/utils/viewTransition.js`, `BookSheet.jsx`, `BookLink.jsx` (links between screens, the back link, the tile-to-cover morph) |
 | Home | `BookHomeTab.jsx`, `home/BookCoverCard.jsx`, `home/ProgressDots.jsx`, `home/BookNextStep.jsx`, `home/BookMonthList.jsx`, `src/utils/bookProgress.js`, `src/utils/bookSamples.js` |
-| A month | `StoryStudio.jsx`, `MonthStrip.jsx`, `story/MonthCover.jsx`, `story/StoryCard.jsx`, `story/PhotoViewer.jsx`, `story/StoryReader.jsx`, `story/StoryStyleSheet.jsx`, `story/StorySignInSheet.jsx`, `story/*`, `src/utils/storyStyleLine.js`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
+| A month | `StoryStudio.jsx`, `MonthStrip.jsx`, `story/MonthCover.jsx`, `story/StoryCard.jsx`, `story/PhotoViewer.jsx`, `story/StoryReader.jsx`, `story/StoryEditSheet.jsx`, `story/StoryStylePanels.jsx`, `story/StoryVoiceSheet.jsx`, `story/StoryShareSheet.jsx`, `story/StorySignInSheet.jsx`, `story/*`, `src/utils/storyPrompt.js`, `src/utils/storyAudio.js`, `src/utils/storyExport.js`, `src/utils/storyVoicePref.js`, `src/hooks/useStoryPlayer.js`, `src/utils/storyStyleLine.js`, `LanguageSwitchDemo.jsx`, `FolkTaleToggle.jsx`, `AnnualTrialOffer.jsx`, `AddPhotosButton.jsx` |
 | Special pages | `idea-studio/IdeaStudio.jsx`, `IdeaCollection.jsx`, `IdeaCard.jsx`, `IdeaPreview.jsx`, `MemorySourceSection.jsx`, `IdeaCreationFlow.jsx`, `src/utils/ideaPreview.js` |
 | Flipbook | `FlipBookViewer.jsx`, `src/book/albumHtml.js`, `src/utils/chapterAlbum.js` |
 | Family | `FamilyCircleTab.jsx`, `FamilyCirclePanel.jsx`, `VoiceBlessingsFeed.jsx`, `FamilyLetter.jsx`, `GrandparentInviteFlow.jsx`, `src/hooks/useFamilyLetter.js`, `src/utils/familyLetter.js`, `src/data/printTiers.js` |

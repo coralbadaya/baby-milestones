@@ -2257,35 +2257,14 @@ a.baby-book-door.baby-book-glass:hover {
   line-height: 1.4;
 }
 
-/* The story reader */
-.book-reader .book-sheet__body {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 0.5rem;
-}
-
+/* The story reader's language row (the storybook itself is in baby-book-flow.css). */
 .book-reader__languages {
-  margin-bottom: 0.5rem;
+  flex: none;
+  margin-bottom: 0;
 }
 
 .book-reader__languages .baby-book-pill {
   min-height: 44px;
-}
-
-.book-reader__carousel {
-  flex: 1;
-  min-height: 16rem;
-}
-
-.book-reader__page {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  box-sizing: border-box;
-  height: 100%;
-  padding: 0.5rem 0.4rem 3rem;
-  overflow-y: auto;
 }
 
 .book-reader__label {
@@ -2295,11 +2274,6 @@ a.baby-book-door.baby-book-glass:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.book-reader__text {
-  font-size: clamp(1.25rem, 5.4vw, 1.5rem);
-  line-height: 1.55;
 }
 
 /* ---------- Home ---------- */

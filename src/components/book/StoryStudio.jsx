@@ -6,16 +6,17 @@ import { useBabyStories } from '../../hooks/useBabyStories';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
 import { clampBookMonth } from '../../utils/bookStoryMonth';
 import { readStoryChoices, writeStoryChoices } from '../../utils/storyChoices';
-import { readAloudPages, stopReadAloud, isReadAloudSupported } from '../../utils/storyNarration';
+import { readStoryVoice, storyVoiceLabel, usableStoryVoice, writeStoryVoice } from '../../utils/storyVoicePref';
+import { useStoryPlayer } from '../../hooks/useStoryPlayer';
 import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
 import { getBookChapter } from '../../data/bookChapters';
 import { bookAge, bookMonthStates } from '../../utils/bookProgress';
-import { monthPhotos, photoAlt } from '../../utils/bookSamples';
-import { storyAllowanceLine, storyStyleLine } from '../../utils/storyStyleLine';
+import { bookSampleFor, monthPhotos, photoAlt } from '../../utils/bookSamples';
+import { storyAllowanceLine } from '../../utils/storyStyleLine';
+import { STORY_PHOTOS_MAX } from '../../utils/storyPrompt';
 import { resolveMonthStory } from '../../utils/storyDrafts';
 import AddPhotosButton from './AddPhotosButton';
 import AnnualTrialOffer from './AnnualTrialOffer';
-import BookSheet from './BookSheet';
 import MonthStrip from './MonthStrip';
 import MonthCover from './story/MonthCover';
 import PhotoViewer from './story/PhotoViewer';
@@ -23,14 +24,16 @@ import StoryCard from './story/StoryCard';
 import StoryEditSheet from './story/StoryEditSheet';
 import StoryHistoryList from './story/StoryHistoryList';
 import StoryReader from './story/StoryReader';
+import StoryShareSheet from './story/StoryShareSheet';
 import StorySignInSheet from './story/StorySignInSheet';
-import StoryStyleSheet from './story/StoryStyleSheet';
-import StoryVoiceMode from './story/StoryVoiceMode';
+import StoryVoiceSheet from './story/StoryVoiceSheet';
 
 /**
  * One month of the book, laid out as a page of it: the month's photos as the
- * cover, then its story. Everything else (the story's style, the photos one
- * by one, the story itself, the voice) opens in a sheet over the page.
+ * cover, then its story. Everything else opens in a sheet over the page: the
+ * photos one by one, the story as a storybook, its words and style, the
+ * voice that reads it, and the ways to keep and share it. One read-aloud
+ * player is shared by the page and the storybook.
  *
  * `babyAgeMonths` is the month being shown (1 to 12); `currentMonth` is the
  * baby's real month of life, or null with no birth date.
@@ -51,7 +54,7 @@ function StoryStudio({
   const { babyProfileId } = useBabyIdentity();
   const { canUseFeature, recordStoryGeneration, offerAnnualTrial, isPlus, state } = useEntitlements();
   const { stories, drafts, generateStory, generating, saveEditedStory } = useBabyStories();
-  const { profiles, createProfile, uploadVoiceSample } = useVoiceProfiles();
+  const { profiles, createProfile, uploadVoiceSample, makeVoice } = useVoiceProfiles();
 
   // Story choices are remembered for each child.
   const [choices, setChoices] = useState(() => readStoryChoices(babyProfileId));
@@ -69,12 +72,14 @@ function StoryStudio({
   const [viewerAt, setViewerAt] = useState(0);
   const [voiceOpen, setVoiceOpen] = useState(false);
 
-  const [voiceMode, setVoiceMode] = useState('storyteller');
-  const [narrating, setNarrating] = useState(false);
+  const [pickedVoice, setPickedVoice] = useState(() => readStoryVoice());
   const [activeStory, setActiveStory] = useState(null);
   const [showTrial, setShowTrial] = useState(false);
   const [parentProfile, setParentProfile] = useState(null);
   const [saveError, setSaveError] = useState(null);
+  // What the parent told the writer about each month, kept while they are here.
+  const [notesByMonth, setNotesByMonth] = useState({});
+  const [usePhotos, setUsePhotos] = useState(true);
 
   // A story opened by hand belongs to the month it was opened on. Moving to
   // another month shows that month's own story, or the one just picked for it.
@@ -96,12 +101,13 @@ function StoryStudio({
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);
   const storiesRemaining = state?.stories?.remaining ?? ENTITLEMENT_LIMITS.storiesTotal;
-  const hasVoiceClone = Boolean(
-    parentVoiceProfile?.clone_provider_id
-    || parentVoiceProfile?.sample_url
-    || parentVoiceProfile?.sample_storage_path
-    || parentVoiceProfile?.voice_sample_url,
-  );
+  // A parent's own voice reads only once it has been made; until then the storyteller does.
+  const voice = usableStoryVoice(pickedVoice, parentVoiceProfile ? [parentVoiceProfile] : []);
+  const voiceLabel = storyVoiceLabel(voice);
+  const chooseVoice = (next) => {
+    setPickedVoice(next);
+    writeStoryVoice(next);
+  };
 
   // Every month has a story: one picked by hand, else the newest saved for
   // this month, else the parent's edits kept in this browser, else the sample.
@@ -117,8 +123,26 @@ function StoryStudio({
   const storyVariants = savedVariants && Object.keys(savedVariants).length > 0 ? savedVariants : undefined;
   const storyLanguage = storyVariants ? activeLanguage : (shownStory?.language || 'en');
 
+  // The words being shown, in the language being read: what is read aloud and shared.
+  const readStory = useMemo(() => {
+    const variant = storyVariants?.[storyLanguage];
+    return variant ? { ...shownStory, title: variant.title || shownStory.title, pages: variant.pages || shownStory.pages } : shownStory;
+  }, [shownStory, storyVariants, storyLanguage]);
+  const readTexts = useMemo(
+    () => (readStory?.pages || []).map((page) => page?.text).filter(Boolean),
+    [readStory],
+  );
+  const player = useStoryPlayer({ texts: readTexts, language: storyLanguage, voice });
+
+  const mine = useMemo(() => monthPhotos(photos, month), [photos, month]);
+
   const handleGenerate = async () => {
     setSaveError(null);
+    player.stop();
+    // The writer may look at photos already kept in the account, never ones still on this phone.
+    const photoIds = usePhotos
+      ? mine.filter((photo) => /^[0-9a-f-]{36}$/i.test(String(photo.id))).slice(0, STORY_PHOTOS_MAX).map((photo) => photo.id)
+      : [];
     let result;
     try {
       result = await generateStory(
@@ -130,6 +154,8 @@ function StoryStudio({
           folkTemplateId: folkEnabled ? folkTemplateId : null,
           persona,
           artStyle,
+          notes: notesByMonth[month] || '',
+          photoIds,
         },
         isPlus ? null : recordStoryGeneration,
       );
@@ -150,6 +176,8 @@ function StoryStudio({
 
     if (result?.story) {
       setActiveStory(result.story);
+      if (result.story.language) setActiveLanguage(result.story.language);
+      setSheet(null);
     }
 
     if (result?.quota?.offer_annual_trial) {
@@ -172,48 +200,15 @@ function StoryStudio({
   const handleCreateParentProfile = async () => {
     const p = await createProfile({ role: 'parent', displayName: 'You', language: activeLanguage });
     setParentProfile(p);
+    return p;
   };
 
-  const handleVoiceComplete = async (blob, duration) => {
-    if (!parentVoiceProfile) return;
-    await uploadVoiceSample(parentVoiceProfile.id, blob, duration);
+  const handleVoiceRecorded = async (blob) => {
+    // The profile may have been made a moment ago, inside the same sheet.
+    const profile = parentVoiceProfile || await handleCreateParentProfile();
+    return uploadVoiceSample(profile.id, blob);
   };
 
-  const handleReadAloud = async () => {
-    if (narrating) {
-      stopReadAloud();
-      setNarrating(false);
-      return;
-    }
-
-    const pages = storyVariants?.[activeLanguage]?.pages || shownStory?.pages || [];
-    const texts = pages.map((p) => p.text).filter(Boolean);
-    if (!texts.length) return;
-
-    setNarrating(true);
-    try {
-      if (voiceMode === 'clone' && hasVoiceClone && parentVoiceProfile?.clone_provider_id) {
-        const { narrateStoryPages } = await import('../../utils/narrateStory');
-        await narrateStoryPages({
-          texts,
-          languageCode: storyLanguage,
-          voiceId: parentVoiceProfile.clone_provider_id,
-          useClone: true,
-        });
-      } else if (voiceMode === 'storyteller') {
-        await readAloudPages(texts, storyLanguage);
-      }
-    } catch {
-      /* speech unsupported or blocked */
-    } finally {
-      setNarrating(false);
-    }
-  };
-
-  const canReadAloud = isReadAloudSupported()
-    && (voiceMode === 'storyteller' || (voiceMode === 'clone' && hasVoiceClone));
-
-  const mine = useMemo(() => monthPhotos(photos, month), [photos, month]);
   const states = useMemo(
     () => bookMonthStates({ photos, stories: [...stories, ...drafts], currentMonth }),
     [photos, stories, drafts, currentMonth],
@@ -230,8 +225,16 @@ function StoryStudio({
       setSheet('signin');
       return;
     }
-    setSheet(null);
     handleGenerate();
+  };
+
+  // The month's own picture, for the story's cover and what is sent to family.
+  const coverPhoto = mine[0] ? { src: mine[0].data_url, alt: photoAlt(mine[0], month) } : null;
+  const sample = !hasPhotos && age != null && month <= age ? bookSampleFor(month) : null;
+
+  const openReader = (page = 0) => {
+    if (page !== player.page) player.seek(page);
+    setSheet('reader');
   };
 
   const saveEdit = async ({ title, pages }) => {
@@ -247,8 +250,12 @@ function StoryStudio({
   };
 
   const closeReader = () => {
-    stopReadAloud();
-    setNarrating(false);
+    player.stop();
+    setSheet(null);
+  };
+
+  const closeSheet = () => {
+    setSaveError(null);
     setSheet(null);
   };
 
@@ -307,25 +314,24 @@ function StoryStudio({
             story={shownStory}
             kind={storyKind}
             variants={storyVariants}
-            language={activeLanguage}
-            styleLine={storyStyleLine(choices, { isPlus })}
+            language={storyLanguage}
             allowance={signedOut ? null : storyAllowanceLine({
               isPlus,
               remaining: storiesRemaining,
               total: ENTITLEMENT_LIMITS.storiesTotal,
             })}
             canWrite={signedOut || canGenerate}
-            writing={generating}
-            error={saveError}
-            main={hasPhotos}
-            isPlus={isPlus}
-            narrating={narrating}
-            canReadAloud={canReadAloud}
-            onWrite={() => setSheet(signedOut ? 'signin' : 'write')}
-            onEditStyle={() => setSheet('style')}
+            writing={generating && sheet === null}
+            error={sheet === null ? saveError : null}
+            photo={coverPhoto}
+            player={player}
+            voiceLabel={voiceLabel}
+            onRead={openReader}
+            onListen={player.toggle}
             onEdit={() => setSheet('edit')}
-            onRead={() => setSheet('reader')}
-            onReadAloud={handleReadAloud}
+            onWrite={() => setSheet('write')}
+            onVoice={() => setVoiceOpen(true)}
+            onShare={() => { player.stop(); setSheet('share'); }}
           />
 
           {stories.length > 1 && (
@@ -338,26 +344,34 @@ function StoryStudio({
         </div>
       </div>
 
-      {(sheet === 'style' || sheet === 'write') && (
-        <StoryStyleSheet
-          choices={choices}
-          onChoice={setChoice}
-          isPlus={isPlus}
-          onClose={() => setSheet(null)}
-          onWrite={sheet === 'write' ? write : null}
-          writeLabel={`Write a new story for month ${month}`}
-          writing={generating}
-        />
-      )}
-
-      {sheet === 'edit' && shownStory && (
+      {(sheet === 'edit' || sheet === 'write') && shownStory && (
         <StoryEditSheet
           key={`${shownStory.id}:${storyLanguage}`}
           month={month}
-          story={storyVariants?.[storyLanguage] ? { ...shownStory, ...storyVariants[storyLanguage] } : shownStory}
+          story={readStory}
+          startOn={sheet === 'write' ? 'ai' : 'words'}
           signedOut={signedOut}
           onSave={saveEdit}
-          onClose={() => setSheet(null)}
+          onClose={closeSheet}
+          choices={choices}
+          onChoice={setChoice}
+          isPlus={isPlus}
+          notes={notesByMonth[month] || ''}
+          onNotes={(text) => setNotesByMonth((prev) => ({ ...prev, [month]: text }))}
+          photos={signedOut ? [] : mine}
+          usePhotos={usePhotos}
+          onUsePhotos={setUsePhotos}
+          canWrite={signedOut || canGenerate}
+          writing={generating}
+          writeError={saveError}
+          allowance={signedOut ? null : storyAllowanceLine({
+            isPlus,
+            remaining: storiesRemaining,
+            total: ENTITLEMENT_LIMITS.storiesTotal,
+          })}
+          keepsOld={storyKind === 'saved'}
+          onWrite={write}
+          onSignIn={() => setSheet('signin')}
         />
       )}
 
@@ -377,32 +391,47 @@ function StoryStudio({
         <StoryReader
           story={shownStory}
           variants={storyVariants}
-          language={storyVariants ? activeLanguage : storyLanguage}
+          language={storyLanguage}
           onLanguageChange={setActiveLanguage}
-          narrating={narrating}
-          canReadAloud={canReadAloud}
-          onReadAloud={handleReadAloud}
-          voiceLabel={voiceMode === 'clone' ? 'Your voice' : 'Storyteller'}
+          month={month}
+          pictures={mine}
+          sample={sample}
+          player={player}
+          voiceLabel={voiceLabel}
           onChooseVoice={() => setVoiceOpen(true)}
           onClose={closeReader}
         />
       )}
 
+      {sheet === 'share' && shownStory && (
+        <StoryShareSheet
+          story={readStory}
+          saved={storyKind === 'saved' ? shownStory : null}
+          month={month}
+          babyName={babyName}
+          photoUrl={coverPhoto?.src || ''}
+          language={storyLanguage}
+          voice={voice}
+          voiceLabel={voiceLabel}
+          signedOut={signedOut}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
       {voiceOpen && (
-        <BookSheet title="Who reads it aloud" onClose={() => setVoiceOpen(false)} size="wide">
-          <p className="book-sheet__text">
-            Record once, and every story can be read aloud in your voice.
-          </p>
-          <StoryVoiceMode
-            voiceMode={voiceMode}
-            onVoiceModeChange={setVoiceMode}
-            isPlus={isPlus}
-            profile={parentVoiceProfile}
-            onComplete={handleVoiceComplete}
-            onCreateProfile={handleCreateParentProfile}
-            showInvite
-          />
-        </BookSheet>
+        <StoryVoiceSheet
+          voice={voice}
+          onVoiceChange={chooseVoice}
+          sampleText={readTexts[0] || 'Once upon a time, a very small someone arrived.'}
+          language={storyLanguage}
+          signedOut={signedOut}
+          isPlus={isPlus}
+          profile={parentVoiceProfile}
+          onCreateProfile={handleCreateParentProfile}
+          onRecorded={handleVoiceRecorded}
+          onRetry={() => makeVoice(parentVoiceProfile.id)}
+          onClose={() => setVoiceOpen(false)}
+        />
       )}
 
       {sheet === 'signin' && <StorySignInSheet month={month} onClose={() => setSheet(null)} />}

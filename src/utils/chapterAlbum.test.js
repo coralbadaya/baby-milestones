@@ -53,4 +53,26 @@ describe('the first-year flipbook', () => {
   it('has a plain title until the baby has a name', () => {
     expect(chapterAlbum()).toMatchObject({ title: 'The first year', babyName: 'Your little one', dob: '' });
   });
+
+  it("prints a month's story on that month's first page only", () => {
+    const album = chapterAlbum({
+      photos: [photo(6, 'b.jpg'), photo(6, 'a.jpg')],
+      stories: [
+        { title: 'Avocado', story_month: 6, pages: [{ text: ' First taste. ' }, { text: '' }, { text: 'Green chin.' }] },
+        { title: 'Older', story_month: 6, pages: [{ text: 'An older story.' }] },
+        { title: 'No month', pages: [{ text: 'Loose.' }] },
+        { title: 'Empty', story_month: 2, pages: [] },
+      ],
+    });
+    const six = monthPages(album, 6);
+    expect(six[0]).toMatchObject({ file: 'a.jpg', storyTitle: 'Avocado', story: ['First taste.', 'Green chin.'] });
+    expect(six[0].title).toBe('Tastes of everything');
+    expect(six[1].story).toBeUndefined();
+    expect(album.pages.filter((page) => page.story)).toHaveLength(1);
+  });
+
+  it('a month with a story and no photo still carries the story', () => {
+    const album = chapterAlbum({ stories: [{ title: '', story_month: 10, pages: [{ text: 'One hand.' }] }] });
+    expect(monthPages(album, 10)[0]).toMatchObject({ file: '', storyTitle: 'Cruising', story: ['One hand.'] });
+  });
 });

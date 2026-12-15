@@ -1,142 +1,145 @@
+/**
+ * Writes one month's story for a signed-in parent.
+ *
+ * The writer is given the baby's name, the month, the dream or folk tale and
+ * tone the parent picked, the parent's own notes about the month, and up to
+ * three of that month's photos (only photos that belong to the caller).
+ * Nothing is saved here: the browser saves the story it gets back.
+ *
+ * Secrets: OPENAI_API_KEY. Without it the answer is 503 `writer_off`, and the
+ * browser says so instead of passing off a template as a written story.
+ */
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import {
+  buildStoryMessages,
+  parseStoryReply,
+  STORY_PHOTOS_MAX,
+} from '../../../src/utils/storyPrompt.js';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const LANGUAGES = [
-  { code: 'en', marker: 'the full moon' },
-  { code: 'hi', marker: 'chanda mama' },
-  { code: 'es', marker: 'la luna llena' },
-  { code: 'ta', marker: 'chandiran' },
-  { code: 'te', marker: 'chandamama' },
-  { code: 'bn', marker: 'chander alo' },
-  { code: 'ar', marker: 'qamar' },
-  { code: 'zh', marker: 'yueliang' },
-  { code: 'pt', marker: 'lua cheia' },
-  { code: 'fr', marker: 'la pleine lune' },
-  { code: 'de', marker: 'der Vollmond' },
-  { code: 'ja', marker: 'mangetsu' },
-];
+const MODEL = Deno.env.get('STORY_MODEL') || 'gpt-4o';
 
-const SCENE_LINES_EN = [
-  ['One quiet night, {N} looked up and the stars looked back.', 'The little captain whispered, and the rocket hummed awake.', 'Past the moon, {N} waved at unnamed planets.'],
-  ['{N} dipped a brush and the grey wall began to bloom.', 'Every color had a feeling, and {N} knew them all.', 'By morning, the city woke inside {N}\'s painting.'],
-  ['With a crayon map, {N} set off where the path got green.', 'A fox bowed, a river giggled, and {N} learned the language of leaves.', 'The whole wide world said hello to {N}.'],
-  ['{N} found a song inside an old violin.', 'One note, then a thousand — the room filled with light.', 'Even the moon asked for an encore.'],
-];
-
-const SCENE_INDEX: Record<string, number> = {
-  astronaut: 0, artist: 1, explorer: 2, musician: 3,
-};
-
-function fill(template: string, name: string) {
-  return template.split('{N}').join(name);
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
 }
 
-function buildPages(babyName: string, lang: typeof LANGUAGES[0], opts: {
-  folkOpening?: Record<string, string> | null;
-  sceneId?: string | null;
-  persona?: string;
-  artStyle?: string;
-}) {
-  const marker = lang.marker;
-  const pages: Array<{ text: string; type: string; culturalCaption?: string }> = [];
+type Photo = { url: string; caption: string };
 
-  if (opts.folkOpening?.[lang.code]) {
-    pages.push({ text: opts.folkOpening[lang.code], type: 'opening' });
-  } else if (opts.sceneId && SCENE_INDEX[opts.sceneId] !== undefined) {
-    const panels = SCENE_LINES_EN[SCENE_INDEX[opts.sceneId]];
-    pages.push({ text: fill(panels[0], babyName), type: 'opening' });
-    pages.push({ text: fill(panels[1], babyName), type: 'body', culturalCaption: marker });
-    pages.push({ text: fill(panels[2], babyName), type: 'closing' });
-    return pages;
-  }
+/** The caller's own photos for this story, as short-lived links the writer can open. */
+async function ownedPhotos(admin: ReturnType<typeof createClient>, userId: string, ids: string[]): Promise<Photo[]> {
+  if (!ids.length) return [];
+  // Every column is asked for, so this also works on a database without `caption`.
+  const { data: rows, error } = await admin
+    .from('album_photos')
+    .select('*')
+    .eq('user_id', userId)
+    .in('id', ids);
+  if (error || !rows) return [];
 
-  const body = lang.code === 'hi'
-    ? `Aaj raat, ${marker} ke neeche, chhote ${babyName} ne dekha ki har chamak mein ek lori chhupi hai.`
-    : lang.code === 'es'
-      ? `Esta noche, bajo ${marker}, el pequeño ${babyName} descubrió que cada destello guardaba una nana.`
-      : `Tonight, under ${marker}, little ${babyName} discovered a secret lullaby in every glimmer.`;
-
-  if (opts.folkOpening?.en) pages.push({ text: opts.folkOpening.en, type: 'opening' });
-  pages.push({ text: body, type: 'body', culturalCaption: marker });
-  pages.push({ text: 'And so, wrapped in warmth, sleep came softly.', type: 'closing' });
-  return pages;
-}
-
-async function maybeEnhanceWithLlm(base: Record<string, unknown>, openaiKey: string | undefined) {
-  if (!openaiKey) return base;
-  try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${openaiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [{
-          role: 'user',
-          content: `Improve this children's story title only, keep it under 8 words: ${base.title}`,
-        }],
-        max_tokens: 30,
-      }),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      const title = json.choices?.[0]?.message?.content?.trim();
-      if (title) return { ...base, title: title.replace(/^["']|["']$/g, '') };
+  const photos: Photo[] = [];
+  for (const row of rows as Record<string, unknown>[]) {
+    let url: string | null = null;
+    if (typeof row.storage_path === 'string' && row.storage_path) {
+      const { data } = await admin.storage.from('album-photos').createSignedUrl(row.storage_path, 600);
+      url = data?.signedUrl || null;
     }
-  } catch {
-    /* template fallback */
+    if (!url && typeof row.data_url === 'string' && /^(https:|data:image\/)/.test(row.data_url)) {
+      url = row.data_url;
+    }
+    if (url) photos.push({ url, caption: typeof row.caption === 'string' ? row.caption : '' });
   }
-  return base;
+  return photos;
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const body = await req.json();
-    const babyName = body.babyName || 'little one';
-    const folkOpenings = body.folkOpenings || null;
-    const sceneId = body.folkTemplateId ? null : (body.sceneId || 'astronaut');
+    const authHeader = req.headers.get('Authorization');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!authHeader || !supabaseUrl || !anonKey || !serviceKey) {
+      return json({ code: 'signed_out', message: 'Sign in to have a story written.' }, 401);
+    }
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData } = await userClient.auth.getUser();
+    const user = userData?.user;
+    if (!user?.id) return json({ code: 'signed_out', message: 'Sign in to have a story written.' }, 401);
 
-    const languageVariants: Record<string, unknown> = {};
-    for (const lang of LANGUAGES) {
-      languageVariants[lang.code] = {
-        language: lang.code,
-        title: sceneId ? `A story for ${babyName}` : `Month ${body.babyAgeMonths || 6} — A story for ${babyName}`,
-        pages: buildPages(babyName, lang, {
-          folkOpening: folkOpenings,
-          sceneId,
-          persona: body.persona,
-          artStyle: body.artStyle,
-        }),
-      };
+    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openaiKey) {
+      return json({ code: 'writer_off', message: 'The story writer is not switched on yet.' }, 503);
     }
 
-    let payload = {
-      title: languageVariants.en.title as string,
-      persona: body.persona || 'gentle',
-      artStyle: body.artStyle || 'watercolor',
-      sceneId,
-      language: body.language || 'en',
-      languageVariants,
-      pages: (languageVariants.en as { pages: unknown }).pages,
-    };
+    const body = await req.json().catch(() => ({}));
+    const photoIds = (Array.isArray(body.photoIds) ? body.photoIds : [])
+      .map(String)
+      .filter((id: string) => /^[0-9a-f-]{36}$/i.test(id))
+      .slice(0, STORY_PHOTOS_MAX);
+    const admin = createClient(supabaseUrl, serviceKey);
+    const photos = await ownedPhotos(admin, user.id, photoIds);
 
-    payload = await maybeEnhanceWithLlm(payload, Deno.env.get('OPENAI_API_KEY'));
+    const { system, user: ask, languages } = buildStoryMessages({
+      babyName: body.babyName,
+      babyAgeMonths: body.babyAgeMonths,
+      language: body.language,
+      sceneId: body.sceneId,
+      folkTemplateId: body.folkTemplateId,
+      persona: body.persona,
+      notes: body.notes,
+      photoCaptions: photos.map((photo) => photo.caption),
+      photoCount: photos.length,
+    });
 
-    return new Response(JSON.stringify(payload), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        response_format: { type: 'json_object' },
+        temperature: 0.9,
+        max_tokens: 1800,
+        messages: [
+          { role: 'system', content: system },
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: ask },
+              ...photos.map((photo) => ({ type: 'image_url', image_url: { url: photo.url, detail: 'low' } })),
+            ],
+          },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      console.error('story writer', res.status, (await res.text()).slice(0, 300));
+      return json({ code: 'writer_failed', message: 'The story could not be written just now. Please try again.' }, 502);
+    }
+    const payload = await res.json();
+    const story = parseStoryReply(payload.choices?.[0]?.message?.content || '', languages);
+    if (!story) {
+      return json({ code: 'writer_failed', message: 'The story could not be written just now. Please try again.' }, 502);
+    }
+
+    return json({
+      ...story,
+      persona: typeof body.persona === 'string' ? body.persona : 'gentle',
+      artStyle: typeof body.artStyle === 'string' ? body.artStyle : 'watercolor',
+      sceneId: body.folkTemplateId ? null : (body.sceneId || null),
+      written: { by: 'ai', photos: photos.length, notes: Boolean(String(body.notes || '').trim()) },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    console.error('generate-baby-story', e);
+    return json({ code: 'writer_failed', message: 'The story could not be written just now. Please try again.' }, 500);
   }
 });
