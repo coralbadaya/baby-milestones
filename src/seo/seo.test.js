@@ -261,7 +261,8 @@ describe('prerender HTML', () => {
     expect(html).toContain('baby milestone tracker');
     expect(html).toContain('private album');
     expect(html).toContain('href="/baby/book"');
-    expect(html).toContain('href="/premium"');
+    // Plus is not sold on Today; it keeps its own page, the header, the footer and the sitemap.
+    expect(html).not.toContain('href="/premium"');
     expect(html).toContain('<h2>What Yarn Trails is</h2>');
     expect(html).toContain('href="/guides"');
     expect(html).toContain('href="/guides/baby-monthly-milestones"');

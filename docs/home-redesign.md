@@ -44,15 +44,16 @@ Date logic is in `src/utils/birthDate.js` (calendar days, never timestamps). Sty
 
 ### 2. What Yarn Trails does (`HomeJobs.jsx`)
 
-Directly under the hero. Six taps, each an icon in a tile filled with the job's category hue:
+Directly under the hero. Five taps, each an icon in a tile filled with the job's category hue:
 
-My Baby · Essentials · My Care · Baby book · Guides · Plus
+My Baby · Essentials · My Care · Album · Guides
 
-- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories and a flipbook · Read by month · Stories and the flipbook). Two columns on a phone, three from 640px.
-- **Today:** `compact` — icon and label only, three across on a phone, six from 640px. No purpose sentence.
-- **Under the tiles, every visit:** one quiet sentence (`homePlusLine`). While `PLUS_PROMO_OPEN` is on it names the features (stories, the flipbook, your voice, HD photos, and family seats) and does not say promo. The promo explanation stays on the Plus page.
+Plus is not sold on Today (removed 2026-12-15). It keeps its own page, reached from the header and the footer, and nothing in the page body names Plus or Premium or links to `/premium`.
 
-Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative; they are not where Plus is explained.
+- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories and a flipbook · Read by month). On a phone My Baby runs the full width as a row, above two pairs; from 640px three and then two sharing the row; from 960px all five in one row.
+- **Today:** `compact` — icon and label only, three and then two sharing the row on a phone, all five in one row from 640px. No purpose sentence.
+
+Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative.
 
 ### 3. This week's focus (`TodayFocus.jsx`)
 
@@ -80,26 +81,9 @@ Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yar
 
 ### 6. Baby book (`BookPortal.jsx`)
 
-The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is `bookPlusLine`. While the promo is on, that line is the same promo sentence as `homePlusLine`. **Open the baby book** → `/baby/book`.
+The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the baby book** → `/baby/book`.
 
-Logged out, the card also carries one extra line. While `PLUS_PROMO_OPEN` is on: *"Plus features are open as a promo on this free visit."* with **Create free account**. After the promo ends, that line is *"Start your 7-day Premium preview — no card required during early access."* with **Create free account** and **Preview without an account**. It replaces the ink quote band (`EditorialBand`, still used on `/premium`).
-
-### 7. Continue your journey (`Timeline` carousel)
-
-- Props: `collapsed`, `variant="carousel"`, `rangeStart`, `rangeEnd` — show current month ±2 only
-- Horizontal carousel: prev/next arrows, dot indicators, auto-centers on current month
-- Swipe on mobile; keyboard left/right when track is focused
-- Link in section header: **View full timeline →** `/baby`
-- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months stay number + title only. Same card on My Baby’s grid. No upload on the carousel.
-
-### 8. Life firsts
-
-- **Not on Home** — lives on **My Baby** only (`FirstsCarousel`, `#moments`). Today links to the baby book and full timeline, not firsts capture.
-- Spec: [`docs/first-moments-ui-design.md`](first-moments-ui-design.md)
-
-### 9. Save your progress (`ConversionBand`)
-
-Logged out with a birth date set: one white card at the end — *"Save your progress across devices…"* · **Create free account** · **Explore Premium**.
+Logged out with a birth date set: one white card at the end — *"Save your progress across devices…"* · **Create free account**.
 
 ### Not on Home
 
