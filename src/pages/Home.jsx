@@ -99,6 +99,31 @@ function Home({
 
       <HomeJobs compact={!isWelcomeMode} />
 
+      <BookPortal />
+
+      {birthDate && (
+        <section className="td-wrap td-section td-journey">
+          <SectionHeader
+            id="timeline-collapsed-heading"
+            eyebrow="Journey"
+            title="Continue your journey"
+            subtitle={`Your timeline around month ${currentMonth || 1}.`}
+            linkTo={ROUTES.baby}
+            linkLabel="View full timeline →"
+          />
+          <Timeline
+            currentMonth={currentMonth}
+            checkedItems={checkedItems}
+            onSelectMonth={onSelectMonth}
+            collapsed
+            variant="carousel"
+            hideHeading
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+          />
+        </section>
+      )}
+
       {showPersonalized && (
         <section className="td-wrap td-section" aria-labelledby="today-focus-heading">
           <SectionHeader
@@ -154,31 +179,6 @@ function Home({
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      <BookPortal />
-
-      {birthDate && (
-        <section className="td-wrap td-section td-journey">
-          <SectionHeader
-            id="timeline-collapsed-heading"
-            eyebrow="Journey"
-            title="Continue your journey"
-            subtitle={`Your timeline around month ${currentMonth || 1}.`}
-            linkTo={ROUTES.baby}
-            linkLabel="View full timeline →"
-          />
-          <Timeline
-            currentMonth={currentMonth}
-            checkedItems={checkedItems}
-            onSelectMonth={onSelectMonth}
-            collapsed
-            variant="carousel"
-            hideHeading
-            rangeStart={rangeStart}
-            rangeEnd={rangeEnd}
-          />
         </section>
       )}
 
