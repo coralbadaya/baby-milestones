@@ -32,6 +32,8 @@ async function digest(text) {
 }
 
 const memory = new Map();
+// Pages being fetched right now: a second ask for the same page waits for the first.
+const inflight = new Map();
 
 /** This browser's shelf of story sound, or null where there is none (private windows, old phones). */
 async function openStore() {
@@ -47,44 +49,56 @@ async function cacheUrl(voice, text) {
 }
 
 /**
- * The sound of one page in one voice. Asked of the server once, then kept.
+ * The sound of one page in one voice. Asked of the server once, then kept:
+ * asking again while the first answer is on its way waits for that answer
+ * (a page is often fetched ahead, then wanted for real a moment later).
  * Throws an `EdgeError` when the server cannot make it.
  */
-export async function pageAudio({ text, voice, language = 'en', signal }) {
+export async function pageAudio({ text, voice, language = 'en' }) {
   const url = await cacheUrl(voice, text);
   if (memory.has(url)) return memory.get(url);
+  if (inflight.has(url)) return inflight.get(url);
 
-  // Sound already made for this page in this voice, from an earlier visit.
-  const store = await openStore();
-  try {
-    const hit = await store?.match(url);
-    const kept = hit ? await hit.blob() : null;
-    if (kept?.size) {
-      memory.set(url, kept);
-      return kept;
+  const asking = (async () => {
+    // Sound already made for this page in this voice, from an earlier visit.
+    const store = await openStore();
+    try {
+      const hit = await store?.match(url);
+      const kept = hit ? await hit.blob() : null;
+      if (kept?.size) {
+        memory.set(url, kept);
+        return kept;
+      }
+    } catch {
+      /* an unreadable entry is made again */
     }
-  } catch {
-    /* an unreadable entry is made again */
-  }
 
-  const blob = await callEdge(
-    'narrate-story-page',
-    {
-      text,
-      languageCode: language,
-      ...(voice?.kind === 'own' ? { profileId: voice.profileId } : { voice: voice?.id }),
-    },
-    { as: 'blob', signal },
-  );
-  if (!blob?.size || /json|text/.test(blob.type)) throw new EdgeError('voice_failed', 'No sound came back.');
-  const mp3 = blob.type === 'audio/mpeg' ? blob : new Blob([blob], { type: 'audio/mpeg' });
-  memory.set(url, mp3);
+    const blob = await callEdge(
+      'narrate-story-page',
+      {
+        text,
+        languageCode: language,
+        ...(voice?.kind === 'own' ? { profileId: voice.profileId } : { voice: voice?.id }),
+      },
+      { as: 'blob' },
+    );
+    if (!blob?.size || /json|text/.test(blob.type)) throw new EdgeError('voice_failed', 'No sound came back.');
+    const mp3 = blob.type === 'audio/mpeg' ? blob : new Blob([blob], { type: 'audio/mpeg' });
+    memory.set(url, mp3);
+    try {
+      await store?.put(url, new Response(mp3, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    } catch {
+      /* storage can be full or blocked: the story still plays */
+    }
+    return mp3;
+  })();
+
+  inflight.set(url, asking);
   try {
-    await store?.put(url, new Response(mp3, { headers: { 'Content-Type': 'audio/mpeg' } }));
-  } catch {
-    /* storage can be full or blocked: the story still plays */
+    return await asking;
+  } finally {
+    inflight.delete(url);
   }
-  return mp3;
 }
 
 /** The whole story as one sound file, for keeping or sending. */
@@ -157,7 +171,6 @@ export function createStoryPlayer(onState) {
   let audio = null;
   let objectUrl = '';
   let useDevice = false;
-  let abort = null;
 
   const set = (patch) => {
     state = { ...state, ...patch };
@@ -166,8 +179,6 @@ export function createStoryPlayer(onState) {
 
   const quiet = () => {
     clearTimeout(timer);
-    abort?.abort();
-    abort = null;
     if (audio) {
       audio.onended = null;
       audio.onerror = null;
@@ -221,8 +232,8 @@ export function createStoryPlayer(onState) {
     // Between pages the story is still being read: no spinner for a fetch already made.
     set({ status: state.status === 'playing' ? 'playing' : 'loading', page });
     try {
-      abort = new AbortController();
-      const blob = await pageAudio({ text: texts[page], voice, language, signal: abort.signal });
+      // A page asked for is paid for: it is never cancelled, only ignored if no longer wanted.
+      const blob = await pageAudio({ text: texts[page], voice, language });
       if (mine !== run) return;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(blob);
@@ -235,7 +246,7 @@ export function createStoryPlayer(onState) {
       // Have the next page ready before this one ends.
       if (texts[page + 1]) pageAudio({ text: texts[page + 1], voice, language }).catch(() => {});
     } catch (error) {
-      if (mine !== run || error?.name === 'AbortError') return;
+      if (mine !== run) return;
       // The picked voice cannot read: the phone's own voice reads instead, and says so.
       useDevice = true;
       set({ notice: fallbackNotice(error?.code, voice) });
@@ -280,7 +291,6 @@ export function createStoryPlayer(onState) {
       if (state.status !== 'playing' && state.status !== 'loading') return;
       const midPage = state.source !== 'device' && audio && !audio.ended && audio.currentTime > 0 && state.status === 'playing';
       clearTimeout(timer);
-      abort?.abort();
       if (midPage) {
         audio.pause();
       } else {
