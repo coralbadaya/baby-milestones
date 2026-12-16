@@ -15,8 +15,9 @@ import { callEdge, EdgeError } from './edgeCall.js';
  * arrives whole, as an MP3.
  */
 
-const CACHE_NAME = 'yt-story-audio-v2';
-const OLD_CACHES = ['yt-story-audio-v1'];
+// v3: the storytellers moved to Gemini voices, so pages kept in the old voices are let go.
+const CACHE_NAME = 'yt-story-audio-v3';
+const OLD_CACHES = ['yt-story-audio-v1', 'yt-story-audio-v2'];
 const GAP_MS = 650;
 const PCM_RATE = 24000;
 // How much sound to have in hand before starting, and before each further piece:

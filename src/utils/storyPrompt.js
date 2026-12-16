@@ -214,14 +214,17 @@ export function parseStoryReply(reply, languages = ['en']) {
 export const NARRATION_STYLE = 'Read this as a bedtime story to a baby who is almost asleep: slow, soft and warm, smiling a little, with an unhurried pause at each full stop. Never sound like an advert or an announcer.';
 
 /**
- * The storyteller voices a parent can pick. `voice` is the speech service's
- * own name for it and is only read by the narration function.
+ * The storyteller voices a parent can pick. `gemini` is the voice's name at
+ * Gemini, which reads them; `voice` is its name at OpenAI, which reads only
+ * if Gemini cannot (until OpenAI's speech model shuts down on 6 January
+ * 2027). Both are only read by the narration function. The Gemini voices
+ * were picked by ear on 16 December 2026.
  */
 export const STORY_VOICES = [
-  { id: 'warm', label: 'Warm', hint: 'Soft and close, like a cuddle', voice: 'coral' },
-  { id: 'calm', label: 'Calm', hint: 'Slow and steady, for winding down', voice: 'sage' },
-  { id: 'storybook', label: 'Storybook', hint: 'A classic storyteller', voice: 'fable' },
-  { id: 'deep', label: 'Deep', hint: 'Low and gentle', voice: 'onyx' },
+  { id: 'warm', label: 'Warm', hint: 'Soft and close, like a cuddle', gemini: 'Sulafat', voice: 'coral' },
+  { id: 'calm', label: 'Calm', hint: 'Slow and steady, for winding down', gemini: 'Vindemiatrix', voice: 'sage' },
+  { id: 'storybook', label: 'Storybook', hint: 'A classic storyteller', gemini: 'Achernar', voice: 'fable' },
+  { id: 'deep', label: 'Deep', hint: 'Low and gentle', gemini: 'Enceladus', voice: 'onyx' },
 ];
 
 export const DEFAULT_STORY_VOICE = 'warm';

@@ -2,8 +2,11 @@
  * Reads one page of a story aloud and returns the sound (MP3).
  *
  * Two kinds of voice:
- *  - a storyteller voice (`voice`: warm, calm, storybook, deep), from OpenAI
- *    speech. Secret: OPENAI_API_KEY.
+ *  - a storyteller voice (`voice`: warm, calm, storybook, deep), from Gemini
+ *    speech (secret GEMINI_API_KEY; model GEMINI_SPEECH_MODEL, default
+ *    gemini-3.8-flash-tts). If Gemini fails before any sound has come, or has
+ *    no key, OpenAI reads instead (OPENAI_API_KEY), in its own voice of the
+ *    same name, until its speech model shuts down on 6 January 2027.
  *  - the parent's own voice (`profileId`), from ElevenLabs. The profile must
  *    belong to the caller. Secret: ELEVENLABS_API_KEY.
  *
@@ -16,8 +19,9 @@
  * as it is made (`format: "pcm"`: raw 24 kHz, 16-bit, one channel), so the
  * browser can start playing the first fraction of a second while the rest
  * arrives; and `{ "warm": true }` wakes the function before the first tap.
- * Without `format` the answer is a whole MP3, as older copies of the app expect. With the secret missing the
- * answer is 503 `voice_off`, and the browser reads with the phone's own voice.
+ * Without `format` the answer is a whole MP3 from OpenAI, as older copies of
+ * the app expect. With no key at all the answer is 503 `voice_off`, and the
+ * browser reads with the phone's own voice.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import {
@@ -25,6 +29,7 @@ import {
   NARRATION_STYLE,
   NARRATION_TEXT_MAX,
 } from '../../../src/utils/storyPrompt.js';
+import { GEMINI_SPEECH_MODEL, GEMINI_SPEECH_URL, geminiSoundPieces, geminiSpeechBody } from '../../../src/utils/geminiSpeech.js';
 import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
 import { callerId, warmCaller } from '../_shared/caller.ts';
 
@@ -37,6 +42,53 @@ const corsHeaders = {
 };
 
 const SPEECH_MODEL = Deno.env.get('STORY_SPEECH_MODEL') || 'gpt-4o-mini-tts';
+const GEMINI_MODEL = Deno.env.get('GEMINI_SPEECH_MODEL') || GEMINI_SPEECH_MODEL;
+const PCM_HEADERS = { ...corsHeaders, 'Content-Type': 'audio/pcm;rate=24000;channels=1', 'Cache-Control': 'no-store' };
+
+/**
+ * A storyteller's page from Gemini, as raw sound passed on as it arrives.
+ * Waits for the first piece before answering, so a failure at the start can
+ * still be handed to OpenAI. Null when Gemini cannot read it.
+ */
+async function geminiPage(key: string, text: string, voice: string): Promise<Response | null> {
+  try {
+    const res = await fetch(GEMINI_SPEECH_URL, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(geminiSpeechBody({ text, voice, style: NARRATION_STYLE, model: GEMINI_MODEL })),
+    });
+    if (!res.ok || !res.body) {
+      console.error('gemini storyteller', res.status, (await res.text()).slice(0, 300));
+      return null;
+    }
+    const pieces = geminiSoundPieces(res.body);
+    const first = await pieces.next();
+    if (first.done) return null;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(first.value);
+      },
+      async pull(controller) {
+        try {
+          const next = await pieces.next();
+          if (next.done) controller.close();
+          else controller.enqueue(next.value);
+        } catch (e) {
+          // Cut off mid-page: what has come is played, and the page ends there.
+          console.error('gemini storyteller, mid-page', e);
+          controller.close();
+        }
+      },
+      cancel() {
+        pieces.return?.(undefined);
+      },
+    });
+    return new Response(stream, { headers: PCM_HEADERS });
+  } catch (e) {
+    console.error('gemini storyteller', e);
+    return null;
+  }
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -115,17 +167,30 @@ Deno.serve(async (req) => {
     }
 
     const openaiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openaiKey) return json({ code: 'voice_off', message: 'The storyteller is not switched on yet.' }, 503);
+    const geminiKey = Deno.env.get('GEMINI_API_KEY');
+    const asPcm = body.format === 'pcm';
+    if (!openaiKey && !(geminiKey && asPcm)) {
+      return json({ code: 'voice_off', message: 'The storyteller is not switched on yet.' }, 503);
+    }
     const over = await takeAllowance(admin, user.id, 'narration');
     if (over) return json(over, 429);
 
-    const asPcm = body.format === 'pcm';
+    const storyteller = getStoryVoice(body.voice);
+    if (asPcm && geminiKey) {
+      const page = await geminiPage(geminiKey, text, storyteller.gemini);
+      if (page) return page;
+      if (!openaiKey) {
+        await returnAllowance(admin, user.id, 'narration');
+        return json({ code: 'voice_failed', message: 'The storyteller could not read this page.' }, 502);
+      }
+    }
+
     const res = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: SPEECH_MODEL,
-        voice: getStoryVoice(body.voice).voice,
+        voice: storyteller.voice,
         input: text,
         // Older speech models take no reading directions.
         ...(SPEECH_MODEL.startsWith('gpt-') ? { instructions: NARRATION_STYLE } : {}),
@@ -139,9 +204,7 @@ Deno.serve(async (req) => {
     }
     if (asPcm && res.body) {
       // Passed on as it is made: nothing is held back until the page is finished.
-      return new Response(res.body, {
-        headers: { ...corsHeaders, 'Content-Type': 'audio/pcm;rate=24000;channels=1', 'Cache-Control': 'no-store' },
-      });
+      return new Response(res.body, { headers: PCM_HEADERS });
     }
     return sound(await res.arrayBuffer());
   } catch (e) {
