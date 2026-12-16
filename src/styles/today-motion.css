@@ -16,7 +16,8 @@
   --clay-small-shadow: 0 12px 16px -8px rgba(31, 24, 54, .36), inset 0 -6px 9px rgba(201, 138, 106, .22), inset 0 5px 7px #fff;
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
+  /* Both ways: the colour fields must not spill over the footer. */
+  overflow: clip;
   background: var(--cream);
 }
 
@@ -1262,9 +1263,10 @@ a:hover > * > .td-tile {
   border-radius: 30px;
 }
 
-.td-intro__grid > :nth-child(3n + 1) { --tone-bg: var(--peach); --tone-ink: var(--peach-dark); --clay-glow: rgba(255, 111, 79, .3); }
-.td-intro__grid > :nth-child(3n + 2) { --tone-bg: var(--lavender); --tone-ink: var(--lavender-dark); --clay-glow: rgba(122, 91, 214, .3); }
-.td-intro__grid > :nth-child(3n) { --tone-bg: var(--mint); --tone-ink: var(--mint-dark); --clay-glow: rgba(31, 166, 114, .3); }
+.td-intro__grid > :nth-child(4n + 1) { --tone-bg: var(--peach); --tone-ink: var(--peach-dark); --clay-glow: rgba(255, 111, 79, .3); }
+.td-intro__grid > :nth-child(4n + 2) { --tone-bg: var(--lavender); --tone-ink: var(--lavender-dark); --clay-glow: rgba(122, 91, 214, .3); }
+.td-intro__grid > :nth-child(4n + 3) { --tone-bg: var(--mint); --tone-ink: var(--mint-dark); --clay-glow: rgba(31, 166, 114, .3); }
+.td-intro__grid > :nth-child(4n) { --tone-bg: var(--baby-blue); --tone-ink: var(--baby-blue-dark); --clay-glow: rgba(63, 116, 220, .3); }
 
 .td-intro__links a {
   transition: transform .5s var(--td-spring);
@@ -1579,6 +1581,12 @@ a:hover > * > .td-tile {
 
   .td-book__body {
     transform: translateX(calc(var(--open, 1) * 80px)) rotateX(22deg) rotateZ(calc((1 - var(--open, 1)) * -7deg));
+  }
+
+  /* Four blocks of welcome copy: two rows of two, not three and a leftover. */
+  .td-intro__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 
   .td-band {

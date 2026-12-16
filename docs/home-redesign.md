@@ -114,7 +114,7 @@ A wide framed photograph (`community`) between the album card and the welcome co
 
 ### 9. Welcome copy (welcome mode only)
 
-Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yarn Trails is*, *Who it is for* and *What you can do free* as three clay cards in peach, lilac and mint (one column on a phone, three from 960px) that rise in one after another, then the crawler links as clay pills. Logged-in Today does not show this block.
+Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yarn Trails is*, *Who it is for*, *What you can do free* and *Who is behind Yarn Trails* as four clay cards in peach, lilac, mint and sky (one column on a phone, two from 960px) that rise in one after another, then the crawler links as clay pills. Logged-in Today does not show this block.
 
 ### 10. Life firsts
 
