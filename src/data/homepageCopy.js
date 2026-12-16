@@ -2,7 +2,7 @@
  * Logged-out welcome copy — shared by WelcomeHero, Home intro, and prerender.
  * Keep crawler HTML and the visible welcome UI in lockstep (no cloaking).
  */
-import { ALBUM_SITE_URL, BRAND_NAME, BRAND_SLUG, GIFTS_SITE_URL, SITE_URL } from '../constants/brand.js';
+import { ALBUM_SITE_URL, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, FOUNDER_NAME, GIFTS_SITE_URL, SITE_URL } from '../constants/brand.js';
 import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
@@ -39,6 +39,15 @@ export const HOMEPAGE_COPY = {
         'The private album holds stories and photos, month by month. It is optional, and is not required to track the month. Start from Today: My Baby, the album, My Care, Essentials, or Guides.',
       ],
     },
+    {
+      // Who founded it and how to write to us, in words on the page, not only in the footer.
+      heading: 'Who is behind Yarn Trails',
+      paragraphs: [
+        BRAND_NAME
+        + ` was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. The same team runs the album and book studio at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
+        `Write to ${CONTACT_EMAIL}. We aim to reply within a few business days.`,
+      ],
+    },
   ],
   links: [
     { to: ROUTES.baby, label: 'My Baby' },
@@ -51,6 +60,8 @@ export const HOMEPAGE_COPY = {
     // Our two other sites. `href` leaves this one.
     { href: `${ALBUM_SITE_URL}/`, label: 'Book studio' },
     { href: `${GIFTS_SITE_URL}/`, label: 'Gift boxes' },
+    { to: ROUTES.about, label: 'About' },
+    { to: ROUTES.contact, label: 'Contact' },
   ],
 };
 

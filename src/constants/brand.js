@@ -52,6 +52,9 @@ export const SHARE_SUFFIX = `— ${BRAND_NAME}`;
 /** Contact email (update to the production inbox before launch). */
 export const CONTACT_EMAIL = 'hello@yarntrails.com';
 
+/** The founder, named as the About page names them. */
+export const FOUNDER_NAME = 'Coral';
+
 /**
  * The brand's handle on social sites. `yarntrails` itself belongs to other
  * people there (crochet accounts on YouTube, Pinterest and Instagram), so it

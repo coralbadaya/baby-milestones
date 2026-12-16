@@ -70,6 +70,24 @@ function ContentPage({ page, breadcrumb }) {
                 {block.paragraphs?.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
+                {block.facts && (
+                  <dl className="trust-facts">
+                    {block.facts.map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>
+                          {Array.isArray(value)
+                            ? value.map((link) => (
+                              <a key={link.href} href={link.href} onClick={() => interact('tap', 'light')}>
+                                {link.text}
+                              </a>
+                            ))
+                            : value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {block.list && (
                   <ul>
                     {block.list.map((item) => (

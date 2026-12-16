@@ -61,7 +61,8 @@ function Contact() {
       title="Contact Us"
     >
       <p className="trust-lead">
-        Questions, partnership ideas, or just a hello. For product thoughts,{' '}
+        Questions, partnership ideas, or just a hello. Write to{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or use the form. For product thoughts,{' '}
         <Link to={ROUTES.feedback} onClick={() => interact('tap', 'light')}>
           share feedback
         </Link>

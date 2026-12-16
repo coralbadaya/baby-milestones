@@ -4,6 +4,8 @@ import {
   ALBUM_NAME,
   ALBUM_SITE_URL,
   BRAND_DESCRIPTION,
+  CONTACT_EMAIL,
+  FOUNDER_NAME,
   GIFTS_SITE_URL,
   X_HANDLE,
 } from '../constants/brand.js';
@@ -11,7 +13,7 @@ import { ENTITLEMENT_LIMITS, PLAN_LIMIT_ROWS } from '../constants/premium.js';
 import guides from '../data/guides.js';
 import { homepageBodyHtml, HOMEPAGE_COPY } from '../data/homepageCopy.js';
 import { hubSeoHeading, hubSeoIntroHtml } from '../data/hubSeoIntros.js';
-import { FAQS } from '../data/legalContent.js';
+import { FAQS, PAGES } from '../data/legalContent.js';
 import milestones from '../data/milestones.js';
 import { getProductPageFaqs } from '../data/productPageFaqs.js';
 import { FOOTER_SECTIONS, ROUTES } from '../routes.js';
@@ -37,6 +39,36 @@ describe('what Yarn Trails is, for a machine reading it', () => {
     expect(org.areaServed).toBe('IN');
     const parts = websiteSchema().hasPart.map((part) => part.url);
     expect(parts).toEqual([`${ALBUM_SITE_URL}/`, `${GIFTS_SITE_URL}/`]);
+  });
+
+  it('says who founded it and how to reach us, in the data and in words on the page', () => {
+    const org = organizationSchema();
+    expect(org.founder).toEqual({ '@type': 'Person', name: FOUNDER_NAME, url: 'https://yarntrails.com/about' });
+    expect(org.email).toBe(CONTACT_EMAIL);
+    expect(org.contactPoint.email).toBe(CONTACT_EMAIL);
+    // No address, phone or company number is claimed until there is a real one to give.
+    expect(org).not.toHaveProperty('address');
+    expect(org).not.toHaveProperty('telephone');
+
+    const home = homepageBodyHtml().replace(/<[^>]+>/g, ' ');
+    expect(home).toContain(`founded by ${FOUNDER_NAME}`);
+    expect(home).toContain(CONTACT_EMAIL);
+    expect(HOMEPAGE_COPY.links.map((link) => link.to)).toEqual(expect.arrayContaining([ROUTES.about, ROUTES.contact]));
+
+    const glance = PAGES.about.body.find((block) => /at a glance/.test(block.heading || ''));
+    const fact = Object.fromEntries(glance.facts);
+    expect(fact['Founded by']).toBe(FOUNDER_NAME);
+    expect(fact.Contact).toEqual([{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }]);
+    expect(fact['What it costs']).toContain('₹399 a month');
+    expect(fact.Elsewhere.map((link) => link.href)).toEqual(liveSocialUrls());
+
+    const asked = FAQS.map((faq) => faq.q);
+    expect(asked).toEqual(expect.arrayContaining(['Who runs Yarn Trails?', 'How do I contact Yarn Trails?']));
+
+    const llms = buildLlmsTxt([]);
+    expect(llms).toContain('## Who runs it and how to reach us');
+    expect(llms).toContain(CONTACT_EMAIL);
+    expect(llms).toContain('https://www.youtube.com/@yarntrailshq');
   });
 
   it('claims a social profile only once it is a real address', () => {

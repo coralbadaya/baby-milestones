@@ -6,12 +6,14 @@
  * your jurisdiction(s) before launch. Effective dates are placeholders.
  *
  * @typedef {{ label: string, to: string }} ContentLink
- * @typedef {{ heading?: string, paragraphs?: string[], list?: string[], tone?: 'boundary', sources?: ContentLink[] }} ContentBlock
+ * @typedef {{ text: string, href: string }} FactLink
+ * @typedef {{ heading?: string, paragraphs?: string[], list?: string[], facts?: [label: string, value: string | FactLink[]][], tone?: 'boundary', sources?: ContentLink[] }} ContentBlock
  * @typedef {{ src: string, alt: string }} ContentPortrait
  * @typedef {{ heading: string, list: string[] }} ContentOfferings
  * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', surface?: 'ivory' | 'sand' | 'white', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
-import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL, SOCIAL_HANDLE } from '../constants/brand.js';
+import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, FOUNDER_NAME, SITE_URL, SOCIAL_HANDLE, SOCIAL_LINKS, isLiveSocialUrl } from '../constants/brand.js';
+import { INR_PRICE_ANCHOR } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 
 const RELATED = {
@@ -33,6 +35,8 @@ const REVIEW_NOTE =
 
 const EFFECTIVE = 'June 29, 2026';
 
+const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+
 /** @type {Record<string, ContentPage>} */
 export const PAGES = {
   about: {
@@ -50,6 +54,19 @@ export const PAGES = {
           'I’m Coral. I spent my days face to face with customers in banking. Then I became a full-time mother, and the days changed shape.',
           'The first months hold a great deal at once. You are learning your baby, finding your own feet again, and trying not to miss what is ordinary and dear. I wanted one calm place for all of that. Something you can open with one hand, when the house is quiet and you are tired.',
           'Yarn Trails comes from that life, for mothers who are in it now. Take the month you are in. Keep a few memories. Look after yourself along the same path.',
+        ],
+      },
+      {
+        // The plain facts in one place: what it is, who founded it, what it costs, how to reach us.
+        heading: `${BRAND_NAME} at a glance`,
+        facts: [
+          ['What it is', BRAND_DESCRIPTION.replace(`${BRAND_NAME} is a`, 'A')],
+          ['Founded by', FOUNDER_NAME],
+          ['Who it is for', 'Parents of babies and children up to three years, starting with families in India.'],
+          ['What it costs', `Milestones, the vaccination schedule and guides are free. Plus is ${rupees(INR_PRICE_ANCHOR.priceMonthly)} a month or ${rupees(INR_PRICE_ANCHOR.priceAnnual)} a year in India.`],
+          ['Contact', [{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }]],
+          // Only the profiles that exist, so nothing here points at somebody else's account.
+          ['Elsewhere', SOCIAL_LINKS.filter((link) => isLiveSocialUrl(link.url)).map((link) => ({ text: `${link.label} @${SOCIAL_HANDLE}`, href: link.url }))],
         ],
       },
     ],
@@ -327,6 +344,14 @@ export const FAQS = [
   {
     q: `Is ${BRAND_NAME} a knitting or yarn shop?`,
     a: `No. ${BRAND_DESCRIPTION}`,
+  },
+  {
+    q: `Who runs ${BRAND_NAME}?`,
+    a: `${BRAND_NAME} was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. The About page tells the story. The same team runs ${ALBUM_NAME} at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
+  },
+  {
+    q: `How do I contact ${BRAND_NAME}?`,
+    a: `Email ${CONTACT_EMAIL}, or use the form on the Contact page. We aim to reply within a few business days. We cannot answer individual medical questions.`,
   },
   {
     q: `What is ${ALBUM_NAME}?`,
