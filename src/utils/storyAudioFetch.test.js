@@ -8,7 +8,7 @@ vi.mock('./edgeCall.js', () => {
 });
 
 const { callEdge } = await import('./edgeCall.js');
-const { createPcmPlayer, joinAudio, pageAudio, pcmToFloats, storyAudioFile, wavBlob } = await import('./storyAudio.js');
+const { createPcmPlayer, fetchAhead, joinAudio, pageAudio, pcmToFloats, storyAudioFile, wavBlob } = await import('./storyAudio.js');
 
 const later = (value, ms = 5) => new Promise((resolve) => { setTimeout(() => resolve(value), ms); });
 const warm = { kind: 'studio', id: 'warm' };
@@ -29,6 +29,73 @@ const pcm = (pieces) => new Response(new ReadableStream({
 }), { headers: { 'Content-Type': 'audio/pcm;rate=24000;channels=1' } });
 
 const samples = async (blob) => [...new Uint8Array(await blob.slice(44).arrayBuffer())];
+
+describe('fetchAhead', () => {
+  beforeEach(() => {
+    callEdge.mockReset();
+  });
+
+  it('fetches a page before it is wanted, so asking for it later costs no trip', async () => {
+    callEdge.mockResolvedValueOnce(pcm([bytes(1, 2), bytes(3, 4)]));
+    expect(await fetchAhead({ text: 'Ahead of the tap.', voice: warm })).toBe(true);
+    const heard = vi.fn();
+    const page = await pageAudio({ text: 'Ahead of the tap.', voice: warm, onPcm: heard });
+    expect(await samples(page)).toEqual([1, 2, 3, 4]);
+    expect(heard).not.toHaveBeenCalled();
+    expect(await fetchAhead({ text: 'Ahead of the tap.', voice: warm })).toBe(true);
+    expect(callEdge).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a tap that comes while the page is on its way hear what has arrived, then the rest', async () => {
+    let send;
+    let close;
+    callEdge.mockResolvedValueOnce(new Response(new ReadableStream({
+      start(controller) {
+        send = (piece) => controller.enqueue(piece);
+        close = () => controller.close();
+      },
+    }), { headers: { 'Content-Type': 'audio/pcm;rate=24000;channels=1' } }));
+    const ahead = fetchAhead({ text: 'Tapped mid-way.', voice: warm });
+    await later(null, 5);
+    send(bytes(1, 2));
+    send(bytes(3));
+    await later(null, 5);
+
+    const heard = [];
+    const wanted = pageAudio({ text: 'Tapped mid-way.', voice: warm, onPcm: (piece) => heard.push([...piece]) });
+    await later(null, 5);
+    // What had already arrived is played at once, not after the page is finished.
+    expect(heard).toEqual([[1, 2], [3]]);
+    send(bytes(4, 5));
+    await later(null, 5);
+    expect(heard).toEqual([[1, 2], [3], [4, 5]]);
+    close();
+    expect(await samples(await wanted)).toEqual([1, 2, 3, 4, 5]);
+    expect(await ahead).toBe(true);
+    expect(callEdge).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not try twice in a visit for a page that could not be made, but a tap still asks', async () => {
+    callEdge.mockRejectedValueOnce(Object.assign(new Error('daily'), { code: 'daily_limit' }));
+    expect(await fetchAhead({ text: 'Over the limit.', voice: warm })).toBe(false);
+    expect(await fetchAhead({ text: 'Over the limit.', voice: warm })).toBe(false);
+    expect(callEdge).toHaveBeenCalledTimes(1);
+    callEdge.mockResolvedValueOnce(pcm([bytes(9, 9)]));
+    await expect(pageAudio({ text: 'Over the limit.', voice: warm })).resolves.toBeInstanceOf(Blob);
+    expect(callEdge).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetches nothing where the phone has asked to save data, or with no words', async () => {
+    expect(await fetchAhead({ text: '', voice: warm })).toBe(false);
+    vi.stubGlobal('navigator', { connection: { saveData: true } });
+    try {
+      expect(await fetchAhead({ text: 'Saving data.', voice: warm })).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(callEdge).not.toHaveBeenCalled();
+  });
+});
 
 describe('pageAudio', () => {
   beforeEach(() => {

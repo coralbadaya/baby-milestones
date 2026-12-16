@@ -44,8 +44,11 @@ async function digest(text) {
 }
 
 const memory = new Map();
-// Pages being fetched right now: a second ask for the same page waits for the first.
+// Pages being fetched right now: a second ask for the same page waits for the first,
+// and can hear what has arrived so far. Each is `{ asking, parts, hearers }`.
 const inflight = new Map();
+// Pages that could not be fetched ahead in this visit: asked for again only on a tap.
+const gaveUp = new Set();
 
 let tidied = false;
 
@@ -123,7 +126,8 @@ async function cacheUrl(voice, text) {
  * `onPcm` is called with each piece of raw sound as it arrives, when the
  * page has to be made (not when it is already kept, and not for a voice that
  * arrives whole). The caller can play those pieces at once; the finished
- * page comes back either way.
+ * page comes back either way. A caller who joins a page already on its way
+ * is first given the pieces that have arrived, then the rest as they come.
  *
  * @param {{ text: string, voice: object, language?: string, onPcm?: (bytes: Uint8Array) => void }} input
  * @returns {Promise<Blob>} a WAV or an MP3
@@ -131,9 +135,33 @@ async function cacheUrl(voice, text) {
 export async function pageAudio({ text, voice, language = 'en', onPcm }) {
   const url = await cacheUrl(voice, text);
   if (memory.has(url)) return memory.get(url);
-  if (inflight.has(url)) return inflight.get(url);
+  const coming = inflight.get(url);
+  if (coming) {
+    if (onPcm) {
+      const hear = (piece) => {
+        try {
+          onPcm(piece);
+        } catch {
+          /* playing is the caller's business: the page is still kept */
+        }
+      };
+      coming.parts.forEach(hear);
+      coming.hearers.add(hear);
+    }
+    return coming.asking;
+  }
 
-  const asking = (async () => {
+  const entry = { asking: null, parts: [], hearers: new Set() };
+  if (onPcm) {
+    entry.hearers.add((piece) => {
+      try {
+        onPcm(piece);
+      } catch {
+        /* playing is the caller's business: the page is still kept */
+      }
+    });
+  }
+  entry.asking = (async () => {
     // Sound already made for this page in this voice, from an earlier visit.
     const store = await openStore();
     try {
@@ -160,7 +188,7 @@ export async function pageAudio({ text, voice, language = 'en', onPcm }) {
     const type = res.headers?.get('content-type') || '';
     let sound;
     if (/audio\/pcm/i.test(type)) {
-      const parts = [];
+      const { parts } = entry;
       const reader = res.body?.getReader?.();
       if (reader) {
         for (;;) {
@@ -168,11 +196,7 @@ export async function pageAudio({ text, voice, language = 'en', onPcm }) {
           if (done) break;
           if (!value?.byteLength) continue;
           parts.push(value);
-          try {
-            onPcm?.(value);
-          } catch {
-            /* playing is the caller's business: the page is still kept */
-          }
+          entry.hearers.forEach((hear) => hear(value));
         }
       } else {
         parts.push(new Uint8Array(await res.arrayBuffer()));
@@ -193,11 +217,36 @@ export async function pageAudio({ text, voice, language = 'en', onPcm }) {
     return sound;
   })();
 
-  inflight.set(url, asking);
+  inflight.set(url, entry);
   try {
-    return await asking;
+    return await entry.asking;
   } finally {
     inflight.delete(url);
+  }
+}
+
+/**
+ * Fetch a page before anyone has asked to hear it, so a tap on Listen has
+ * nothing to wait for: the storyteller takes about two seconds to say its
+ * first word, however fast the rest of the trip is. The page is made once and
+ * kept, like any other, and counts as one of the day's pages. Not done where
+ * the phone has asked to save data, and not tried twice in a visit for a
+ * page that could not be made.
+ *
+ * @param {{ text: string, voice: object, language?: string }} input
+ * @returns {Promise<boolean>} whether the page is now in hand
+ */
+export async function fetchAhead({ text, voice, language = 'en' }) {
+  if (!text || globalThis.navigator?.connection?.saveData) return false;
+  const url = await cacheUrl(voice, text);
+  if (memory.has(url)) return true;
+  if (gaveUp.has(url)) return false;
+  try {
+    await pageAudio({ text, voice, language });
+    return true;
+  } catch {
+    gaveUp.add(url);
+    return false;
   }
 }
 
