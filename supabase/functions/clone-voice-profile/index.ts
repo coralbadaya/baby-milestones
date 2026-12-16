@@ -94,6 +94,11 @@ Deno.serve(async (req) => {
       const detail = (await res.text()).slice(0, 300);
       console.error('voice clone', res.status, detail);
       await returnAllowance(admin, user.id, 'voice');
+      // The voice service will not make voices for this account (its plan, its key, or
+      // its voice slots): nothing the parent can fix. Their recording stays saved.
+      if (res.status === 401 || /paid_plan_required|can_not_use_instant_voice_cloning|voice_limit_reached|quota_exceeded/i.test(detail)) {
+        return json({ ok: false, code: 'voice_off', message: 'Your recording is saved. Reading in your own voice is not switched on yet.' }, 503);
+      }
       const tooShort = /too short|duration|at least/i.test(detail);
       return json({
         ok: false,
