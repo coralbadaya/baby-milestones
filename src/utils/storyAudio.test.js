@@ -40,6 +40,7 @@ describe('fallbackNotice', () => {
   it('says why the phone is reading instead', () => {
     expect(fallbackNotice('signed_out')).toMatch(/Sign in/);
     expect(fallbackNotice('offline')).toMatch(/offline/);
+    expect(fallbackNotice('daily_limit', { kind: 'own' })).toMatch(/as much as it can for today/);
     expect(fallbackNotice('voice_not_ready', { kind: 'own' })).toMatch(/not ready/);
     expect(fallbackNotice('off', { kind: 'own' })).toMatch(/Your voice could not read/);
     expect(fallbackNotice('off', { kind: 'studio' })).toMatch(/storyteller could not read/);
@@ -56,6 +57,7 @@ describe('edgeErrorCode', () => {
   it('keeps a function\'s own reasons', () => {
     expect(edgeErrorCode(401, {})).toBe('signed_out');
     expect(edgeErrorCode(409, { code: 'voice_not_ready' })).toBe('voice_not_ready');
+    expect(edgeErrorCode(429, { code: 'daily_limit' })).toBe('daily_limit');
     expect(edgeErrorCode(404, { code: 'not_found' })).toBe('not_found');
     expect(edgeErrorCode(500, {})).toBe('failed');
   });

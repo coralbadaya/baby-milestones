@@ -8,6 +8,9 @@
  *
  * Secrets: OPENAI_API_KEY. Without it the answer is 503 `writer_off`, and the
  * browser says so instead of passing off a template as a written story.
+ *
+ * One parent can have STORY_DAILY_LIMIT stories written a day (default 10);
+ * past that the answer is 429 `daily_limit`.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import {
@@ -15,6 +18,7 @@ import {
   parseStoryReply,
   STORY_PHOTOS_MAX,
 } from '../../../src/utils/storyPrompt.js';
+import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -87,6 +91,8 @@ Deno.serve(async (req) => {
       .filter((id: string) => /^[0-9a-f-]{36}$/i.test(id))
       .slice(0, STORY_PHOTOS_MAX);
     const admin = createClient(supabaseUrl, serviceKey);
+    const over = await takeAllowance(admin, user.id, 'story');
+    if (over) return json(over, 429);
     const photos = await ownedPhotos(admin, user.id, photoIds);
 
     const { system, user: ask, languages } = buildStoryMessages({
@@ -123,11 +129,13 @@ Deno.serve(async (req) => {
     });
     if (!res.ok) {
       console.error('story writer', res.status, (await res.text()).slice(0, 300));
+      await returnAllowance(admin, user.id, 'story');
       return json({ code: 'writer_failed', message: 'The story could not be written just now. Please try again.' }, 502);
     }
     const payload = await res.json();
     const story = parseStoryReply(payload.choices?.[0]?.message?.content || '', languages);
     if (!story) {
+      await returnAllowance(admin, user.id, 'story');
       return json({ code: 'writer_failed', message: 'The story could not be written just now. Please try again.' }, 502);
     }
 

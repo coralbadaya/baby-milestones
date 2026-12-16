@@ -7,7 +7,9 @@
  *  - the parent's own voice (`profileId`), from ElevenLabs. The profile must
  *    belong to the caller. Secret: ELEVENLABS_API_KEY.
  *
- * Only for signed-in parents, one page at a time. With the secret missing the
+ * Only for signed-in parents, one page at a time, and NARRATION_DAILY_LIMIT
+ * pages a day each (default 150; past that the answer is 429 `daily_limit`).
+ * The browser keeps each page it has heard, so replaying costs nothing. With the secret missing the
  * answer is 503 `voice_off`, and the browser reads with the phone's own voice.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
@@ -16,6 +18,7 @@ import {
   NARRATION_STYLE,
   NARRATION_TEXT_MAX,
 } from '../../../src/utils/storyPrompt.js';
+import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -44,7 +47,8 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization');
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-    if (!authHeader || !supabaseUrl || !anonKey) {
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!authHeader || !supabaseUrl || !anonKey || !serviceKey) {
       return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
     }
     const userClient = createClient(supabaseUrl, anonKey, {
@@ -57,6 +61,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const text = String(body.text ?? '').replace(/\s+/g, ' ').trim().slice(0, NARRATION_TEXT_MAX);
     if (!text) return json({ code: 'no_text', message: 'There is nothing to read.' }, 400);
+    const admin = createClient(supabaseUrl, serviceKey);
 
     // The parent's own voice. Row-level rules only let the caller read their own profile.
     if (body.profileId) {
@@ -71,6 +76,8 @@ Deno.serve(async (req) => {
       if (!profile?.clone_provider_id || profile.status === 'revoked') {
         return json({ code: 'voice_not_ready', message: 'Your voice is not ready yet.' }, 409);
       }
+      const over = await takeAllowance(admin, user.id, 'narration');
+      if (over) return json(over, 429);
       const res = await fetch(
         `https://api.elevenlabs.io/v1/text-to-speech/${profile.clone_provider_id}?output_format=mp3_44100_128`,
         {
@@ -85,6 +92,7 @@ Deno.serve(async (req) => {
       );
       if (!res.ok) {
         console.error('own voice', res.status, (await res.text()).slice(0, 300));
+        await returnAllowance(admin, user.id, 'narration');
         return json({ code: 'voice_failed', message: 'Your voice could not read this page.' }, 502);
       }
       return sound(await res.arrayBuffer());
@@ -92,6 +100,8 @@ Deno.serve(async (req) => {
 
     const openaiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openaiKey) return json({ code: 'voice_off', message: 'The storyteller is not switched on yet.' }, 503);
+    const over = await takeAllowance(admin, user.id, 'narration');
+    if (over) return json(over, 429);
 
     const res = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
@@ -107,6 +117,7 @@ Deno.serve(async (req) => {
     });
     if (!res.ok) {
       console.error('storyteller', res.status, (await res.text()).slice(0, 300));
+      await returnAllowance(admin, user.id, 'narration');
       return json({ code: 'voice_failed', message: 'The storyteller could not read this page.' }, 502);
     }
     return sound(await res.arrayBuffer());

@@ -97,6 +97,8 @@ function StoryShareSheet({
           ? 'Sign in to save the sound: the storyteller reads for members.'
           : error?.code === 'offline'
             ? 'You seem to be offline. Try again when you are back.'
+            : error?.code === 'daily_limit'
+              ? 'The storyteller has read as much as it can for today. The sound can be saved tomorrow.'
             : 'The sound could not be made just now. Please try again later.',
         'bad',
       );

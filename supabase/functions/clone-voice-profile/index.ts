@@ -7,8 +7,10 @@
  * instead of leaving the parent with a voice that never arrives.
  *
  * Secret: ELEVENLABS_API_KEY. Without it the answer is 503 `voice_off`.
+ * One parent can make their voice VOICE_DAILY_LIMIT times a day (default 3).
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -73,6 +75,9 @@ Deno.serve(async (req) => {
       return json({ ok: false, code: 'no_sample', message: 'Your recording could not be opened. Please record again.' }, 400);
     }
 
+    const over = await takeAllowance(admin, user.id, 'voice');
+    if (over) return json({ ok: false, ...over }, 429);
+
     const type = (file.type || 'audio/webm').split(';')[0];
     const form = new FormData();
     form.append('name', `Yarn Trails ${String(profile.id).slice(0, 8)}`);
@@ -88,6 +93,7 @@ Deno.serve(async (req) => {
     if (!res.ok) {
       const detail = (await res.text()).slice(0, 300);
       console.error('voice clone', res.status, detail);
+      await returnAllowance(admin, user.id, 'voice');
       const tooShort = /too short|duration|at least/i.test(detail);
       return json({
         ok: false,

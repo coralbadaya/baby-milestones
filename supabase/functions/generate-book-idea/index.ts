@@ -5,6 +5,7 @@ import {
   prepareIdeaJob,
   visionInstruction,
 } from '../../../src/utils/bookIdeaLayout.js';
+import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -171,12 +172,18 @@ Deno.serve(async (req) => {
 
     let model = {};
     if (job.callModel) {
+      // One parent can have IDEA_DAILY_LIMIT pages laid out by the AI a day (default 20).
+      const over = await takeAllowance(admin, user.id, 'idea');
+      if (over) return json({ message: over.message });
       const vision = await askVision(
         visionInstruction(conceptId),
         job.photos.map((photo) => ({ id: photo.id, url: photo.url })),
         visionKey,
       );
-      if (vision.error) return json({ message: vision.error });
+      if (vision.error) {
+        await returnAllowance(admin, user.id, 'idea');
+        return json({ message: vision.error });
+      }
       model = vision.model || {};
     }
 
