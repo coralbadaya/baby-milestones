@@ -1,5 +1,7 @@
 /* Today — the home page. Phone first (390px); widens at 640, 960 and 1100.
-   Palette and type come from :root in global.css. See docs/home-redesign.md */
+   Palette and type come from :root in global.css. This file is the layout;
+   the soft-clay surfaces and the motion are in today-motion.css.
+   See docs/home-redesign.md */
 
 .td {
   --td-gutter: 20px;
@@ -8,10 +10,7 @@
   flex-direction: column;
   gap: var(--td-gap);
   padding-bottom: var(--space-12);
-  background:
-    radial-gradient(34rem 22rem at 105% -4rem, color-mix(in srgb, var(--peach) 80%, transparent), transparent 72%),
-    radial-gradient(28rem 20rem at -12% 6rem, color-mix(in srgb, var(--lavender) 70%, transparent), transparent 72%),
-    var(--cream);
+  background: var(--cream);
 }
 
 .td-wrap {
@@ -117,13 +116,6 @@
   margin-top: 8px;
   font-size: clamp(2.1rem, 8.6vw, 3.4rem);
   line-height: 1.04;
-}
-
-/* Yarn thread under the last words of the headline. */
-.td-mark {
-  padding-bottom: 0.14em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 18' preserveAspectRatio='none'%3E%3Cpath d='M3 11 C 32 3 52 15 82 9 S 136 3 164 10 S 204 13 217 6' fill='none' stroke='%23FF6F4F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 0.3em;
-  white-space: nowrap;
 }
 
 .td-hero__sub {
@@ -267,59 +259,6 @@
   color: var(--text-secondary);
   font-weight: 600;
 }
-
-/* Photo with feature tags. */
-.td-visual {
-  position: relative;
-  margin-bottom: 20px;
-}
-
-.td-visual__photo {
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-}
-
-.td-visual__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.td-float {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 8px 8px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--white) 94%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-lg);
-}
-
-.td-float__copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.td-float__label {
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.td-float__detail {
-  font-size: var(--text-xs);
-  color: var(--text-light);
-}
-
-.td-float--month { top: 14px; left: -6px; }
-.td-float--vaccine { right: -6px; bottom: 46px; }
-.td-float--book { left: 18px; bottom: -18px; }
 
 /* This month, as one card. */
 .td-month {
@@ -832,42 +771,6 @@
   outline-offset: 3px;
 }
 
-/* A small book rising from the bottom edge. */
-.td-portal__book {
-  position: relative;
-  justify-self: end;
-  width: 132px;
-  height: 118px;
-  margin-right: 12px;
-}
-
-.td-portal__page,
-.td-portal__cover {
-  position: absolute;
-  bottom: -34px;
-  width: 112px;
-  height: 148px;
-  border-radius: 8px 16px 16px 8px;
-}
-
-.td-portal__page {
-  left: 20px;
-  background: #f5f0eb;
-  transform: rotate(9deg);
-  opacity: 0.9;
-}
-
-.td-portal__cover {
-  left: 4px;
-  display: grid;
-  place-items: center;
-  padding-bottom: 34px;
-  background: linear-gradient(150deg, #ffb37a 0%, #ff6f8f 100%);
-  color: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 8px 0 0 rgba(26, 20, 50, 0.16), 0 18px 34px rgba(0, 0, 0, 0.35);
-  transform: rotate(-7deg);
-}
-
 /* ---------- Journey + sign-up ---------- */
 
 .td .td-cta {
@@ -961,20 +864,6 @@
     padding-bottom: 40px;
   }
 
-  .td-portal__book {
-    width: 190px;
-    height: 200px;
-    margin-right: 24px;
-  }
-
-  .td-portal__page,
-  .td-portal__cover {
-    width: 164px;
-    height: 216px;
-  }
-
-  .td-portal__page { left: 28px; }
-
   .td .td-cta {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -1023,24 +912,6 @@
   .td-hero--today .td-hero__copy { grid-area: copy; align-self: end; }
   .td-hero--today .td-hero__meta { grid-area: meta; }
   .td-hero--today .td-month { grid-area: month; align-self: center; }
-
-  .td-visual {
-    margin-bottom: 0;
-  }
-
-  .td-visual__photo {
-    aspect-ratio: 4 / 5;
-    max-height: 600px;
-    margin-left: auto;
-  }
-
-  .td-float--month { top: 36px; left: -28px; }
-  .td-float--vaccine { right: -20px; bottom: 96px; }
-  .td-float--book { left: 28px; bottom: -22px; }
-
-  .td-float {
-    padding: 10px 18px 10px 10px;
-  }
 
   .td-month {
     padding: 28px;

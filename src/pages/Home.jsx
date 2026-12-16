@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SectionHeader from '../components/SectionHeader';
 import TodayFocus from '../components/TodayFocus';
@@ -8,19 +9,26 @@ import WelcomeHero from '../components/WelcomeHero';
 import HomeJobs from '../components/HomeJobs';
 import BookPortal from '../components/BookPortal';
 import Timeline from '../components/Timeline';
+import MonthDial from '../components/home/MonthDial';
+import Reveal from '../components/home/Reveal';
+import TrailBand from '../components/home/TrailBand';
+import TrailEnd from '../components/home/TrailEnd';
+import YarnTrail from '../components/home/YarnTrail';
 import { HOMEPAGE_COPY } from '../data/homepageCopy';
 import { useAuth } from '../context/AuthContext';
 import { hasStoredSession } from '../utils/supabaseClient';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
+import { useTiltArea } from '../hooks/useTilt';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 
-function getGreeting() {
+/** The greeting, and the part of the day that tints the page behind it. */
+function getDaypart() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return { greeting: 'Good morning', key: 'morning' };
+  if (hour < 17) return { greeting: 'Good afternoon', key: 'afternoon' };
+  return { greeting: 'Good evening', key: 'evening' };
 }
 
 /** "Mia is 5 months old", or "Your baby is…" before they have a name. */
@@ -65,6 +73,10 @@ function Home({
   const isWelcomeMode = probablyGuest && !birthDate;
   const showPersonalized = Boolean(birthDate && currentMonth);
 
+  const rootRef = useRef(null);
+  const daypart = getDaypart();
+  useTiltArea(rootRef);
+
   usePageMeta({ homepage: true, path: ROUTES.home });
 
   const ageLine = birthDate ? formatAge(birthDate, childName) : null;
@@ -72,7 +84,14 @@ function Home({
   const rangeEnd = currentMonth ? Math.min(36, currentMonth + 2) : 5;
 
   return (
-    <div className={`home td${isWelcomeMode ? ' td--welcome' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`home td${isWelcomeMode ? ' td--welcome' : ' td--today'}`}
+      data-daypart={isWelcomeMode ? undefined : daypart.key}
+    >
+      <div className="td-fields" aria-hidden="true"><i /><i /><i /></div>
+      <YarnTrail rootRef={rootRef} layoutKey={`${isWelcomeMode}-${showPersonalized}-${isLoggedOut}`} />
+
       {isWelcomeMode ? (
         <WelcomeHero
           birthDate={birthDate}
@@ -82,7 +101,7 @@ function Home({
         />
       ) : (
         <TodayHero
-          greeting={getGreeting()}
+          greeting={daypart.greeting}
           title={ageLine || 'Welcome to Yarn Trails'}
           subtitle={ageLine
             ? "Here's what matters this week."
@@ -99,10 +118,12 @@ function Home({
 
       <HomeJobs compact={!isWelcomeMode} />
 
+      {isWelcomeMode && <MonthDial />}
+
       <BookPortal />
 
       {birthDate && (
-        <section className="td-wrap td-section td-journey">
+        <Reveal as="section" className="td-wrap td-section td-journey">
           <SectionHeader
             id="timeline-collapsed-heading"
             eyebrow="Journey"
@@ -121,11 +142,11 @@ function Home({
             rangeStart={rangeStart}
             rangeEnd={rangeEnd}
           />
-        </section>
+        </Reveal>
       )}
 
       {showPersonalized && (
-        <section className="td-wrap td-section" aria-labelledby="today-focus-heading">
+        <Reveal as="section" className="td-wrap td-section" aria-labelledby="today-focus-heading">
           <SectionHeader
             id="today-focus-heading"
             eyebrow="Your week"
@@ -140,30 +161,35 @@ function Home({
             vaccineRecords={vaccineRecords}
             customVaccines={customVaccines}
           />
-        </section>
+        </Reveal>
       )}
 
-      <section className="td-wrap td-section">
-        <CurrentMonthPanel
-          currentMonth={currentMonth}
-          sampleMode={!showPersonalized}
-          checkedItems={checkedItems}
-          toggleCheck={toggleCheck}
-          compact
-        />
-      </section>
+      {/* A first visit tries any month on the dial above; everyone else gets their own list. */}
+      {!isWelcomeMode && (
+        <Reveal as="section" className="td-wrap td-section">
+          <CurrentMonthPanel
+            currentMonth={currentMonth}
+            sampleMode={!showPersonalized}
+            checkedItems={checkedItems}
+            toggleCheck={toggleCheck}
+            compact
+          />
+        </Reveal>
+      )}
+
+      {isWelcomeMode && <TrailBand />}
 
       {isWelcomeMode && (
         <section className="td-wrap td-section td-intro" aria-labelledby="welcome-intro-heading">
-          <p className="td-intro__lead">{HOMEPAGE_COPY.intro}</p>
+          <Reveal as="p" className="td-intro__lead">{HOMEPAGE_COPY.intro}</Reveal>
           <div className="td-intro__grid">
             {HOMEPAGE_COPY.sections.map((block, i) => (
-              <article key={block.heading} className="td-intro__block">
+              <Reveal as="article" key={block.heading} className="td-intro__block" index={i}>
                 <h2 id={i === 0 ? 'welcome-intro-heading' : undefined}>{block.heading}</h2>
                 {block.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-              </article>
+              </Reveal>
             ))}
           </div>
           <ul className="td-intro__links">
@@ -192,6 +218,8 @@ function Home({
           />
         </section>
       )}
+
+      <TrailEnd welcome={isWelcomeMode} birthDate={birthDate} setBirthDate={setBirthDate} />
     </div>
   );
 }
