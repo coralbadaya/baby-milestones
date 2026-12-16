@@ -8,6 +8,7 @@ import { clampBookMonth } from '../../utils/bookStoryMonth';
 import { readStoryChoices, writeStoryChoices } from '../../utils/storyChoices';
 import { readStoryVoice, storyVoiceLabel, usableStoryVoice, writeStoryVoice } from '../../utils/storyVoicePref';
 import { useStoryPlayer } from '../../hooks/useStoryPlayer';
+import { fetchAhead, voiceKey, warmNarration } from '../../utils/storyAudio';
 import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
 import { getBookChapter } from '../../data/bookChapters';
 import { bookAge, bookMonthStates } from '../../utils/bookProgress';
@@ -27,6 +28,10 @@ import StoryReader from './story/StoryReader';
 import StoryShareSheet from './story/StoryShareSheet';
 import StorySignInSheet from './story/StorySignInSheet';
 import StoryVoiceSheet from './story/StoryVoiceSheet';
+
+// How long a parent stays on a story before its first page is fetched: long
+// enough that flicking through the months fetches nothing.
+const FETCH_AHEAD_AFTER_MS = 1500;
 
 /**
  * One month of the book, laid out as a page of it: the month's photos as the
@@ -98,6 +103,13 @@ function StoryStudio({
     writeStoryChoices(babyProfileId, choices);
   }, [babyProfileId, choices]);
 
+  // Wake the storyteller while the parent is still looking at the page, so
+  // the first tap on Listen does not wait for it. Costs nothing.
+  const signedInId = user?.id;
+  useEffect(() => {
+    if (signedInId) warmNarration();
+  }, [signedInId, month]);
+
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);
   const storiesRemaining = state?.stories?.remaining ?? ENTITLEMENT_LIMITS.storiesTotal;
@@ -133,6 +145,21 @@ function StoryStudio({
     [readStory],
   );
   const player = useStoryPlayer({ texts: readTexts, language: storyLanguage, voice });
+
+  // Once the parent has stayed on the story for a moment, fetch its first
+  // page, so Listen starts at once. The storyteller needs about two seconds
+  // to say a first word; this spends them before the tap. Made once and kept.
+  const firstPage = readTexts[0] || '';
+  const voiceId = voiceKey(voice);
+  useEffect(() => {
+    if (!signedInId || !firstPage) return undefined;
+    const timer = setTimeout(() => {
+      if (document.visibilityState !== 'hidden') fetchAhead({ text: firstPage, voice, language: storyLanguage });
+    }, FETCH_AHEAD_AFTER_MS);
+    return () => clearTimeout(timer);
+    // The id stands for the voice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedInId, firstPage, voiceId, storyLanguage]);
 
   const mine = useMemo(() => monthPhotos(photos, month), [photos, month]);
 
