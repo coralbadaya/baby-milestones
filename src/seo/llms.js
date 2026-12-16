@@ -8,10 +8,13 @@ import {
   ALBUM_SITE_URL,
   BRAND_DESCRIPTION,
   BRAND_NAME,
+  CONTACT_EMAIL,
+  FOUNDER_NAME,
   GIFTS_NAME,
   GIFTS_SITE_URL,
   SITE_URL,
 } from '../constants/brand.js';
+import { liveSocialUrls } from '../utils/structuredData.js';
 import { buildCanonicalUrl } from './urls.js';
 
 /** One line, so a description cannot break the list it sits in. */
@@ -47,6 +50,13 @@ export function buildLlmsTxt(entries = []) {
       `- [${BRAND_NAME}](${SITE_URL}/): baby milestones month by month from newborn to three years, an India vaccination schedule, postpartum care, guides, and a private album`,
       `- [${ALBUM_NAME}](${ALBUM_SITE_URL}/): the baby album and book studio. Pick a design, add photos, and export a print-ready book`,
       `- [${GIFTS_NAME}](${GIFTS_SITE_URL}/): a keepsake book, a toy, something to wear and a card, packed in one box`,
+    ].join('\n'),
+    [
+      '## Who runs it and how to reach us',
+      '',
+      `- Founded by ${FOUNDER_NAME}, who left a career in banking to be a full-time mother: [About ${BRAND_NAME}](${SITE_URL}/about)`,
+      `- Email ${CONTACT_EMAIL}, or use the form: [Contact](${SITE_URL}/contact)`,
+      ...liveSocialUrls().map((url) => `- ${url}`),
     ].join('\n'),
     main.length ? ['## Main pages', '', ...main.map(link)].join('\n') : '',
     guides.length ? ['## Guides', '', ...guides.map(link)].join('\n') : '',

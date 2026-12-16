@@ -105,6 +105,8 @@ function withPagePreloads(html, path) {
 
 const STATIC_PAGE_BY_PATH = {
   [ROUTES.about]: PAGES.about,
+  // The Contact page is a form; its words for a reader with no script are the stored ones, with the address.
+  [ROUTES.contact]: PAGES.contact,
   [ROUTES.editorialPolicy]: PAGES.editorialPolicy,
   [ROUTES.reviewers]: PAGES.reviewers,
   [ROUTES.privacy]: PAGES.privacy,
@@ -131,7 +133,12 @@ function blocksToHtml(blocks = []) {
     const list = block.list?.length
       ? `<ul>${block.list.map((item) => `<li>${linkEmails(item)}</li>`).join('')}</ul>`
       : '';
-    return `${heading}${chips}${paragraphs}${list}`;
+    const facts = block.facts?.length
+      ? `<dl>${block.facts.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${Array.isArray(value)
+        ? value.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join(' · ')
+        : escapeHtml(value)}</dd>`).join('')}</dl>`
+      : '';
+    return `${heading}${chips}${paragraphs}${facts}${list}`;
   }).join('');
 }
 

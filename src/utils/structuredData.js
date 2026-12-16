@@ -9,6 +9,8 @@ import {
   BRAND_DESCRIPTION,
   BRAND_NAME,
   BRAND_TAGLINE,
+  CONTACT_EMAIL,
+  FOUNDER_NAME,
   GIFTS_NAME,
   GIFTS_SITE_URL,
   LOGO_URL,
@@ -45,6 +47,17 @@ export function organizationSchema() {
     // Says what the brand is. The name alone reads as a knitting shop.
     description: BRAND_DESCRIPTION,
     areaServed: 'IN',
+    // Who is behind it and how to reach them: an assistant asked "is this site genuine?" looks for both.
+    founder: { '@type': 'Person', name: FOUNDER_NAME, url: `${SITE_URL}/about` },
+    email: CONTACT_EMAIL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: CONTACT_EMAIL,
+      url: `${SITE_URL}/contact`,
+      areaServed: 'IN',
+      availableLanguage: 'en',
+    },
     ...(sameAs.length ? { sameAs } : {}),
   };
 }
