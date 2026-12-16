@@ -27,6 +27,20 @@
   fill: rgba(31, 24, 54, .26);
 }
 
+/* The visitor is scrolling the page to read it: the dim lifts. */
+.journey-thread__dim {
+  transition: opacity .4s ease;
+}
+
+.journey-thread.is-reading .journey-thread__dim {
+  opacity: 0;
+}
+
+.journey-thread,
+.journey-thread * {
+  pointer-events: none;
+}
+
 /* Inside a sheet the sheet dims the page already. */
 .journey-thread.is-in-sheet .journey-thread__dim {
   display: none;
@@ -228,6 +242,29 @@
   }
 
   .journey-bar__title { font-size: 16px; }
+
+  /* Reading the page: one slim row, so the bar and the tab bar leave room. */
+  .journey-bar--reading:not(.journey-bar--top) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'ball copy actions';
+    padding: 8px 8px 8px 10px;
+    border-radius: 999px;
+  }
+
+  .journey-bar--reading:not(.journey-bar--top) .journey-bar__ball { width: 30px; height: 30px; }
+  .journey-bar--reading .journey-bar__text,
+  .journey-bar--reading .journey-bar__btn--music,
+  .journey-bar--reading .journey-bar__btn--next span { display: none; }
+
+  .journey-bar--reading .journey-bar__title {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .journey-bar--reading:not(.journey-bar--top) .journey-bar__btn { min-width: 40px; height: 40px; }
+  .journey-bar--reading:not(.journey-bar--top) .journey-bar__btn--next { flex: none; padding: 0; width: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,4 +281,10 @@
   .journey-thread {
     transition: none;
   }
+}
+
+/* The last stop's button is a word, not an arrow: it stays a word. */
+@media (max-width: 768px) {
+  .journey-bar--reading.journey-bar--home .journey-bar__btn--next span { display: inline; }
+  .journey-bar--reading.journey-bar--home:not(.journey-bar--top) .journey-bar__btn--next { width: auto; padding: 0 16px; }
 }

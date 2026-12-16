@@ -46,6 +46,25 @@ function JourneyLayer() {
   const remembered = JOURNEY_STOPS[journey?.stop] || JOURNEY_STOPS[1];
   const home = at === LAST_STOP;
 
+  // Once the visitor scrolls the page themselves they are reading it: the dim
+  // lifts and the bar shrinks to one row, until the next stop.
+  const [readingAt, setReadingAt] = useState(null);
+  const reading = at != null && readingAt === at;
+  const walking = Boolean(journey?.walking);
+  useEffect(() => {
+    if (!walking || at == null) return undefined;
+    const onMove = (event) => {
+      if (event.target?.closest?.('.journey-bar, [role="dialog"]')) return;
+      setReadingAt(at);
+    };
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('wheel', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('wheel', onMove);
+    };
+  }, [walking, at]);
+
   // Home again: the ball at the foot of Today winds the thread back in.
   useEffect(() => {
     if (!home) return undefined;
@@ -63,10 +82,10 @@ function JourneyLayer() {
   // Drawn at the top of the page, like the sheets, so it can sit over them.
   return createPortal(
     <>
-      {!lost && <JourneyThread key={at} selectors={stop.target} fromRef={ballRef} stopKey={at} />}
+      {!lost && <JourneyThread key={at} selectors={stop.target} fromRef={ballRef} stopKey={at} reading={reading} />}
 
       <section
-        className={`journey-bar${sheetOpen ? ' journey-bar--top' : ''}${last ? ' journey-bar--home' : ''}`}
+        className={`journey-bar${sheetOpen ? ' journey-bar--top' : ''}${last ? ' journey-bar--home' : ''}${reading && !sheetOpen ? ' journey-bar--reading' : ''}`}
         aria-label="Album journey"
       >
         <span ref={ballRef} className="journey-bar__ball" style={{ '--ball-scale': ballScale(index) }}>
