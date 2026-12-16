@@ -59,6 +59,8 @@ Sharing: `content_shared` (`feature` = channel `whatsapp` | `native` | `x` | `fa
 
 Baby book ideas: `baby_book_idea` (`tab` = step, `feature` = idea id + creation type)
 
+Album journey (the thread from Today through the Album, `src/journey/`): `journey_start` · `journey_stop` (`tab` = stop id: `months` | `story` | `print` | `flipbook` | `ideas` | `family` | `home`) · `journey_done` (back home) · `journey_leave` (`tab` = the stop they left from)
+
 **Allowed `props` keys:** `month`, `guide_slug`, `sku`, `feature`, `media_type`, `tab`, `billing_region`, `provider`, `item` (a community post slug or recipe/tip id). Unknown keys are dropped. Do not send baby names, notes, photos, vaccine IDs, or birth dates.
 
 Unknown `event_name` → `400`. `/admin` paths → skipped (`204`).

@@ -155,6 +155,8 @@ import {
   Pause,
   SkipBack,
   SkipForward,
+  SpeakerHigh,
+  SpeakerSlash,
 } from '@phosphor-icons/react';
 
 /** @type {Record<string, import('@phosphor-icons/react').Icon>} */
@@ -179,6 +181,8 @@ export const PHOSPHOR_ICON_MAP = {
   'skip-back': SkipBack,
   'skip-forward': SkipForward,
   headphones: Headphones,
+  'speaker-high': SpeakerHigh,
+  'speaker-slash': SpeakerSlash,
   microphone: Microphone,
   download: DownloadSimple,
   'file-pdf': FilePdf,

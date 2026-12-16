@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { clamp, onScrollFrame } from '../../utils/scrollScenes';
 import { prefersReducedMotion } from '../../utils/viewTransition';
+import { setStrandPath, spline } from '../../utils/yarnPath';
+import YarnStrand from '../yarn/YarnStrand';
 
 /** How many points along the thread the scroll position is matched against. */
 const SAMPLES = 480;
@@ -8,21 +10,6 @@ const SAMPLES = 480;
 const EYE_LINE = 0.62;
 /** How long the underline takes to draw (its delay plus its run, in CSS). */
 const UNDERLINE_MS = 1300;
-
-/** A smooth curve through points (Catmull-Rom, written as cubic curves). */
-function spline(points) {
-  let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i - 1] || points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  return d;
-}
 
 /** Where an element sits inside `root`, from layout alone (transforms ignored). */
 function place(element, root) {
@@ -163,8 +150,10 @@ function route(root, svg) {
 }
 
 /**
- * The yarn trail. A coral thread leaves the headline's underline and draws
- * itself down the page as the reader scrolls, ending in the ball of yarn.
+ * The yarn trail. A coral strand of wool leaves the headline's underline and
+ * draws itself down the page as the reader scrolls, ending in the ball of
+ * yarn. The strand is drawn whole (`YarnStrand`) and shown through a mask
+ * whose one long dash slides along it.
  * It sits behind the cards, so it shows in the margins and the gaps.
  *
  * The page marks the start with `data-trail-start` and the end with
@@ -172,12 +161,16 @@ function route(root, svg) {
  */
 function YarnTrail({ rootRef, layoutKey }) {
   const svgRef = useRef(null);
+  const maskId = `td-thread-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   useEffect(() => {
     const root = rootRef.current;
     const svg = svgRef.current;
     if (!root || !svg) return undefined;
-    const [main, shine, tip] = svg.children;
+    const reveal = svg.querySelector('.td-thread__reveal');
+    const maskBox = svg.querySelector('mask');
+    const strand = svg.querySelector('.yarn-strand');
+    const tip = svg.querySelector('.td-thread__tip');
     const still = prefersReducedMotion();
     let samples = [];
     let total = 0;
@@ -191,11 +184,10 @@ function YarnTrail({ rootRef, layoutKey }) {
 
     const paint = () => {
       const offset = Math.max(0, total - drawn);
-      main.style.strokeDashoffset = offset;
-      shine.style.strokeDashoffset = offset;
+      reveal.style.strokeDashoffset = offset;
       const done = total > 0 && drawn >= total - 2;
       if (total) {
-        const point = main.getPointAtLength(drawn);
+        const point = reveal.getPointAtLength(drawn);
         tip.setAttribute('cx', point.x);
         tip.setAttribute('cy', point.y);
       }
@@ -238,14 +230,16 @@ function YarnTrail({ rootRef, layoutKey }) {
       svg.style.display = '';
       svg.setAttribute('width', path.width);
       svg.setAttribute('height', path.height);
-      main.setAttribute('d', path.d);
-      shine.setAttribute('d', path.d);
-      total = main.getTotalLength();
-      main.style.strokeDasharray = `${total} ${total}`;
-      shine.style.strokeDasharray = `${total} ${total}`;
+      // The mask covers the whole page, a little past each edge for the shadow.
+      maskBox.setAttribute('width', path.width + 40);
+      maskBox.setAttribute('height', path.height + 40);
+      setStrandPath(strand, path.d, reveal);
+      total = reveal.getTotalLength();
+      // One dash as long as the thread, and a gap as long: sliding it shows the thread up to a point.
+      reveal.style.strokeDasharray = `${total} ${total}`;
       samples = Array.from({ length: SAMPLES + 1 }, (_, i) => {
         const length = (total * i) / SAMPLES;
-        return [length, main.getPointAtLength(length).y];
+        return [length, reveal.getPointAtLength(length).y];
       });
       drawn = Math.min(drawn, total);
       paint();
@@ -285,9 +279,13 @@ function YarnTrail({ rootRef, layoutKey }) {
 
   return (
     <svg ref={svgRef} className="td-thread" data-trail-skip aria-hidden="true">
-      <path className="td-thread__main" />
-      <path className="td-thread__shine" />
-      <circle className="td-thread__tip" r="5" />
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-20" y="-20" width="0" height="0">
+          <path className="td-thread__reveal" />
+        </mask>
+      </defs>
+      <YarnStrand mask={maskId} />
+      <circle className="td-thread__tip" r="4.5" />
     </svg>
   );
 }

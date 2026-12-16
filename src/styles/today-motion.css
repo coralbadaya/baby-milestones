@@ -9,7 +9,9 @@
 .td {
   --td-gap: 64px;
   --td-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-  --td-yarn: 4.5px;
+  --td-yarn: 5px;
+  /* The wool (styles/yarn.css) is as thick as the headline's underline. */
+  --yarn: var(--td-yarn);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -55,18 +57,20 @@
   pointer-events: none;
 }
 
-.td-thread path {
+.td-thread__reveal {
   fill: none;
-  stroke-linecap: round;
+  stroke: #fff;
+  /* Wide enough to show the strand's shadow too. Butt ends, so nothing shows
+     before the thread has started. */
+  stroke-width: calc(var(--yarn) + 12px);
+  stroke-linecap: butt;
   stroke-linejoin: round;
 }
 
-/* The underline and the thread are one strand: same width, same highlight. */
-.td-thread__main,
-.td-mark__main { stroke: var(--brand-heart); stroke-width: var(--td-yarn, 4.5px); }
-.td-thread__shine,
-.td-mark__shine { stroke: #ffb39e; stroke-width: 1.4px; transform: translate(-1px, -1px); }
-.td-thread__tip { fill: var(--brand-heart); stroke: #fff; stroke-width: 2; transition: opacity .3s; }
+.td-thread__tip { fill: var(--yarn-wool); stroke: #fff; stroke-width: 2; transition: opacity .3s; }
+
+/* The underline is the same wool as the thread. */
+.td-mark .yarn-strand path { vector-effect: non-scaling-stroke; }
 
 .td-mark {
   position: relative;
@@ -104,8 +108,8 @@
 
 .td-knot {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   opacity: .35;
   transform: scale(.6);
   transition: transform .9s var(--td-spring), opacity .4s;
@@ -114,6 +118,98 @@
 .td-knot.is-tied {
   opacity: 1;
   transform: none;
+}
+
+/* The Album journey starts: the ball rolls off to the right with the thread. */
+html[data-journey='rolling'] .td-knot {
+  opacity: 1;
+  transform: translateX(min(60vw, 520px)) rotate(540deg);
+  transition: transform .48s cubic-bezier(.5, 0, .75, 0);
+}
+
+/* The journey comes home: the ball is whole again, with one small bounce. */
+html[data-journey='home'] .td-knot {
+  opacity: 1;
+  transform: none;
+  animation: td-knot-home .9s var(--td-spring) both;
+}
+
+@keyframes td-knot-home {
+  from { transform: scale(.55) rotate(-200deg); }
+  to { transform: none; }
+}
+
+/* Under the ball: the offer to follow the thread into the Album. */
+.td-offer {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+}
+
+.td-offer__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 18px 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--clay);
+  color: var(--text-primary);
+  box-shadow: var(--clay-small-shadow), 0 0 0 2px rgba(255, 111, 79, .35);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .3s var(--td-spring);
+}
+
+.td-offer__go:hover { transform: translateY(-2px); }
+.td-offer__go:active { transform: scale(.97); }
+.td-offer__go:focus-visible { outline: 3px solid var(--brand-heart); outline-offset: 3px; }
+
+.td-offer__go svg {
+  flex: none;
+  color: var(--brand-heart-deep);
+}
+
+.td-offer__words {
+  display: grid;
+}
+
+.td-offer__lead {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.td-offer__where {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.td-offer__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.td-offer--again {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--brand-heart-deep);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Arrows only mean something on a keyboard. */
+@media (hover: none) {
+  .td-offer__hint { display: none; }
 }
 
 /* ---------- Rise in, tilt ---------- */
@@ -1344,7 +1440,7 @@ a:hover > * > .td-tile {
 
 @media (min-width: 960px) {
   .td {
-    --td-yarn: 5.5px;
+    --td-yarn: 6px;
   }
 
   .td {
@@ -1555,6 +1651,12 @@ a:hover > * > .td-tile {
   .td-mark svg {
     animation: none;
     clip-path: none;
+  }
+
+  html[data-journey='home'] .td-knot,
+  html[data-journey='rolling'] .td-knot {
+    animation: none;
+    transform: none;
   }
 
   .td-rv {

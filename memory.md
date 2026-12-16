@@ -70,6 +70,8 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 | `yarntrailsFirstMoments` | Life firsts media + notes (`useFirstMoments`) — cache; signed-in Storage + `first_moments` |
 | `yarntrailsStoryDrafts` | Baby book month stories edited while signed out, per child (`src/utils/storyDrafts.js`). Saved to `baby_stories` on sign-in, then removed |
 | `yarntrailsPremium` | Anonymous premium preview (`PREMIUM_STORAGE_KEY`) |
+| `yarntrailsJourney` | The Album journey from Today: `{ status: 'on' \| 'done' \| 'left', stop }` (`src/journey/journeyStore.js`) |
+| `yarntrailsJourneyMute` | `'1'` when the journey's music is turned off |
 | `yarntrailsAlbumPhotos` | Monthly album photos (`useMonthlyAlbum`) — anonymous only |
 | `yarntrailsStoryChoices` | Story language, scene, narrator, art style, and folk tale, per child (`src/utils/storyChoices.js`) |
 | `yarntrailsStoryVoice` | The voice that reads stories aloud: a storyteller or the parent's own (`src/utils/storyVoicePref.js`) |
@@ -101,6 +103,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 | Area | Key files |
 |------|-----------|
 | Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`; the moving parts in `src/components/home/` (`HeroScenes` banner pictures, `MonthDial` 36-month slider, `OpeningBook`, `TrailBand` photo band, `TrailEnd`, `YarnTrail` the thread, `YarnUnderline`, `Reveal`); scroll motion in `src/utils/scrollScenes.js` with `src/hooks/useScrollScene.js`, `useTilt.js`, `useCountUp.js`; `src/styles/today.css` (layout) and `src/styles/today-motion.css` (soft clay, motion); the banner photo in the first HTML is `.seo-hero` in `index.html`; `docs/home-redesign.md` |
+| Yarn and the Album journey | `src/components/yarn/` (`YarnStrand`, `YarnBall`, `yarnGeometry.js`), `src/styles/yarn.css`, `src/utils/yarnPath.js`; the journey: `src/journey/` (`stops.js`, `keys.js`, `journeyStore.js`, `JourneyContext.jsx` provider in `App.jsx`, `useJourney.js`), `src/components/journey/` (`JourneyLayer`, `JourneyThread`), `src/components/home/JourneyOffer.jsx`, `src/styles/journey.css`, `src/utils/journeyMusic.js`, `public/sounds/journey-lullaby.mp3`; `docs/home-redesign.md` §13 |
 | Soft clay (every page) | `src/styles/clay.css` (tokens, backdrop, card lists, page hero, reading sheets, footer), `src/components/ClayBackdrop.jsx` (mounted in `App.jsx`), `src/components/PageHero.jsx`; `docs/design-system-2026.md` → "Soft clay, across the site" |
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |

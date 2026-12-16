@@ -682,6 +682,18 @@ Since 2026-12-16 every page outside the staff portal wears the soft clay look th
 - **Reading.** Long reading (a guide, a policy page, the sign-in form) sits on one sheet of clay, never straight on the coloured paper.
 - **Staff portal.** `.app--admin` restores the plain tokens and has no backdrop.
 
+### Yarn that looks like wool
+
+Since 2026-12-16 every piece of yarn on the site is drawn as real wool, from two shared parts in `src/components/yarn/` with their styles in `src/styles/yarn.css`. Pictures of yarn are not flat clip-art.
+
+- **Strand** (`YarnStrand.jsx`): a soft shadow on the page, the coral wool (`--yarn-wool`, `--yarn` thick), fine grooves across it where the plies turn, a soft light along one ply and a thin shine. The thread down Today, the headline underline and the Album journey's thread all use it. Because the grooves are dashes, a strand that draws itself is shown through a `<mask>` whose path carries the reveal.
+- **Ball** (`YarnBall.jsx`, shapes in `yarnGeometry.js`): three bands of plied strands wound across each other with shade between them, light from the upper left, a darker far side, a rim of loose fibre and roughened strands (SVG turbulence; `fibre={false}` for small balls), a shadow on the page, and an optional loose end. Tones: coral, peach, lilac, butter, mint. Used by the end of the thread on Today, the journey bar and the balls in the page margins.
+- The three looks compared (flat, plied, plied with fibre) are in `coral/yarntrails-home-samples/real-yarn/index.html`; the site uses plied with fibre.
+
+### The Album journey bar
+
+A clay bar fixed above the phone tab bar (centred, 22px up, on desktop): the ball of yarn, *n of 7 · name* in deep coral, a Bricolage title, one line, then the round clay buttons (44px) with **Next** as the plum pill. Over an open sheet it shrinks to a pill at the top. See [`home-redesign.md`](home-redesign.md) §13.
+
 ### Today: soft clay and scroll motion
 
 Today (`/`) is the one page with scroll-linked motion and soft-clay surfaces: a thread that draws itself down the page, parallax on photographs, cards that rise in and lean toward a mouse, a month dial, and a book that opens. It uses no animation library: `src/utils/scrollScenes.js` is one scroll listener and one frame loop, and CSS does the movement from a `--p` variable. The rules (what may loop, what reduced motion turns off, how layers stack) are in [`home-redesign.md`](home-redesign.md#motion). The clay tokens (`--clay`, `--clay-plum`, `--td-spring`) are scoped to `.td` in `src/styles/today-motion.css`; other pages keep the flat cards described here.

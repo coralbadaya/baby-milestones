@@ -27,6 +27,10 @@ export const EVENT_LABELS = {
   community_tab: 'Community tab',
   baby_book_idea: 'Album idea',
   content_shared: 'Content shared',
+  journey_start: 'Album journey started',
+  journey_stop: 'Album journey stop',
+  journey_done: 'Album journey finished',
+  journey_leave: 'Album journey left',
 };
 
 export function formatActivityEventName(name) {

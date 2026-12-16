@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PAGE_TYPE_LABELS } from '../../../utils/storyGeneration';
 import { getStoryLanguage } from '../../../constants/storyLanguages';
 import Icon from '../../Icon';
@@ -14,6 +14,10 @@ const SWIPE = 44;
  * `player` is the read-aloud player (`useStoryPlayer`): the page shown is the
  * page it is on. `pictures` are the month's own photos; `sample` stands in
  * for a month with none, and is marked as a sample.
+ *
+ * On the Album journey (`onPastEnd`, `onBeforeStart`) the arrow keys turn the
+ * pages wherever focus is in the reader, and → past the last page (← before
+ * the first) moves the journey on (back).
  */
 function StoryReader({
   story,
@@ -27,8 +31,37 @@ function StoryReader({
   voiceLabel = 'Warm',
   onChooseVoice,
   onClose,
+  onPastEnd,
+  onBeforeStart,
 }) {
   const touch = useRef(null);
+  // Where the reader is, for the arrow keys below (worked out again further down for the page).
+  const keyTotal = ((variants?.[language]?.pages) || story?.pages || []).filter((page) => page?.text).length;
+  const keyAt = Math.min(player.page, Math.max(keyTotal - 1, 0));
+  const onJourney = Boolean(onPastEnd || onBeforeStart);
+  const { seek } = player;
+  useEffect(() => {
+    if (!onJourney) return undefined;
+    const onKey = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if (event.target?.closest?.('input, textarea, select, [role="tablist"]')) return;
+      // The voice sheet can sit over the reader; its keys are its own.
+      if (document.querySelectorAll('.kid-backdrop').length > 1) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'ArrowRight') {
+        if (keyAt >= keyTotal - 1) onPastEnd?.();
+        else seek(keyAt + 1);
+      } else if (keyAt <= 0) {
+        onBeforeStart?.();
+      } else {
+        seek(keyAt - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onJourney, onPastEnd, onBeforeStart, seek, keyAt, keyTotal]);
   // Which way the page came from, for the turn.
   const [seen, setSeen] = useState(player.page);
   const [turn, setTurn] = useState('next');

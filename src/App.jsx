@@ -11,6 +11,8 @@ import CookieConsentBanner from './components/CookieConsentBanner';
 import SaveStatusToast from './components/SaveStatusToast';
 import ScrollManager from './components/ScrollManager';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
+import { JourneyProvider } from './journey/JourneyContext';
+import { useJourney } from './journey/useJourney';
 import { useFirstMoments } from './hooks/useFirstMoments';
 import { useBabyIdentity } from './hooks/useBabyIdentity';
 import { useMilestoneChecks } from './hooks/useMilestoneChecks';
@@ -92,6 +94,18 @@ if (typeof window !== 'undefined') {
 // Floating extras load after the page: neither is needed for first paint.
 const InstallPrompt = lazy(() => import('./components/book/InstallPrompt'));
 const AssistantPanel = lazy(() => import('./components/AssistantPanel'));
+// The Album journey's bar and thread load only while someone is walking it.
+const JourneyLayer = lazy(() => import('./components/journey/JourneyLayer'));
+
+function JourneyMount() {
+  const journey = useJourney();
+  if (!journey?.walking) return null;
+  return (
+    <Suspense fallback={null}>
+      <JourneyLayer />
+    </Suspense>
+  );
+}
 
 const PageTurnPlayground = import.meta.env.DEV
   ? lazy(() => import('./pages/dev/PageTurnPlayground.jsx'))
@@ -191,6 +205,7 @@ function App() {
     );
 
   return (
+    <JourneyProvider>
     <div className={`app${isAdminRoute ? ' app--admin' : ''}${isBabyBookRoute ? ' app--baby-book' : ''}`}>
       <Analytics />
       {!isAdminRoute ? <CookieConsentBanner /> : null}
@@ -398,7 +413,9 @@ function App() {
           />
         </Suspense>
       )}
+      {!isAdminRoute && <JourneyMount />}
     </div>
+    </JourneyProvider>
   );
 }
 

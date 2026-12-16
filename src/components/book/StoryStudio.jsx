@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useJourney } from '../../journey/useJourney';
+import { duckJourneyMusic } from '../../utils/journeyMusic';
 import { useEntitlements } from '../../hooks/useEntitlements';
 import { useBabyIdentity } from '../../hooks/useBabyIdentity';
 import { useBabyStories } from '../../hooks/useBabyStories';
@@ -146,6 +149,30 @@ function StoryStudio({
   );
   const player = useStoryPlayer({ texts: readTexts, language: storyLanguage, voice });
 
+  // The journey's music steps back while a story is read aloud.
+  const readingAloud = player.busy;
+  useEffect(() => {
+    duckJourneyMusic(readingAloud);
+  }, [readingAloud]);
+  useEffect(() => () => duckJourneyMusic(false), []);
+
+  // The Album journey's Stories stop opens this month's story and reads it
+  // aloud (`?listen=1`). It does so once per visit to the stop.
+  const journey = useJourney();
+  const onJourney = Boolean(journey?.walking && journey.stopId === 'story');
+  const [searchParams] = useSearchParams();
+  const listen = searchParams.get('listen') === '1';
+  const listened = useRef(false);
+  const hasStory = Boolean(shownStory);
+  useEffect(() => {
+    if (!listen || !onJourney || !hasStory || listened.current) return;
+    listened.current = true;
+    setSheet('reader');
+    player.play(0);
+    // Once, on arriving; the player is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listen, onJourney, hasStory]);
+
   // Once the parent has stayed on the story for a moment, fetch its first
   // page, so Listen starts at once. The storyteller needs about two seconds
   // to say a first word; this spends them before the tap. Made once and kept.
@@ -257,7 +284,8 @@ function StoryStudio({
 
   // The month's own picture, for the story's cover and what is sent to family.
   const coverPhoto = mine[0] ? { src: mine[0].data_url, alt: photoAlt(mine[0], month) } : null;
-  const sample = !hasPhotos && age != null && month <= age ? bookSampleFor(month) : null;
+  // On the journey a visitor with no birth date still sees the sample picture.
+  const sample = !hasPhotos && ((age != null && month <= age) || onJourney) ? bookSampleFor(month) : null;
 
   const openReader = (page = 0) => {
     if (page !== player.page) player.seek(page);
@@ -427,6 +455,8 @@ function StoryStudio({
           voiceLabel={voiceLabel}
           onChooseVoice={() => setVoiceOpen(true)}
           onClose={closeReader}
+          onPastEnd={onJourney ? journey.next : undefined}
+          onBeforeStart={onJourney ? journey.back : undefined}
         />
       )}
 

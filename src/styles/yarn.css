@@ -1,0 +1,62 @@
+/* ---------- Wool: the strand and the ball (components/yarn/) ----------
+   One look for every piece of yarn on the site: the thread down Today, the
+   headline's underline, the journey's thread, and every ball. */
+
+:root {
+  --yarn: 5px;
+  --yarn-wool: #ff6f4f;
+  --yarn-dark: #c4472b;
+  --yarn-ply: #ffc4b2;
+  --yarn-shadow: rgba(150, 48, 22, .2);
+}
+
+.yarn-strand path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The strand's shadow on the page, a little below and to the right. */
+.yarn-strand__shadow {
+  stroke: var(--yarn-shadow);
+  stroke-width: calc(var(--yarn) + 1.5px);
+  transform: translate(1.2px, 2.2px);
+}
+
+.yarn-strand__wool {
+  stroke: var(--yarn-wool);
+  stroke-width: var(--yarn);
+}
+
+/* The twist: fine grooves across the strand where its plies turn, and a
+   soft light along the ply nearest the light. */
+.yarn-strand path.yarn-strand__ply {
+  stroke: var(--yarn-dark);
+  stroke-width: var(--yarn);
+  stroke-dasharray: 1 2.3;
+  stroke-linecap: butt;
+  stroke-opacity: .42;
+}
+
+.yarn-strand path.yarn-strand__ply--light {
+  stroke: var(--yarn-ply);
+  stroke-width: calc(var(--yarn) * .34);
+  stroke-dasharray: none;
+  stroke-linecap: round;
+  stroke-opacity: .55;
+  transform: translate(-.6px, -.8px);
+}
+
+.yarn-strand__shine {
+  stroke: #fff;
+  stroke-opacity: .3;
+  stroke-width: 1px;
+  transform: translate(-1px, -1.3px);
+}
+
+.yarn-ball {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
