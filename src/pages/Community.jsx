@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
 import SectionHeader from '../components/SectionHeader';
@@ -84,10 +84,31 @@ function Community({ currentMonth, tab, itemId }) {
     if (tab !== 'create') clearSubmitStatus();
   }, [tab, clearSubmitStatus]);
 
+  const tabsRef = useRef(null);
+  const tabChosen = useRef(false);
+
+  // Changing tab keeps the page where it is. Only when the tab bar has
+  // scrolled out of sight does the page move, so the bar sits under the
+  // header with the new tab's posts straight below it.
   const handleTab = useCallback((id) => {
+    if (id === tab) return;
     interact('tap', 'selection');
-    navigate(ROUTES.communityTab(id));
-  }, [navigate]);
+    tabChosen.current = true;
+    navigate(ROUTES.communityTab(id), { state: { keepScroll: true } });
+  }, [navigate, tab]);
+
+  useLayoutEffect(() => {
+    if (!tabChosen.current) return;
+    tabChosen.current = false;
+    const bar = tabsRef.current;
+    if (!bar) return;
+    const header = document.querySelector('.header');
+    const below = (header?.getBoundingClientRect().bottom || 0) + 16;
+    const top = bar.getBoundingClientRect().top;
+    if (top < below) {
+      window.scrollTo({ top: window.scrollY + top - below, left: 0, behavior: 'instant' });
+    }
+  }, [tab]);
 
   const handleReact = useCallback((memoryId, reaction) => {
     trackCommunityReaction('feed', memoryId, reaction);
@@ -128,7 +149,7 @@ function Community({ currentMonth, tab, itemId }) {
           title={TAB_META[tab]?.title || 'Community'}
           subtitle={TAB_META[tab]?.description}
         />
-        <nav className="community-tabs community-tabs--editorial" role="tablist" aria-label="Community sections">
+        <nav ref={tabsRef} className="community-tabs community-tabs--editorial" role="tablist" aria-label="Community sections">
           {TABS.map((t) => (
             <button
               key={t.id}

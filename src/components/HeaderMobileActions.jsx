@@ -4,6 +4,7 @@ import { interact } from '../utils/haptics';
 import { MOBILE_USER_MENU, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes';
 import { useAuth } from '../context/AuthContext';
 import Icon from './Icon';
+import HeaderQuickActions from './HeaderQuickActions';
 
 /** The signed-in person's name. The email name is used until a display name is saved. */
 export function accountHolderName(profile, user) {
@@ -66,6 +67,9 @@ export default function HeaderMobileActions() {
 
   return (
     <div className="header-mobile-actions" ref={wrapRef}>
+      {!loading && user ? (
+        <HeaderQuickActions name={accountHolderName(profile, user)} className="header-quick--phone" />
+      ) : null}
       <Link
         to={PREMIUM_NAV.to}
         className={`header-cta header-mobile-actions__plus ${premiumActive ? 'active' : ''}`}

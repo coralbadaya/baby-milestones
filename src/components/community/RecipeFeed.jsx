@@ -179,12 +179,12 @@ function RecipeFeed({ recipes, itemId }) {
   const openRecipe = useCallback((recipe) => {
     if (!recipe) return;
     setDetailRecipe(recipe);
-    navigate(communityItemPath('recipes', recipe.id), { replace: true });
+    navigate(communityItemPath('recipes', recipe.id), { replace: true, state: { keepScroll: true } });
   }, [navigate]);
 
   const closeRecipe = useCallback(() => {
     setDetailRecipe(null);
-    navigate(ROUTES.communityTab('recipes'), { replace: true });
+    navigate(ROUTES.communityTab('recipes'), { replace: true, state: { keepScroll: true } });
   }, [navigate]);
 
   useEffect(() => {
@@ -293,6 +293,18 @@ function RecipeFeed({ recipes, itemId }) {
           <div className="recipe-actions">
             <button type="button" className="recipe-skip-btn" onClick={() => goNext('skip')}>
               Skip
+            </button>
+            <button
+              type="button"
+              className="recipe-open-btn"
+              onClick={() => {
+                interact('tap', 'light');
+                openRecipe(current);
+              }}
+              aria-label={`Full recipe: ${current.title}`}
+              title="Full recipe"
+            >
+              <Icon name="book-open" size={24} />
             </button>
             <button type="button" className="recipe-like-btn" onClick={() => goNext('like')}>
               Save <Icon name="heart" size={18} />

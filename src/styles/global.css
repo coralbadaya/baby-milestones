@@ -1841,6 +1841,111 @@ a {
 }
 
 /* Phone: Plus + account menu beside logo when .header-nav is hidden */
+/* WhatsApp and Cart: two round buttons beside the account, for a signed-in parent. */
+.header-quick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header-nav-foot .header-quick__btn,
+.header-quick__btn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--mushroom);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .4s var(--clay-spring, ease), color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.header-quick__btn--wa {
+  color: #1f9d55;
+}
+
+.header-nav-foot .header-quick__btn:hover,
+.header-quick__btn:hover {
+  border-color: var(--coral-primary);
+  color: var(--coral-primary);
+}
+
+.header-quick__btn--wa:hover {
+  border-color: #1f9d55;
+  color: #1f9d55;
+}
+
+.header-quick__btn:active {
+  transform: scale(.92);
+}
+
+.header-quick__btn:focus-visible {
+  outline: 2px solid var(--coral-primary);
+  outline-offset: 2px;
+}
+
+/* The message sheet: ready-made openings, then the words themselves. */
+.wa-sheet__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wa-sheet__preset {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.wa-sheet__preset.active {
+  border-color: transparent;
+  background: var(--clay-plum, var(--coral-primary));
+  color: var(--white);
+}
+
+.wa-sheet__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.wa-sheet__field {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.wa-sheet__field:focus-visible {
+  outline: 2px solid var(--coral-primary);
+  outline-offset: 1px;
+}
+
 .header-mobile-actions {
   display: none;
 }
@@ -6818,16 +6923,45 @@ a {
 
 .recipe-actions {
   display: flex;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
+  margin-inline: auto;
   justify-content: center;
+}
+
+/* The middle of the three: opens the whole recipe, like tapping the card. */
+.recipe-open-btn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform .4s var(--clay-spring, ease);
+}
+
+.recipe-open-btn:active {
+  transform: scale(.92);
+}
+
+.recipe-open-btn:focus-visible {
+  outline: 2px solid var(--coral-primary);
+  outline-offset: 2px;
 }
 
 .recipe-skip-btn,
 .recipe-like-btn {
   min-height: 48px;
-  min-width: 120px;
+  min-width: 112px;
+  flex: 1 1 0;
+  justify-content: center;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-full);
   font-weight: 700;
