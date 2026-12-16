@@ -321,7 +321,7 @@ function App() {
         />
         <Route
           path={ROUTES.milestones}
-          element={<Milestones currentMonth={getCurrentMonth()} checkedItems={checkedItems} />}
+          element={<Milestones currentMonth={getCurrentMonth()} />}
         />
         <Route path={ROUTES.sources} element={<Sources />} />
 
