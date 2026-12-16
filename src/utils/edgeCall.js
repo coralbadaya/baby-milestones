@@ -35,7 +35,7 @@ export function edgeErrorCode(status, info = {}) {
  *
  * @param {string} name
  * @param {object} body
- * @param {{ as?: 'json'|'blob', signal?: AbortSignal }} [options]
+ * @param {{ as?: 'json'|'blob'|'response', signal?: AbortSignal }} [options]
  */
 export async function callEdge(name, body, { as = 'json', signal } = {}) {
   const { data } = await supabase.auth.getSession();
@@ -63,6 +63,8 @@ export async function callEdge(name, body, { as = 'json', signal } = {}) {
     const info = await res.json().catch(() => ({}));
     throw new EdgeError(edgeErrorCode(res.status, info), info.message || '', res.status);
   }
+  // 'response' hands back the answer unread, for sound that is played as it arrives.
+  if (as === 'response') return res;
   return as === 'blob' ? res.blob() : res.json();
 }
 

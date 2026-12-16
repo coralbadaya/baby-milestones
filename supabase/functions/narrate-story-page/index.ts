@@ -9,7 +9,14 @@
  *
  * Only for signed-in parents, one page at a time, and NARRATION_DAILY_LIMIT
  * pages a day each (default 150; past that the answer is 429 `daily_limit`).
- * The browser keeps each page it has heard, so replaying costs nothing. With the secret missing the
+ * The browser keeps each page it has heard, so replaying costs nothing.
+ *
+ * Speed. A parent is waiting in silence, so: the caller is checked here and
+ * not by a trip to the sign-in service; a storyteller's sound is passed on
+ * as it is made (`format: "pcm"`: raw 24 kHz, 16-bit, one channel), so the
+ * browser can start playing the first fraction of a second while the rest
+ * arrives; and `{ "warm": true }` wakes the function before the first tap.
+ * Without `format` the answer is a whole MP3, as older copies of the app expect. With the secret missing the
  * answer is 503 `voice_off`, and the browser reads with the phone's own voice.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
@@ -19,10 +26,14 @@ import {
   NARRATION_TEXT_MAX,
 } from '../../../src/utils/storyPrompt.js';
 import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
+import { callerId, warmCaller } from '../_shared/caller.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  // The browser asks permission once a day, not before every page.
+  'Access-Control-Max-Age': '86400',
 };
 
 const SPEECH_MODEL = Deno.env.get('STORY_SPEECH_MODEL') || 'gpt-4o-mini-tts';
@@ -51,14 +62,19 @@ Deno.serve(async (req) => {
     if (!authHeader || !supabaseUrl || !anonKey || !serviceKey) {
       return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
     }
+    const body = await req.json().catch(() => ({}));
+    // Asked before the first tap, so the tap itself does not wait for the function to wake.
+    if (body.warm) {
+      await warmCaller(supabaseUrl);
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: userData } = await userClient.auth.getUser();
-    const user = userData?.user;
-    if (!user?.id) return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
-
-    const body = await req.json().catch(() => ({}));
+    const userId = await callerId(req, supabaseUrl, userClient);
+    if (!userId) return json({ code: 'signed_out', message: 'Sign in to hear the storyteller.' }, 401);
+    const user = { id: userId };
     const text = String(body.text ?? '').replace(/\s+/g, ' ').trim().slice(0, NARRATION_TEXT_MAX);
     if (!text) return json({ code: 'no_text', message: 'There is nothing to read.' }, 400);
     const admin = createClient(supabaseUrl, serviceKey);
@@ -103,6 +119,7 @@ Deno.serve(async (req) => {
     const over = await takeAllowance(admin, user.id, 'narration');
     if (over) return json(over, 429);
 
+    const asPcm = body.format === 'pcm';
     const res = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
@@ -112,13 +129,19 @@ Deno.serve(async (req) => {
         input: text,
         // Older speech models take no reading directions.
         ...(SPEECH_MODEL.startsWith('gpt-') ? { instructions: NARRATION_STYLE } : {}),
-        response_format: 'mp3',
+        response_format: asPcm ? 'pcm' : 'mp3',
       }),
     });
     if (!res.ok) {
       console.error('storyteller', res.status, (await res.text()).slice(0, 300));
       await returnAllowance(admin, user.id, 'narration');
       return json({ code: 'voice_failed', message: 'The storyteller could not read this page.' }, 502);
+    }
+    if (asPcm && res.body) {
+      // Passed on as it is made: nothing is held back until the page is finished.
+      return new Response(res.body, {
+        headers: { ...corsHeaders, 'Content-Type': 'audio/pcm;rate=24000;channels=1', 'Cache-Control': 'no-store' },
+      });
     }
     return sound(await res.arrayBuffer());
   } catch (e) {

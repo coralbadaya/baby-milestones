@@ -8,6 +8,7 @@ import { clampBookMonth } from '../../utils/bookStoryMonth';
 import { readStoryChoices, writeStoryChoices } from '../../utils/storyChoices';
 import { readStoryVoice, storyVoiceLabel, usableStoryVoice, writeStoryVoice } from '../../utils/storyVoicePref';
 import { useStoryPlayer } from '../../hooks/useStoryPlayer';
+import { warmNarration } from '../../utils/storyAudio';
 import { ENTITLEMENT_LIMITS, PREMIUM_FEATURES } from '../../constants/premium';
 import { getBookChapter } from '../../data/bookChapters';
 import { bookAge, bookMonthStates } from '../../utils/bookProgress';
@@ -97,6 +98,13 @@ function StoryStudio({
   useEffect(() => {
     writeStoryChoices(babyProfileId, choices);
   }, [babyProfileId, choices]);
+
+  // Wake the storyteller while the parent is still looking at the page, so
+  // the first tap on Listen does not wait for it. Costs nothing.
+  const signedInId = user?.id;
+  useEffect(() => {
+    if (signedInId) warmNarration();
+  }, [signedInId, month]);
 
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);

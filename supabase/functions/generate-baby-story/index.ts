@@ -19,6 +19,7 @@ import {
   STORY_PHOTOS_MAX,
 } from '../../../src/utils/storyPrompt.js';
 import { returnAllowance, takeAllowance } from '../_shared/aiAllowance.ts';
+import { callerId } from '../_shared/caller.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -76,9 +77,10 @@ Deno.serve(async (req) => {
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: userData } = await userClient.auth.getUser();
-    const user = userData?.user;
-    if (!user?.id) return json({ code: 'signed_out', message: 'Sign in to have a story written.' }, 401);
+    // Checked here, not by a trip to the sign-in service (see _shared/caller.ts).
+    const userId = await callerId(req, supabaseUrl, userClient);
+    if (!userId) return json({ code: 'signed_out', message: 'Sign in to have a story written.' }, 401);
+    const user = { id: userId };
 
     const openaiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openaiKey) {

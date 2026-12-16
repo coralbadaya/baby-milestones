@@ -89,7 +89,8 @@ function StoryShareSheet({
         language,
         onProgress: (done, total) => note(`Recording page ${done} of ${total}…`, 'wait'),
       });
-      const how = await shareOrSave(blob, storyFileName(input, 'mp3'), { title: story.title });
+      // A storyteller's reading is a WAV file; a parent's own voice is an MP3.
+      const how = await shareOrSave(blob, storyFileName(input, blob.type === 'audio/wav' ? 'wav' : 'mp3'), { title: story.title });
       note(how === 'saved' ? 'Sound saved to your downloads.' : 'Done.');
     } catch (error) {
       note(
@@ -200,7 +201,7 @@ function StoryShareSheet({
           title: 'Save the sound',
           sub: signedOut
             ? 'Sign in and the storyteller’s reading is yours to keep'
-            : `The ${voiceLabel === 'Your voice' ? 'reading in your voice' : `${voiceLabel} storyteller’s reading`}, as an MP3`,
+            : `The ${voiceLabel === 'Your voice' ? 'reading in your voice' : `${voiceLabel} storyteller’s reading`}, as a sound file`,
           onClick: sound,
           disabled: !texts.length,
           wait: busy === 'sound',
