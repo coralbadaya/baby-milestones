@@ -46,10 +46,10 @@ export const PAGES = {
     surface: 'sand',
     portrait: { src: '/coral.jpg', alt: `${FOUNDER_NAME}, founder of Yarn Trails` },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
-    intro: 'Coral left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
+    intro: `${FOUNDER_NAME} left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.`,
     body: [
       {
-        heading: 'From Coral',
+        heading: `From ${FOUNDER_NAME}`,
         paragraphs: [
           'I’m Coral. I spent my days face to face with customers in banking. Then I became a full-time mother, and the days changed shape.',
           'The first months hold a great deal at once. You are learning your baby, finding your own feet again, and trying not to miss what is ordinary and dear. I wanted one calm place for all of that. Something you can open with one hand, when the house is quiet and you are tired.',
@@ -99,6 +99,10 @@ export const PAGES = {
       {
         heading: 'Phone and WhatsApp',
         paragraphs: [`Call or WhatsApp ${CONTACT_PHONE_DISPLAY}.`],
+      },
+      {
+        heading: 'Who you are writing to',
+        paragraphs: [`${BRAND_NAME} was founded by ${FOUNDER_NAME} and is run from ${HOME_COUNTRY_NAME}. The About page tells the story.`],
       },
       {
         heading: 'Press & partnerships',
@@ -372,7 +376,7 @@ export const FAQS = [
   },
   {
     q: 'Is it Yarn Trails or yarntrails?',
-    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website is ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')}. On YouTube and Pinterest we are @${SOCIAL_HANDLE}; accounts called ${BRAND_SLUG} there belong to other people. The yarn is the thread through the first years.`,
+    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website is ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')}. On Instagram, YouTube and Pinterest we are @${SOCIAL_HANDLE}; accounts called ${BRAND_SLUG} there belong to other people. The yarn is the thread through the first years.`,
   },
   {
     q: `Who is ${BRAND_NAME} for?`,

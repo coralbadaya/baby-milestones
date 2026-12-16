@@ -9,7 +9,7 @@ import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY, WHATSAPP_URL } from '../constants/brand';
+import { BRAND_NAME, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY, FOUNDER_NAME, HOME_COUNTRY_NAME, WHATSAPP_URL } from '../constants/brand';
 import { CONTACT_SUBJECT_OPTIONS } from '../constants/contactSubjects';
 
 function Contact() {
@@ -69,6 +69,13 @@ function Contact() {
           share feedback
         </Link>
         .
+      </p>
+
+      <p className="contact-who">
+        {BRAND_NAME} was founded by {FOUNDER_NAME} and is run from {HOME_COUNTRY_NAME}.{' '}
+        <Link to={ROUTES.about} onClick={() => interact('tap', 'light')}>
+          About us
+        </Link>
       </p>
 
       {sent ? (

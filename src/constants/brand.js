@@ -86,7 +86,7 @@ export const SOCIAL_PLACEHOLDER_URL = '#';
  * @type {{ key: string, label: string, icon: string, url: string }[]}
  */
 export const SOCIAL_LINKS = [
-  { key: 'instagram', label: 'Instagram', icon: 'instagram', url: SOCIAL_PLACEHOLDER_URL },
+  { key: 'instagram', label: 'Instagram', icon: 'instagram', url: `https://www.instagram.com/${SOCIAL_HANDLE}/` },
   { key: 'tiktok', label: 'TikTok', icon: 'tiktok', url: SOCIAL_PLACEHOLDER_URL },
   { key: 'pinterest', label: 'Pinterest', icon: 'pinterest', url: `https://www.pinterest.com/${SOCIAL_HANDLE}/` },
   { key: 'youtube', label: 'YouTube', icon: 'youtube', url: `https://www.youtube.com/@${SOCIAL_HANDLE}` },
