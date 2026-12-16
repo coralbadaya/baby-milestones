@@ -9,9 +9,11 @@ import {
   BRAND_DESCRIPTION,
   BRAND_NAME,
   CONTACT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
   FOUNDER_NAME,
   GIFTS_NAME,
   GIFTS_SITE_URL,
+  HOME_COUNTRY_NAME,
   SITE_URL,
 } from '../constants/brand.js';
 import { liveSocialUrls } from '../utils/structuredData.js';
@@ -54,8 +56,8 @@ export function buildLlmsTxt(entries = []) {
     [
       '## Who runs it and how to reach us',
       '',
-      `- Founded by ${FOUNDER_NAME}, who left a career in banking to be a full-time mother: [About ${BRAND_NAME}](${SITE_URL}/about)`,
-      `- Email ${CONTACT_EMAIL}, or use the form: [Contact](${SITE_URL}/contact)`,
+      `- Founded by ${FOUNDER_NAME}, who left a career in banking to be a full-time mother, and run from ${HOME_COUNTRY_NAME}: [About ${BRAND_NAME}](${SITE_URL}/about)`,
+      `- Email ${CONTACT_EMAIL}, call or WhatsApp ${CONTACT_PHONE_DISPLAY}, or use the form: [Contact](${SITE_URL}/contact)`,
       ...liveSocialUrls().map((url) => `- ${url}`),
     ].join('\n'),
     main.length ? ['## Main pages', '', ...main.map(link)].join('\n') : '',

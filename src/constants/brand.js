@@ -52,8 +52,17 @@ export const SHARE_SUFFIX = `— ${BRAND_NAME}`;
 /** Contact email (update to the production inbox before launch). */
 export const CONTACT_EMAIL = 'hello@yarntrails.com';
 
-/** The founder, named as the About page names them. */
-export const FOUNDER_NAME = 'Coral';
+/** The founder's name, as given for publication. */
+export const FOUNDER_NAME = 'Coral Badaya';
+
+/** Where Yarn Trails is run from: ISO code for structured data, the name for people. */
+export const HOME_COUNTRY = 'IN';
+export const HOME_COUNTRY_NAME = 'India';
+
+/** One number for calls and for WhatsApp: as dialled, as printed, and as a WhatsApp link. */
+export const CONTACT_PHONE = '+916377277320';
+export const CONTACT_PHONE_DISPLAY = '+91 63772 77320';
+export const WHATSAPP_URL = 'https://wa.me/916377277320';
 
 /**
  * The brand's handle on social sites. `yarntrails` itself belongs to other
