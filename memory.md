@@ -100,7 +100,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 
 | Area | Key files |
 |------|-----------|
-| Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`, `src/styles/today.css`, `docs/home-redesign.md` |
+| Home | `src/pages/Home.jsx`, `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`; the moving parts in `src/components/home/` (`HeroScenes` banner pictures, `MonthDial` 36-month slider, `OpeningBook`, `TrailBand` photo band, `TrailEnd`, `YarnTrail` the thread, `YarnUnderline`, `Reveal`); scroll motion in `src/utils/scrollScenes.js` with `src/hooks/useScrollScene.js`, `useTilt.js`, `useCountUp.js`; `src/styles/today.css` (layout) and `src/styles/today-motion.css` (soft clay, motion); the banner photo in the first HTML is `.seo-hero` in `index.html`; `docs/home-redesign.md` |
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |
 | Timeline | `src/components/Timeline.jsx` (carousel on Home, grid on Baby) |

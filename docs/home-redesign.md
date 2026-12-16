@@ -2,7 +2,11 @@
 
 > `/` answers one question on a phone: what matters with my baby this week. Not a 36-tile wall.
 
-**Visual system:** Daybreak palette and type in [`design-system-2026.md`](design-system-2026.md#color-system). Today has its own stylesheet, `src/styles/today.css` (classes prefixed `td-`). It does not use `PageHero` or `PageSection` bands.
+**Visual system:** Daybreak palette and type in [`design-system-2026.md`](design-system-2026.md#color-system). Today has its own stylesheets (classes prefixed `td-`): `src/styles/today.css` is the layout, `src/styles/today-motion.css` is the soft-clay surfaces and everything that moves. It does not use `PageHero` or `PageSection` bands.
+
+**Look (chosen by the owner, 16 Dec 2026):** soft clay. Cards are opaque, rounded and slightly puffy, with an inner highlight and a coloured shadow under them; icon tiles are saturated blobs with a white icon; main buttons are plum pills. Photographs sit in a thick warm-white frame. The owner picked this from a working sample of three looks (frosted glass, soft clay, a mix); glass is not used on Today.
+
+**One idea holds the page together: the yarn trail.** The coral underline in the headline unravels into a thread that draws itself down the page as the reader scrolls, crosses every gap between sections, and ends in a ball of yarn. See [Motion](#motion).
 
 ---
 
@@ -15,19 +19,23 @@
 - **Eyebrow:** time-aware greeting — "Good morning" / "Good evening"
 - **Title (H1):** age line — e.g. *"Your baby is 5 months old"*
 - **Subtitle:** *"Here's what matters this week."*
-- **This month card:** peach card with `Month {n}`, the month title, its summary, a ring showing checked / total milestones, and **Open month** → `/month/:n`. The whole card is the link.
+- **Title underline:** the words after " is " ("5 months old") carry the yarn underline; the thread starts from its end.
+- **This month card:** a picture card. The month's still (`journeyStillSmall`, 640 and 960px WebP) fills the top of a warm-white frame; a clay plate over its lower edge holds `Month {n}`, the month title, its summary (two lines), a ring showing checked / total milestones, and **Open month** → `/month/:n`. The ring draws from empty and the count rolls up once. The whole card is the link, and it leans toward a mouse.
+- **Tint:** the colour fields behind the page follow the time of day (`data-daypart` on `.td`): peach and lilac in the morning, marigold in the afternoon, lilac and rose in the evening. Same light theme.
 - **Name:** one field, “Name or nickname”, shown only while the name is empty. It saves on blur and does not require a birthday. Once a name is stored, later edits stay in the header child sheet.
 - **Birth date:** one quiet row — label, the date ("10 Jun 2026") and **Change**, which opens the birth-date picker (below). It is already set, so it does not lead. A date does not require a name.
 - **Logged out:** link **Create a free account to keep it** → `/signup`.
 - **Phone order:** headline → this month → birth date. **≥960px:** copy and birth date left, month card right.
 
-**Welcome mode** (`!user && !birthDate` — first visit, logged out) — `WelcomeHero.jsx`:
+**Welcome mode** (`!user && !birthDate` — first visit, logged out) — `WelcomeHero.jsx` with `home/HeroScenes.jsx`:
 
+- **Banner.** On a phone the photograph runs edge to edge under the header, a little over half the screen tall (`clamp(340px, 56svh, 520px)`), with the chip, the headline and the subtitle on it over a plum fade. From 960px the layout is split: words and the birth-date card on the left, the pictures in a framed 4:5 stage on the right.
+- **Scenes.** Four pictures take turns every 5.4 seconds with a slow drift: `home` first (the page's largest picture), then `momCare`, `essentials`, `baby`. Each has a pill (This month · My Care · Essentials · Album); the active pill shows its label and fills as its turn runs. Tapping a pill shows its picture. A pause button stops the turns. They also stop while a mouse is over the banner, while the banner is off screen, and never start for people who ask for less motion. Only the first picture loads with the page; each of the others is fetched just before its turn.
 - **Chip:** "Free · Newborn to 3 years"
-- **Title (H1):** *"See this month with your baby."* (`HOMEPAGE_COPY.h1`). The last two words carry a coral yarn underline (`.td-mark`). The brand tagline stays on the logo and in Organization schema, not as the homepage H1.
+- **Title (H1):** *"See this month with your baby."* (`HOMEPAGE_COPY.h1`). The last two words carry the coral yarn underline (`home/YarnUnderline.jsx`), which draws itself on load and is where the thread starts. The brand tagline stays on the logo and in Organization schema, not as the homepage H1.
 - **Subtitle:** *"Milestones, vaccines, and memories in one place. Free to start. A range, not a race."*
-- **Primary action:** a white card. A **Name or nickname** field sits above a plum **Choose the date** button, which opens the birth-date picker (below). The name saves on blur and is optional; the date is what leaves welcome mode. Hint: *"A name is optional. The date opens this month on this phone."* Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
-- **Photo:** `pageImages.home` in a 32px-radius frame with three feature tags on it (This month · Vaccination · Baby book). The tags are decorative and `aria-hidden`; the jobs grid below is the real nav. Phone: photo after the action. **≥960px:** photo right, 4:5.
+- **Primary action:** a clay card that overlaps the banner's lower edge on a phone, so **Choose the date** is on the first screen (checked at 390×844 and 360×640). A **Name or nickname** field sits above the plum **Choose the date** button, which opens the birth-date picker (below). The name saves on blur and is optional; the date is what leaves welcome mode. Hint: *"A name is optional. The date opens this month on this phone."* Link under it: **Create a free account to keep it** → `/signup`. `TrustStrip` with privacy note. The hero does not start a Plus trial.
+- **First HTML.** The banner's first photograph is also in the prerendered home page (`homepageHeroHtml()` in `homepageCopy.js`, sized by `.seo-hero` in `index.html`), so it starts loading with the document instead of waiting for the app's code. Both copies use the same `sizes` (`HOME_HERO_SIZES`), so the browser fetches one file. Without this the largest paint on a slow phone was about 4.8s; with it, about 0.9s. If the banner's height changes, change `.seo-hero` with it.
 - **SEO:** `usePageMeta` with homepage title/description from `SEO_DEFAULT_TITLE` / `SEO_DEFAULT_DESCRIPTION` (`Baby milestones and vaccines | Yarn Trails`). Visible H1 and prerender H1 are the same sentence. Prerender injects the welcome body into `dist/index.html`. Locale signals are `en-IN` / `en_IN`; the free offer in schema is INR. Operating system in schema is Web until store apps ship.
 
 ### Birth-date picker (`BirthDatePicker.jsx`)
@@ -44,22 +52,33 @@ Date logic is in `src/utils/birthDate.js` (calendar days, never timestamps). Sty
 
 ### 2. What Yarn Trails does (`HomeJobs.jsx`)
 
-Directly under the hero. Five taps, each an icon in a tile filled with the job's category hue:
+Directly under the hero. Five taps:
 
 My Baby · Essentials · My Care · Album · Guides
 
 Plus is not sold on Today (removed 2026-12-15). It keeps its own page, reached from the header and the footer, and nothing in the page body names Plus or Premium or links to `/premium`.
 
-- **Welcome:** purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then tiles with label and detail (Milestones, free · Shopping, travel, vaccines · Your recovery · Stories and a flipbook · Read by month). On a phone My Baby runs the full width as a row, above two pairs; from 640px three and then two sharing the row; from 960px all five in one row.
-- **Today:** `compact` — icon and label only, three and then two sharing the row on a phone, all five in one row from 640px. No purpose sentence.
+- **Welcome:** the purpose sentence (`HOMEPAGE_COPY.purpose`) as the section headline, then five **picture cards**: a photograph in a warm-white frame with a clay label on it (the job's clay icon, its label and detail, an arrow). Pictures: My Baby `baby`, Essentials `essentials`, My Care `momCare`, Album the month 12 still, Guides `community` (`JOB_PICTURES` in `HomeJobs.jsx`). On a phone and a tablet they are a sideways snap carousel with the next card peeking, and the picture stops above the label so a face is never under it. From 960px they are a grid: two wide cards, then three. Cards lean toward a mouse and the picture zooms slowly on hover.
+- **Today:** `compact` — a clay tile in the job's tint with its clay icon and label, three and then two sharing the row on a phone, all five in one row from 640px. No purpose sentence.
 
-Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`. The welcome photograph and its three floating labels stay decorative.
+Labels match the crawler links in `homepageBodyHtml()`. Colours come from `tone` on each entry in `HOME_JOBS`.
 
-### 3. Baby book (`BookPortal.jsx`)
+### 3. Slide through 36 months (`home/MonthDial.jsx`) — welcome mode only
 
-The one plum card on Today — plum gradient, gold button, the book's pink cover, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the album** → `/baby/book`. It sits straight under the jobs grid, above the week's cards (moved up 2026-12-15).
+A visitor can try the product before giving a date. Replaces the Month 1 sample panel on a first visit.
 
-### 4. Continue your journey (`Timeline` carousel)
+- **Strip:** months 1 to 36, with markers at the three birthdays. It opens on month 6.
+- **Card:** that month's still in a frame, and a clay plate with `Month {n}`, the month title, its summary, a ring showing n / 36, the milestone count, and **Open month {n}** → `/month/:n`. The picture cross-fades and the words rise in as the month changes.
+- **Input:** a swipe on a phone, a drag with a mouse, a tap on a number, and for the keyboard and screen readers a slider (arrow keys, Page Up / Down for six months, Home, End; `aria-valuetext` reads "Month 9: Problem Solver"). Quick key presses add up.
+- **From 960px:** the words and the strip on the left, the card on the right.
+
+### 4. Baby book (`BookPortal.jsx`)
+
+The one plum card on Today — plum gradient, a gold clay button, and the title in Newsreader italic (the book's story voice). *"A year you can hold."* The line under it is *"Stories and photos, month by month."* **Open the album** → `/baby/book`. On a first visit it follows the month dial; on a returning visit it sits straight under the jobs tiles.
+
+A small 3D book (`home/OpeningBook.jsx`) opens as the card scrolls into view: the cover swings back, a page follows it, and the spread shows the project's own month stills with a line each. Stars twinkle behind the words. The book is decoration (`aria-hidden`); the words and the link are the card.
+
+### 5. Continue your journey (`Timeline` carousel)
 
 - Follows the baby book card, above This week's focus.
 - Props: `collapsed`, `variant="carousel"`, `rangeStart`, `rangeEnd` — show current month ±2 only
@@ -68,9 +87,9 @@ The one plum card on Today — plum gradient, gold button, the book's pink cover
 - Link in section header: **View full timeline →** `/baby`
 - Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months stay number + title only. Same card on My Baby’s grid. No upload on the carousel.
 
-### 5. This week's focus (`TodayFocus.jsx`)
+### 6. This week's focus (`TodayFocus.jsx`)
 
-Today mode only. Four tinted cards, no photos. One column on a phone, two from 640px, four from 1100px.
+Today mode only. Four clay cards in their category tint, each with a clay icon, no photos. One column on a phone, two from 640px, four from 1100px.
 
 | Card | Hue | Source | Link |
 |------|-----|--------|------|
@@ -81,25 +100,35 @@ Today mode only. Four tinted cards, no photos. One column on a phone, two from 6
 
 The vaccination card names the doses on the schedule around now, or the next ones with the age they are commonly given. Earlier doses with no record are described as not yet logged — never as missed or overdue. The old no-birth-date "Editorial" Plus teaser is gone.
 
-### 6. Current month preview (`CurrentMonthPanel.jsx`)
+### 7. Current month preview (`CurrentMonthPanel.jsx`)
 
 - **Today (compact):** full list for this month, physical then emotional, **checked stay visible** (strike). Phone: in-card scroll with a bottom fade. **≥960px on Today:** two columns, no inner scroll. Whole row is the 56px tap. Footer **View all milestones →**.
 - **My Baby (full):** 4-item preview, prefers unchecked; header link + summary stay.
 - Tick control: **20px round** check. Inline checkboxes — same `checkedItems` / `toggleCheck` as month detail.
-- **Welcome / no birth date:** Month 1 sample with a banner to set the birth date.
+- **Logged in, no birth date:** Month 1 sample with a banner to set the birth date.
+- **Welcome mode:** not shown. The month dial above is the sample.
 
-### 7. Welcome copy (welcome mode only)
+### 8. A range, not a race (`home/TrailBand.jsx`) — welcome mode only
 
-Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yarn Trails is*, *Who it is for* and *What you can do free* as three white cards (one column on a phone, three from 960px), then the crawler links as pills. Logged-in Today does not show this block.
+A wide framed photograph (`community`) between the album card and the welcome copy. The line *"A range, not a race."* sits on it in two halves that slide in opposite directions as it passes, with the picture moving at its own speed. Under it: *"Educational guidance sourced from WHO, CDC, AAP, and IAP. Every baby keeps their own time."* and three clay chips that count up once: months (`milestones.length`), doses on the India schedule (`INDIA_IAP_VACCINES.length`), life firsts (`FIRSTS.length`). The numbers are read from the data, never typed in.
 
-### 8. Life firsts
+### 9. Welcome copy (welcome mode only)
+
+Same words as prerender (`homepageCopy.js`): the intro paragraph, then *What Yarn Trails is*, *Who it is for*, *What you can do free* and *Who is behind Yarn Trails* as four clay cards in peach, lilac, mint and sky (one column on a phone, two from 960px) that rise in one after another, then the crawler links as clay pills. Logged-in Today does not show this block.
+
+### 10. Life firsts
 
 - **Not on Home** — lives on **My Baby** only (`FirstsCarousel`, `#moments`). Today links to the baby book and full timeline, not firsts capture.
 - Spec: [`docs/first-moments-ui-design.md`](first-moments-ui-design.md)
 
-### 9. Save your progress (`ConversionBand`)
+### 11. Save your progress (`ConversionBand`)
 
-Logged out with a birth date set: one white card at the end — *"Save your progress across devices…"* · **Create free account**.
+Logged out with a birth date set: one clay card near the end — *"Save your progress across devices…"* · **Create free account**.
+
+### 12. Where the thread ends (`home/TrailEnd.jsx`)
+
+- **Welcome:** the ball of yarn, then *"Start with a birth date."*, *"Free on this phone. No account needed."*, the plum **Choose the date** button (the same picker as the hero) and **Create a free account** → `/signup`.
+- **Today:** the ball of yarn alone.
 
 ### Not on Home
 
@@ -113,7 +142,7 @@ Unchanged — floating on home.
 
 ## Empty state (no birth date)
 
-**Welcome mode** (logged out): the welcome hero, the jobs grid, the baby book card, a Month 1 sample, and the welcome copy. The journey carousel stays hidden until a birth date is set.
+**Welcome mode** (logged out): the banner, the picture cards, the month dial, the baby book card, the photo band, the welcome copy, and the last ask. The journey carousel stays hidden until a birth date is set.
 
 **Logged-in, no birth date:** greeting hero with the birth-date row, compact jobs, and the Month 1 sample.
 
@@ -121,19 +150,45 @@ Unchanged — floating on home.
 
 ## Visual rhythm
 
-One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-width colour bands and no scroll-synced background. Sections are separated by space (44px on a phone, 72px on desktop) and by the cards themselves: white for lists, a category tint for the focus cards, peach for this month, plum for the book.
+One warm-paper canvas. Behind it three large soft colour fields drift slowly (`.td-fields`), so the clay cards sit on colour, not on flat paper. Sections are separated by space (64px on a phone on a first visit, 48px on a returning visit; 96px and 72px on desktop) and by the cards themselves: warm white for lists, a category tint for the focus cards and the job tiles, a framed photograph for this month, plum for the book. The thread runs through the gaps.
+
+---
+
+## Motion
+
+Until 16 Dec 2026 Today had no motion beyond a 2px lift on hover, and this doc ruled out scroll-synced backgrounds. The owner asked for a lively page, so that rule is replaced by these.
+
+| What moves | How | Where |
+|---|---|---|
+| The yarn thread | An SVG path built from where the sections sit, revealed by scroll; its tip keeps to about 62% down the screen and reaches the ball of yarn at the foot of the page | `home/YarnTrail.jsx` |
+| Parallax | One scroll listener and one frame loop for the page; each watched element gets `--p` (0 to 1 through the screen) and CSS does the rest | `utils/scrollScenes.js`, `hooks/useScrollScene.js` |
+| Rise in | A section fades and rises the first time it is seen; siblings follow 80ms apart | `home/Reveal.jsx` on `hooks/useSectionReveal.js` |
+| Tilt | A card marked `data-tilt` leans toward a mouse with a soft light under it; one listener for the page; mouse only | `hooks/useTilt.js` |
+| Count up | A number rolls to its value once | `hooks/useCountUp.js` |
+| Press | Tiles and buttons squash a little and spring back (`--td-spring`) | `today-motion.css` |
+
+Rules:
+
+- **Phone first, 3am still applies.** On a returning visit nothing loops except the colour fields. The scenes, the dial and the band are on the first-visit page.
+- **Transforms and opacity only.** No new dependencies.
+- **Less motion means none.** With "reduce motion" on: no parallax, no scene changes, no tilt, no rise-in, the thread is drawn whole and the book is shown open. Content and order are the same. Every style that reads `--p` has a resting value (`var(--p, .5)`).
+- **The first screen is never hidden waiting to animate.** `Reveal` is for content below it.
+- **Layers inside `.td`:** colour fields, then the thread, then sections, then the birth-date card. The two heroes make no layer of their own, so the thread can pass between the photograph and the words.
+- **Speed.** Measured on the built site at phone size with a slow connection and a 4× slower processor (16 Dec 2026): largest paint about 0.9s on both the first-visit and the returning page (0.76s before), layout shift under 0.005. First-visit image weight rose from 21 KB to about 230 KB, because the page now opens on a photograph.
 
 ---
 
 ## CSS
 
-`src/styles/today.css`, loaded after `editorial-system.css`:
+`src/styles/today.css` (layout), then `src/styles/today-motion.css` (clay and motion), both loaded after `editorial-system.css`:
 
-- `.td` — page wrapper and wash · `.td-wrap` — 1120px column with the page gutter
-- `.td-tone-*` — sets `--tone-bg` / `--tone-ink` for a tile or card · `.td-tile` — icon tile
-- `.td-hero`, `.td-start`, `.td-dob`, `.td-month`, `.td-ring`, `.td-visual`, `.td-float` — hero (the picker itself is `bdp-` in `birth-date-picker.css`)
-- `.td-jobs`, `.td-job` — jobs grid (`.td-jobs--compact` on Today)
-- `.td-focus` — focus cards · `.td-intro` — welcome copy · `.td-portal` — baby book card · `.td-cta` — sign-up card
+- `.td` — page wrapper · `.td-wrap` — 1120px column with the page gutter · `.td-fields` — the drifting colour fields
+- `.td-tone-*` — sets `--tone-bg` / `--tone-ink` and the clay blob's `--clay-a` / `--clay-b` / `--clay-glow` · `.td-tile` — clay icon tile
+- `.td-hero`, `.td-wh__*` (welcome banner), `.td-scenes`, `.td-scene`, `.td-pill`, `.td-start`, `.td-dob`, `.td-month`, `.td-ring` — heroes (the picker itself is `bdp-` in `birth-date-picker.css`)
+- `.td-jobs`, `.td-job` (compact tiles), `.td-jobcard` (picture cards)
+- `.td-dial` — month dial · `.td-portal`, `.td-book` — baby book card · `.td-band` — photo band
+- `.td-focus` — focus cards · `.td-intro` — welcome copy · `.td-cta` — sign-up card · `.td-end`, `.td-knot` — the ending
+- `.td-thread`, `.td-mark` — the yarn · `.td-rv` — rise in · `.td-btn` — plum clay button
 
 ---
 
@@ -141,12 +196,15 @@ One warm-paper canvas with a soft peach and lilac wash behind the hero. No full-
 
 - `src/pages/Home.jsx`
 - `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`
+- `src/components/home/` — `HeroScenes.jsx`, `MonthDial.jsx`, `OpeningBook.jsx`, `TrailBand.jsx`, `TrailEnd.jsx`, `YarnTrail.jsx`, `YarnUnderline.jsx`, `YarnKnot.jsx`, `Reveal.jsx`
+- `src/hooks/useScrollScene.js`, `useTilt.js`, `useCountUp.js`, `useSectionReveal.js` · `src/utils/scrollScenes.js`
 - `src/components/BirthDatePicker.jsx`, `src/utils/birthDate.js`, `src/styles/birth-date-picker.css`
 - `src/components/CurrentMonthPanel.jsx`, `Timeline.jsx` (`collapsed`, `variant="carousel"`), `SectionHeader.jsx`, `ConversionBand.jsx`, `TrustStrip.jsx`
-- `src/data/homepageCopy.js` — welcome copy and `HOME_JOBS`
+- `src/data/homepageCopy.js` — welcome copy, `HOME_JOBS`, and the banner photograph for the first HTML
+- `src/data/journeyMonthImages.js` — `journeyStillSmall()`, `journeyStillSet()` · `scripts/build-journey-thumbs.mjs`
 - `src/utils/vaccines.js` — `summarizeNextVaccines()`
-- `src/styles/today.css`
+- `src/styles/today.css`, `src/styles/today-motion.css` · `index.html` (`.seo-hero`)
 
 ---
 
-*Last updated: November 2026*
+*Last updated: December 2026*

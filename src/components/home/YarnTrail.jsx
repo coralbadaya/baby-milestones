@@ -1,0 +1,246 @@
+import { useEffect, useRef } from 'react';
+import { clamp, onScrollFrame } from '../../utils/scrollScenes';
+import { prefersReducedMotion } from '../../utils/viewTransition';
+
+/** How many points along the thread the scroll position is matched against. */
+const SAMPLES = 480;
+/** The thread's tip sits this far down the screen. */
+const EYE_LINE = 0.62;
+
+/** A smooth curve through points (Catmull-Rom, written as cubic curves). */
+function spline(points) {
+  let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i - 1] || points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+/** Where an element sits inside `root`, from layout alone (transforms ignored). */
+function place(element, root) {
+  let left = 0;
+  let top = 0;
+  let node = element;
+  while (node && node !== root) {
+    left += node.offsetLeft;
+    top += node.offsetTop;
+    node = node.offsetParent;
+  }
+  return { left, top, width: element.offsetWidth, height: element.offsetHeight };
+}
+
+/**
+ * The route: from the end of the headline's underline, down the page's
+ * margins, across every gap between sections, to the ball of yarn.
+ */
+function route(root, svg) {
+  const startAt = root.querySelector('[data-trail-start]');
+  const endAt = root.querySelector('[data-trail-end]');
+  if (!startAt || !endAt) return null;
+  const width = root.clientWidth;
+  if (!width) return null;
+
+  const sections = [...root.children].filter((el) => el !== svg && !el.hasAttribute('data-trail-skip') && el.offsetHeight > 0);
+  if (sections.length < 2) return null;
+
+  const mark = place(startAt, root);
+  const start = [mark.left + mark.width * 0.985, mark.top + mark.height * 0.94];
+  const knot = place(endAt, root);
+  const end = [knot.left + knot.width / 2, knot.top + knot.height / 2];
+
+  const column = sections.find((el) => el.classList.contains('td-wrap')) || sections[0];
+  const edge = Math.max(9, column.offsetLeft + 4);
+  const left = edge;
+  const right = width - edge;
+
+  const points = [start];
+  if (right - start[0] > 220) {
+    // Wide screen: run level with the underline, then turn down the margin.
+    points.push([start[0] + 46, start[1] - 5], [(start[0] + right) / 2, start[1] + 7], [right - 60, start[1] + 4], [right - 10, start[1] + 34], [right, start[1] + 96]);
+  } else {
+    points.push([start[0] + 34, start[1] + 6], [right - 22, start[1] + 46], [right, start[1] + 96]);
+  }
+
+  let side = 'r';
+  let y = start[1] + 96;
+  /* A long straight run wanders a little, the way wool does. */
+  const wander = (x, from, to) => {
+    let n = 0;
+    for (let at = from + 58; at < to - 34; at += 62) {
+      n += 1;
+      points.push([x + (n % 2 ? -2.6 : 2.6), at]);
+    }
+  };
+
+  const gaps = [];
+  for (let i = 0; i < sections.length - 1; i += 1) {
+    const above = sections[i].offsetTop + sections[i].offsetHeight;
+    const below = sections[i + 1].offsetTop;
+    const middle = (above + below) / 2;
+    if (middle > y + 60) gaps.push({ y: middle, room: below - above });
+  }
+  if (!gaps.length) return null;
+
+  gaps.forEach((gap, index) => {
+    const gy = gap.y + 3;
+    const from = side === 'r' ? right : left;
+    const to = side === 'r' ? left : right;
+    const dir = to > from ? 1 : -1;
+    const last = index === gaps.length - 1;
+    const loop = index === 1 && gap.room >= 56 && !last;
+    wander(from, y, gy - 52);
+    points.push([from, gy - 52], [from + dir * 5, gy - 22], [from + dir * 30, gy - 3]);
+    const stop = last ? end[0] - dir * 70 : to;
+    const span = stop - from;
+    // Fewer bends on the short last stretch, or they crowd into a kink.
+    const steps = last ? Math.max(1, Math.round(Math.abs(span) / 90)) : Math.max(5, Math.round(Math.abs(span) / 150));
+    for (let s = 1; s < steps; s += 1) {
+      const x = from + (span * s) / steps;
+      if (loop && s === Math.ceil(steps / 2)) {
+        const top = gy - 30;
+        points.push([x - dir * 16, gy + 2], [x + dir * 12, gy - 4], [x + dir * 17, top + 9], [x, top], [x - dir * 17, top + 9], [x - dir * 12, gy - 4], [x + dir * 16, gy + 2]);
+      } else {
+        points.push([x, gy + (s % 2 ? -1 : 1) * Math.min(8, gap.room / 6)]);
+      }
+    }
+    if (last) {
+      points.push([stop, gy + 6], [end[0] - dir * 30, end[1] - 24], end);
+    } else {
+      points.push([to - dir * 30, gy + 3], [to - dir * 5, gy + 22], [to, gy + 52]);
+      y = gy + 52;
+      side = side === 'r' ? 'l' : 'r';
+    }
+  });
+
+  return { d: spline(points), width, height: root.scrollHeight };
+}
+
+/**
+ * The yarn trail. A coral thread leaves the headline's underline and draws
+ * itself down the page as the reader scrolls, ending in the ball of yarn.
+ * It sits behind the cards, so it shows in the margins and the gaps.
+ *
+ * The page marks the start with `data-trail-start` and the end with
+ * `data-trail-end`; without both there is no thread.
+ */
+function YarnTrail({ rootRef, layoutKey }) {
+  const svgRef = useRef(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const svg = svgRef.current;
+    if (!root || !svg) return undefined;
+    const [main, shine, tip] = svg.children;
+    const still = prefersReducedMotion();
+    let samples = [];
+    let total = 0;
+    let drawn = 0;
+    let target = 0;
+    let wanted = 0;
+    let frame = 0;
+    let buildFrame = 0;
+
+    const paint = () => {
+      const offset = Math.max(0, total - drawn);
+      main.style.strokeDashoffset = offset;
+      shine.style.strokeDashoffset = offset;
+      const done = total > 0 && drawn >= total - 2;
+      if (total) {
+        const point = main.getPointAtLength(drawn);
+        tip.setAttribute('cx', point.x);
+        tip.setAttribute('cy', point.y);
+      }
+      tip.style.opacity = !still && drawn > 6 && !done ? 1 : 0;
+      root.querySelector('[data-trail-end]')?.classList.toggle('is-tied', done);
+    };
+
+    const step = () => {
+      frame = 0;
+      drawn += (target - drawn) * 0.13;
+      if (Math.abs(target - drawn) < 0.6) drawn = target;
+      paint();
+      if (drawn !== target) frame = requestAnimationFrame(step);
+    };
+
+    const aim = (y) => {
+      wanted = y;
+      if (!total) return;
+      if (still) {
+        drawn = total;
+        target = total;
+        paint();
+        return;
+      }
+      let i = SAMPLES;
+      while (i > 0 && samples[i][1] > y) i -= 1;
+      target = samples[i][0];
+      if (!frame && target !== drawn) frame = requestAnimationFrame(step);
+    };
+
+    const build = () => {
+      buildFrame = 0;
+      const path = route(root, svg);
+      if (!path) {
+        total = 0;
+        svg.style.display = 'none';
+        return;
+      }
+      svg.style.display = '';
+      svg.setAttribute('width', path.width);
+      svg.setAttribute('height', path.height);
+      main.setAttribute('d', path.d);
+      shine.setAttribute('d', path.d);
+      total = main.getTotalLength();
+      main.style.strokeDasharray = `${total} ${total}`;
+      shine.style.strokeDasharray = `${total} ${total}`;
+      samples = Array.from({ length: SAMPLES + 1 }, (_, i) => {
+        const length = (total * i) / SAMPLES;
+        return [length, main.getPointAtLength(length).y];
+      });
+      drawn = Math.min(drawn, total);
+      paint();
+      aim(wanted);
+    };
+
+    const scheduleBuild = () => {
+      if (!buildFrame) buildFrame = requestAnimationFrame(build);
+    };
+
+    const sizes = new ResizeObserver(scheduleBuild);
+    sizes.observe(root);
+    [...root.children].forEach((child) => { if (child !== svg) sizes.observe(child); });
+    document.fonts?.ready.then(scheduleBuild);
+    const stopScroll = onScrollFrame((viewport) => {
+      // Near the foot of the page the eye line slides to the bottom of the
+      // screen, so the thread can always reach the ball of yarn.
+      const page = document.documentElement;
+      const left = page.scrollHeight - window.scrollY - viewport;
+      const eye = EYE_LINE + (1 - EYE_LINE) * (1 - clamp(left / (viewport * 0.5)));
+      aim(viewport * eye - root.getBoundingClientRect().top);
+    });
+    build();
+
+    return () => {
+      sizes.disconnect();
+      stopScroll();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(buildFrame);
+    };
+  }, [rootRef, layoutKey]);
+
+  return (
+    <svg ref={svgRef} className="td-thread" data-trail-skip aria-hidden="true">
+      <path className="td-thread__main" />
+      <path className="td-thread__shine" />
+      <circle className="td-thread__tip" r="5" />
+    </svg>
+  );
+}
+
+export default YarnTrail;

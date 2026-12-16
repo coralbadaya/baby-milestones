@@ -671,6 +671,10 @@ Motion is a **design token**, not polish. Every animation communicates meaning, 
 | `--motion-surface` | 400ms | ease-out | Home scroll-synced background |
 | `--motion-slow` | 400ms | ease-in-out | Page transitions, modals |
 
+### Today: soft clay and scroll motion
+
+Today (`/`) is the one page with scroll-linked motion and soft-clay surfaces: a thread that draws itself down the page, parallax on photographs, cards that rise in and lean toward a mouse, a month dial, and a book that opens. It uses no animation library: `src/utils/scrollScenes.js` is one scroll listener and one frame loop, and CSS does the movement from a `--p` variable. The rules (what may loop, what reduced motion turns off, how layers stack) are in [`home-redesign.md`](home-redesign.md#motion). The clay tokens (`--clay`, `--clay-plum`, `--td-spring`) are scoped to `.td` in `src/styles/today-motion.css`; other pages keep the flat cards described here.
+
 ### Spring Physics
 
 Use spring animations for interactive elements (not linear or ease).

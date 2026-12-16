@@ -5,6 +5,7 @@
 import { ALBUM_SITE_URL, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, FOUNDER_NAME, GIFTS_SITE_URL, HOME_COUNTRY_NAME, SITE_URL } from '../constants/brand.js';
 import { ENTITLEMENT_LIMITS, PLUS_PROMO_OPEN } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
+import { HERO_SIZE, heroSources, pageImages } from './pageImages.js';
 import { escapeHtml } from '../seo/prerenderHtml.js';
 
 export const HOMEPAGE_COPY = {
@@ -78,8 +79,26 @@ export const HOME_JOBS = [
   { to: ROUTES.guides, label: 'Guides', detail: 'Read by month', icon: 'book-open', tone: 'sky' },
 ];
 
+/** Must match the `sizes` HeroScenes gives the same picture, so both pick one file. */
+export const HOME_HERO_SIZES = '(min-width: 960px) 45vw, 100vw';
+
 /**
- * Crawler-visible homepage body — same words as the logged-out welcome intro.
+ * The welcome banner's first photograph, for the page's first HTML. It is the
+ * largest thing on the welcome screen, so it has to start loading with the
+ * document and not wait for the app's code. index.html sizes it (`.seo-hero`)
+ * to the banner it becomes.
+ */
+function homepageHeroHtml() {
+  const { src, alt } = pageImages.home;
+  const sources = heroSources(src)
+    .map((source) => `<source type="${source.type}" srcset="${escapeHtml(source.srcSet)}" sizes="${HOME_HERO_SIZES}">`)
+    .join('');
+  return `<picture>${sources}<img class="seo-hero" src="${src}" alt="${escapeHtml(alt)}" width="${HERO_SIZE.width}" height="${HERO_SIZE.height}" fetchpriority="high" decoding="async"></picture>`;
+}
+
+/**
+ * Crawler-visible homepage body — the welcome banner's photograph, then the
+ * same words as the logged-out welcome intro.
  * @returns {string}
  */
 export function homepageBodyHtml() {
@@ -95,6 +114,7 @@ export function homepageBodyHtml() {
     .map((link) => `<a href="${escapeHtml(link.to || link.href)}">${escapeHtml(link.label)}</a>`)
     .join(' · ')}</p>`;
   return `<article>
+    ${homepageHeroHtml()}
     <h1>${escapeHtml(h1)}</h1>
     <p>${escapeHtml(subtitle)}</p>
     <p>${escapeHtml(purpose)}</p>

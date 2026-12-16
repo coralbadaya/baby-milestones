@@ -44,7 +44,22 @@ public/images/journey/
   month-01.jpg … month-36.jpg   — 4:3 Journey timeline stills (past + current months)
 ```
 
-Manifest: `src/data/journeyMonthImages.js` (`getJourneyCardImage`). User album photos override stills. Future months have no image. DIY JPGs in `public/images/diy/` stay prompt helpers, not these card faces.
+Manifest: `src/data/journeyMonthImages.js` (`getJourneyCardImage`). User album photos override stills. Future months have no image.
+
+Light WebP copies of all 36 stills live in `public/images/journey/book/` at 320, 640 and 960px (`node scripts/build-journey-thumbs.mjs`; `journeyStillSmall(month, width)` and `journeyStillSet(month)` in the manifest). The baby book uses the first twelve as samples; Today uses all of them.
+
+### Where Today uses pictures
+
+| Place | Picture |
+|-------|---------|
+| Welcome banner, four scenes | `home` (first, also in the page's first HTML), `momCare`, `essentials`, `baby` |
+| Job picture cards | My Baby `baby` · Essentials `essentials` · My Care `momCare` · Album month 12 still · Guides `community` |
+| Month dial card | the chosen month's still, 640 / 960px |
+| This month card (returning visit) | the current month's still, 640 / 960px |
+| Opening book | month 2, 6, 9 and 12 stills, 320px |
+| Photo band | `community` |
+
+Everything on Today is a picture the project already owned on 16 Dec 2026; nothing was bought or generated for it. DIY JPGs in `public/images/diy/` stay prompt helpers, not these card faces.
 
 Manifest: `src/data/pageImages.js`
 

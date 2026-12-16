@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import './styles/global.css';
 import './styles/editorial-system.css';
 import './styles/today.css';
+import './styles/today-motion.css';
 import './styles/birth-date-picker.css';
 import './styles/children.css';
 import App from './App.jsx';
