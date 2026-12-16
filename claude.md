@@ -65,6 +65,7 @@ Company: `/contact` · `/feedback`
 | `babyMilestoneChecks` | Milestone checkboxes |
 | `yarntrailsFirstMoments` | Life firsts media |
 | `yarntrailsPremium` | Anonymous premium preview |
+| `yarntrailsJourney` | Album journey from Today: status and stop (`src/journey/`) |
 
 Full list: [`memory.md`](memory.md#localstorage-keys)
 
