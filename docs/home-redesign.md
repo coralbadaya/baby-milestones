@@ -150,7 +150,7 @@ Unchanged — floating on home.
 
 ## Visual rhythm
 
-One canvas, shared with every page: the app's backdrop (`ClayBackdrop.jsx`, `clay.css`) is tinted paper with three large soft-edged colour fields that drift slowly and, on a wide screen, balls of yarn in the side margins. The fields are gradients, not blurred shapes, and are strong enough to read as colour on a desktop. The clay cards sit on that colour, not on flat paper. Sections are separated by space (64px on a phone on a first visit, 48px on a returning visit; 96px and 72px on desktop) and by the cards themselves: warm white for lists, a category tint for the focus cards and the job tiles, a framed photograph for this month, plum for the book. The thread runs through the gaps.
+One canvas, shared with every page: the app's backdrop (`ClayBackdrop.jsx`, `clay.css`) is tinted paper with three large soft-edged colour fields that drift slowly and, on a wide screen, balls of yarn in the side margins. The fields are gradients, not blurred shapes, and are strong enough to read as colour on a desktop. Only the home page has them at full strength; other pages get the calm version (see the design system, "Soft clay, across the site"). The clay cards sit on that colour, not on flat paper. Sections are separated by space (64px on a phone on a first visit, 48px on a returning visit; 96px and 72px on desktop) and by the cards themselves: warm white for lists, a category tint for the focus cards and the job tiles, a framed photograph for this month, plum for the book. The thread runs through the gaps.
 
 ---
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { onScrollFrame } from '../utils/scrollScenes';
 import { prefersReducedMotion } from '../utils/viewTransition';
 
@@ -50,9 +51,14 @@ function YarnBall({ tone }) {
  * wide screen, a few balls of yarn in the margins that drift past at their
  * own speeds as the page scrolls. It is fixed to the screen and painted under
  * the page, so a page shows it wherever it has no surface of its own.
+ *
+ * Home has the colour at full strength: its cards and photographs cover most
+ * of it. Every other page sets words straight on the backdrop, so there it is
+ * close to plain paper with only a trace of the fields.
  */
 function ClayBackdrop() {
   const ref = useRef(null);
+  const calm = useLocation().pathname !== '/';
 
   useEffect(() => {
     const root = ref.current;
@@ -73,7 +79,7 @@ function ClayBackdrop() {
   }, []);
 
   return (
-    <div ref={ref} className="clay-bg" aria-hidden="true">
+    <div ref={ref} className={`clay-bg${calm ? ' clay-bg--calm' : ''}`} aria-hidden="true">
       <i />
       <i />
       <i />
