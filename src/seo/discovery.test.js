@@ -83,8 +83,11 @@ describe('what Yarn Trails is, for a machine reading it', () => {
 
   it('claims a social profile only once it is a real address', () => {
     expect(liveSocialUrls([{ url: '#' }, { url: '' }, { url: 'https://www.instagram.com/yarntrails' }])).toEqual(['https://www.instagram.com/yarntrails']);
-    // The profiles that exist are named; the ones that do not yet (Instagram, TikTok) are left out.
-    expect(organizationSchema().sameAs).toEqual(['https://www.pinterest.com/yarntrailshq/', 'https://www.youtube.com/@yarntrailshq']);
+    // The profiles that exist are named; the one that does not yet (TikTok) is left out.
+    expect(organizationSchema().sameAs).toEqual(['https://www.instagram.com/yarntrailshq/', 'https://www.pinterest.com/yarntrailshq/', 'https://www.youtube.com/@yarntrailshq']);
+    // The full name is on the two pages a person checks: About and Contact.
+    expect(PAGES.about.intro).toMatch(/^Coral Badaya left/);
+    expect(PAGES.contact.body.map((block) => block.paragraphs.join(' ')).join(' ')).toContain('founded by Coral Badaya and is run from India');
   });
 
   it('never names the bare handle, which belongs to other people on social sites', () => {
