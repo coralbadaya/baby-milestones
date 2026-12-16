@@ -65,7 +65,7 @@ function TipsFeed({ tips, itemId }) {
   const toggleTip = (id) => {
     const next = expandedId === id ? null : id;
     setExpandedId(next);
-    navigate(next ? communityItemPath('tips', next) : ROUTES.communityTab('tips'), { replace: true });
+    navigate(next ? communityItemPath('tips', next) : ROUTES.communityTab('tips'), { replace: true, state: { keepScroll: true } });
   };
 
   if (tips.length === 0) {

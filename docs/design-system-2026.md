@@ -978,6 +978,12 @@ Before shipping any UI change:
 
 ---
 
+## Header, Community tabs and recipe buttons (2026-12-16)
+
+- **Signed in:** WhatsApp and Cart are two round 40px clay buttons in the header on every page, phone and desktop. WhatsApp opens a sheet: four ready-made messages (an order, a gift box, the Album, something else) that fill an editable box, then "Open in WhatsApp". Cart opens gifts.yarntrails.com. On a phone the baby switcher shrinks to its picture so everything fits at 390px.
+- **Community tabs** no longer jump to the top. The page stays put; if the tab bar had scrolled away, it comes back just under the header with the new tab's content below it. Opening and closing a recipe or tip keeps the place too.
+- **Recipe swipe deck:** three centred buttons: Skip, a round "Full recipe" in the middle, Save.
+
 ## Shipped vs planned
 
 | Item | Status |

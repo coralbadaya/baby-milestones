@@ -5,6 +5,7 @@ import { PRIMARY_NAV, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../routes'
 import { useAuth } from '../context/AuthContext';
 import CoralLogo from './CoralLogo';
 import HeaderMobileActions, { accountHolderName } from './HeaderMobileActions';
+import HeaderQuickActions from './HeaderQuickActions';
 import ChildSwitcher from './children/ChildSwitcher';
 import MobileTabBar from './MobileTabBar';
 
@@ -84,6 +85,7 @@ function Header() {
               ))}
             </div>
             <div className="header-nav-foot">
+              {!loading && user ? <HeaderQuickActions name={holder} /> : null}
               {!loading && (
                 user ? (
                   <Link

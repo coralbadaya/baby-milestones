@@ -296,6 +296,9 @@
 .community-tab,
 .memory-type-option,
 .saved-recipe-btn,
+.header-quick__btn,
+.recipe-open-btn,
+.wa-sheet__preset,
 .hub-quick-link,
 .feedback-topic,
 .timeline-carousel__nav {
@@ -306,6 +309,7 @@
 .coral-select-native,
 .community-field input,
 .community-field textarea,
+.wa-sheet__field,
 .auth-field input,
 .account-input,
 .account-promo-input,
