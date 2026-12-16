@@ -52,6 +52,19 @@ export const SHARE_SUFFIX = `— ${BRAND_NAME}`;
 /** Contact email (update to the production inbox before launch). */
 export const CONTACT_EMAIL = 'hello@yarntrails.com';
 
+/**
+ * The brand's handle on social sites. `yarntrails` itself belongs to other
+ * people there (crochet accounts on YouTube, Pinterest and Instagram), so it
+ * must never be linked or named as ours.
+ */
+export const SOCIAL_HANDLE = 'yarntrailshq';
+
+/**
+ * The brand's account on X, without the @. Empty until that account exists:
+ * pages then carry no `twitter:site`, and so credit nobody else's account.
+ */
+export const X_HANDLE = '';
+
 /** A social profile that has no live page yet. */
 export const SOCIAL_PLACEHOLDER_URL = '#';
 
@@ -63,8 +76,8 @@ export const SOCIAL_PLACEHOLDER_URL = '#';
 export const SOCIAL_LINKS = [
   { key: 'instagram', label: 'Instagram', icon: 'instagram', url: SOCIAL_PLACEHOLDER_URL },
   { key: 'tiktok', label: 'TikTok', icon: 'tiktok', url: SOCIAL_PLACEHOLDER_URL },
-  { key: 'pinterest', label: 'Pinterest', icon: 'pinterest', url: SOCIAL_PLACEHOLDER_URL },
-  { key: 'youtube', label: 'YouTube', icon: 'youtube', url: SOCIAL_PLACEHOLDER_URL },
+  { key: 'pinterest', label: 'Pinterest', icon: 'pinterest', url: `https://www.pinterest.com/${SOCIAL_HANDLE}/` },
+  { key: 'youtube', label: 'YouTube', icon: 'youtube', url: `https://www.youtube.com/@${SOCIAL_HANDLE}` },
 ];
 
 /** @param {string} url */

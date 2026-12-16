@@ -4,6 +4,7 @@ import {
   BRAND_NAME,
   OG_IMAGE,
   SEO_DEFAULT_DESCRIPTION,
+  X_HANDLE,
 } from '../constants/brand';
 import { formatPageTitle, ROBOTS_INDEX } from '../seo/metadata';
 import { buildCanonicalUrl } from '../seo/urls';
@@ -74,7 +75,9 @@ export function applyPageMeta(meta = {}) {
   setMeta('property', 'og:image:height', '630');
   setMeta('property', 'og:locale', 'en_IN');
   setMeta('name', 'twitter:card', 'summary_large_image');
-  setMeta('name', 'twitter:site', '@yarntrails');
+  // Only once the brand has an account on X. Until then no account is named.
+  if (X_HANDLE) setMeta('name', 'twitter:site', `@${X_HANDLE}`);
+  else document.querySelector('meta[name="twitter:site"]')?.remove();
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
   setMeta('name', 'twitter:image', image);
