@@ -104,6 +104,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 | Soft clay (every page) | `src/styles/clay.css` (tokens, backdrop, card lists, page hero, reading sheets, footer), `src/components/ClayBackdrop.jsx` (mounted in `App.jsx`), `src/components/PageHero.jsx`; `docs/design-system-2026.md` → "Soft clay, across the site" |
 | Baby hub | `src/pages/Baby.jsx` |
 | Month detail | `src/pages/MonthDetail.jsx`, `src/data/milestones.js` |
+| All milestones (`/milestones`) | `src/pages/Milestones.jsx`: year switch (`?year=1–3`, opens on the baby's year), one year of month cards at a time, no progress bars |
 | Timeline | `src/components/Timeline.jsx` (carousel on Home, grid on Baby) |
 | Children | `src/hooks/useBabyIdentity.jsx` (children, active child, add / edit / remove), `src/utils/children.js`, `src/components/children/` (`ChildSwitcher` in header + book top bar, `ChildSheet` add / edit, `ChildrenPanel` on Account), `src/styles/children.css` (`kid-` classes), migration `20261130120000_baby_profiles_many_children.sql` |
 | Life firsts | `src/data/firsts.js`, `src/hooks/useFirstMoments.js`, `src/components/firsts/*`, `docs/first-moments-ui-design.md` |
