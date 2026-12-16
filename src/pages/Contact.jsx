@@ -9,7 +9,7 @@ import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
 import { getStaticMeta } from '../seo/routes';
 import { ROUTES } from '../routes';
-import { CONTACT_EMAIL } from '../constants/brand';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY, WHATSAPP_URL } from '../constants/brand';
 import { CONTACT_SUBJECT_OPTIONS } from '../constants/contactSubjects';
 
 function Contact() {
@@ -62,7 +62,9 @@ function Contact() {
     >
       <p className="trust-lead">
         Questions, partnership ideas, or just a hello. Write to{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or use the form. For product thoughts,{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, call{' '}
+        <a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_DISPLAY}</a>, message us on{' '}
+        <a href={WHATSAPP_URL}>WhatsApp</a>, or use the form. For product thoughts,{' '}
         <Link to={ROUTES.feedback} onClick={() => interact('tap', 'light')}>
           share feedback
         </Link>

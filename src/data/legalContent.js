@@ -12,7 +12,7 @@
  * @typedef {{ heading: string, list: string[] }} ContentOfferings
  * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', surface?: 'ivory' | 'sand' | 'white', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
-import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, FOUNDER_NAME, SITE_URL, SOCIAL_HANDLE, SOCIAL_LINKS, isLiveSocialUrl } from '../constants/brand.js';
+import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY, FOUNDER_NAME, HOME_COUNTRY_NAME, SITE_URL, SOCIAL_HANDLE, SOCIAL_LINKS, WHATSAPP_URL, isLiveSocialUrl } from '../constants/brand.js';
 import { INR_PRICE_ANCHOR } from '../constants/premium.js';
 import { ROUTES } from '../routes.js';
 
@@ -44,7 +44,7 @@ export const PAGES = {
     icon: '',
     layout: 'brief',
     surface: 'sand',
-    portrait: { src: '/coral.jpg', alt: 'Coral, founder of Yarn Trails' },
+    portrait: { src: '/coral.jpg', alt: `${FOUNDER_NAME}, founder of Yarn Trails` },
     related: [RELATED.research, RELATED.sources, RELATED.disclaimer],
     intro: 'Coral left a customer-facing banking career to be a full-time mother, and built Yarn Trails for the mothers a few months behind her.',
     body: [
@@ -62,9 +62,14 @@ export const PAGES = {
         facts: [
           ['What it is', BRAND_DESCRIPTION.replace(`${BRAND_NAME} is a`, 'A')],
           ['Founded by', FOUNDER_NAME],
+          ['Run from', HOME_COUNTRY_NAME],
           ['Who it is for', 'Parents of babies and children up to three years, starting with families in India.'],
           ['What it costs', `Milestones, the vaccination schedule and guides are free. Plus is ${rupees(INR_PRICE_ANCHOR.priceMonthly)} a month or ${rupees(INR_PRICE_ANCHOR.priceAnnual)} a year in India.`],
-          ['Contact', [{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }]],
+          ['Contact', [
+            { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+            { text: `Call ${CONTACT_PHONE_DISPLAY}`, href: `tel:${CONTACT_PHONE}` },
+            { text: 'WhatsApp', href: WHATSAPP_URL },
+          ]],
           // Only the profiles that exist, so nothing here points at somebody else's account.
           ['Elsewhere', SOCIAL_LINKS.filter((link) => isLiveSocialUrl(link.url)).map((link) => ({ text: `${link.label} @${SOCIAL_HANDLE}`, href: link.url }))],
         ],
@@ -90,6 +95,10 @@ export const PAGES = {
       {
         heading: 'Email',
         paragraphs: [`The fastest way to reach us is by email at ${CONTACT_EMAIL}. We aim to reply within a few business days.`],
+      },
+      {
+        heading: 'Phone and WhatsApp',
+        paragraphs: [`Call or WhatsApp ${CONTACT_PHONE_DISPLAY}.`],
       },
       {
         heading: 'Press & partnerships',
@@ -347,11 +356,11 @@ export const FAQS = [
   },
   {
     q: `Who runs ${BRAND_NAME}?`,
-    a: `${BRAND_NAME} was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. The About page tells the story. The same team runs ${ALBUM_NAME} at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
+    a: `${BRAND_NAME} was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. The About page tells the story. It is run from ${HOME_COUNTRY_NAME}, by the same team as ${ALBUM_NAME} at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
   },
   {
     q: `How do I contact ${BRAND_NAME}?`,
-    a: `Email ${CONTACT_EMAIL}, or use the form on the Contact page. We aim to reply within a few business days. We cannot answer individual medical questions.`,
+    a: `Email ${CONTACT_EMAIL}, call or WhatsApp ${CONTACT_PHONE_DISPLAY}, or use the form on the Contact page. We aim to reply within a few business days. We cannot answer individual medical questions.`,
   },
   {
     q: `What is ${ALBUM_NAME}?`,

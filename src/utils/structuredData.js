@@ -10,9 +10,11 @@ import {
   BRAND_NAME,
   BRAND_TAGLINE,
   CONTACT_EMAIL,
+  CONTACT_PHONE,
   FOUNDER_NAME,
   GIFTS_NAME,
   GIFTS_SITE_URL,
+  HOME_COUNTRY,
   LOGO_URL,
   SEO_DEFAULT_DESCRIPTION,
   SITE_URL,
@@ -50,10 +52,14 @@ export function organizationSchema() {
     // Who is behind it and how to reach them: an assistant asked "is this site genuine?" looks for both.
     founder: { '@type': 'Person', name: FOUNDER_NAME, url: `${SITE_URL}/about` },
     email: CONTACT_EMAIL,
+    telephone: CONTACT_PHONE,
+    // The country only: no street address is published.
+    address: { '@type': 'PostalAddress', addressCountry: HOME_COUNTRY },
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
       email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE,
       url: `${SITE_URL}/contact`,
       areaServed: 'IN',
       availableLanguage: 'en',

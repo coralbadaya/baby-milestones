@@ -5,6 +5,8 @@ import {
   ALBUM_SITE_URL,
   BRAND_DESCRIPTION,
   CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
   FOUNDER_NAME,
   GIFTS_SITE_URL,
   X_HANDLE,
@@ -46,19 +48,26 @@ describe('what Yarn Trails is, for a machine reading it', () => {
     expect(org.founder).toEqual({ '@type': 'Person', name: FOUNDER_NAME, url: 'https://yarntrails.com/about' });
     expect(org.email).toBe(CONTACT_EMAIL);
     expect(org.contactPoint.email).toBe(CONTACT_EMAIL);
-    // No address, phone or company number is claimed until there is a real one to give.
-    expect(org).not.toHaveProperty('address');
-    expect(org).not.toHaveProperty('telephone');
+    expect(FOUNDER_NAME).toBe('Coral Badaya');
+    expect(org.telephone).toBe(CONTACT_PHONE);
+    expect(org.contactPoint.telephone).toBe(CONTACT_PHONE);
+    // The country, and nothing finer: no street address or company number is published.
+    expect(org.address).toEqual({ '@type': 'PostalAddress', addressCountry: 'IN' });
+    expect(org).not.toHaveProperty('legalName');
+    expect(org).not.toHaveProperty('taxID');
 
     const home = homepageBodyHtml().replace(/<[^>]+>/g, ' ');
     expect(home).toContain(`founded by ${FOUNDER_NAME}`);
     expect(home).toContain(CONTACT_EMAIL);
+    expect(home).toContain(CONTACT_PHONE_DISPLAY);
+    expect(home).toContain('run from India');
     expect(HOMEPAGE_COPY.links.map((link) => link.to)).toEqual(expect.arrayContaining([ROUTES.about, ROUTES.contact]));
 
     const glance = PAGES.about.body.find((block) => /at a glance/.test(block.heading || ''));
     const fact = Object.fromEntries(glance.facts);
     expect(fact['Founded by']).toBe(FOUNDER_NAME);
-    expect(fact.Contact).toEqual([{ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }]);
+    expect(fact['Run from']).toBe('India');
+    expect(fact.Contact.map((link) => link.href)).toEqual([`mailto:${CONTACT_EMAIL}`, `tel:${CONTACT_PHONE}`, 'https://wa.me/916377277320']);
     expect(fact['What it costs']).toContain('₹399 a month');
     expect(fact.Elsewhere.map((link) => link.href)).toEqual(liveSocialUrls());
 
@@ -68,6 +77,7 @@ describe('what Yarn Trails is, for a machine reading it', () => {
     const llms = buildLlmsTxt([]);
     expect(llms).toContain('## Who runs it and how to reach us');
     expect(llms).toContain(CONTACT_EMAIL);
+    expect(llms).toContain(CONTACT_PHONE_DISPLAY);
     expect(llms).toContain('https://www.youtube.com/@yarntrailshq');
   });
 
