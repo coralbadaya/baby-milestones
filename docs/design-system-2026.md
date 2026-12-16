@@ -671,6 +671,17 @@ Motion is a **design token**, not polish. Every animation communicates meaning, 
 | `--motion-surface` | 400ms | ease-out | Home scroll-synced background |
 | `--motion-slow` | 400ms | ease-in-out | Page transitions, modals |
 
+### Soft clay, across the site
+
+Since 2026-12-16 every page outside the staff portal wears the soft clay look that began on Today. It lives in `src/styles/clay.css`, loaded last.
+
+- **Backdrop.** `ClayBackdrop.jsx` is mounted once in `App.jsx`: tinted paper, three soft-edged colour fields, and balls of yarn in the side margins from 1180px. It is fixed to the screen and painted under the page (`.app` is its own stacking context), so a page shows it wherever it has no surface of its own. Page bands (`.page-section--*`, `.editorial-band-inline--*`) therefore paint nothing; only the ink band keeps its fill.
+- **Tokens.** The radius and shadow tokens are rounder and carry colour, and `--card-border-color` is transparent, so a card built from tokens is most of the way there. `--brand-heart-deep` is `#a8321b`, because small coral type now sits on tinted paper and must still pass 4.5:1.
+- **Surfaces.** `clay.css` lists the card classes that get the clay shadow (`--clay-card-shadow`), the small controls that get `--clay-small-shadow`, the fields that are pressed in (`--clay-inset`) and the main buttons that become plum pills (`--clay-plum`). A new card class is added to the matching list. Small controls keep their own outline, because that is how a chosen tab or filter is told apart.
+- **Page hero.** `PageHero.jsx` draws the yarn under the last word of the title, and on desktop the photograph is a framed print set down slightly crooked that leans toward the mouse (`data-tilt`) and drifts inside its frame on scroll. A phone keeps the photograph as a banner with a round foot.
+- **Reading.** Long reading (a guide, a policy page, the sign-in form) sits on one sheet of clay, never straight on the coloured paper.
+- **Staff portal.** `.app--admin` restores the plain tokens and has no backdrop.
+
 ### Today: soft clay and scroll motion
 
 Today (`/`) is the one page with scroll-linked motion and soft-clay surfaces: a thread that draws itself down the page, parallax on photographs, cards that rise in and lean toward a mouse, a month dial, and a book that opens. It uses no animation library: `src/utils/scrollScenes.js` is one scroll listener and one frame loop, and CSS does the movement from a `--p` variable. The rules (what may loop, what reduced motion turns off, how layers stack) are in [`home-redesign.md`](home-redesign.md#motion). The clay tokens (`--clay`, `--clay-plum`, `--td-spring`) are scoped to `.td` in `src/styles/today-motion.css`; other pages keep the flat cards described here.

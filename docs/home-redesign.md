@@ -19,9 +19,9 @@
 - **Eyebrow:** time-aware greeting — "Good morning" / "Good evening"
 - **Title (H1):** age line — e.g. *"Your baby is 5 months old"*
 - **Subtitle:** *"Here's what matters this week."*
-- **Title underline:** the words after " is " ("5 months old") carry the yarn underline; the thread starts from its end.
+- **Title underline:** the words after " is " ("5 months old") carry the yarn underline; the thread starts from its end. The thread reads where the underline ends from the drawn line itself and leaves in the same direction, at the same width (`--td-yarn`), so the two are one strand at any size of type.
 - **This month card:** a picture card. The month's still (`journeyStillSmall`, 640 and 960px WebP) fills the top of a warm-white frame; a clay plate over its lower edge holds `Month {n}`, the month title, its summary (two lines), a ring showing checked / total milestones, and **Open month** → `/month/:n`. The ring draws from empty and the count rolls up once. The whole card is the link, and it leans toward a mouse.
-- **Tint:** the colour fields behind the page follow the time of day (`data-daypart` on `.td`): peach and lilac in the morning, marigold in the afternoon, lilac and rose in the evening. Same light theme.
+- **Tint:** the app's backdrop follows the time of day while Today is open (`data-daypart` on `<html>`, set by `Home.jsx`): peach and lilac in the morning, marigold in the afternoon, lilac and rose in the evening. Same light theme.
 - **Name:** one field, “Name or nickname”, shown only while the name is empty. It saves on blur and does not require a birthday. Once a name is stored, later edits stay in the header child sheet.
 - **Birth date:** one quiet row — label, the date ("10 Jun 2026") and **Change**, which opens the birth-date picker (below). It is already set, so it does not lead. A date does not require a name.
 - **Logged out:** link **Create a free account to keep it** → `/signup`.
@@ -150,7 +150,7 @@ Unchanged — floating on home.
 
 ## Visual rhythm
 
-One warm-paper canvas. Behind it three large soft colour fields drift slowly (`.td-fields`), so the clay cards sit on colour, not on flat paper. Sections are separated by space (64px on a phone on a first visit, 48px on a returning visit; 96px and 72px on desktop) and by the cards themselves: warm white for lists, a category tint for the focus cards and the job tiles, a framed photograph for this month, plum for the book. The thread runs through the gaps.
+One canvas, shared with every page: the app's backdrop (`ClayBackdrop.jsx`, `clay.css`) is tinted paper with three large soft-edged colour fields that drift slowly and, on a wide screen, balls of yarn in the side margins. The fields are gradients, not blurred shapes, and are strong enough to read as colour on a desktop. The clay cards sit on that colour, not on flat paper. Sections are separated by space (64px on a phone on a first visit, 48px on a returning visit; 96px and 72px on desktop) and by the cards themselves: warm white for lists, a category tint for the focus cards and the job tiles, a framed photograph for this month, plum for the book. The thread runs through the gaps.
 
 ---
 
@@ -173,7 +173,7 @@ Rules:
 - **Transforms and opacity only.** No new dependencies.
 - **Less motion means none.** With "reduce motion" on: no parallax, no scene changes, no tilt, no rise-in, the thread is drawn whole and the book is shown open. Content and order are the same. Every style that reads `--p` has a resting value (`var(--p, .5)`).
 - **The first screen is never hidden waiting to animate.** `Reveal` is for content below it.
-- **Layers inside `.td`:** colour fields, then the thread, then sections, then the birth-date card. The two heroes make no layer of their own, so the thread can pass between the photograph and the words.
+- **Layers:** the app's backdrop is under the whole page. Inside `.td`: the thread, then sections, then the birth-date card. The two heroes make no layer of their own, so the thread can pass between the photograph and the words.
 - **Speed.** Measured on the built site at phone size with a slow connection and a 4× slower processor (16 Dec 2026): largest paint about 0.9s on both the first-visit and the returning page (0.76s before), layout shift under 0.005. First-visit image weight rose from 21 KB to about 230 KB, because the page now opens on a photograph.
 
 ---
@@ -182,7 +182,7 @@ Rules:
 
 `src/styles/today.css` (layout), then `src/styles/today-motion.css` (clay and motion), both loaded after `editorial-system.css`:
 
-- `.td` — page wrapper · `.td-wrap` — 1120px column with the page gutter · `.td-fields` — the drifting colour fields
+- `.td` — page wrapper · `.td-wrap` — 1120px column with the page gutter
 - `.td-tone-*` — sets `--tone-bg` / `--tone-ink` and the clay blob's `--clay-a` / `--clay-b` / `--clay-glow` · `.td-tile` — clay icon tile
 - `.td-hero`, `.td-wh__*` (welcome banner), `.td-scenes`, `.td-scene`, `.td-pill`, `.td-start`, `.td-dob`, `.td-month`, `.td-ring` — heroes (the picker itself is `bdp-` in `birth-date-picker.css`)
 - `.td-jobs`, `.td-job` (compact tiles), `.td-jobcard` (picture cards)

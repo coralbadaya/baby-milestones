@@ -18,7 +18,6 @@ import { HOMEPAGE_COPY } from '../data/homepageCopy';
 import { useAuth } from '../context/AuthContext';
 import { hasStoredSession } from '../utils/supabaseClient';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
-import { useTiltArea } from '../hooks/useTilt';
 import { ROUTES } from '../routes';
 import { interact } from '../utils/haptics';
 import { usePageMeta } from '../utils/pageMeta';
@@ -75,7 +74,6 @@ function Home({
 
   const rootRef = useRef(null);
   const daypart = getDaypart();
-  useTiltArea(rootRef);
 
   // The backdrop belongs to the whole app; a returning visit tints it by the
   // time of day for as long as Today is open.

@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback } from 'react';
+import { lazy, Suspense, useCallback, useRef } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Header from './components/Header';
 import ClayBackdrop from './components/ClayBackdrop';
+import { useTiltArea } from './hooks/useTilt';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
@@ -172,6 +173,10 @@ function App() {
     navigate(ROUTES.month(month));
   }, [navigate]);
 
+  // Cards marked data-tilt lean toward a mouse, on every page.
+  const mainRef = useRef(null);
+  useTiltArea(mainRef);
+
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isBabyBookRoute = location.pathname.startsWith('/baby/book') || location.pathname.startsWith('/book/voice-invite');
   const footer = footerMode(location.pathname);
@@ -193,7 +198,7 @@ function App() {
       {/* The book keeps the global header and phone tab bar (plan P1-2); only the footer steps aside. */}
       {!isAdminRoute && <Header />}
       {!isAdminRoute && <ClayBackdrop />}
-      <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
+      <main ref={mainRef} className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
         <RouteErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<RouteLoading />}>
         <Routes>
