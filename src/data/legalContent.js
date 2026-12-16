@@ -11,7 +11,7 @@
  * @typedef {{ heading: string, list: string[] }} ContentOfferings
  * @typedef {{ title: string, icon: string, layout?: 'brief' | 'policy', surface?: 'ivory' | 'sand' | 'white', statusLabel?: string, updated?: string, intro?: string, note?: string, portrait?: ContentPortrait, offerings?: ContentOfferings, related?: ContentLink[], body: ContentBlock[] }} ContentPage
  */
-import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL } from '../constants/brand.js';
+import { ALBUM_NAME, BRAND_DESCRIPTION, BRAND_NAME, BRAND_SLUG, CONTACT_EMAIL, SITE_URL, SOCIAL_HANDLE } from '../constants/brand.js';
 import { ROUTES } from '../routes.js';
 
 const RELATED = {
@@ -338,7 +338,7 @@ export const FAQS = [
   },
   {
     q: 'Is it Yarn Trails or yarntrails?',
-    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website and handle are ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')} and @${BRAND_SLUG}. The yarn is the thread through the first years.`,
+    a: `Both refer to the same product. The brand is written ${BRAND_NAME} (two words). The website is ${BRAND_SLUG} — one word — at ${SITE_URL.replace('https://', '')}. On YouTube and Pinterest we are @${SOCIAL_HANDLE}; accounts called ${BRAND_SLUG} there belong to other people. The yarn is the thread through the first years.`,
   },
   {
     q: `Who is ${BRAND_NAME} for?`,

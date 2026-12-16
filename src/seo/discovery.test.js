@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ALBUM_NAME,
   ALBUM_SITE_URL,
   BRAND_DESCRIPTION,
   GIFTS_SITE_URL,
+  X_HANDLE,
 } from '../constants/brand.js';
 import { ENTITLEMENT_LIMITS, PLAN_LIMIT_ROWS } from '../constants/premium.js';
 import guides from '../data/guides.js';
@@ -39,10 +41,17 @@ describe('what Yarn Trails is, for a machine reading it', () => {
 
   it('claims a social profile only once it is a real address', () => {
     expect(liveSocialUrls([{ url: '#' }, { url: '' }, { url: 'https://www.instagram.com/yarntrails' }])).toEqual(['https://www.instagram.com/yarntrails']);
-    // Today every profile is a placeholder, so nothing is claimed.
-    const org = organizationSchema();
-    if (!liveSocialUrls().length) expect(org).not.toHaveProperty('sameAs');
-    else expect(org.sameAs).toEqual(liveSocialUrls());
+    // The profiles that exist are named; the ones that do not yet (Instagram, TikTok) are left out.
+    expect(organizationSchema().sameAs).toEqual(['https://www.pinterest.com/yarntrailshq/', 'https://www.youtube.com/@yarntrailshq']);
+  });
+
+  it('never names the bare handle, which belongs to other people on social sites', () => {
+    for (const url of liveSocialUrls()) expect(url).not.toMatch(/\/@?yarntrails\/?$/);
+    const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(page).not.toContain('@yarntrails"');
+    // No account on X yet, so no page names one.
+    expect(X_HANDLE).toBe('');
+    expect(page).not.toContain('twitter:site');
   });
 
   it('answers the knitting question, and says what the Album and the gift boxes are', () => {
