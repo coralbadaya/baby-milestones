@@ -26,7 +26,9 @@ export function useSectionReveal(enabled = true) {
           observer.disconnect();
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      // Any part showing counts. A share of the section's own height would
+      // never be reached by a section many screens tall (Shopping on a phone).
+      { rootMargin: '0px 0px -8% 0px', threshold: 0 },
     );
 
     observer.observe(node);

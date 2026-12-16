@@ -1,0 +1,518 @@
+/* Soft clay, across the site. Loaded after global.css and the page styles.
+   See docs/design-system-2026.md ("Soft clay"). */
+
+:root {
+  --clay: #fffdfa;
+  --clay-frame: 8px solid var(--clay);
+  --clay-plum: linear-gradient(165deg, #5b439c, #2d1f4e);
+  --clay-plum-shadow: 0 16px 20px -9px rgba(45, 31, 78, .75), inset 0 -8px 11px rgba(0, 0, 0, .4), inset 0 7px 9px rgba(255, 255, 255, .32);
+  --clay-small-shadow: 0 12px 16px -8px rgba(31, 24, 54, .36), inset 0 -6px 9px rgba(201, 138, 106, .22), inset 0 5px 7px #fff;
+  --clay-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --clay-card-shadow: 0 22px 28px -16px rgba(201, 120, 90, .4), inset 0 -9px 14px rgba(201, 138, 106, .14), inset 0 8px 11px rgba(255, 255, 255, .95);
+  --clay-inset: inset 0 4px 7px rgba(201, 138, 106, .28), inset 0 -3px 5px #fff;
+
+  /* The shared tokens lean the same way: rounder, and shadows that carry
+     colour. A card that only uses the tokens is already most of the way. */
+  --radius-xs: 12px;
+  --radius-sm: 16px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --shadow-sm: 0 7px 12px -7px rgba(120, 72, 52, .3);
+  --shadow-md: 0 14px 22px -12px rgba(120, 72, 52, .34);
+  --shadow-lg: 0 26px 40px -18px rgba(88, 52, 96, .4);
+  --shadow-card: 0 18px 26px -16px rgba(201, 120, 90, .4);
+  /* Clay has no outline; a card that is picked out still sets its own colour. */
+  --card-border-color: transparent;
+
+  /* Small coral type now sits on tinted paper, so it is a shade deeper. */
+  --brand-heart-deep: #a8321b;
+  --peach-dark: #a8321b;
+}
+
+/* The staff portal keeps its own plain look. */
+.app--admin {
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --shadow-sm: 0 1px 2px rgba(31, 24, 54, .05);
+  --shadow-md: 0 6px 20px rgba(31, 24, 54, .07);
+  --shadow-lg: 0 18px 44px rgba(31, 24, 54, .1);
+  --shadow-card: 0 1px 2px rgba(31, 24, 54, .04), 0 8px 24px rgba(31, 24, 54, .05);
+  --card-border-color: var(--mushroom);
+}
+
+/* ---------- The backdrop ---------- */
+
+/* The page and the body both carry paper (for the first paint), which would
+   cover a layer painted under the page. Inside its own stacking context the
+   backdrop sits above that paper and under everything else. */
+.app {
+  isolation: isolate;
+}
+
+.clay-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(168deg, #ffeadc 0%, #fbf1ff 46%, #fff1d2 100%);
+}
+
+/* Fields of colour: soft-edged by their own gradient, so nothing is blurred. */
+.clay-bg i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--field) 0%, var(--field) 12%, transparent 100%);
+  animation: clay-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.clay-bg i:nth-child(1) { --field: rgba(255, 178, 152, .6); width: 74vmax; height: 74vmax; right: -22vmax; top: -24vmax; }
+.clay-bg i:nth-child(2) { --field: rgba(200, 182, 255, .58); width: 68vmax; height: 68vmax; left: -30vmax; top: 22vh; animation-duration: 32s; animation-delay: -9s; }
+.clay-bg i:nth-child(3) { --field: rgba(255, 207, 112, .6); width: 62vmax; height: 62vmax; left: 30vw; bottom: -34vmax; animation-duration: 29s; animation-delay: -15s; }
+
+/* A returning visit to Today is tinted by the time of day. */
+[data-daypart='afternoon'] .clay-bg i:nth-child(1) { --field: rgba(255, 207, 112, .6); }
+[data-daypart='afternoon'] .clay-bg i:nth-child(2) { --field: rgba(255, 178, 152, .6); }
+[data-daypart='afternoon'] .clay-bg i:nth-child(3) { --field: rgba(140, 226, 190, .6); }
+[data-daypart='evening'] .clay-bg { background: linear-gradient(168deg, #f1eaff 0%, #ffeef3 48%, #e9f0ff 100%); }
+[data-daypart='evening'] .clay-bg i:nth-child(1) { --field: rgba(200, 182, 255, .58); }
+[data-daypart='evening'] .clay-bg i:nth-child(2) { --field: rgba(255, 180, 202, .58); }
+[data-daypart='evening'] .clay-bg i:nth-child(3) { --field: rgba(164, 194, 252, .58); }
+
+@keyframes clay-drift {
+  from { transform: translate3d(-3vmax, -4vmax, 0) scale(1); }
+  to { transform: translate3d(4vmax, 5vmax, 0) scale(1.14); }
+}
+
+/* Balls of yarn in the side margins. Only where there is a margin. */
+.clay-bg__ball {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .clay-bg__ball {
+    --room: calc((100vw - 1100px) / 2);
+    position: absolute;
+    display: block;
+    width: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1));
+    aspect-ratio: 1;
+    filter: drop-shadow(0 14px 12px var(--ball-shadow));
+    will-change: transform;
+  }
+
+  .clay-bg__ball--left { left: calc(var(--room) / 2); margin-left: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1) / -2); }
+  .clay-bg__ball--right { right: calc(var(--room) / 2); margin-right: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1) / -2); }
+
+  .clay-bg__ball svg {
+    display: block;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+    animation: clay-bob 9s ease-in-out infinite alternate;
+  }
+
+  .clay-bg__ball:nth-of-type(2n) svg { animation-duration: 12s; animation-direction: alternate-reverse; }
+
+  .clay-bg__ball--peach { --ball-a: #ffc3ae; --ball-b: #ff6843; --ball-line: #ffd9cc; --ball-shadow: rgba(214, 78, 44, .34); }
+  .clay-bg__ball--lilac { --ball-a: #d9ccff; --ball-b: #8463e0; --ball-line: #ece4ff; --ball-shadow: rgba(104, 74, 196, .32); }
+  .clay-bg__ball--butter { --ball-a: #ffe9b0; --ball-b: #eba92c; --ball-line: #fff3cf; --ball-shadow: rgba(196, 136, 20, .34); }
+  .clay-bg__ball--mint { --ball-a: #b6f0d4; --ball-b: #27a877; --ball-line: #d8f8e8; --ball-shadow: rgba(24, 134, 92, .3); }
+}
+
+@keyframes clay-bob {
+  from { transform: translateY(-6px) rotate(-9deg); }
+  to { transform: translateY(6px) rotate(11deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-bg i,
+  .clay-bg__ball svg {
+    animation: none;
+  }
+}
+
+/* ---------- Bands ---------- */
+
+/* Page bands no longer paint their own paper: the backdrop shows through and
+   the cards carry the surfaces. The ink band stays. */
+.page-section--ivory,
+.page-section--sand,
+.page-section--white,
+.page-section--lavender,
+.page-section--mist,
+.page-section--care,
+.page-section--milestones,
+.page-section--vaccines,
+.page-section--food,
+.page-section--play,
+.page-section--mom,
+.page-section--memories,
+.page-section--compare,
+.editorial-band-inline--ivory,
+.editorial-band-inline--sand,
+.editorial-band-inline--white,
+.editorial-band-inline--mist,
+.editorial-band-inline--lavender {
+  background: none;
+}
+
+.page-section + .page-section.page-section--white,
+.page-section + .page-section.page-section--ivory {
+  border-top: 0;
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Panels and cards. */
+.trust-blocks--brief .trust-block,
+.trust-page .faq-answer,
+.trust-page .contact-form,
+.trust-page .contact-success,
+.guide-card,
+.faq-item,
+.birth-date-info,
+.timeline-card,
+.detail-section,
+.activity-card,
+.info-card,
+.weekly-tips,
+.tip-card,
+.overall-progress,
+.month-progress-card,
+.inline-citations,
+.source-card,
+.tool-card,
+.citation-card,
+.citation-note,
+.disclaimer-section,
+.content-card,
+.diy-card,
+.shop-product-card,
+.shop-recommendation-note,
+.shop-range-controls,
+.travel-set-dob,
+.travel-tip-card,
+.travel-longhaul__card,
+.mom-care-tip-card,
+.mom-milestones-panel,
+.community-empty,
+.community-signin,
+.comment-item,
+.create-memory-form,
+.recipe-card,
+.vaccination-hero,
+.vaccination-stats > div,
+.vaccine-status-chart,
+.vaccine-timeline-chart,
+.current-month-panel,
+.account-snapshot__tile,
+.account-panel,
+.account-membership,
+.account-card,
+.premium-compare__col,
+.ms-card,
+.diy-editorial-card,
+.hub-card--editorial,
+.first-moment-capture__panel {
+  box-shadow: var(--clay-card-shadow);
+}
+
+/* These draw their outline by hand instead of with the card token. */
+.trust-blocks--brief .trust-block,
+.trust-page .faq-answer,
+.trust-page .contact-form,
+.trust-page .contact-success,
+.guide-card,
+.faq-item,
+.birth-date-info,
+.detail-section,
+.info-card,
+.weekly-tips,
+.tip-card,
+.overall-progress,
+.inline-citations,
+.source-card,
+.tool-card,
+.citation-card,
+.citation-note,
+.disclaimer-section,
+.shop-recommendation-note,
+.shop-range-controls,
+.travel-set-dob,
+.community-signin,
+.comment-item,
+.account-snapshot__tile,
+.account-panel,
+.account-membership,
+.account-card,
+.premium-compare__col,
+.ms-card,
+.first-moment-capture__panel {
+  border-color: transparent;
+}
+
+/* Small things you press: tabs, filters, chips. They keep their own outline,
+   which is how a chosen one is told apart. */
+.timeline-pager__btn,
+.milestone-item,
+.sources-tabs button,
+.source-link,
+.meta-chip,
+.diy-filter-btn,
+.diy-material-chip,
+.travel-shop-link,
+.mom-care-subnav-tab,
+.mom-care-nav-btn,
+.mom-milestones-range-btn,
+.mom-milestones-list-item,
+.community-tab,
+.memory-type-option,
+.saved-recipe-btn,
+.hub-quick-link,
+.feedback-topic,
+.timeline-carousel__nav {
+  box-shadow: var(--clay-small-shadow);
+}
+
+/* Fields are pressed in. */
+.coral-select-native,
+.community-field input,
+.community-field textarea,
+.auth-field input,
+.account-input,
+.account-promo-input,
+.contact-textarea,
+.premium-promo-input {
+  box-shadow: var(--clay-inset);
+}
+
+/* Main buttons are plum clay pills. */
+.btn-primary,
+.comment-submit,
+.community-submit-btn,
+.cookie-consent-btn--primary,
+.kid-row__btn--primary,
+.site-footer-newsletter-btn,
+.header-nav a.header-cta,
+.header-mobile-actions a.header-cta {
+  border-color: transparent;
+  background: var(--clay-plum);
+  box-shadow: var(--clay-plum-shadow);
+  transition: transform .5s var(--clay-spring), filter .2s ease;
+}
+
+.btn-primary:hover,
+.comment-submit:hover,
+.community-submit-btn:hover,
+.cookie-consent-btn--primary:hover,
+.kid-row__btn--primary:hover,
+.site-footer-newsletter-btn:hover,
+.header-nav a.header-cta:hover,
+.header-mobile-actions a.header-cta:hover {
+  background: var(--clay-plum);
+  filter: brightness(1.12);
+}
+
+.btn-primary:active,
+.comment-submit:active,
+.community-submit-btn:active,
+.cookie-consent-btn--primary:active,
+.header-nav a.header-cta:active {
+  transform: scale(.96);
+}
+
+/* ---------- Reading sheets ---------- */
+
+/* Long reading is set on one sheet of clay, not on the coloured paper. */
+.guide-article,
+.trust-blocks--policy,
+.auth-card {
+  border-radius: 32px;
+  background: var(--clay);
+  box-shadow: var(--clay-card-shadow);
+}
+
+.trust-blocks--policy {
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+
+.guide-article {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-10);
+  padding-top: var(--space-5);
+}
+
+.guide-article .guide-article__hero-band {
+  border-radius: 24px;
+}
+
+@media (max-width: 768px) {
+  .guide-article,
+  .trust-blocks--policy,
+  .auth-card {
+    border-radius: 26px;
+  }
+
+  .guide-article {
+    margin-left: var(--space-2);
+    margin-right: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .trust-blocks--policy {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+}
+
+.trust-hero h1,
+.content-page-hero h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+.guide-article .content-page-hero h1 {
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  position: relative;
+  border-top: 0;
+  border-radius: 36px 36px 0 0;
+  background: var(--clay);
+  box-shadow: 0 -18px 30px -22px rgba(201, 120, 90, .5), inset 0 9px 12px rgba(255, 255, 255, .95);
+}
+
+/* ---------- Page hero ---------- */
+
+.page-hero__title .td-mark svg {
+  bottom: -.2em;
+}
+
+@media (max-width: 768px) {
+  /* A phone keeps the photograph as a banner; it gets clay's round foot. */
+  .page-hero,
+  .page-hero--split {
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 22px 28px -18px rgba(201, 120, 90, .5);
+  }
+
+  .page-hero--split .page-hero__scrim--split,
+  .page-hero__scrim {
+    background: linear-gradient(to top, rgba(31, 20, 58, .86) 0%, rgba(31, 20, 58, .42) 48%, rgba(31, 20, 58, .08) 100%);
+  }
+
+  .page-hero--split .page-hero__split-media .page-hero__image {
+    transform: translate3d(0, calc((var(--p, .5) - .5) * 44px), 0) scale(1.12);
+  }
+}
+
+@media (min-width: 769px) {
+  .page-hero--split,
+  .page-hero__split-copy {
+    background: none;
+  }
+
+  .page-hero--split {
+    overflow: visible;
+  }
+
+  .page-hero--split .page-hero__split {
+    align-items: center;
+    max-width: 1100px;
+    padding: var(--space-8) var(--space-5) var(--space-6);
+    gap: var(--space-10);
+  }
+
+  .page-hero__split-copy {
+    align-items: center;
+    padding: 0;
+  }
+
+  .page-hero--split .page-hero__title {
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    line-height: 1.02;
+    letter-spacing: -.035em;
+    margin-bottom: var(--space-4);
+  }
+
+  .page-hero--split .page-hero__eyebrow {
+    color: var(--brand-heart-deep);
+    font-weight: 800;
+  }
+
+  .page-hero--split .page-hero__subtitle {
+    font-size: var(--text-lg);
+  }
+
+  /* The photograph is a framed print, set down a little crooked. */
+  .page-hero__split-media {
+    min-height: 0;
+    height: clamp(300px, 34vw, 400px);
+    border: var(--clay-frame);
+    border-radius: 40px;
+    box-shadow: 0 34px 44px -24px rgba(201, 120, 90, .62), 0 4px 10px rgba(31, 24, 54, .08);
+    rotate: 1.4deg;
+  }
+
+  .page-hero--image-left .page-hero__split-media {
+    rotate: -1.4deg;
+  }
+
+  .page-hero--split .page-hero__split-media .page-hero__image {
+    inset: -8% 0;
+    height: 116%;
+    transform: translate3d(0, calc((var(--p, .5) - .5) * 46px), 0);
+  }
+
+  .page-hero__scrim--split {
+    display: none;
+  }
+}
+
+/* ---------- Tilt ---------- */
+
+.app-main [data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1));
+  transition: transform .7s var(--clay-spring), box-shadow var(--motion-normal) var(--ease-out);
+}
+
+.app-main [data-tilt].is-tilting {
+  transition: transform .09s linear;
+}
+
+.app-main [data-tilt]:active {
+  --sc: .98;
+}
+
+.app-main [data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .26), transparent 65%);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.app-main [data-tilt].is-tilting::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main [data-tilt],
+  .app-main [data-tilt]:active,
+  .page-hero--split .page-hero__split-media .page-hero__image {
+    transform: none;
+  }
+}

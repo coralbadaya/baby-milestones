@@ -2,8 +2,24 @@ import { useEffect } from 'react';
 import { BRAND_WATERMARK_SRC } from '../constants/brandAssets';
 import { HERO_SIZE, heroSources, pageImages } from '../data/pageImages';
 import ImageWithFallback from './ImageWithFallback';
+import YarnUnderline from './home/YarnUnderline';
+import useScrollScene from '../hooks/useScrollScene';
 
 const PRELOAD_ID = 'page-hero-preload';
+
+/** A page's title with the yarn drawn under its last word. */
+function MarkedTitle({ title }) {
+  if (typeof title !== 'string') return title;
+  const text = title.trim();
+  const cut = text.lastIndexOf(' ');
+  if (cut < 0) return <YarnUnderline>{text}</YarnUnderline>;
+  return (
+    <>
+      {text.slice(0, cut + 1)}
+      <YarnUnderline>{text.slice(cut + 1)}</YarnUnderline>
+    </>
+  );
+}
 
 function PageHero({
   imageKey,
@@ -23,6 +39,8 @@ function PageHero({
   const isSplit = layout === 'split';
   // Split heroes show the photo in roughly half the width on wide screens.
   const heroSizes = isSplit ? '(min-width: 960px) 50vw, 100vw' : '100vw';
+  // The photograph drifts a little inside its frame as the page scrolls.
+  const sceneRef = useScrollScene();
 
   useEffect(() => {
     if (!eager || !config.src) return undefined;
@@ -75,7 +93,7 @@ function PageHero({
   const content = (
     <div className="page-hero__content">
       {eyebrow && <p className="page-hero__eyebrow">{eyebrow}</p>}
-      {title && <h1 className="page-hero__title font-display">{title}</h1>}
+      {title && <h1 className="page-hero__title font-display"><MarkedTitle title={title} /></h1>}
       {subtitle && <p className="page-hero__subtitle">{subtitle}</p>}
       {children && <div className="page-hero__slot">{children}</div>}
     </div>
@@ -84,13 +102,14 @@ function PageHero({
   if (isSplit) {
     return (
       <section
+        ref={sceneRef}
         className={`page-hero page-hero--split page-hero--${size} page-hero--overlay-${overlay} page-hero--image-${imagePosition} ${className}`.trim()}
       >
         <div className="page-hero__split">
           <div className="page-hero__split-copy">
             {content}
           </div>
-          <div className="page-hero__split-media">
+          <div className="page-hero__split-media" data-tilt>
             {imageEl}
             <div className="page-hero__scrim page-hero__scrim--split" aria-hidden="true" />
           </div>
