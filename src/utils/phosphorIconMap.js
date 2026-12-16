@@ -175,6 +175,7 @@ export const PHOSPHOR_ICON_MAP = {
   stop: Stop,
   pause: Pause,
   restart: ArrowCounterClockwise,
+  refresh: ArrowsClockwise,
   'skip-back': SkipBack,
   'skip-forward': SkipForward,
   headphones: Headphones,

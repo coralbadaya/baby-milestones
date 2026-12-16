@@ -9315,29 +9315,6 @@ a {
   color: var(--coral-primary-dark);
 }
 
-.account-panel__facts {
-  list-style: none;
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  font-size: var(--text-sm);
-}
-
-.account-panel__facts li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.account-panel__facts li:last-child {
-  border-bottom: none;
-}
-
-.account-panel__form {
-  margin-top: var(--space-4);
-}
-
 .account-panel__submit {
   margin-top: var(--space-4);
   min-height: 56px;
@@ -9468,24 +9445,6 @@ a {
 .account-hint {
   font-size: var(--text-sm);
   color: var(--text-muted);
-}
-
-.account-promo-form {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.account-hub__aside .account-promo-form {
-  flex-direction: column;
-}
-
-.account-hub__aside .account-promo-form .btn-primary {
-  width: 100%;
-  min-height: 56px;
-}
-
-.account-promo-form .btn-primary {
-  flex-shrink: 0;
 }
 
 .account-save {
