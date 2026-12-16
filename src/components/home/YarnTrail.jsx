@@ -6,6 +6,8 @@ import { prefersReducedMotion } from '../../utils/viewTransition';
 const SAMPLES = 480;
 /** The thread's tip sits this far down the screen. */
 const EYE_LINE = 0.62;
+/** How long the underline takes to draw (its delay plus its run, in CSS). */
+const UNDERLINE_MS = 1300;
 
 /** A smooth curve through points (Catmull-Rom, written as cubic curves). */
 function spline(points) {
@@ -36,6 +38,35 @@ function place(element, root) {
 }
 
 /**
+ * Where the headline's underline ends inside `root`, and which way it is
+ * heading there. Read from the drawn line itself, so the thread starts on the
+ * exact spot at any size of type.
+ */
+function underlineEnd(mark, root) {
+  const box = place(mark, root);
+  const fallback = { start: [box.left + box.width * 0.985, box.top + box.height * 0.94], heading: [1, 0] };
+  const svg = mark.querySelector('svg');
+  const line = svg?.querySelector('path');
+  const view = svg?.viewBox?.baseVal;
+  if (!line || !view?.width || !view.height || typeof line.getTotalLength !== 'function') return fallback;
+  const markRect = mark.getBoundingClientRect();
+  const svgRect = svg.getBoundingClientRect();
+  if (!svgRect.width || !svgRect.height) return fallback;
+  const sx = svgRect.width / view.width;
+  const sy = svgRect.height / view.height;
+  const length = line.getTotalLength();
+  const tip = line.getPointAtLength(length);
+  const before = line.getPointAtLength(Math.max(0, length - 6));
+  const dx = (tip.x - before.x) * sx;
+  const dy = (tip.y - before.y) * sy;
+  const size = Math.hypot(dx, dy) || 1;
+  return {
+    start: [box.left + (svgRect.left - markRect.left) + tip.x * sx, box.top + (svgRect.top - markRect.top) + tip.y * sy],
+    heading: [dx / size, dy / size],
+  };
+}
+
+/**
  * The route: from the end of the headline's underline, down the page's
  * margins, across every gap between sections, to the ball of yarn.
  */
@@ -49,8 +80,7 @@ function route(root, svg) {
   const sections = [...root.children].filter((el) => el !== svg && !el.hasAttribute('data-trail-skip') && el.offsetHeight > 0);
   if (sections.length < 2) return null;
 
-  const mark = place(startAt, root);
-  const start = [mark.left + mark.width * 0.985, mark.top + mark.height * 0.94];
+  const { start, heading } = underlineEnd(startAt, root);
   const knot = place(endAt, root);
   const end = [knot.left + knot.width / 2, knot.top + knot.height / 2];
 
@@ -59,12 +89,23 @@ function route(root, svg) {
   const left = edge;
   const right = width - edge;
 
-  const points = [start];
-  if (right - start[0] > 220) {
-    // Wide screen: run level with the underline, then turn down the margin.
-    points.push([start[0] + 46, start[1] - 5], [(start[0] + right) / 2, start[1] + 7], [right - 60, start[1] + 4], [right - 10, start[1] + 34], [right, start[1] + 96]);
+  // The first step keeps the underline's own direction, so the two meet as
+  // one strand with no corner.
+  const reach = right - start[0];
+  const lead = clamp(reach / 4, 0, 1) * Math.min(40, reach / 3);
+  const points = [start, [start[0] + heading[0] * lead, start[1] + heading[1] * lead]];
+  if (reach > 220) {
+    // Wide screen: hang slack across to the margin, then turn down it.
+    const sag = clamp(reach / 22, 10, 30);
+    points.push(
+      [start[0] + reach * 0.3, start[1] + sag * 0.55],
+      [start[0] + reach * 0.58, start[1] + sag],
+      [right - 64, start[1] + sag * 0.7],
+      [right - 12, start[1] + sag * 0.7 + 30],
+      [right, start[1] + 96],
+    );
   } else {
-    points.push([start[0] + 34, start[1] + 6], [right - 22, start[1] + 46], [right, start[1] + 96]);
+    points.push([right - 22, start[1] + 46], [right, start[1] + 96]);
   }
 
   let side = 'r';
@@ -145,6 +186,8 @@ function YarnTrail({ rootRef, layoutKey }) {
     let wanted = 0;
     let frame = 0;
     let buildFrame = 0;
+    // The underline draws itself first; the thread sets off from its end.
+    let away = still;
 
     const paint = () => {
       const offset = Math.max(0, total - drawn);
@@ -177,6 +220,7 @@ function YarnTrail({ rootRef, layoutKey }) {
         paint();
         return;
       }
+      if (!away) return;
       let i = SAMPLES;
       while (i > 0 && samples[i][1] > y) i -= 1;
       target = samples[i][0];
@@ -225,8 +269,13 @@ function YarnTrail({ rootRef, layoutKey }) {
       aim(viewport * eye - root.getBoundingClientRect().top);
     });
     build();
+    const setOff = setTimeout(() => {
+      away = true;
+      aim(wanted);
+    }, UNDERLINE_MS);
 
     return () => {
+      clearTimeout(setOff);
       sizes.disconnect();
       stopScroll();
       cancelAnimationFrame(frame);

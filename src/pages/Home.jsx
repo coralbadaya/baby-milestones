@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SectionHeader from '../components/SectionHeader';
 import TodayFocus from '../components/TodayFocus';
@@ -77,6 +77,15 @@ function Home({
   const daypart = getDaypart();
   useTiltArea(rootRef);
 
+  // The backdrop belongs to the whole app; a returning visit tints it by the
+  // time of day for as long as Today is open.
+  const tint = isWelcomeMode ? null : daypart.key;
+  useEffect(() => {
+    if (!tint) return undefined;
+    document.documentElement.dataset.daypart = tint;
+    return () => { delete document.documentElement.dataset.daypart; };
+  }, [tint]);
+
   usePageMeta({ homepage: true, path: ROUTES.home });
 
   const ageLine = birthDate ? formatAge(birthDate, childName) : null;
@@ -87,9 +96,7 @@ function Home({
     <div
       ref={rootRef}
       className={`home td${isWelcomeMode ? ' td--welcome' : ' td--today'}`}
-      data-daypart={isWelcomeMode ? undefined : daypart.key}
     >
-      <div className="td-fields" aria-hidden="true"><i /><i /><i /></div>
       <YarnTrail rootRef={rootRef} layoutKey={`${isWelcomeMode}-${showPersonalized}-${isLoggedOut}`} />
 
       {isWelcomeMode ? (

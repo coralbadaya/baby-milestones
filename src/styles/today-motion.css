@@ -9,16 +9,12 @@
 .td {
   --td-gap: 64px;
   --td-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-  --clay: #fffdfa;
-  --clay-frame: 8px solid var(--clay);
-  --clay-plum: linear-gradient(165deg, #5b439c, #2d1f4e);
-  --clay-plum-shadow: 0 16px 20px -9px rgba(45, 31, 78, .75), inset 0 -8px 11px rgba(0, 0, 0, .4), inset 0 7px 9px rgba(255, 255, 255, .32);
-  --clay-small-shadow: 0 12px 16px -8px rgba(31, 24, 54, .36), inset 0 -6px 9px rgba(201, 138, 106, .22), inset 0 5px 7px #fff;
+  --td-yarn: 4.5px;
   position: relative;
   isolation: isolate;
-  /* Both ways: the colour fields must not spill over the footer. */
   overflow: clip;
-  background: var(--cream);
+  /* The app's backdrop (ClayBackdrop) shows through. */
+  background: none;
 }
 
 .td--today {
@@ -48,43 +44,6 @@
 .td-tone-butter { --clay-a: #ffd98a; --clay-b: #e5a93b; --clay-glow: rgba(229, 169, 59, .46); }
 .td-tone-plus { --clay-a: #5b439c; --clay-b: #2d1f4e; --clay-glow: rgba(45, 31, 78, .5); }
 
-/* ---------- Colour fields ---------- */
-
-.td-fields {
-  position: sticky;
-  top: 0;
-  z-index: 0;
-  height: 0;
-  margin-bottom: calc(var(--td-gap) * -1);
-  pointer-events: none;
-}
-
-.td-fields i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(48px);
-  opacity: .68;
-  animation: td-drift 24s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.td-fields i:nth-child(1) { width: min(78vw, 34rem); height: min(78vw, 34rem); right: -18vw; top: 12vh; background: #ffb199; }
-.td-fields i:nth-child(2) { width: min(72vw, 30rem); height: min(72vw, 30rem); left: -28vw; top: 38vh; background: #c9b6ff; animation-duration: 30s; animation-delay: -8s; }
-.td-fields i:nth-child(3) { width: min(62vw, 26rem); height: min(62vw, 26rem); left: 38vw; top: 66vh; background: #ffd98a; animation-duration: 27s; animation-delay: -14s; }
-
-/* A returning visit is tinted by the time of day. */
-.td[data-daypart='afternoon'] .td-fields i:nth-child(1) { background: #ffd98a; }
-.td[data-daypart='afternoon'] .td-fields i:nth-child(2) { background: #ffb199; }
-.td[data-daypart='afternoon'] .td-fields i:nth-child(3) { background: #aee9cf; }
-.td[data-daypart='evening'] .td-fields i:nth-child(1) { background: #c9b6ff; }
-.td[data-daypart='evening'] .td-fields i:nth-child(2) { background: #ffb7cb; }
-.td[data-daypart='evening'] .td-fields i:nth-child(3) { background: #a9c4fb; }
-
-@keyframes td-drift {
-  from { transform: translate3d(-24px, -30px, 0) scale(1); }
-  to { transform: translate3d(36px, 44px, 0) scale(1.18); }
-}
-
 /* ---------- The yarn thread ---------- */
 
 .td > .td-thread {
@@ -102,8 +61,11 @@
   stroke-linejoin: round;
 }
 
-.td-thread__main { stroke: var(--brand-heart); stroke-width: 4.5; }
-.td-thread__shine { stroke: #ffb39e; stroke-width: 1.4; transform: translate(-1px, -1px); }
+/* The underline and the thread are one strand: same width, same highlight. */
+.td-thread__main,
+.td-mark__main { stroke: var(--brand-heart); stroke-width: var(--td-yarn, 4.5px); }
+.td-thread__shine,
+.td-mark__shine { stroke: #ffb39e; stroke-width: 1.4px; transform: translate(-1px, -1px); }
 .td-thread__tip { fill: var(--brand-heart); stroke: #fff; stroke-width: 2; transition: opacity .3s; }
 
 .td-mark {
@@ -124,16 +86,20 @@
 
 .td-mark path {
   fill: none;
-  stroke: var(--brand-heart);
-  stroke-width: 5.5;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  /* The picture is stretched to the words' width; the strand must not be. */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Drawn from left to right on load. A clip, because a stretched line with a
+   fixed width cannot be drawn by dashes. */
+.td-mark svg {
+  clip-path: inset(-8px 100% -8px -8px);
   animation: td-draw 1s .35s cubic-bezier(.6, 0, .2, 1) forwards;
 }
 
 @keyframes td-draw {
-  to { stroke-dashoffset: 0; }
+  to { clip-path: inset(-8px -8px -8px -8px); }
 }
 
 .td-knot {
@@ -1407,6 +1373,10 @@ a:hover > * > .td-tile {
 
 @media (min-width: 960px) {
   .td {
+    --td-yarn: 5.5px;
+  }
+
+  .td {
     --td-gap: 96px;
   }
 
@@ -1605,16 +1575,15 @@ a:hover > * > .td-tile {
 /* The global rule already stops animations and transitions for people who ask
    for less motion. These are the things that would otherwise rest half-way. */
 @media (prefers-reduced-motion: reduce) {
-  .td-fields i,
   .td-scene.is-on .td-scene__img,
   .td-portal__stars span,
   .td-month__photo img {
     animation: none;
   }
 
-  .td-mark path {
+  .td-mark svg {
     animation: none;
-    stroke-dashoffset: 0;
+    clip-path: none;
   }
 
   .td-rv {

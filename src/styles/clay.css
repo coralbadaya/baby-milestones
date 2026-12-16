@@ -1,0 +1,106 @@
+/* Soft clay, across the site. Loaded after global.css and the page styles.
+   See docs/design-system-2026.md ("Soft clay"). */
+
+:root {
+  --clay: #fffdfa;
+  --clay-frame: 8px solid var(--clay);
+  --clay-plum: linear-gradient(165deg, #5b439c, #2d1f4e);
+  --clay-plum-shadow: 0 16px 20px -9px rgba(45, 31, 78, .75), inset 0 -8px 11px rgba(0, 0, 0, .4), inset 0 7px 9px rgba(255, 255, 255, .32);
+  --clay-small-shadow: 0 12px 16px -8px rgba(31, 24, 54, .36), inset 0 -6px 9px rgba(201, 138, 106, .22), inset 0 5px 7px #fff;
+  --clay-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  /* Small coral type now sits on tinted paper, so it is a shade deeper. */
+  --brand-heart-deep: #a8321b;
+  --peach-dark: #a8321b;
+}
+
+/* ---------- The backdrop ---------- */
+
+/* The page and the body both carry paper (for the first paint), which would
+   cover a layer painted under the page. Inside its own stacking context the
+   backdrop sits above that paper and under everything else. */
+.app {
+  isolation: isolate;
+}
+
+.clay-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(168deg, #ffeadc 0%, #fbf1ff 46%, #fff1d2 100%);
+}
+
+/* Fields of colour: soft-edged by their own gradient, so nothing is blurred. */
+.clay-bg i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--field) 0%, var(--field) 12%, transparent 100%);
+  animation: clay-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.clay-bg i:nth-child(1) { --field: rgba(255, 178, 152, .6); width: 74vmax; height: 74vmax; right: -22vmax; top: -24vmax; }
+.clay-bg i:nth-child(2) { --field: rgba(200, 182, 255, .58); width: 68vmax; height: 68vmax; left: -30vmax; top: 22vh; animation-duration: 32s; animation-delay: -9s; }
+.clay-bg i:nth-child(3) { --field: rgba(255, 207, 112, .6); width: 62vmax; height: 62vmax; left: 30vw; bottom: -34vmax; animation-duration: 29s; animation-delay: -15s; }
+
+/* A returning visit to Today is tinted by the time of day. */
+[data-daypart='afternoon'] .clay-bg i:nth-child(1) { --field: rgba(255, 207, 112, .6); }
+[data-daypart='afternoon'] .clay-bg i:nth-child(2) { --field: rgba(255, 178, 152, .6); }
+[data-daypart='afternoon'] .clay-bg i:nth-child(3) { --field: rgba(140, 226, 190, .6); }
+[data-daypart='evening'] .clay-bg { background: linear-gradient(168deg, #f1eaff 0%, #ffeef3 48%, #e9f0ff 100%); }
+[data-daypart='evening'] .clay-bg i:nth-child(1) { --field: rgba(200, 182, 255, .58); }
+[data-daypart='evening'] .clay-bg i:nth-child(2) { --field: rgba(255, 180, 202, .58); }
+[data-daypart='evening'] .clay-bg i:nth-child(3) { --field: rgba(164, 194, 252, .58); }
+
+@keyframes clay-drift {
+  from { transform: translate3d(-3vmax, -4vmax, 0) scale(1); }
+  to { transform: translate3d(4vmax, 5vmax, 0) scale(1.14); }
+}
+
+/* Balls of yarn in the side margins. Only where there is a margin. */
+.clay-bg__ball {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .clay-bg__ball {
+    --room: calc((100vw - 1100px) / 2);
+    position: absolute;
+    display: block;
+    width: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1));
+    aspect-ratio: 1;
+    filter: drop-shadow(0 14px 12px var(--ball-shadow));
+    will-change: transform;
+  }
+
+  .clay-bg__ball--left { left: calc(var(--room) / 2); margin-left: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1) / -2); }
+  .clay-bg__ball--right { right: calc(var(--room) / 2); margin-right: calc(clamp(44px, var(--room) * .62, 132px) * var(--ball-size, 1) / -2); }
+
+  .clay-bg__ball svg {
+    display: block;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+    animation: clay-bob 9s ease-in-out infinite alternate;
+  }
+
+  .clay-bg__ball:nth-of-type(2n) svg { animation-duration: 12s; animation-direction: alternate-reverse; }
+
+  .clay-bg__ball--peach { --ball-a: #ffc3ae; --ball-b: #ff6843; --ball-line: #ffd9cc; --ball-shadow: rgba(214, 78, 44, .34); }
+  .clay-bg__ball--lilac { --ball-a: #d9ccff; --ball-b: #8463e0; --ball-line: #ece4ff; --ball-shadow: rgba(104, 74, 196, .32); }
+  .clay-bg__ball--butter { --ball-a: #ffe9b0; --ball-b: #eba92c; --ball-line: #fff3cf; --ball-shadow: rgba(196, 136, 20, .34); }
+  .clay-bg__ball--mint { --ball-a: #b6f0d4; --ball-b: #27a877; --ball-line: #d8f8e8; --ball-shadow: rgba(24, 134, 92, .3); }
+}
+
+@keyframes clay-bob {
+  from { transform: translateY(-6px) rotate(-9deg); }
+  to { transform: translateY(6px) rotate(11deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-bg i,
+  .clay-bg__ball svg {
+    animation: none;
+  }
+}

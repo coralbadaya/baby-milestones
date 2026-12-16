@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Header from './components/Header';
+import ClayBackdrop from './components/ClayBackdrop';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
@@ -191,6 +192,7 @@ function App() {
       <ScrollManager />
       {/* The book keeps the global header and phone tab bar (plan P1-2); only the footer steps aside. */}
       {!isAdminRoute && <Header />}
+      {!isAdminRoute && <ClayBackdrop />}
       <main className={`app-main${isAdminRoute ? ' app-main--admin' : ''}`}>
         <RouteErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<RouteLoading />}>
