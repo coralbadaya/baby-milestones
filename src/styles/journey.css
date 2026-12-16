@@ -1,0 +1,247 @@
+/* ---------- The Album journey (components/journey/) ----------
+   A thread over the page that leads to each stop, the dim around the part of
+   the page the stop is about, and a clay bar with the stop's words. Both sit
+   over everything, open sheets too (sheets are at 580), and the thread and
+   dim never take a tap. */
+
+.journey-thread {
+  position: fixed;
+  inset: 0;
+  z-index: 590;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
+  --yarn: 5px;
+}
+
+.journey-thread.is-on {
+  opacity: 1;
+}
+
+.journey-thread__dim {
+  width: 100%;
+  height: 100%;
+  fill: rgba(31, 24, 54, .26);
+}
+
+/* Inside a sheet the sheet dims the page already. */
+.journey-thread.is-in-sheet .journey-thread__dim {
+  display: none;
+}
+
+.journey-thread__reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 20px;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+/* ---------- The bar ---------- */
+
+.journey-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 600;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: min(620px, calc(100vw - 24px));
+  padding: 12px 12px 12px 14px;
+  border-radius: 28px;
+  background: var(--clay, #fffdfa);
+  box-shadow: 0 22px 34px -14px rgba(45, 31, 78, .45), inset 0 -8px 12px rgba(201, 138, 106, .16), inset 0 7px 10px #fff;
+  transform: translateX(-50%);
+  animation: journey-rise .5s var(--clay-spring, ease-out) both;
+}
+
+@keyframes journey-rise {
+  from { opacity: 0; transform: translate(-50%, 24px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.journey-bar__ball {
+  display: block;
+  width: 46px;
+  height: 46px;
+  transform: scale(var(--ball-scale, 1));
+  transition: transform .7s var(--clay-spring, ease-out);
+}
+
+.journey-bar__ball .yarn-ball {
+  animation: journey-ball-turn 14s linear infinite;
+}
+
+@keyframes journey-ball-turn {
+  to { transform: rotate(360deg); }
+}
+
+.journey-bar__copy {
+  min-width: 0;
+}
+
+.journey-bar__count {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: var(--brand-heart-deep, #a8321b);
+}
+
+.journey-bar__title {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-primary, #1f1836);
+}
+
+.journey-bar__text {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-secondary, #5a5370);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.journey-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.journey-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f6eee8;
+  color: var(--text-primary, #1f1836);
+  box-shadow: inset 0 -3px 5px rgba(201, 138, 106, .25), inset 0 3px 4px #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .25s var(--clay-spring, ease-out);
+}
+
+.journey-bar__btn:active {
+  transform: scale(.94);
+}
+
+.journey-bar__btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.journey-bar__btn:focus-visible {
+  outline: 3px solid var(--brand-heart, #ff6f4f);
+  outline-offset: 2px;
+}
+
+.journey-bar__btn--next {
+  padding: 0 14px 0 18px;
+  background: var(--clay-plum, #3c2a6b);
+  color: #fff;
+  box-shadow: var(--clay-plum-shadow);
+}
+
+.journey-bar__btn--music.is-on {
+  color: var(--brand-heart-deep, #a8321b);
+}
+
+.journey-bar__btn--leave {
+  min-width: 36px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-secondary, #5a5370);
+}
+
+/* At home the ball is whole again and the bar says so. */
+.journey-bar--home .journey-bar__btn--next {
+  padding: 0 20px;
+}
+
+/* A sheet is open: a small pill at the top, out of its way. */
+.journey-bar--top {
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  grid-template-columns: auto auto auto;
+  gap: 8px;
+  padding: 5px 6px 5px 8px;
+  border-radius: 999px;
+  animation-name: journey-drop;
+}
+
+@keyframes journey-drop {
+  from { opacity: 0; transform: translate(-50%, -16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.journey-bar--top .journey-bar__ball {
+  width: 30px;
+  height: 30px;
+}
+
+.journey-bar--top .journey-bar__btn {
+  height: 36px;
+}
+
+/* Phones: above the floating tab bar. */
+@media (max-width: 768px) {
+  .journey-bar:not(.journey-bar--top) {
+    bottom: calc(var(--mobile-nav-height, 72px) + 14px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'ball copy'
+      'actions actions';
+    gap: 8px 10px;
+    padding: 12px;
+  }
+
+  .journey-bar:not(.journey-bar--top) .journey-bar__ball { grid-area: ball; width: 40px; height: 40px; }
+  .journey-bar:not(.journey-bar--top) .journey-bar__copy { grid-area: copy; }
+
+  .journey-bar:not(.journey-bar--top) .journey-bar__actions {
+    grid-area: actions;
+  }
+
+  .journey-bar:not(.journey-bar--top) .journey-bar__btn--next {
+    flex: 1;
+  }
+
+  .journey-bar__title { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-bar,
+  .journey-bar__ball .yarn-ball {
+    animation: none;
+  }
+
+  .journey-bar__ball,
+  .journey-bar__btn {
+    transition: none;
+  }
+
+  .journey-thread {
+    transition: none;
+  }
+}

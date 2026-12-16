@@ -16,6 +16,8 @@ describe('analyticsEvents', () => {
     expect(isAllowedEventName('content_shared')).toBe(true);
     expect(isAllowedEventName('community_reaction')).toBe(true);
     expect(isAllowedEventName('community_comment')).toBe(true);
+    expect(isAllowedEventName('journey_start')).toBe(true);
+    expect(isAllowedEventName('journey_leave')).toBe(true);
     expect(isAllowedEventName('export_4k_requested')).toBe(false);
   });
 

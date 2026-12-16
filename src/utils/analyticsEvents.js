@@ -25,6 +25,11 @@ export const ANALYTICS_EVENT_NAMES = [
   'community_comment',
   'baby_book_idea',
   'content_shared',
+  // The Album journey from Today (src/journey/): started, each stop, home again, stepped off.
+  'journey_start',
+  'journey_stop',
+  'journey_done',
+  'journey_leave',
 ];
 
 const EVENT_SET = new Set(ANALYTICS_EVENT_NAMES);

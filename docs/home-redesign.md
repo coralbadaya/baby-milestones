@@ -127,8 +127,22 @@ Logged out with a birth date set: one clay card near the end — *"Save your pro
 
 ### 12. Where the thread ends (`home/TrailEnd.jsx`)
 
-- **Welcome:** the ball of yarn, then *"Start with a birth date."*, *"Free on this phone. No account needed."*, the plum **Choose the date** button (the same picker as the hero) and **Create a free account** → `/signup`.
-- **Today:** the ball of yarn alone.
+- **Welcome:** the ball of yarn, the journey offer (below), then *"Start with a birth date."*, *"Free on this phone. No account needed."*, the plum **Choose the date** button (the same picker as the hero) and **Create a free account** → `/signup`.
+- **Today:** the ball of yarn and the journey offer.
+- **The journey offer** (`home/JourneyOffer.jsx`): **Follow the thread** · *Into the Album, with a story read aloud*, and on a keyboard *7 short stops · use ← → or the buttons*. A tap, Enter or → starts it; nothing moves pages before that. After stepping off it reads **Pick up the thread**; once walked, only a quiet **Walk the thread again** link.
+
+### 13. The Album journey (`src/journey/`, `components/journey/`)
+
+Added 2026-12-16. The thread does not stop at the ball: it leads a visitor on through the Album and home again.
+
+- **Start.** The ball rolls off to the right (`html[data-journey='rolling']`, 0.48s) and the Album opens with the journey bar. The lullaby starts softly from that same tap.
+- **Stops** (`src/journey/stops.js`; each is a real address, so Back, Forward, reload and a copied link land on the right stop): 1 Months (`/baby/book?view=months`) · 2 Stories (`/baby/book/stories?month=2&listen=1`, which opens the month's story in the reader and reads it aloud) · 3 Print (`?view=print`) · 4 Flipbook · 5 Special pages · 6 Family · 7 Today, where the ball winds the thread back in (`html[data-journey='home']`) and the bar offers **Done**.
+- **On screen** (`JourneyLayer.jsx`, loaded only while walking, drawn into `<body>` so it sits over sheets): a dim over the page with a rounded hole round the stop's part, a strand of wool from the ball in the bar up to that part's corner, one loop, along its top and off to the right toward the next stop (`JourneyThread.jsx`), and a clay bar: *n of 7 · name*, a title, one line, Back, **Next**, music on/off, leave. The ball in the bar gets smaller at each stop and is whole again at home. While a sheet is open the bar is a pill at the top.
+- **Keys** (`src/journey/keys.js`): → next, ← back, Escape leaves. Not while typing, not in a tab row or slider (they use the arrows), not while a sheet is open. In the story reader the arrows turn its pages, and → past the last page (← before the first) moves the journey.
+- **Sound** (`src/utils/journeyMusic.js`): `public/sounds/journey-lullaby.mp3` (the brand lullaby from `marketing/sounds`, mono, 295 KB), looped at 0.18, through Web Audio so it can fade. It drops to almost nothing while any story is read aloud. Mute is kept (`yarntrailsJourneyMute`) and silences the music only.
+- **Kept** in `yarntrailsJourney`: `{ status: 'on' | 'done' | 'left', stop }`. Nothing kept means it has not been offered.
+- **Less motion:** the thread is drawn at once, the ball does not roll or bounce, the bar does not rise in. Sound is the same.
+- **Checks:** `journey-flows.mjs` in the `yarntrails-site-change` skill walks it on desktop and phone (33 checks).
 
 ### Not on Home
 
@@ -160,7 +174,7 @@ Until 16 Dec 2026 Today had no motion beyond a 2px lift on hover, and this doc r
 
 | What moves | How | Where |
 |---|---|---|
-| The yarn thread | An SVG path built from where the sections sit, revealed by scroll; its tip keeps to about 62% down the screen and reaches the ball of yarn at the foot of the page | `home/YarnTrail.jsx` |
+| The yarn thread | A strand of wool (`yarn/YarnStrand.jsx`) on a path built from where the sections sit, shown through a mask whose one long dash slides with the scroll; its tip keeps to about 62% down the screen and reaches the ball of yarn at the foot of the page | `home/YarnTrail.jsx` |
 | Parallax | One scroll listener and one frame loop for the page; each watched element gets `--p` (0 to 1 through the screen) and CSS does the rest | `utils/scrollScenes.js`, `hooks/useScrollScene.js` |
 | Rise in | A section fades and rises the first time it is seen; siblings follow 80ms apart | `home/Reveal.jsx` on `hooks/useSectionReveal.js` |
 | Tilt | A card marked `data-tilt` leans toward a mouse with a soft light under it; one listener for the page; mouse only | `hooks/useTilt.js` |
