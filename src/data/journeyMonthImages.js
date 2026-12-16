@@ -59,3 +59,21 @@ export function getJourneyCardImage({ month, currentMonth, albumPhotos }) {
 }
 
 export const JOURNEY_MONTH_IMAGES = STILLS;
+
+/**
+ * A light WebP copy of a month's still (made by scripts/build-journey-thumbs.mjs):
+ * 320px for a tile, 640px for a cover, 960px for a large card. Null for a
+ * month with no still.
+ * @param {number} month
+ * @param {320 | 640 | 960} [width]
+ */
+export function journeyStillSmall(month, width = 640) {
+  if (!STILLS[month]) return null;
+  return `/images/journey/book/month-${String(month).padStart(2, '0')}-${width}.webp`;
+}
+
+/** `srcset` for a large card: the 640px copy, and 960px for sharp screens. */
+export function journeyStillSet(month) {
+  if (!STILLS[month]) return undefined;
+  return `${journeyStillSmall(month, 640)} 640w, ${journeyStillSmall(month, 960)} 960w`;
+}
