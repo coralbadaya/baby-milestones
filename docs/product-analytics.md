@@ -53,6 +53,8 @@ Content: `guide_view` (`guide_slug`), `community_tab` (`tab`)
 
 Community engagement: `community_reaction` (`tab` = `feed` | `recipes` | `tips`, `item` = post slug or recipe/tip id, `feature` = `heart` | `celebrate` | `support` on the feed, `helpful` on tips, `save` on recipes) and `community_comment` (`tab`, `item`). The comment text and author are never sent. Helpers: [`src/utils/communityTracking.js`](../src/utils/communityTracking.js).
 
+Album and gift shop: `ui_click` (`feature` = a `data-action` token such as `open-book` or `gift-request`). Page views from those hosts use `route_key` prefixed `book:` or `gifts:`. No book id, title, or child name.
+
 Sharing: `content_shared` (`feature` = channel `whatsapp` | `native` | `x` | `facebook` | `copy`, `tab` = `month` | `vaccination` | `feed` | `recipes` | `tips`, optional `month`, and `item` for community shares). A click on a share control, not a confirmed send. The shared URL is the public page. Do not put vaccine names, due dates, or baby names in props.
 
 **Tagged share links.** Every link that leaves through a share control carries `utm_source` (`whatsapp` | `x` | `facebook` | `copy_link` | `share_sheet`), `utm_medium=share` and `utm_campaign` (what was shared: `community_feed` | `community_recipes` | `community_tips` | `month` | `vaccination`). A visit that comes back through the link is stored with those values like any other UTM visit and shows under **Insights → Acquisition → UTM / referrer**. Built in [`src/utils/shareLinks.js`](../src/utils/shareLinks.js). Pages keep their canonical URL, so the tags do not create duplicate pages for search.

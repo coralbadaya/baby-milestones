@@ -30,6 +30,8 @@ export const ANALYTICS_EVENT_NAMES = [
   'journey_stop',
   'journey_done',
   'journey_leave',
+  // Album studio and gift shop clicks (data-action tokens only).
+  'ui_click',
 ];
 
 const EVENT_SET = new Set(ANALYTICS_EVENT_NAMES);
