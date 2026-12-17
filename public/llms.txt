@@ -25,7 +25,7 @@ Yarn Trails is not a knitting or yarn site. Its health content is educational, s
 - [Essentials](https://yarntrails.com/essentials): Curated baby shopping checklists, vaccination tracking, and age-aware travel tips.
 - [Shopping Checklist](https://yarntrails.com/shopping): Month-by-month baby shopping checklist plus a newborn essentials guide — investment pieces, not clutter.
 - [Travel with Baby](https://yarntrails.com/travel): Age-aware travel tips for flights, road trips, and long-haul journeys with a baby.
-- [Baby vaccination tracker — India IAP/UIP, CDC, custom](https://yarntrails.com/vaccination): Track baby vaccines with India IAP/UIP, CDC, or a custom list. Educational only — confirm every dose with your pediatrician.
+- [Baby vaccination tracker — India IAP/UIP, CDC, custom](https://yarntrails.com/vaccination): Free baby vaccine tracker for India: IAP and UIP schedules (or CDC or custom), due-date reminders and a record of every dose. Confirm with your pediatrician.
 - [Baby milestones month by month (newborn to 3 years)](https://yarntrails.com/milestones): Every month from newborn to three years on one page: what often shows up, as a range not a deadline, with a checklist for each month.
 - [Progress](https://yarntrails.com/progress): See milestone progress across physical and emotional development from newborn to three years.
 - [Medical Sources & Citations](https://yarntrails.com/sources): WHO, CDC, AAP, and IAP citations behind Yarn Trails. India tracker copy uses IAP/UIP as a reference, not an endorsement.

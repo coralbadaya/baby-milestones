@@ -68,7 +68,7 @@ export const INDEXABLE_STATIC_PAGES = [
   {
     path: ROUTES.vaccination,
     title: 'Baby vaccination tracker — India IAP/UIP, CDC, custom',
-    description: 'Track baby vaccines with India IAP/UIP, CDC, or a custom list. Educational only — confirm every dose with your pediatrician.',
+    description: 'Free baby vaccine tracker for India: IAP and UIP schedules (or CDC or custom), due-date reminders and a record of every dose. Confirm with your pediatrician.',
     changefreq: 'monthly',
     priority: 0.8,
   },
