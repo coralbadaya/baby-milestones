@@ -433,3 +433,27 @@ describe('3-month-old milestones guide', () => {
     expect(text.length).toBeGreaterThan(4000);
   });
 });
+
+describe('month-by-month milestone guides', () => {
+  it('give every month 1–12 a full guide with a specific description', () => {
+    const descriptions = new Set();
+    for (let month = 1; month <= 12; month += 1) {
+      const guide = getGuideBySlug(`${month}-month-old-milestones`);
+      expect(guide, `month ${month}`).toBeTruthy();
+      expect(guide.milestoneMonth).toBe(month);
+      expect(guide.description.length, `month ${month} description`).toBeLessThanOrEqual(160);
+      expect(guide.description, `month ${month} description`).toContain(`${month}-month-old`);
+      descriptions.add(guide.description);
+      const headings = (guide.body || []).map((block) => block.heading);
+      expect(headings).toContain('When to talk to your pediatrician');
+      expect(headings.some((h) => h.startsWith('Sleep at'))).toBe(true);
+      expect(headings.some((h) => h.startsWith('Feeding at'))).toBe(true);
+      const text = [guide.intro, ...(guide.body || []).flatMap((b) => b.paragraphs || [])].join(' ');
+      expect(text.length, `month ${month} length`).toBeGreaterThan(4000);
+      for (const slug of guide.relatedSlugs || []) {
+        expect(getGuideBySlug(slug), `month ${month} links to ${slug}`).toBeTruthy();
+      }
+    }
+    expect(descriptions.size).toBe(12);
+  });
+});

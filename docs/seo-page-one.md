@@ -51,7 +51,7 @@ Status is **coverage**, not Google rank. Rank only from Search Console after ind
 | Head term (target) | Canonical URL | Coverage |
 |--------------------|---------------|----------|
 | baby monthly milestones | `/guides/baby-monthly-milestones` | Guide + FAQ |
-| N-month-old milestones (1–12) | `/guides/{n}-month-old-milestones` | Guides + FAQ |
+| N-month-old milestones (1–12) | `/guides/{n}-month-old-milestones` | Full guides + FAQ (month 3 in `guidesBase.js`; 1–2, 4–12 in `milestoneMonthsEarly.js` / `milestoneMonthsLate.js`, built by `milestoneGuides.js`; deepened 2026-12-17 after GSC showed impressions at ~position 60) |
 | milestone tracker / My Baby | `/baby` | Product hub |
 | vaccination tracker india / IAP / UIP | `/guides/vaccination-tracker-india` | Guide + FAQ → `/vaccination` |
 | first-year vaccination schedule | `/guides/first-year-vaccination-schedule` | Guide + FAQ; India queries → `vaccination-tracker-india` |
