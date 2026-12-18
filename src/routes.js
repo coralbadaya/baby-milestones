@@ -53,6 +53,8 @@ export const ROUTES = {
 
   // Auth & account
   login: '/login',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   signup: '/signup',
   verifyEmail: '/verify-email',
   account: '/account',

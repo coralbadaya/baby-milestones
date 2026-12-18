@@ -67,7 +67,7 @@ const sitemapPaths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g
 
 const mustLoad = [
   ...sitemapPaths,
-  '/login', '/signup', '/account', '/verify-email', '/admin', '/admin/insights', '/admin/shop',
+  '/login', '/forgot-password', '/reset-password', '/signup', '/account', '/verify-email', '/admin', '/admin/insights', '/admin/shop',
   '/admin/users/123', '/admin/diy/abc', '/admin/community/posts/xyz',
   '/baby/book', '/baby/book/home', '/baby/book/family', '/book/voice-invite/tok123',
   '/story/preview/tok123', '/community/feed', '/community/create', '/community/feed/first-smile',

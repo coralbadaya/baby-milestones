@@ -236,6 +236,8 @@ export const INDEXABLE_COMMUNITY_TABS = [
 export const NON_INDEXABLE_PREFIXES = [
   '/admin',
   '/login',
+  '/forgot-password',
+  '/reset-password',
   '/signup',
   '/verify-email',
   '/account',
@@ -289,6 +291,8 @@ export const COMMUNITY_CREATE_META = {
  */
 export const SPA_SHELL_PAGES = [
   { path: ROUTES.login, title: 'Sign In' },
+  { path: ROUTES.forgotPassword, title: 'Reset your password' },
+  { path: ROUTES.resetPassword, title: 'Choose a new password' },
   { path: ROUTES.signup, title: 'Create Account' },
   { path: ROUTES.verifyEmail, title: 'Verify Email' },
   { path: ROUTES.account, title: 'Account' },

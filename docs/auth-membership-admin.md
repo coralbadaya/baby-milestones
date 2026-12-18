@@ -100,7 +100,7 @@ update public.profiles set role = 'admin' where id = (
 | `src/pages/Login.jsx`, `SignUp.jsx`, `VerifyEmail.jsx` | Auth pages |
 | `src/pages/admin/*` | Admin center (overview, insights, inbox, users, promos, newsletter, DIY images) |
 
-Routes: `/login`, `/signup`, `/verify-email`, `/account`, `/admin`, `/admin/insights`, `/admin/inbox`, `/admin/users`, `/admin/users/:userId` (activity drill-down), `/admin/promos`, `/admin/billing`, `/admin/newsletter`, `/admin/diy`, `/newsletter/unsubscribe`.
+Routes: `/login`, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/account`, `/admin`, `/admin/shop`, `/admin/insights`, `/admin/inbox`, `/admin/users`, `/admin/users/:userId` (activity drill-down), `/admin/promos`, `/admin/billing`, `/admin/newsletter`, `/admin/diy`, `/newsletter/unsubscribe`.
 
 ### Admin UI
 
@@ -115,6 +115,12 @@ Routes: `/login`, `/signup`, `/verify-email`, `/account`, `/admin`, `/admin/insi
 ## Email verification (OTP)
 
 Sign in and sign up share **one form** (`/login` and `/signup` render the same page). Email + password **creates the account immediately**. The 6-digit code is **verification**, not a gate: parents can use Yarn Trails and verify later from Account.
+
+### Forgot password
+
+`/login` links to `/forgot-password` (so does the Album studio's sign-in, with `?next=` back to book.yarntrails.com and the email typed). The parent gives their email; Supabase sends its **Reset password** email (`resetPasswordForEmail`, coming back to `/reset-password`). Its link signs them in for this one purpose (`PASSWORD_RECOVERY`); wherever it lands, the app moves them to `/reset-password` to choose a new password (`updateUser`). If the template also shows `{{ .Token }}`, the 6-digit code can be typed on the "Check your email" screen instead (`verifyOtp` type `recovery`). Code: `src/pages/PasswordReset.jsx`, `src/context/AuthContext.jsx`, `src/utils/passwordReset.js`.
+
+Supabase settings: add `https://yarntrails.com/reset-password` to Authentication → URL Configuration → Redirect URLs (without it the link lands on the Site URL, which still works but drops `?next=`), and give Authentication → Emails → **Reset password** the same design as the sign-up email.
 
 ### Flow
 

@@ -6,6 +6,7 @@ import { PREMIUM_STORAGE_KEY, PLANS, PLUS_PROMO_OPEN } from '../constants/premiu
 import { isEmailNotConfirmedError, isEmailVerified, isInvalidCredentialsError } from '../utils/auth';
 import { trackEvent } from '../utils/analytics';
 import { joinVia, noteArrival, signupVia, THIS_APP } from '../utils/arrival';
+import { ROUTES } from '../routes';
 import { clearAccountCache, SIGNED_OUT_FLAG } from '../utils/signOutCleanup';
 
 const AuthContext = createContext(null);
@@ -53,6 +54,8 @@ async function fetchMembership(userId) {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
+  // Arrived from a password-reset email: the next screen is "choose a new password".
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [profile, setProfile] = useState(null);
   const [membership, setMembership] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -95,8 +98,9 @@ export function AuthProvider({ children }) {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       if (s?.user) {
         refreshProfile(s.user.id);
       } else {
@@ -218,6 +222,33 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  /**
+   * Emails a password-reset link (and, if the Supabase "Reset password" template
+   * includes {{ .Token }}, a 6-digit code). Says nothing about whether the
+   * address has an account.
+   */
+  const requestPasswordReset = useCallback(async (email, next = '') => {
+    const redirectTo = `${window.location.origin}${ROUTES.resetPassword}${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+    if (error) throw error;
+  }, []);
+
+  /** The 6-digit code from the reset email: signs in for this one purpose. */
+  const verifyRecoveryCode = useCallback(async ({ email, token }) => {
+    const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: token.trim(), type: 'recovery' });
+    if (error) throw error;
+    setPasswordRecovery(true);
+    return data;
+  }, []);
+
+  /** Sets a new password for whoever is signed in (after a reset link or code). */
+  const updatePassword = useCallback(async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    setPasswordRecovery(false);
+    trackEvent('password_reset_completed');
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await trackEvent('logout_completed');
@@ -296,6 +327,10 @@ export function AuthProvider({ children }) {
     createAccountWithEmail,
     verifyEmailOtp,
     resendSignupOtp,
+    passwordRecovery,
+    requestPasswordReset,
+    verifyRecoveryCode,
+    updatePassword,
     signOut,
     updateDisplayName,
     redeemPromoCode,
@@ -304,6 +339,7 @@ export function AuthProvider({ children }) {
   }), [
     session, profile, membership, loading, profileLoading, isPremium, isPlus, isAdmin, isStaff,
     signUp, signIn, signInWithEmail, createAccountWithEmail, verifyEmailOtp, resendSignupOtp, signOut,
+    passwordRecovery, requestPasswordReset, verifyRecoveryCode, updatePassword,
     updateDisplayName, redeemPromoCode, refreshProfile, startLocalTrial,
   ]);
 
