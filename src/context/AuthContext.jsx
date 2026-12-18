@@ -249,6 +249,32 @@ export function AuthProvider({ children }) {
     trackEvent('password_reset_completed');
   }, []);
 
+  /**
+   * Asks Supabase to move the account to a new email. Supabase emails a link to
+   * both the current and the new address; the change happens once both are
+   * opened (they come back to /account). Until then `user.new_email` holds it.
+   */
+  const requestEmailChange = useCallback(async (newEmail) => {
+    const { data, error } = await supabase.auth.updateUser(
+      { email: newEmail.trim() },
+      { emailRedirectTo: `${window.location.origin}${ROUTES.account}` },
+    );
+    if (error) throw error;
+    if (data?.user) setSession((s) => (s ? { ...s, user: data.user } : s));
+    trackEvent('email_change_requested');
+    return data?.user ?? null;
+  }, []);
+
+  /** Sends the confirmation links for a pending email change again. */
+  const resendEmailChange = useCallback(async (newEmail) => {
+    const { error } = await supabase.auth.resend({
+      type: 'email_change',
+      email: newEmail,
+      options: { emailRedirectTo: `${window.location.origin}${ROUTES.account}` },
+    });
+    if (error) throw error;
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await trackEvent('logout_completed');
@@ -331,6 +357,8 @@ export function AuthProvider({ children }) {
     requestPasswordReset,
     verifyRecoveryCode,
     updatePassword,
+    requestEmailChange,
+    resendEmailChange,
     signOut,
     updateDisplayName,
     redeemPromoCode,
@@ -339,7 +367,7 @@ export function AuthProvider({ children }) {
   }), [
     session, profile, membership, loading, profileLoading, isPremium, isPlus, isAdmin, isStaff,
     signUp, signIn, signInWithEmail, createAccountWithEmail, verifyEmailOtp, resendSignupOtp, signOut,
-    passwordRecovery, requestPasswordReset, verifyRecoveryCode, updatePassword,
+    passwordRecovery, requestPasswordReset, verifyRecoveryCode, updatePassword, requestEmailChange, resendEmailChange,
     updateDisplayName, redeemPromoCode, refreshProfile, startLocalTrial,
   ]);
 

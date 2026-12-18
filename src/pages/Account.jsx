@@ -23,6 +23,7 @@ import { usePageMeta } from '../utils/pageMeta';
 import { ROUTES } from '../routes';
 import { BRAND_NAME } from '../constants/brand';
 import { PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN } from '../constants/premium';
+import ChangeEmail from '../components/account/ChangeEmail';
 import { listMyUpiPayments } from '../utils/upiCheckout';
 
 const QUICK_LINKS = [
@@ -365,6 +366,7 @@ function AccountContent() {
                     <p className="account-id__email">{user?.email}</p>
                   </div>
                 </div>
+                <ChangeEmail />
                 <ul className="account-facts">
                   <li className={`account-fact${verified ? ' account-fact--ok' : ' account-fact--wait'}`}>
                     <Icon name={verified ? 'check' : 'envelope'} size={16} />
