@@ -15,6 +15,10 @@ import { CookieConsentProvider } from './context/CookieConsentContext';
 import { DiyActivitiesProvider } from './context/DiyActivitiesContext';
 import { DiyImagesProvider } from './context/DiyImagesContext';
 import { BabyIdentityProvider } from './hooks/useBabyIdentity.jsx';
+import { finishSignOutCleanup } from './utils/signOutCleanup';
+
+// Just signed out: clear any copy of the account an open page wrote back, before anything reads it.
+finishSignOutCleanup();
 
 const rootEl = document.getElementById('root');
 rootEl.replaceChildren();

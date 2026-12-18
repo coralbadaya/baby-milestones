@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import CoralLogo from './CoralLogo';
 import HeaderMobileActions, { accountHolderName } from './HeaderMobileActions';
 import HeaderQuickActions from './HeaderQuickActions';
+import AccountMenu from './AccountMenu';
 import ChildSwitcher from './children/ChildSwitcher';
 import MobileTabBar from './MobileTabBar';
 
@@ -88,14 +89,7 @@ function Header() {
               {!loading && user ? <HeaderQuickActions name={holder} /> : null}
               {!loading && (
                 user ? (
-                  <Link
-                    to={ROUTES.account}
-                    className={`header-auth ${pathname === ROUTES.account ? 'active' : ''}`}
-                    onClick={onNav}
-                    title={holder}
-                  >
-                    <span className="header-auth-name">{holder}</span>
-                  </Link>
+                  <AccountMenu name={holder} />
                 ) : (
                   <Link
                     to={ROUTES.login}

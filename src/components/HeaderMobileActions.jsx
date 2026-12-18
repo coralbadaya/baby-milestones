@@ -5,6 +5,7 @@ import { MOBILE_USER_MENU, PREMIUM_NAV, ROUTES, navSectionFromPath } from '../ro
 import { useAuth } from '../context/AuthContext';
 import Icon from './Icon';
 import HeaderQuickActions from './HeaderQuickActions';
+import { MemberMenuBody } from './AccountMenu';
 
 /** The signed-in person's name. The email name is used until a display name is saved. */
 export function accountHolderName(profile, user) {
@@ -115,7 +116,14 @@ export default function HeaderMobileActions() {
                 className="header-user-menu"
                 aria-label={user ? 'Account' : 'Sign in'}
               >
-                {items.map((item) => (
+                {user ? (
+                  <MemberMenuBody
+                    name={accountHolderName(profile, user)}
+                    email={user.email}
+                    pathname={pathname}
+                    onNav={onNav}
+                  />
+                ) : items.map((item) => (
                   <Link
                     key={item.key}
                     to={item.to}
