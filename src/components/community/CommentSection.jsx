@@ -135,13 +135,16 @@ function CommentSection({ comments, canComment = false, onAddComment, focusInput
         </ul>
       )}
       {canComment ? (
-        <CommentForm
-          inputId={sectionId ? `${sectionId}-input` : undefined}
-          autoFocus={focusInput}
-          placeholder={threads.length ? 'Add a comment…' : 'Be the first to comment…'}
-          label="Comment"
-          onSubmit={(text) => onAddComment(text, null)}
-        />
+        <>
+          <CommentForm
+            inputId={sectionId ? `${sectionId}-input` : undefined}
+            autoFocus={focusInput}
+            placeholder={threads.length ? 'Add a comment…' : 'Be the first to comment…'}
+            label="Comment"
+            onSubmit={(text) => onAddComment(text, null)}
+          />
+          <p className="comment-notice">We will email you when someone replies. Turn this off under Account → More.</p>
+        </>
       ) : (
         <p className="comment-signin">
           <Link to={signIn} state={signInState} onClick={() => interact('tap', 'light')}>Sign in</Link>

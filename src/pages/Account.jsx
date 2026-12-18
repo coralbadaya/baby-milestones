@@ -7,6 +7,7 @@ import PageSection from '../components/PageSection';
 import { useAuth } from '../context/AuthContext';
 import { useBabyIdentity } from '../hooks/useBabyIdentity';
 import ChildrenPanel from '../components/children/ChildrenPanel';
+import ReplyEmailsSetting from '../components/community/ReplyEmailsSetting';
 import { useFirstMoments } from '../hooks/useFirstMoments';
 import { useMilestoneChecks } from '../hooks/useMilestoneChecks';
 import { countCapturedMoments } from '../data/firsts';
@@ -467,6 +468,8 @@ function AccountContent() {
 
           {tab === 'more' && (
             <div className="account-more">
+              <ReplyEmailsSetting />
+
               <section className="account-panel">
                 <h2 className="account-panel__title">Privacy & data</h2>
                 <p className="account-panel__meta">

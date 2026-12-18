@@ -202,7 +202,7 @@ Edge functions (deploy after `supabase db push`):
 
 Supabase secrets (Dashboard → Edge Functions → Secrets):
 
-- `RESEND_API_KEY` — transactional email
+- `RESEND_API_KEY` — transactional email. Also a Supabase function secret, for `community-comment-notify` (reply emails); optional `COMMUNITY_EMAIL_FROM` there, default `Yarn Trails <hello@yarntrails.com>`
 - `NEWSLETTER_FROM` — e.g. `hello@yarntrails.com`
 - `NEWSLETTER_REPLY_TO` — optional reply-to
 - `SITE_URL` — e.g. `https://yarntrails.com`
