@@ -66,7 +66,7 @@ Status is **coverage**, not Google rank. Rank only from Search Console after ind
 | DIY / sensory / tummy time activities | `/guides/diy-baby-activities` | Guide → `/month/:n` |
 | baby care / newborn care | `/guides/baby-care-first-year` | Guide |
 | newborn must haves / baby essentials | `/guides/newborn-essentials-checklist` | Guide → `/shopping` |
-| AI baby story / baby book | `/guides/digital-baby-book-guide` | Guide + FAQ → `/premium` (`/baby/book` is **noindex**) |
+| AI baby story / baby book | `/guides/digital-baby-album-guide` | Guide + FAQ → `/premium` (`/baby/book` is **noindex**) |
 | yarn trails / yarntrails | `/` · `/about` | Brand |
 
 **Months 13–36** have tracker pages (`/month/13`–`36`) but not long-form guides yet. Do not mass-generate 24 thin articles. Deepen a year-two and year-three band page when GSC shows demand.
@@ -128,7 +128,7 @@ https://yarntrails.com/guides/lullabies-for-babies
 https://yarntrails.com/guides/best-books-for-babies-by-age
 https://yarntrails.com/guides/baby-photoshoot-ideas-at-home
 https://yarntrails.com/guides/newborn-dos-and-donts
-https://yarntrails.com/guides/digital-baby-book-guide
+https://yarntrails.com/guides/digital-baby-album-guide
 https://yarntrails.com/guides/first-year-vaccination-schedule
 https://yarntrails.com/guides
 https://yarntrails.com/sources
@@ -139,7 +139,7 @@ https://yarntrails.com/sitemap.xml
 
 ```
 https://yarntrails.com/guides/yarntrails-vs-qeepsake
-https://yarntrails.com/guides/best-baby-book-apps-2026
+https://yarntrails.com/guides/best-baby-album-apps-2026
 https://yarntrails.com/guides/tinybeans-vs-qeepsake
 https://yarntrails.com/guides/milestone-cards-printable
 https://yarntrails.com/tools/milestone-cards

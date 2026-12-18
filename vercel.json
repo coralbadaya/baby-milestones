@@ -27,6 +27,21 @@
       "source": "/community",
       "destination": "/community/feed",
       "permanent": false
+    },
+    {
+      "source": "/guides/baby-memory-book-alternatives",
+      "destination": "/guides/baby-memory-album-alternatives",
+      "permanent": true
+    },
+    {
+      "source": "/guides/best-baby-book-apps-2026",
+      "destination": "/guides/best-baby-album-apps-2026",
+      "permanent": true
+    },
+    {
+      "source": "/guides/digital-baby-book-guide",
+      "destination": "/guides/digital-baby-album-guide",
+      "permanent": true
     }
   ],
   "rewrites": [

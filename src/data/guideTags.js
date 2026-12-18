@@ -47,7 +47,7 @@ export const HUB_GUIDE_SLUGS = [
   'diy-baby-activities',
   'baby-care-first-year',
   'newborn-essentials-checklist',
-  'digital-baby-book-guide',
+  'digital-baby-album-guide',
 ];
 
 const SLUG_TAGS = {
@@ -65,12 +65,12 @@ const SLUG_TAGS = {
   'newborn-essentials-checklist': ['care'],
   'postpartum-recovery-week-by-week': ['mom', 'care'],
   'baby-photoshoot-ideas-at-home': ['memories'],
-  'digital-baby-book-guide': ['memories', 'compare'],
-  'baby-memory-book-alternatives': ['memories'],
+  'digital-baby-album-guide': ['memories', 'compare'],
+  'baby-memory-album-alternatives': ['memories'],
   'milestone-cards-printable': ['memories', 'milestones'],
   'new-grandparent-gifts': ['memories'],
   'yarntrails-vs-qeepsake': ['compare'],
-  'best-baby-book-apps-2026': ['compare', 'memories'],
+  'best-baby-album-apps-2026': ['compare', 'memories'],
   'tinybeans-vs-qeepsake': ['compare', 'memories'],
 };
 
