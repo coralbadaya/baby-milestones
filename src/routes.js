@@ -218,7 +218,7 @@ export const FOOTER_SECTIONS = [
       { to: ROUTES.communityTab('feed'), label: 'Community' },
       { to: ROUTES.progress, label: 'Progress' },
       { to: ROUTES.babyBook, label: 'Album' },
-      { href: `${ALBUM_SITE_URL}/`, label: 'Book studio' },
+      { href: `${ALBUM_SITE_URL}/`, label: 'Album studio' },
       { href: `${GIFTS_SITE_URL}/`, label: 'Gift boxes' },
     ],
   },

@@ -9,11 +9,11 @@ function MemorySourceSection({ photos = [], onUpload }) {
   const count = photos.length;
 
   return (
-    <section className="idea-photos" aria-label="Photos in the book">
+    <section className="idea-photos" aria-label="Photos in the album">
       <p className="idea-photos__line">
         {count === 0
-          ? 'Extra pages for the book, made from your photos. Until you add some, they are shown with sample pictures.'
-          : `Extra pages for the book, made from the ${count} ${count === 1 ? 'photo' : 'photos'} in it. Pick one to see what goes on it.`}
+          ? 'Extra pages for the album, made from your photos. Until you add some, they are shown with sample pictures.'
+          : `Extra pages for the album, made from the ${count} ${count === 1 ? 'photo' : 'photos'} in it. Pick one to see what goes on it.`}
       </p>
       <AddPhotosButton
         onUpload={onUpload}

@@ -270,13 +270,13 @@ export async function listLullabookBooks(supabase) {
  * @returns {Promise<{ ok: true, url: string } | { ok: false, error: string }>}
  */
 export async function createLullabookHandoff({ supabase, userId, babyProfileId = null, payload }) {
-  if (!userId) return { ok: false, error: 'Sign in to send your book.' };
+  if (!userId) return { ok: false, error: 'Sign in to send your album.' };
   const { data: code, error } = await supabase.rpc('create_lullabook_handoff', {
     p_baby_profile_id: babyProfileId,
     p_payload: payload,
   });
   if (error || typeof code !== 'string' || !code) {
-    return { ok: false, error: 'Your book could not be packed for Lullabook. Please try again.' };
+    return { ok: false, error: 'Your album could not be packed for the album studio. Please try again.' };
   }
   return { ok: true, url: lullabookImportUrl(code) };
 }

@@ -38,7 +38,7 @@ function BookNextStep({ step, state, picture = null, babyName, birthDate, onBirt
             <h2 id="book-next-title" className="book-next__title">
               When was {named || 'your baby'} born?
             </h2>
-            <p className="book-next__text">The book follows your baby month by month.</p>
+            <p className="book-next__text">The album follows your baby month by month.</p>
           </div>
         </div>
         <BirthDatePicker
@@ -84,7 +84,7 @@ function BookNextStep({ step, state, picture = null, babyName, birthDate, onBirt
       )}
       {step.kind === 'read' && (
         <BookLink to={ROUTES.babyBookTab('book')} fromHome className="baby-book-btn baby-book-btn--primary">
-          Flip through the book
+          Flip through the album
         </BookLink>
       )}
     </section>

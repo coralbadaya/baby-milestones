@@ -14,9 +14,9 @@ import { ROBOTS_NOINDEX } from './metadata.js';
  * `screenTitle` is the short name those inner screens and the tab bar use.
  */
 export const BABY_BOOK_META = {
-  title: 'Baby photo album and book, month by month',
+  title: 'Baby photo album, month by month',
   screenTitle: 'Album',
-  description: 'Yarn Trails Album: your baby’s first year, month by month. Your photos, a story for each month, a flipbook to share with family, and a printed book when you want one.',
+  description: 'Yarn Trails Album: your baby’s first year, month by month. Your photos, a story for each month, a flipbook to share with family, and a printed album when you want one.',
   robots: ROBOTS_NOINDEX,
 };
 

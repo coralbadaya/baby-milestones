@@ -82,7 +82,7 @@ export const PAGES = {
         'Postpartum recovery and self-care for the mother, not only the baby',
         'Vaccination tracking, shopping checklists, and age-aware travel notes',
         'Guides on development, recovery, and choosing a baby book — written to answer real questions',
-        'A private baby book on Plus: stories and a flip-book from the photos and milestones you already keep',
+        'A private baby album on Plus: stories and a flip-book from the photos and milestones you already keep',
       ],
     },
   },
@@ -196,8 +196,8 @@ export const PAGES = {
       {
         heading: `One account for Yarn Trails and ${ALBUM_NAME}`,
         paragraphs: [
-          `Your ${BRAND_NAME} account also signs you in to ${ALBUM_NAME}, our baby album and book studio at book.yarntrails.com, and an account made there signs you in here. Signing in or out on one signs you in or out on the other in the same browser. To make this work, your sign-in is kept in a cookie that both sites can read.`,
-          'Each site keeps its own record of whether you use it, when you first did, and how you arrived (for example by signing up, or by sending your baby book to the book studio). Your baby and care data here is not shared with the book studio unless you send a book there yourself.',
+          `Your ${BRAND_NAME} account also signs you in to ${ALBUM_NAME}, our baby album studio at book.yarntrails.com, and an account made there signs you in here. Signing in or out on one signs you in or out on the other in the same browser. To make this work, your sign-in is kept in a cookie that both sites can read.`,
+          'Each site keeps its own record of whether you use it, when you first did, and how you arrived (for example by signing up, or by sending your baby album to the album studio). Your baby and care data here is not shared with the album studio unless you send an album there yourself.',
         ],
       },
       {
@@ -352,7 +352,7 @@ export const PAGES = {
 export const FAQS = [
   {
     q: `What is ${BRAND_NAME}?`,
-    a: BRAND_NAME + ' is a baby milestone tracker and companion for early motherhood: month-by-month development, postpartum care, parenting guides, and a private baby book. It is not a knitting yarn crawl. It is educational, not medical advice.',
+    a: BRAND_NAME + ' is a baby milestone tracker and companion for early motherhood: month-by-month development, postpartum care, parenting guides, and a private baby album. It is not a knitting yarn crawl. It is educational, not medical advice.',
   },
   {
     q: `Is ${BRAND_NAME} a knitting or yarn shop?`,
@@ -368,11 +368,11 @@ export const FAQS = [
   },
   {
     q: `What is ${ALBUM_NAME}?`,
-    a: `${ALBUM_NAME} is the baby album: the first year month by month, with your photos, a story for each month, and a flipbook to share. It starts on this site under Album, and the book studio at book.yarntrails.com turns it into a designed book you can print or download.`,
+    a: `${ALBUM_NAME} is the baby album: the first year month by month, with your photos, a story for each month, and a flipbook to share. It starts on this site under Album, and the album studio at book.yarntrails.com turns it into a designed album you can print or download.`,
   },
   {
     q: `What are ${BRAND_NAME} gift boxes?`,
-    a: 'Keepsake gift boxes for a baby or child, at gifts.yarntrails.com: a book made for them, a toy, something to wear and a card in your words, packed in one box. You choose the age and what goes in, then send a request.',
+    a: 'Keepsake gift boxes for a baby or child, at gifts.yarntrails.com: an album made for them, a toy, something to wear and a card in your words, packed in one box. You choose the age and what goes in, then send a request.',
   },
   {
     q: 'Is it Yarn Trails or yarntrails?',
@@ -443,7 +443,7 @@ export const FAQS = [
     a: `DIY and tummy-time ideas: ${SITE_URL}/guides/diy-baby-activities. Newborn must-haves: ${SITE_URL}/guides/newborn-essentials-checklist. First-year daily care: ${SITE_URL}/guides/baby-care-first-year. Tick gear on Shopping.`,
   },
   {
-    q: 'Is milestone tracking the same as a baby book?',
+    q: 'Is milestone tracking the same as a baby album?',
     a: `Basic milestone tracking on My Baby is free forever. Yarn Trails Plus adds AI stories and a flip-book — see ${SITE_URL}/premium and the digital baby book guide at ${SITE_URL}/guides/digital-baby-book-guide.`,
   },
 ];

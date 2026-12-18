@@ -43,7 +43,7 @@ function SignInSheet({ onClose }) {
       <h2 id={titleId} className="kid-sheet__title">Keep every little one in one place</h2>
       <p className="kid-sheet__lede">
         Sign in free to add a second child, or a grandchild, niece, nephew or friend&apos;s baby
-        you are making a book for. Each one keeps their own milestones, vaccines and book.
+        you are making an album for. Each one keeps their own milestones, vaccines and album.
       </p>
       <div className="kid-sheet__actions">
         <Link to={ROUTES.signup} replace className="btn-primary kid-sheet__primary" onClick={onClose}>
@@ -132,7 +132,7 @@ function ChildForm({ child, onClose, onSaved }) {
             <span className="kid-sheet__hint">
               {isGiftRelation(relation)
                 ? 'Lovely for a gift. Private until you share it.'
-                : 'Each child keeps their own milestones, vaccines and book.'}
+                : 'Each child keeps their own milestones, vaccines and album.'}
             </span>
           </span>
         </span>

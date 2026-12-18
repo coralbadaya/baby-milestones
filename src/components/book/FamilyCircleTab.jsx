@@ -63,14 +63,14 @@ function FamilyCircleTab({ birthDate }) {
               <span className="baby-book-door__copy">
                 <span className="baby-book-door__title">Gift Plus to a grandparent</span>
                 <span className="baby-book-door__desc">
-                  {giftPrice} one-time. They can see the book and leave voice messages.
+                  {giftPrice} one-time. They can see the album and leave voice messages.
                 </span>
               </span>
               <Icon name="caret-right" size={18} className="baby-book-door__go" />
             </Link>
           </li>
         </ul>
-        <p className="book-home__note">Plus members save 20% on a printed book.</p>
+        <p className="book-home__note">Plus members save 20% on a printed album.</p>
       </section>
 
       {inviteOpen && (

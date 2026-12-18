@@ -54,7 +54,7 @@ function SignUp() {
   return (
     <AuthPageShell
       title="Create your free account"
-      intro="Keep your baby’s milestones, vaccines and book safe across your devices. Free, and you can delete it any time."
+      intro="Keep your baby’s milestones, vaccines and album safe across your devices. Free, and you can delete it any time."
     >
       <AuthForm
         mode="signup"

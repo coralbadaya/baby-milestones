@@ -111,7 +111,7 @@ export function LetterSheet({ letter: sealed, onClose }) {
       )}
     >
       <p className="book-sheet__text">
-        It stays sealed until {opens}, in the app and as a closed page in the printed book. You can read and change it until then.
+        It stays sealed until {opens}, in the app and as a closed page in the printed album. You can read and change it until then.
       </p>
       <textarea
         value={letter}

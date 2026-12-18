@@ -42,7 +42,7 @@ export const IDEA_COLLECTIONS = [
     id: 'family-stories',
     heading: 'All the love around you',
     supporting:
-      'Bring generations, family faces and shared memories into one beautiful book.',
+      'Bring generations, family faces and shared memories into one beautiful album.',
     ideaIds: ['thenAndNow', 'familyConstellation'],
   },
   {
@@ -159,7 +159,7 @@ export const BOOK_IDEA_DEFINITIONS = {
     title: 'Letter to you at 18',
     makes: 'Makes a letter to open on their 18th birthday.',
     category: 'A letter for later',
-    description: 'Write or record now; sealed page in the printed book.',
+    description: 'Write or record now; sealed page in the printed album.',
     emotionalDescription: 'A little message from today, waiting for tomorrow.',
     aiCapabilities: [],
     photoSources: [],

@@ -28,7 +28,7 @@ describe('shop admin', () => {
   it('lists what is in a cart', () => {
     expect(itemLines([{ kind: 'gift', name: 'First year gift box for Maya', qty: 2 }, { kind: 'print', qty: 1 }])).toEqual([
       '2 × First year gift box for Maya',
-      'Printed book',
+      'Printed album',
     ]);
     expect(itemLines(null)).toEqual([]);
   });

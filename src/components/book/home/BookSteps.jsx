@@ -37,15 +37,15 @@ function BookSteps({ states = [], month, onPrint }) {
       n: 3,
       icon: 'printer',
       tone: 'gold',
-      title: 'Print it in the book studio',
-      text: 'Send the year to our book studio to design and print it.',
+      title: 'Print it in the album studio',
+      text: 'Send the year to our album studio to design and print it.',
       progress: 'Any time',
       onClick: onPrint,
     },
   ];
 
   return (
-    <ol className="book-steps" aria-label="How your book comes together" data-no-swipe>
+    <ol className="book-steps" aria-label="How your album comes together" data-no-swipe>
       {steps.map((step) => {
         const body = (
           <>

@@ -39,7 +39,7 @@ export const GIFTS_SITE_URL = 'https://gifts.yarntrails.com';
  * (the studio keeps the same words in its src/seo/render.ts).
  */
 export const BRAND_DESCRIPTION =
-  'Yarn Trails is a website for parents in India: baby milestones month by month and an India vaccination schedule at yarntrails.com, a baby album and book studio at book.yarntrails.com, and keepsake gift boxes at gifts.yarntrails.com.';
+  'Yarn Trails is a website for parents in India: baby milestones month by month and an India vaccination schedule at yarntrails.com, a baby album studio at book.yarntrails.com, and keepsake gift boxes at gifts.yarntrails.com.';
 
 export const OG_IMAGE = `${SITE_URL}/og-default.png`;
 

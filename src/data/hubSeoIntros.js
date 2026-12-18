@@ -17,8 +17,8 @@ export const HUB_SEO_INTROS = {
     h1: `${ALBUM_NAME}: your baby’s first year`,
     parts: [
       { text: `${ALBUM_NAME} keeps your baby’s first year month by month: your photos, a story for each month, voice messages from family, and a flipbook to share. When the year is ready, ` },
-      { href: `${ALBUM_SITE_URL}/`, label: 'the book studio at book.yarntrails.com' },
-      { text: ' turns it into a designed book you can print, and ' },
+      { href: `${ALBUM_SITE_URL}/`, label: 'the album studio at book.yarntrails.com' },
+      { text: ' turns it into a designed album you can print, and ' },
       { href: `${GIFTS_SITE_URL}/`, label: 'a gift box' },
       { text: ' packs it with a toy, something to wear and a card.' },
     ],

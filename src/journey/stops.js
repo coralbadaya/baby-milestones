@@ -39,8 +39,8 @@ export const JOURNEY_STOPS = [
     path: '/baby/book?view=print',
     target: ['#book-home-panel-print', '.book-home__tabs'],
     label: 'Print',
-    title: 'Hold it as a real book',
-    text: 'When the year is done, the photos and stories go to the book studio to be printed.',
+    title: 'Hold it as a printed album',
+    text: 'When the year is done, the photos and stories go to the album studio to be printed.',
   },
   {
     id: 'flipbook',
@@ -48,7 +48,7 @@ export const JOURNEY_STOPS = [
     target: ['.baby-book-album-frame', '.baby-book-album', '.baby-book-shell__inner--book'],
     label: 'Flipbook',
     title: 'Turn the pages',
-    text: 'The whole year as a book you can flip through on any screen.',
+    text: 'The whole year as an album you can flip through on any screen.',
   },
   {
     id: 'ideas',
