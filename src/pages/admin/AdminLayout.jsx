@@ -18,6 +18,7 @@ const ADMIN_NAV = [
   { to: ROUTES.adminInbox, label: 'Inbox', icon: 'envelope', badgeKey: 'inbox' },
   { to: ROUTES.adminUsers, label: 'Users', icon: 'users' },
   { to: ROUTES.adminPromos, label: 'Promo codes', icon: 'ticket' },
+  { to: ROUTES.adminShop, label: 'Shop', icon: 'shopping-cart', adminOnly: true },
   { to: ROUTES.adminBilling, label: 'Billing', icon: 'bank', adminOnly: true },
   { to: ROUTES.adminNewsletter, label: 'Newsletter', icon: 'paper-plane' },
   { to: ROUTES.adminCommunity, label: 'Community', icon: 'speech-bubble' },

@@ -65,6 +65,7 @@ export const ROUTES = {
   adminUser: (userId) => `/admin/users/${userId}`,
   adminPromos: '/admin/promos',
   adminBilling: '/admin/billing',
+  adminShop: '/admin/shop',
   adminDiy: '/admin/diy',
   adminDiyImage: (activityId) => `/admin/diy/${activityId}`,
   adminGuides: '/admin/guides',

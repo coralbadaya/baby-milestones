@@ -7,6 +7,7 @@ import AdminLoading from '../../components/admin/AdminLoading';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import AdminPanel from '../../components/admin/AdminPanel';
 import AdminStatCard from '../../components/admin/AdminStatCard';
+import AdminUserShop from '../../components/admin/AdminUserShop';
 import Select from '../../components/Select';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes';
@@ -276,6 +277,8 @@ function AdminUserDetail() {
           </p>
         </AdminPanel>
       </div>
+
+      {isAdmin ? <AdminUserShop userId={userId} /> : null}
 
       {(metrics.top_routes || []).length > 0 ? (
         <AdminPanel>
