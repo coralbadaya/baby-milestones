@@ -261,7 +261,7 @@ const contentGapGuides = [
         ],
       },
     ],
-    relatedSlugs: ['nursery-rhymes-for-babies', 'lullabies-for-babies', 'digital-baby-book-guide'],
+    relatedSlugs: ['nursery-rhymes-for-babies', 'lullabies-for-babies', 'digital-baby-album-guide'],
   },
   {
     slug: 'baby-photoshoot-ideas-at-home',
@@ -324,7 +324,7 @@ const contentGapGuides = [
         ],
       },
     ],
-    relatedSlugs: ['milestone-cards-printable', 'best-baby-book-apps-2026', '3-month-old-milestones'],
+    relatedSlugs: ['milestone-cards-printable', 'best-baby-album-apps-2026', '3-month-old-milestones'],
   },
   {
     slug: 'starting-solids-guide',

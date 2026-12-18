@@ -74,7 +74,12 @@ const mustLoad = [
   '/community/recipes/42', '/community/tips/7', '/month/1', '/month/36', '/newsletter/unsubscribe',
   '/tools/milestone-cards', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest',
 ];
-const mustRedirect = [['/community', '/community/feed']];
+const mustRedirect = [
+  ['/community', '/community/feed'],
+  ['/guides/baby-memory-book-alternatives', '/guides/baby-memory-album-alternatives'],
+  ['/guides/best-baby-book-apps-2026', '/guides/best-baby-album-apps-2026'],
+  ['/guides/digital-baby-book-guide', '/guides/digital-baby-album-guide'],
+];
 const must404 = [
   '/milestones-typo', '/start-nope', '/book', '/month/0', '/month/37', '/month/abc',
   '/guides/not-a-real-guide', '/baby/book/nope', '/community/nope', '/community/feed/a/b',

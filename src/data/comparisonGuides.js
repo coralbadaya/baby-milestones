@@ -38,10 +38,10 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-book-apps-2026', 'tinybeans-vs-qeepsake'],
+    relatedSlugs: ['best-baby-album-apps-2026', 'tinybeans-vs-qeepsake'],
   },
   {
-    slug: 'best-baby-book-apps-2026',
+    slug: 'best-baby-album-apps-2026',
     title: 'Best Baby Album Apps in 2026',
     description: 'Our editorial roundup of the best digital baby album and milestone tracker apps — including AI baby albums, photo journals, and keepsake makers.',
     category: 'Compare',
@@ -65,7 +65,7 @@ const comparisonGuides = [
         paragraphs: ['Qeepsake — daily questions by text; strong print upsell.'],
       },
     ],
-    relatedSlugs: ['yarntrails-vs-qeepsake', 'digital-baby-book-guide'],
+    relatedSlugs: ['yarntrails-vs-qeepsake', 'digital-baby-album-guide'],
   },
   {
     slug: 'tinybeans-vs-qeepsake',
@@ -92,10 +92,10 @@ const comparisonGuides = [
         paragraphs: ['Yarn Trails if you want an AI baby album with a free milestone tracker. Plus stories are open as a promo.'],
       },
     ],
-    relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-book-apps-2026'],
+    relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-album-apps-2026'],
   },
   {
-    slug: 'digital-baby-book-guide',
+    slug: 'digital-baby-album-guide',
     title: 'Digital Baby Album Guide: AI, Photos, and Milestones',
     description: 'How digital baby albums work in 2026 — milestone trackers, AI stories, and print-ready keepsakes.',
     category: 'Baby Album',
@@ -116,7 +116,7 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-book-apps-2026'],
+    relatedSlugs: ['best-baby-album-apps-2026'],
   },
   {
     slug: 'new-grandparent-gifts',
@@ -139,10 +139,10 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-book-apps-2026'],
+    relatedSlugs: ['best-baby-album-apps-2026'],
   },
   {
-    slug: 'baby-memory-book-alternatives',
+    slug: 'baby-memory-album-alternatives',
     title: 'Baby Memory Album Alternatives',
     description: 'Modern alternatives to paper baby memory albums — apps, AI stories, and hybrid print options.',
     category: 'Baby Album',
@@ -162,7 +162,7 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['digital-baby-book-guide'],
+    relatedSlugs: ['digital-baby-album-guide'],
   },
   {
     slug: 'milestone-cards-printable',
@@ -181,7 +181,7 @@ const comparisonGuides = [
         paragraphs: ['Use the Yarn Trails milestone card generator at /tools/milestone-cards to download printable cards.'],
       },
     ],
-    relatedSlugs: ['digital-baby-book-guide'],
+    relatedSlugs: ['digital-baby-album-guide'],
   },
 ];
 

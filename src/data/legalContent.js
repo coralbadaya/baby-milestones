@@ -444,6 +444,6 @@ export const FAQS = [
   },
   {
     q: 'Is milestone tracking the same as a baby album?',
-    a: `Basic milestone tracking on My Baby is free forever. Yarn Trails Plus adds AI stories and a flip-book — see ${SITE_URL}/premium and the digital baby album guide at ${SITE_URL}/guides/digital-baby-book-guide.`,
+    a: `Basic milestone tracking on My Baby is free forever. Yarn Trails Plus adds AI stories and a flip-book — see ${SITE_URL}/premium and the digital baby album guide at ${SITE_URL}/guides/digital-baby-album-guide.`,
   },
 ];

@@ -35,7 +35,7 @@ Match the user request to a pillar id in `keywordSeeds.js` (e.g. `vaccination-in
 - Mom → `/mom-care`
 - Recipes/food → `/guides/starting-solids-guide` + `/community/recipes`
 - Photoshoot → `/guides/baby-photoshoot-ideas-at-home`
-- Baby book / stories → `/guides/digital-baby-book-guide` (`/baby/book` is noindex)
+- Baby book / stories → `/guides/digital-baby-album-guide` (`/baby/book` is noindex)
 
 Page-one program: [`docs/seo-page-one.md`](../../docs/seo-page-one.md). Never two URLs for one head term.
 

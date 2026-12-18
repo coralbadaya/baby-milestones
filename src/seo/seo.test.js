@@ -340,9 +340,9 @@ describe('milestone guide SEO', () => {
 
 const COMPARISON_GUIDE_SLUGS = [
   'yarntrails-vs-qeepsake',
-  'best-baby-book-apps-2026',
+  'best-baby-album-apps-2026',
   'tinybeans-vs-qeepsake',
-  'digital-baby-book-guide',
+  'digital-baby-album-guide',
   'milestone-cards-printable',
 ];
 
