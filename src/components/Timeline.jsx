@@ -27,7 +27,17 @@ function upcomingStill(month, currentMonth) {
   return { src, alt: JOURNEY_MONTH_IMAGES[month].alt, upcoming: true };
 }
 
-function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, image }) {
+function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, image: given }) {
+  // A photo that will not load (a damaged Album upload) falls back to the
+  // month's own still, and to the plain number card if that fails too.
+  const [failed, setFailed] = useState(() => new Set());
+  const still = JOURNEY_MONTH_IMAGES[month];
+  let image = given && !failed.has(given.src) ? given : null;
+  if (given && !image && still && !failed.has(still.src)) image = { ...still, upcoming: given.upcoming };
+  const onImageError = () => {
+    if (image) setFailed((prev) => new Set(prev).add(image.src));
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -48,7 +58,7 @@ function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, ima
       {progress === 1 && <div className="progress-dot" />}
       {image ? (
         <div className="timeline-card__image">
-          <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+          <img key={image.src} src={image.src} alt={image.alt} loading="lazy" decoding="async" onError={onImageError} />
           <span className="month-num">{month}</span>
           {image.upcoming && <span className="timeline-card__soon">Coming up</span>}
         </div>
@@ -347,7 +357,7 @@ function Timeline({
                   month: m.month,
                   currentMonth,
                   albumPhotos,
-                })}
+                }) ?? upcomingStill(m.month, currentMonth)}
               />
             );
           })}

@@ -90,7 +90,7 @@ Right after the Album, in the same order as the top bar. Three Mom Feed posts (`
 - Swipe on mobile; keyboard left/right when track is focused
 - Phone (≤640px): the track runs the full screen width (cards go off the screen's edges, never cut 32px in), 160px cards with the current one centred, and the arrows sit in the dots row (‹ · dots · ›), not over the cards. The track has room below for the clay shadows at every width.
 - Link in section header: **View full timeline →** `/baby`
-- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). In the carousel, future months show their still too, softened, with a **Coming up** tag (`timeline-card--upcoming`, 320px WebP), so every card has one shape; on My Baby’s grid future months stay number + title only. No upload on the carousel.
+- Card face: **4:3 still** for current and past months. Resolution: user album photo (`photo_month`) → owned still in `public/images/journey/month-NN.jpg` (`getJourneyCardImage`). Future months show their still too, softened, with a **Coming up** tag (`timeline-card--upcoming`, 320px WebP), so every card has one shape; the same on My Baby’s grid. A photo that will not load (a damaged Album upload) falls back to the month's own still, then to the number card; its alt text never spills over the card. No upload on the carousel.
 
 ### 6. This week's focus (`TodayFocus.jsx`)
 
