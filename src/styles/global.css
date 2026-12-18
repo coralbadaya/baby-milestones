@@ -2594,6 +2594,9 @@ a {
   height: 100%;
   object-fit: cover;
   display: block;
+  /* While a photo that will not load is swapped, its alt text never spills over the card. */
+  color: transparent;
+  font-size: 0;
 }
 
 .timeline-card--with-image .month-num {
