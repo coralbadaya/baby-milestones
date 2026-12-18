@@ -83,6 +83,8 @@ Routes source of truth: `src/routes.js` · IA spec: `docs/information-architectu
 | `coral_helpful_tips` | Helpful community tips — cache; signed-in `user_helpful_tips` |
 | `shopRangeFrom` / `shopRangeTo` | Shopping checklist month range (local only) |
 
+Sign-out removes the account's copies listed in `src/utils/signOutCleanup.js` (`ACCOUNT_CACHE_KEYS`: child identity, ticks, vaccines, firsts, story choices, community caches) and reloads on Today; `sessionStorage.yarntrailsSignedOut` makes the next load clear them again.
+
 Signed-in users: Supabase `memberships` is source of truth for premium (not localStorage). Tracking, vaccines, firsts, and baby identity sync to Postgres after one merge per domain (`yarntrailsCloudMerged`).
 
 ---
@@ -93,7 +95,7 @@ Signed-in users: Supabase `memberships` is source of truth for premium (not loca
 
 | Area | Key files |
 |------|-----------|
-| Shell | `src/App.jsx`, `src/components/Header.jsx`, `src/components/HeaderMobileActions.jsx`, `src/components/HeaderQuickActions.jsx`, `src/utils/whatsappMessage.js`, `src/components/ScrollManager.jsx` (a link with `state: { keepScroll: true }` keeps the scroll: Community tabs, an open recipe or tip), `src/components/Footer.jsx` |
+| Shell | `src/App.jsx`, `src/components/Header.jsx`, `src/components/HeaderMobileActions.jsx`, `src/components/HeaderQuickActions.jsx`, `src/components/AccountMenu.jsx` (account menu with Sign out, phone and desktop), `src/utils/whatsappMessage.js`, `src/components/ScrollManager.jsx` (a link with `state: { keepScroll: true }` keeps the scroll: Community tabs, an open recipe or tip), `src/components/Footer.jsx` |
 | Routes | `src/routes.js` (admin guides/tags: `ROUTES.adminGuides`, `/admin/guides`) |
 | Brand / SEO | `src/constants/brand.js`, `src/data/homepageCopy.js`, `src/seo/` (incl. `keywordSeeds.js`), `src/data/guideSeoEnrichment.js`, `GuideQuickLinks` / `GuideFaqSection`, `src/utils/pageMeta.js`, `src/components/StructuredData.jsx`, `docs/seo-keywords.md`, `docs/seo-keywords-matrix.md` (`npm run generate:seo-keywords`), `.cursor/skills/seo-keywords/SKILL.md`, growth baseline in `docs/growth/` |
 | Styles | `src/styles/global.css`, `src/styles/editorial-system.css` |

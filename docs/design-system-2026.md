@@ -984,6 +984,12 @@ Before shipping any UI change:
 - **Community tabs** no longer jump to the top. The page stays put; if the tab bar had scrolled away, it comes back just under the header with the new tab's content below it. Opening and closing a recipe or tip keeps the place too.
 - **Recipe swipe deck:** three centred buttons: Skip, a round "Full recipe" in the middle, Save.
 
+## Account menu, sign-out and the first paint (2026-12-18)
+
+- **Account menu.** Signed in, the account button opens one menu on phone (the initial disc) and on desktop (the name with a caret): the name and email, Profile & account, Plus, and a red **Sign out**. One tap signs out; nothing is lost because everything is saved to the account. Account → Sign out at the foot of the page still works, with its confirm. Code: `src/components/AccountMenu.jsx`.
+- **Sign-out wipes this browser's copy of the account** (children, ticks, vaccines, firsts, story choices; list in `src/utils/signOutCleanup.js`), then reloads on Today. Before this the last child's name and birth date stayed on the signed-out page. Device choices (cookie consent, install prompt, shopping range, the journey) stay. `main.jsx` clears again on the next load in case an open page wrote its copy back.
+- **First paint.** Each page's HTML carries its search copy (`#seo-prerender`). It used to show as plain unstyled text until the app's code arrived. Now `index.html` paints a soft outline of the page instead (`#boot-shell`: the logo, header pills, a blush hero block, title lines, clay cards, the phone tab bar; it pulses gently, still under reduced motion). The search copy stays in the page but invisible; the home photo still shows at once and stays the largest paint. Without scripts, or if the app has not painted after 8 seconds, the copy shows as before. The outline is hidden as soon as React sets `data-ready` on `#root`.
+
 ## Shipped vs planned
 
 | Item | Status |

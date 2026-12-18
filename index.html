@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FBF8F4" />
+    <script>document.documentElement.classList.add('js');</script>
     <style>
-      /* Ivory canvas. Prerender is visible until React paints, then hidden. */
+      /* Ivory canvas. Until the app paints, the page shows a soft outline of
+         itself (#boot-shell). The search copy (#seo-prerender) stays in the
+         page for search engines but out of sight, so visitors never see it as
+         plain text. Without scripts, or if the app has not painted in 8s, the
+         copy shows instead. The home photo shows at once either way. */
       html { background: #FBF8F4; }
+      body { margin: 0; }
       #seo-prerender {
         max-width: 40rem;
         margin: 0 auto;
@@ -32,7 +38,69 @@
         #seo-prerender .seo-hero { width: 100%; height: 560px; margin-left: 0; border-radius: 36px; }
       }
       #root:not([data-ready]) { visibility: hidden; }
-      #root[data-ready] + #seo-prerender { display: none; }
+      #root[data-ready] ~ #seo-prerender,
+      #root[data-ready] ~ #boot-shell { display: none; }
+
+      .js:not(.boot-slow) #seo-prerender {
+        position: absolute; top: 0; left: 0; right: 0; height: 100vh; overflow: hidden;
+        visibility: hidden; pointer-events: none;
+      }
+      .js:not(.boot-slow) #seo-prerender .seo-hero { visibility: visible; }
+      #boot-shell { display: none; }
+      .js:not(.boot-slow) #boot-shell { display: block; }
+      .bs-bar {
+        position: fixed; inset: 0 0 auto; z-index: 2; height: 56px;
+        display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px;
+        background: rgba(251, 248, 244, .92); border-bottom: 1px solid rgba(45, 31, 78, .07);
+      }
+      .bs-b { display: block; border-radius: 999px; background: #efe7f1; }
+      .bs-logo { display: flex; align-items: center; gap: 8px; }
+      .bs-logo svg { display: block; }
+      .bs-word { display: none; font: 700 20px/1 "Bricolage Grotesque", Manrope, system-ui, sans-serif; letter-spacing: -.02em; color: #1F1836; }
+      .bs-word b { font-weight: inherit; color: #a8321b; }
+      .bs-pill { width: 118px; height: 40px; background: #fff; box-shadow: 0 6px 12px -6px rgba(31, 24, 54, .25); }
+      .bs-grow { flex: 1; }
+      .bs-plus { width: 60px; height: 40px; background: linear-gradient(165deg, #5b439c, #2d1f4e); opacity: .85; }
+      .bs-you { width: 40px; height: 40px; background: #fff; border: 1px solid #e6dcd3; }
+      .bs-nav { display: none; gap: 14px; }
+      .bs-nav .bs-b { width: 64px; height: 12px; }
+      .bs-tabs {
+        position: fixed; z-index: 2; left: 14px; right: 14px; bottom: 14px; height: 72px;
+        border-radius: 36px; background: rgba(255, 253, 250, .96);
+        box-shadow: 0 14px 30px -12px rgba(31, 24, 54, .3);
+      }
+      .bs-body { max-width: 40rem; margin: 0 auto; padding: 76px 20px 120px; }
+      /* Home: the photo is already there, so the outline starts below it. */
+      #seo-prerender:has(.seo-hero) ~ #boot-shell .bs-body { padding-top: calc(56px + clamp(340px, 56svh, 520px) + 12px + 28px); }
+      #seo-prerender:has(.seo-hero) ~ #boot-shell .bs-hero { display: none; }
+      .bs-hero {
+        height: 220px; margin-bottom: 36px; border-radius: 28px;
+        background: linear-gradient(160deg, #f6e3dc, #e9e0f3);
+        box-shadow: 0 22px 28px -16px rgba(201, 120, 90, .35);
+      }
+      .bs-line { height: 14px; margin-bottom: 12px; border-radius: 8px; background: #ece4ea; }
+      .bs-title { width: 62%; height: 30px; margin-bottom: 18px; background: #e4daea; }
+      .bs-w80 { width: 84%; } .bs-w60 { width: 58%; }
+      .bs-cards { display: grid; gap: 16px; margin-top: 32px; }
+      .bs-card {
+        height: 132px; border-radius: 24px; background: #fffdfa;
+        box-shadow: 0 22px 28px -16px rgba(201, 120, 90, .3), inset 0 -9px 14px rgba(201, 138, 106, .1);
+      }
+      .bs-pulse { animation: bs-pulse 1.4s ease-in-out infinite alternate; }
+      @keyframes bs-pulse { from { opacity: 1; } to { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .bs-pulse { animation: none; } }
+      @media (min-width: 960px) {
+        .bs-bar { padding: 0 56px; gap: 16px; }
+        .bs-word { display: inline; }
+        .bs-nav { display: flex; margin-left: 24px; }
+        .bs-tabs { display: none; }
+        .bs-body { max-width: 66rem; padding-top: 120px; }
+        #seo-prerender:has(.seo-hero) ~ #boot-shell .bs-body { max-width: 40rem; padding-top: 644px; }
+        #seo-prerender:has(.seo-hero) ~ #boot-shell .bs-cards { grid-template-columns: 1fr 1fr; }
+        .bs-hero { height: 360px; border-radius: 36px; }
+        .bs-cards { grid-template-columns: repeat(3, 1fr); }
+        .bs-card { height: 180px; }
+      }
     </style>
 
     <title>Baby milestones and vaccines | Yarn Trails</title>
@@ -123,6 +191,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-shell" aria-hidden="true">
+      <div class="bs-bar">
+        <span class="bs-logo"><svg width="28" height="28" viewBox="0 0 64 64" fill="none"><path d="M7 51 C15 51 21 47 25.5 40.5 C30 34 32.5 27 30.5 21.5 C28.5 16 21.5 15.5 20 21 C18.5 27 25.5 34 34 36 C40 37.5 44.5 35.5 47.5 32" stroke="#2d1f4e" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51.8" cy="26.2" r="2.5" fill="#e5a93b"/><circle cx="55.4" cy="19.4" r="3.1" fill="#e5a93b"/><circle cx="58.2" cy="11.4" r="3.9" fill="#ff6f4f"/></svg><span class="bs-word">Yarn <b>Trails</b></span></span>
+        <span class="bs-b bs-pill"></span>
+        <span class="bs-nav"><span class="bs-b"></span><span class="bs-b"></span><span class="bs-b"></span><span class="bs-b"></span><span class="bs-b"></span></span>
+        <span class="bs-grow"></span>
+        <span class="bs-b bs-plus"></span>
+        <span class="bs-b bs-you"></span>
+      </div>
+      <div class="bs-body bs-pulse">
+        <div class="bs-hero"></div>
+        <div class="bs-line bs-title"></div>
+        <div class="bs-line bs-w80"></div>
+        <div class="bs-line bs-w60"></div>
+        <div class="bs-cards"><div class="bs-card"></div><div class="bs-card"></div><div class="bs-card"></div></div>
+      </div>
+      <div class="bs-tabs"></div>
+    </div>
+    <script>setTimeout(function () { if (!document.getElementById('root').hasAttribute('data-ready')) document.documentElement.classList.add('boot-slow'); }, 8000);</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

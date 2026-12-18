@@ -6,6 +6,7 @@ import { PREMIUM_STORAGE_KEY, PLANS, PLUS_PROMO_OPEN } from '../constants/premiu
 import { isEmailNotConfirmedError, isEmailVerified, isInvalidCredentialsError } from '../utils/auth';
 import { trackEvent } from '../utils/analytics';
 import { joinVia, noteArrival, signupVia, THIS_APP } from '../utils/arrival';
+import { clearAccountCache, SIGNED_OUT_FLAG } from '../utils/signOutCleanup';
 
 const AuthContext = createContext(null);
 
@@ -225,6 +226,16 @@ export function AuthProvider({ children }) {
     }
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    // The account's children and ticks stay in this browser otherwise, and the
+    // signed-out page goes on showing them. Clear them, then start the app
+    // afresh on Today so no screen keeps the old child in memory.
+    clearAccountCache();
+    try {
+      sessionStorage.setItem(SIGNED_OUT_FLAG, '1');
+    } catch {
+      /* storage blocked: the clear above still ran */
+    }
+    window.location.replace('/');
   }, []);
 
   const updateDisplayName = useCallback(async (displayName) => {
