@@ -297,6 +297,7 @@ export const SPA_SHELL_PAGES = [
   { path: ROUTES.adminInbox, title: 'Admin Inbox' },
   { path: ROUTES.adminUsers, title: 'Admin Users' },
   { path: ROUTES.adminPromos, title: 'Admin Promo codes' },
+  { path: ROUTES.adminShop, title: 'Admin Shop' },
   { path: ROUTES.adminBilling, title: 'Admin Billing' },
   { path: ROUTES.adminNewsletter, title: 'Admin Newsletter' },
   { path: ROUTES.adminCommunity, title: 'Admin Community' },
