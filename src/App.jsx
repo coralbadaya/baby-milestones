@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import { useAuth } from './context/AuthContext';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Header from './components/Header';
 import ClayBackdrop from './components/ClayBackdrop';
@@ -42,6 +43,7 @@ const GuideArticle = lazy(() => import('./pages/GuideArticle'));
 const Faq = lazy(() => import('./pages/Faq'));
 const StaticPage = lazy(() => import('./pages/StaticPage'));
 const Login = lazy(() => import('./pages/Login'));
+const PasswordReset = lazy(() => import('./pages/PasswordReset'));
 const SignUp = lazy(() => import('./pages/SignUp'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const Account = lazy(() => import('./pages/Account'));
@@ -147,6 +149,14 @@ function RouteLoading() {
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { passwordRecovery } = useAuth();
+  // A password-reset link may land on any page (Supabase falls back to the site's
+  // home when the address it was given is not on its list): go to "choose a new password".
+  useEffect(() => {
+    if (passwordRecovery && location.pathname !== ROUTES.resetPassword && location.pathname !== ROUTES.forgotPassword) {
+      navigate(ROUTES.resetPassword, { replace: true });
+    }
+  }, [passwordRecovery, location.pathname, navigate]);
 
   const { birthDate, setBirthDate, babyName, babyProfileId } = useBabyIdentity();
   const { checkedItems, toggleCheck } = useMilestoneChecks(babyProfileId);
@@ -372,6 +382,8 @@ function App() {
         <Route path={ROUTES.accessibility} element={<StaticPage pageKey="accessibility" />} />
 
         <Route path={ROUTES.login} element={<Login />} />
+        <Route path={ROUTES.forgotPassword} element={<PasswordReset />} />
+        <Route path={ROUTES.resetPassword} element={<PasswordReset />} />
         <Route path={ROUTES.signup} element={<SignUp />} />
         <Route path={ROUTES.verifyEmail} element={<VerifyEmail />} />
         <Route path={ROUTES.account} element={<Account />} />

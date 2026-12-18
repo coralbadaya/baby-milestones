@@ -49,7 +49,7 @@ Phone tab bar: Today · Album · Community · Baby · More (`MOBILE_TABS`, `MORE
 
 Source of truth: `src/routes.js` · Spec: `docs/information-architecture.md`
 
-Auth: `/login` and `/signup` share one email form · `/verify-email` (optional) · `/account`  
+Auth: `/login` and `/signup` share one email form · `/verify-email` (optional) · `/forgot-password` → `/reset-password` · `/account`  
 Admin: `/admin` · `/admin/insights` · `/admin/inbox` · `/admin/users` · `/admin/promos` · `/admin/diy` · `/admin/newsletter` · `/admin/community` · `/admin/guides`  
 Community permalinks: `/community/feed/:slug` (a post's own page, `src/pages/CommunityPost.jsx`: post, comments with one level of replies, more posts) · `/community/recipes/:id` · `/community/tips/:id`. Today shows three feed posts (`home/TodayCommunity.jsx`, picked by `pickTodayPosts`); Comment and Reply anywhere open the post page at `#comments`.  
 Company: `/contact` · `/feedback`

@@ -54,6 +54,9 @@ function Login() {
         onSubmit={handleSubmit}
         errorAction={errorCode === 'invalid_credentials' ? <Link to={signupLink} state={{ from }}>New here? Create an account</Link> : null}
       />
+      <p className="auth-forgot">
+        <Link to={{ pathname: ROUTES.forgotPassword, search: nextSite ? `?next=${encodeURIComponent(nextSite)}` : '' }} data-action="forgot-password">Forgot your password?</Link>
+      </p>
       <p className="auth-switch">
         New to Yarn Trails? <Link to={signupLink} state={{ from }}>Create a free account</Link>
       </p>
