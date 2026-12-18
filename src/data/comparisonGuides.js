@@ -20,7 +20,7 @@ const comparisonGuides = [
           'AI-illustrated stories with narration from your photos',
           'Interactive 3D flip-book on Plus',
           'Free milestone tracking forever on **Basic**',
-          'First Year Plan at **$49.99/yr** with optional linen bundle',
+          'Plus at **₹2,499 a year** or ₹399 a month, open free to everyone until 31 March 2027',
         ],
       },
       {
@@ -38,34 +38,188 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-album-apps-2026', 'tinybeans-vs-qeepsake'],
+    relatedSlugs: ['best-baby-album-apps', 'tinybeans-vs-qeepsake'],
   },
   {
-    slug: 'best-baby-album-apps-2026',
-    title: 'Best Baby Album Apps in 2026',
-    description: 'Our editorial roundup of the best digital baby album and milestone tracker apps — including AI baby albums, photo journals, and keepsake makers.',
+    slug: 'best-baby-album-apps',
+    title: 'Best Baby Album Apps 2026 & 2027: 8 Baby Book Apps Compared',
+    description:
+      'The best baby album and baby book apps for 2026 and 2027, compared for parents in India: free plans, prices, printing in India and privacy.',
     category: 'Compare',
     icon: 'star',
-    readMinutes: 8,
+    readMinutes: 10,
     author: 'Yarn Trails Editorial Team',
     reviewedBy: 'Pending review',
-    updated: '2026-07-02',
-    intro: 'The category split in **2026**: prompt journals (Qeepsake), private photo sharing (Tinybeans), and AI-rendered storybooks (Yarn Trails). Here is how to pick.',
+    updated: '2026-12-18',
+    intro:
+      'Baby album apps (also called baby book apps) keep your baby’s photos, milestones and little stories in one private place, and most can turn them into a printed book. We compared **8** of them for **2026 and 2027**, with a parent in **India** in mind: what is free, what it costs, whether printing reaches you, and who can see the photos.',
     body: [
       {
-        heading: 'Best AI baby album',
-        paragraphs: ['Yarn Trails — milestone tracking free; Plus stories and a 3D flip-book are open as a promo.'],
+        heading: 'Quick answer: the best baby album apps',
+        list: [
+          '**Best for parents in India:** Yarn Trails Album. Milestones, vaccines and the album in one place, prices in rupees, printed albums delivered in India. (We make it; see how we compared below.)',
+          '**Best free family sharing:** FamilyAlbum. Free unlimited photo and video storage, private to the family you invite.',
+          '**Best private family journal:** Tinybeans. A timeline that grandparents follow; the free plan allows 20 uploads a month.',
+          '**Best for text prompts:** Qeepsake. Questions arrive by text, and your answers become a book.',
+          '**Best for more than one child:** BackThen. A separate timeline for each child, and family join free.',
+          '**Best for a long timeline with growth charts:** TimeHut.',
+          '**Best printed hardcover:** Baby Notebook, a 12 × 12 inch chaptered book (US prices).',
+          '**Best backup, not an album:** Google Photos.',
+        ],
       },
       {
-        heading: 'Best for family photo sharing',
-        paragraphs: ['Tinybeans — private circles for grandparents; less emphasis on AI narrative.'],
+        heading: 'Baby album apps compared',
+        paragraphs: [
+          'Prices were read from each app’s own store listing or help pages on **18 December 2026**. Apps that charge in US dollars may show a different price in the Indian App Store or Google Play.',
+        ],
+        table: {
+          caption: 'Eight baby album and baby book apps compared, checked 18 December 2026',
+          columns: ['App', 'Best for', 'Free plan', 'Paid plan', 'Printing for India', 'How you use it'],
+          rows: [
+            ['Yarn Trails Album', 'Parents in India; milestones, vaccines and album together', 'Milestone tracking free; 2 album photos a month and 5 AI stories', '₹399 a month or ₹2,499 a year; every Plus feature open free until 31 March 2027', 'Yes: printed in India, from ₹1,999', 'Phone browser or computer; add it to your home screen'],
+            ['FamilyAlbum', 'Free family photo sharing', 'Unlimited photos and videos', 'Premium $5.99 a month or $59 a year (US store)', 'Check: print offers vary by country', 'Android and iPhone apps'],
+            ['Tinybeans', 'A private journal grandparents follow', '20 uploads a month, 5 GB, with ads', 'Tinybeans+ $7.99 a month or $74.99 a year, charged in USD', 'Check before ordering a book', 'Android and iPhone apps'],
+            ['Qeepsake', 'Remembering through daily text questions', 'Limited prompts', 'Paid plans; check the current price in the app', 'Check before ordering a book', 'Android and iPhone apps, plus text messages'],
+            ['BackThen', 'Families with more than one child', '1 GB with every feature', 'VIP from $6.49 a month, or $64.99 a year on its website', 'Check before ordering a book', 'Android and iPhone apps'],
+            ['TimeHut', 'A long timeline with growth charts', 'Limited storage', 'VIP; price varies by country', 'Check before ordering', 'Android and iPhone apps'],
+            ['Baby Notebook', 'A chaptered 12 × 12 inch hardcover', 'First three chapters', 'Premium $49.99 a year; book $99 plus shipping', 'US-based; check shipping to India', 'Phone app; check your app store'],
+            ['Google Photos', 'Backing up every photo', '15 GB, shared with Gmail and Drive', 'Google One storage plans', 'No: Google’s print store is not offered in India', 'Android and iPhone apps'],
+          ],
+        },
       },
       {
-        heading: 'Best for text prompts',
-        paragraphs: ['Qeepsake — daily questions by text; strong print upsell.'],
+        heading: '1. Yarn Trails Album: best for parents in India',
+        paragraphs: [
+          'Yarn Trails Album keeps the first year month by month: your photos, a short story for each month, voice messages from family, and a flipbook you can share. It sits beside a free milestone tracker and an India vaccination schedule, so the album fills up from things you already log.',
+          'When the year is done, the album studio at book.yarntrails.com lays the months out as pages to print or download. Printed albums are made and delivered in India, from **₹1,999** (6 inch) to **₹3,499** (12 inch), paid by UPI.',
+        ],
+        list: [
+          '**Free:** milestone tracking, the vaccine schedule, 2 album photos a month, 5 AI stories and a flipbook preview.',
+          '**Plus:** ₹399 a month or ₹2,499 a year for unlimited photos and stories, your-voice narration, 2 seats for grandparents or a partner, and 20% off prints with free shipping. Every Plus feature is open free to everyone until **31 March 2027**.',
+          '**Good to know:** it is a website, not an app-store download. It works in your phone’s browser and can be added to the home screen. It is newer and smaller than the other apps here.',
+        ],
+      },
+      {
+        heading: '2. FamilyAlbum: best free family sharing',
+        paragraphs: [
+          'FamilyAlbum is built for sharing: you invite family, upload photos and videos, and it sorts them by month. Its free plan offers unlimited photo and video storage, which is rare.',
+        ],
+        list: [
+          '**Free:** unlimited photos and videos, with a length limit on videos.',
+          '**Paid:** Premium $5.99 a month or $59 a year, Premium Pro $10.99 a month or $109 a year (US App Store).',
+          '**Good to know:** it is a shared family feed more than a baby book. Free monthly prints and photo books are offered in some countries; check what reaches India before counting on them.',
+        ],
+      },
+      {
+        heading: '3. Tinybeans: best private family journal',
+        paragraphs: [
+          'Tinybeans is a private journal: photos, videos and notes on a timeline that only invited family can see, with milestone prompts along the way. Qeepsake is now part of the same company.',
+        ],
+        list: [
+          '**Free:** 20 uploads a month and 5 GB of storage, with ads.',
+          '**Paid:** Tinybeans+ is $7.99 a month or $74.99 a year, charged in US dollars outside Australia.',
+          '**Good to know:** the free plan fills up quickly in the first months, when you take the most photos.',
+        ],
+      },
+      {
+        heading: '4. Qeepsake: best for text prompts',
+        paragraphs: [
+          'Qeepsake sends you a question by text (“What made her laugh today?”). You reply with words or a photo, and your answers become a journal you can print as a book.',
+        ],
+        list: [
+          '**Free:** a limited set of prompts.',
+          '**Paid:** paid plans add more prompts and channels; book prices depend on format and page count. Check the current price in the app.',
+          '**Good to know:** it suits parents who will answer a text but not open an app. It is lighter on photo sharing.',
+        ],
+      },
+      {
+        heading: '5. BackThen: best for more than one child',
+        paragraphs: [
+          'BackThen gives each child their own timeline of photos, videos and milestones, and family you invite use it free.',
+        ],
+        list: [
+          '**Free:** 1 GB of storage with every feature, so you can try it properly.',
+          '**Paid:** VIP is £4.99, $6.49 or €5.99 a month through the app stores, or £49.99, $64.99 or €59.99 a year on its website, with up to 200 GB of family storage.',
+          '**Good to know:** 1 GB fills fast with video; plan on VIP if you keep it past the first months.',
+        ],
+      },
+      {
+        heading: '6. TimeHut: best for a long timeline with growth charts',
+        paragraphs: [
+          'TimeHut is one of the oldest baby album apps: a chronological timeline of photos and videos, audio diaries, letters to open later, and growth comparisons.',
+        ],
+        list: [
+          '**Free:** limited storage.',
+          '**Paid:** VIP for unlimited storage; the price depends on your country and plan.',
+          '**Good to know:** some long-time users report that features once free now need VIP. Read recent reviews in your app store first.',
+        ],
+      },
+      {
+        heading: '7. Baby Notebook: best printed hardcover',
+        paragraphs: [
+          'Baby Notebook walks you through chapters (pregnancy, family, home, then each stage) and ends in a hardbound 12 × 12 inch book of 100 pages or more.',
+        ],
+        list: [
+          '**Free:** the first three chapters.',
+          '**Paid:** Premium is $49.99 a year and takes 40% off the book, which then costs $99 plus shipping; without it the book is $165.',
+          '**Good to know:** prices and printing are US-based. Check shipping to India before you start.',
+        ],
+      },
+      {
+        heading: '8. Google Photos: best backup, not a baby album',
+        paragraphs: [
+          'Most parents already have Google Photos. It backs up every photo, finds faces and lets family add to a shared album. It is not a baby book: there are no milestones, prompts or monthly pages.',
+        ],
+        list: [
+          '**Free:** 15 GB, shared with Gmail and Google Drive.',
+          '**Good to know:** Google’s own print store and photo books are offered in the US, Canada, the UK and the EU, not India. Keep it as the backup beside whichever album app you pick.',
+        ],
+      },
+      {
+        heading: 'Baby album app or baby book app: is there a difference?',
+        paragraphs: [
+          'Not much. “Baby book app” usually means the app guides you through pages and ends in a printed book. “Baby album app” usually means photos and videos first, shared with family. Most apps now do both, so choose by what you will actually keep doing at 2 a.m.: snapping photos, answering a question, or writing a line.',
+        ],
+      },
+      {
+        heading: 'How to choose: questions to ask before you pay',
+        list: [
+          '**Will you keep it up?** Pick the habit you already have: photos (FamilyAlbum, Tinybeans, Yarn Trails), texts (Qeepsake) or chapters (Baby Notebook).',
+          '**Is the price in rupees?** Apps that charge in USD can cost more once card fees are added.',
+          '**Does the printed book reach India?** Check before you build a whole year in an app whose printing does not ship to you.',
+          '**Can you take everything out?** Make sure you can download the original photos and videos if you stop paying.',
+          '**Who can see it?** Choose invite-only sharing, not public links, for baby photos.',
+          '**Keep a backup.** Whatever you choose, keep the originals in Google Photos or on a computer too.',
+        ],
+      },
+      {
+        heading: 'What changes in 2027',
+        list: [
+          'Yarn Trails’ open Plus promo ends on **31 March 2027**; after that, Basic stays free and Plus is paid.',
+          'Tinybeans and Qeepsake are now one company; their plans may come closer together.',
+          'We will keep this page current as prices change. The date at the top shows when it was last checked.',
+        ],
+      },
+      {
+        heading: 'How we compared',
+        paragraphs: [
+          'We read each app’s store listing, pricing and help pages on 18 December 2026, and wrote down only what they state. Where an app does not publish a price, we say so instead of guessing. No app paid to be listed.',
+          'Yarn Trails Album is our own product. We have listed it with the same facts as the others, including what it does not do.',
+        ],
+        sources: [
+          { href: 'https://blog.family-album.com/blog/is-familyalbum-really-free-what-you-get-without-paying/', label: 'FamilyAlbum: what you get without paying' },
+          { href: 'https://apps.apple.com/us/app/-/id935672069', label: 'FamilyAlbum on the App Store' },
+          { href: 'https://tinybeans.helpscoutdocs.com/article/83-whats-the-difference-between-free-tinybeans-and-tinybeans', label: 'Tinybeans: free vs Tinybeans+' },
+          { href: 'https://qeepsake-help-center.helpscoutdocs.com/article/173-how-much-do-qeepsake-books-cost', label: 'Qeepsake: book prices' },
+          { href: 'https://www.backthen.com/faq/subscriptions/how-much-does-a-subscription-cost/', label: 'BackThen: subscription prices' },
+          { href: 'https://apps.apple.com/us/app/id565951606', label: 'TimeHut on the App Store' },
+          { href: 'https://babynotebookapp.com/faqs/', label: 'Baby Notebook: FAQs' },
+          { href: 'https://support.google.com/photos/answer/7378942', label: 'Google Photos: where photo books are sold' },
+          { href: '/premium', label: 'Yarn Trails Plus: plans and limits' },
+        ],
       },
     ],
-    relatedSlugs: ['yarntrails-vs-qeepsake', 'digital-baby-album-guide'],
+    relatedSlugs: ['digital-baby-album-guide', 'yarntrails-vs-qeepsake', 'tinybeans-vs-qeepsake'],
   },
   {
     slug: 'tinybeans-vs-qeepsake',
@@ -92,7 +246,7 @@ const comparisonGuides = [
         paragraphs: ['Yarn Trails if you want an AI baby album with a free milestone tracker. Plus stories are open as a promo.'],
       },
     ],
-    relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-album-apps-2026'],
+    relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-album-apps'],
   },
   {
     slug: 'digital-baby-album-guide',
@@ -116,7 +270,7 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-album-apps-2026'],
+    relatedSlugs: ['best-baby-album-apps'],
   },
   {
     slug: 'new-grandparent-gifts',
@@ -139,7 +293,7 @@ const comparisonGuides = [
         ],
       },
     ],
-    relatedSlugs: ['best-baby-album-apps-2026'],
+    relatedSlugs: ['best-baby-album-apps'],
   },
   {
     slug: 'baby-memory-album-alternatives',

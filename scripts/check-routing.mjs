@@ -77,7 +77,8 @@ const mustLoad = [
 const mustRedirect = [
   ['/community', '/community/feed'],
   ['/guides/baby-memory-book-alternatives', '/guides/baby-memory-album-alternatives'],
-  ['/guides/best-baby-book-apps-2026', '/guides/best-baby-album-apps-2026'],
+  ['/guides/best-baby-book-apps-2026', '/guides/best-baby-album-apps'],
+  ['/guides/best-baby-album-apps-2026', '/guides/best-baby-album-apps'],
   ['/guides/digital-baby-book-guide', '/guides/digital-baby-album-guide'],
 ];
 const must404 = [

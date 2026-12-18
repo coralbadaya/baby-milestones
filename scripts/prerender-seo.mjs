@@ -123,22 +123,30 @@ function linkEmails(text) {
   );
 }
 
+/** Guide text: emails become links, **bold** becomes <strong>. */
+function richHtml(text) {
+  return linkEmails(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
 function blocksToHtml(blocks = []) {
   return blocks.map((block) => {
     const heading = block.heading ? `<h2>${escapeHtml(block.heading)}</h2>` : '';
     const chips = block.sources?.length
-      ? `<ul>${block.sources.map((source) => `<li><a href="${source.to}">${escapeHtml(source.label)}</a></li>`).join('')}</ul>`
+      ? `<ul>${block.sources.map((source) => `<li><a href="${escapeHtml(source.href || source.to)}">${escapeHtml(source.label)}</a></li>`).join('')}</ul>`
       : '';
-    const paragraphs = (block.paragraphs || []).map((p) => `<p>${linkEmails(p)}</p>`).join('');
+    const table = block.table
+      ? `<table><caption>${escapeHtml(block.table.caption)}</caption><thead><tr>${block.table.columns.map((c) => `<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${block.table.rows.map((row) => `<tr>${row.map((cell, j) => (j === 0 ? `<th scope="row">${richHtml(cell)}</th>` : `<td>${richHtml(cell)}</td>`)).join('')}</tr>`).join('')}</tbody></table>`
+      : '';
+    const paragraphs = (block.paragraphs || []).map((p) => `<p>${richHtml(p)}</p>`).join('');
     const list = block.list?.length
-      ? `<ul>${block.list.map((item) => `<li>${linkEmails(item)}</li>`).join('')}</ul>`
+      ? `<ul>${block.list.map((item) => `<li>${richHtml(item)}</li>`).join('')}</ul>`
       : '';
     const facts = block.facts?.length
       ? `<dl>${block.facts.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${Array.isArray(value)
         ? value.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`).join(' · ')
         : escapeHtml(value)}</dd>`).join('')}</dl>`
       : '';
-    return `${heading}${chips}${paragraphs}${facts}${list}`;
+    return `${heading}${chips}${paragraphs}${table}${facts}${list}`;
   }).join('');
 }
 

@@ -133,7 +133,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/guides/milestone-cards-printable', label: 'Milestone cards guide' },
       { to: '/baby#moments', label: 'Life firsts' },
       { to: '/premium', label: 'Plus baby album & stories' },
-      { to: '/guides/best-baby-album-apps-2026', label: 'Best baby album apps' },
+      { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/month/6', label: 'Month 6 milestone tracker' },
     ],
     faqs: [
@@ -384,7 +384,7 @@ export const GUIDE_SEO_EXTRA = {
   'yarntrails-vs-qeepsake': {
     productLinks: [
       { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
-      { to: '/guides/best-baby-album-apps-2026', label: 'Best baby album apps 2026' },
+      { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/premium', label: 'Yarn Trails Plus' },
       { to: '/baby', label: 'My Baby — free tracker' },
     ],
@@ -407,37 +407,45 @@ export const GUIDE_SEO_EXTRA = {
       },
     ],
   },
-  'best-baby-album-apps-2026': {
+  'best-baby-album-apps': {
     productLinks: [
+      { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/guides/tinybeans-vs-qeepsake', label: 'Tinybeans vs Qeepsake' },
-      { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
+      { to: '/baby/book', label: 'Yarn Trails Album' },
       { to: '/premium', label: 'Yarn Trails Plus' },
-      { to: '/tools/milestone-cards', label: 'Free milestone photo cards' },
     ],
     faqs: [
       {
         q: 'What is the best baby album app in 2026?',
-        a: 'The best app is the one you open. Yarn Trails is for AI stories and a flip-book on top of a free tracker. Qeepsake is for text prompts. Tinybeans is for a private family photo circle.',
+        a: 'It depends on the habit you will keep. For parents in India, Yarn Trails Album keeps milestones, vaccines and the album together, priced in rupees, with printing in India. FamilyAlbum is the best free way to share photos with family, Tinybeans the best private journal, and Qeepsake the best if you would rather answer a text question.',
+      },
+      {
+        q: 'What is the best baby book app?',
+        a: 'Baby book apps and baby album apps are mostly the same thing. If you want a printed book at the end, look at Yarn Trails Album (printed in India), Baby Notebook (a 12 × 12 inch hardcover, US prices) and Qeepsake (books from your answers).',
       },
       {
         q: 'Which baby album apps are free?',
-        a: 'Yarn Trails Basic tracks milestones without a subscription. Other apps often limit photos, print, or prompts on free plans — read each current store listing; we do not invent prices or download counts.',
+        a: 'FamilyAlbum stores unlimited photos and videos free. Tinybeans is free for 20 uploads a month. BackThen gives 1 GB free. Yarn Trails tracks milestones free, with 2 album photos a month and 5 AI stories, and all of Plus is open free until 31 March 2027.',
       },
       {
-        q: 'Is an AI baby story the same as a photo journal?',
-        a: 'No. A photo journal stores pictures. An AI baby story turns photos and milestones into a narrated page. Those stories are a Plus feature, open as a promo right now. The tracker itself stays free.',
+        q: 'Can I print a baby album in India?',
+        a: 'Yes. Yarn Trails prints albums in India from ₹1,999, paid by UPI. Many other apps print in the US or Europe, and Google’s own photo books are not sold in India, so check shipping before you build a year in an app.',
       },
       {
-        q: 'Where should I start on Yarn Trails?',
-        a: 'My Baby for the month, the digital baby album guide for how stories work, and Plus only if you want the album.',
+        q: 'Will these apps still be good in 2027?',
+        a: 'All eight are active as of 18 December 2026. Prices change: Yarn Trails’ open Plus promo ends on 31 March 2027, and Tinybeans and Qeepsake are now one company. We update this page when prices change.',
+      },
+      {
+        q: 'Is Yarn Trails an app?',
+        a: 'It is a website that works like an app: open yarntrails.com in your phone’s browser and add it to your home screen. There is nothing to download from an app store.',
       },
     ],
   },
   'tinybeans-vs-qeepsake': {
     productLinks: [
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
-      { to: '/guides/best-baby-album-apps-2026', label: 'Best baby album apps 2026' },
+      { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
       { to: '/premium', label: 'Yarn Trails Plus' },
     ],
@@ -463,7 +471,7 @@ export const GUIDE_SEO_EXTRA = {
   'digital-baby-album-guide': {
     productLinks: [
       { to: '/premium', label: 'Yarn Trails Plus — baby album' },
-      { to: '/guides/best-baby-album-apps-2026', label: 'Best baby album apps 2026' },
+      { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/baby', label: 'My Baby' },
       { to: '/tools/milestone-cards', label: 'Milestone photo cards' },

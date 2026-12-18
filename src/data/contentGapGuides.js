@@ -324,7 +324,7 @@ const contentGapGuides = [
         ],
       },
     ],
-    relatedSlugs: ['milestone-cards-printable', 'best-baby-album-apps-2026', '3-month-old-milestones'],
+    relatedSlugs: ['milestone-cards-printable', 'best-baby-album-apps', '3-month-old-milestones'],
   },
   {
     slug: 'starting-solids-guide',
