@@ -1,15 +1,21 @@
 import { useCallback, useId, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { interact } from '../utils/haptics';
 import Icon from './Icon';
 import Sheet from './Sheet';
-import { CART_URL, WHATSAPP_PRESETS, whatsappLink } from '../utils/whatsappMessage';
+import { useAuth } from '../context/AuthContext';
+import { useSharedCartCount } from '../utils/sharedCart';
+import { CART_URL, presetsFor, whatsappLink } from '../utils/whatsappMessage';
 
 
 function WhatsAppSheet({ name, onClose }) {
   const titleId = useId();
   const fieldId = useId();
-  const [preset, setPreset] = useState(WHATSAPP_PRESETS[0].key);
-  const [message, setMessage] = useState(() => WHATSAPP_PRESETS[0].text(name));
+  const { pathname } = useLocation();
+  // Opened on an Album page, the Album question comes first; elsewhere the order one.
+  const [presets] = useState(() => presetsFor(pathname));
+  const [preset, setPreset] = useState(presets[0].key);
+  const [message, setMessage] = useState(() => presets[0].text(name));
 
   const choose = (item) => {
     interact('tap', 'selection');
@@ -30,7 +36,7 @@ function WhatsAppSheet({ name, onClose }) {
       </header>
 
       <div className="wa-sheet__presets" role="radiogroup" aria-label="Ready-made messages">
-        {WHATSAPP_PRESETS.map((item) => (
+        {presets.map((item) => (
           <button
             key={item.key}
             type="button"
@@ -74,12 +80,17 @@ function WhatsAppSheet({ name, onClose }) {
 }
 
 /**
- * WhatsApp and Cart, always in the header once a parent is signed in,
- * on a phone and on a wide screen.
+ * WhatsApp and Cart, in the header of every page, for visitors and parents,
+ * on a phone and on a wide screen. book.yarntrails.com and gifts.yarntrails.com
+ * have the same pair in the same place. The cart is the one the gift shop keeps:
+ * its count shows here, and Cart opens it there.
  */
-export default function HeaderQuickActions({ name, className = '' }) {
+export default function HeaderQuickActions({ name = '', className = '' }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+  const { user } = useAuth();
+  const count = useSharedCartCount(user?.id || '');
+  const cartLabel = count ? `Cart, ${count} ${count === 1 ? 'thing' : 'things'}` : 'Cart, empty';
 
   return (
     <div className={`header-quick ${className}`.trim()}>
@@ -98,11 +109,17 @@ export default function HeaderQuickActions({ name, className = '' }) {
       <a
         className="header-quick__btn header-quick__btn--cart"
         href={CART_URL}
-        aria-label="Cart: Yarn Trails gift boxes"
-        title="Cart"
+        aria-label={cartLabel}
+        title={cartLabel}
+        data-cart-count={count || undefined}
         onClick={() => interact('tap', 'selection')}
       >
         <Icon name="shopping-cart" size={22} />
+        {count > 0 ? (
+          <span key={count} className="header-quick__badge" aria-hidden="true">
+            {count > 9 ? '9+' : count}
+          </span>
+        ) : null}
       </a>
       {open ? <WhatsAppSheet name={name} onClose={close} /> : null}
     </div>

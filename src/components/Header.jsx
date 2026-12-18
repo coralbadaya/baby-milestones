@@ -8,6 +8,7 @@ import HeaderMobileActions, { accountHolderName } from './HeaderMobileActions';
 import HeaderQuickActions from './HeaderQuickActions';
 import AccountMenu from './AccountMenu';
 import ChildSwitcher from './children/ChildSwitcher';
+import SiteSwitcher from './SiteSwitcher';
 import MobileTabBar from './MobileTabBar';
 
 function pagePath(to) {
@@ -54,6 +55,7 @@ function Header() {
           <Link to={PRIMARY_NAV[0].to} className="header-logo" onClick={onNav}>
             <CoralLogo variant="lockup" size={27} tagline={null} />
           </Link>
+          <SiteSwitcher current="yarntrails" />
           <ChildSwitcher variant="header" />
           <nav className="header-nav" aria-label="Primary">
             <div className="header-nav-links">
@@ -86,7 +88,7 @@ function Header() {
               ))}
             </div>
             <div className="header-nav-foot">
-              {!loading && user ? <HeaderQuickActions name={holder} /> : null}
+              {!loading ? <HeaderQuickActions name={holder} /> : null}
               {!loading && (
                 user ? (
                   <AccountMenu name={holder} />
