@@ -12,7 +12,7 @@ import { ROUTES } from '../routes';
 import { communityItemPath } from '../utils/communityUrls';
 import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
-import { trackCommunityComment, trackCommunityReaction } from '../utils/communityTracking';
+import { trackCommunityReaction } from '../utils/communityTracking';
 import { useMemories } from '../hooks/useMemories';
 import { useCommunityRecipes } from '../hooks/useCommunityRecipes';
 import { useCommunityTips } from '../hooks/useCommunityTips';
@@ -66,7 +66,6 @@ function Community({ currentMonth, tab, itemId }) {
     memories,
     loading: memoriesLoading,
     addMemory,
-    addComment,
     reactToMemory,
     recordShare,
     submitStatus,
@@ -114,12 +113,6 @@ function Community({ currentMonth, tab, itemId }) {
     trackCommunityReaction('feed', memoryId, reaction);
     return reactToMemory(memoryId, reaction);
   }, [reactToMemory]);
-
-  const handleComment = useCallback(async (memoryId, text, author) => {
-    const result = await addComment(memoryId, text, author);
-    if (result?.ok) trackCommunityComment('feed', memoryId);
-    return result;
-  }, [addComment]);
 
   const handleCreate = useCallback(async (memory) => {
     const result = await addMemory(memory);
@@ -181,10 +174,7 @@ function Community({ currentMonth, tab, itemId }) {
             ) : (
               <MemoryFeed
                 memories={memories}
-                itemId={itemId}
-                canComment={Boolean(user)}
                 onReact={handleReact}
-                onAddComment={handleComment}
                 onShare={recordShare}
               />
             )

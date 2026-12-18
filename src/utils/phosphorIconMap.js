@@ -4,6 +4,7 @@
  */
 import {
   Airplane,
+  ArrowBendUpLeft,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -166,6 +167,7 @@ export const PHOSPHOR_ICON_MAP = {
   heart: Heart,
   'shopping-cart': ShoppingCart,
   'speech-bubble': ChatsCircle,
+  reply: ArrowBendUpLeft,
   luggage: Suitcase,
   calendar: Calendar,
   medical: FirstAid,

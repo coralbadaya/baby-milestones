@@ -1,25 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import MemoryCard from './MemoryCard';
 import TagFilterBar from './TagFilterBar';
 import Icon from '../Icon';
 import { interact } from '../../utils/haptics';
 import { buildTagOptions } from '../../utils/tagFilters';
 import { MEMORY_TYPE_FILTERS, filterMemory } from '../../utils/memoryFilters';
-import { memoryMatchesPermalink } from '../../utils/communityUrls';
 import {
   clampPage,
   pageCount,
   pageItems,
-  pageOfItem,
   pageRangeLabel,
   pageWindow,
 } from '../../utils/communityEngagement';
 
-function MemoryFeed({ memories, itemId, canComment, onReact, onAddComment, onShare }) {
+/** The feed list. Each post's own page is CommunityPost (/community/feed/:slug). */
+function MemoryFeed({ memories, onReact, onShare }) {
   const [typeFilter, setTypeFilter] = useState('all');
   const [tagFilter, setTagFilter] = useState('all');
   const [page, setPage] = useState(1);
-  const [openedItem, setOpenedItem] = useState(null);
   const listRef = useRef(null);
 
   const tagOptions = useMemo(
@@ -37,26 +35,6 @@ function MemoryFeed({ memories, itemId, canComment, onReact, onAddComment, onSha
   const totalPages = pageCount(filtered.length);
   const currentPage = clampPage(page, filtered.length);
   const visible = pageItems(filtered, currentPage);
-
-  // A link to one post clears the filters and opens the page that post is on, once.
-  if (itemId && openedItem !== itemId) {
-    const newestFirst = [...memories].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const linkedPage = pageOfItem(newestFirst, (m) => memoryMatchesPermalink(m, itemId));
-    if (linkedPage) {
-      setOpenedItem(itemId);
-      setTypeFilter('all');
-      setTagFilter('all');
-      setPage(linkedPage);
-    }
-  }
-
-  useEffect(() => {
-    if (!itemId) return;
-    const match = memories.find((m) => memoryMatchesPermalink(m, itemId));
-    if (!match) return;
-    const el = document.getElementById(`community-memory-${match.id}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [itemId, memories, filtered, currentPage]);
 
   const chooseType = (id) => {
     setTypeFilter(id);
@@ -132,10 +110,7 @@ function MemoryFeed({ memories, itemId, canComment, onReact, onAddComment, onSha
             <MemoryCard
               key={memory.id}
               memory={memory}
-              highlighted={memoryMatchesPermalink(memory, itemId)}
-              canComment={canComment}
               onReact={onReact}
-              onAddComment={onAddComment}
               onShare={onShare}
             />
           ))

@@ -2550,3 +2550,8 @@ a.admin-stat-card:hover {
 .admin-shop-footnote {
   padding: 0.75rem 1.25rem 1rem;
 }
+
+.admin-comment-list--full .admin-comment-item--reply {
+  margin-left: 2rem;
+  border-left: 3px solid var(--admin-border, #e5e0ef);
+}

@@ -87,6 +87,7 @@ async function fetchPublishedMemories() {
       text: comment.text,
       author: comment.author_name,
       timestamp: comment.created_at,
+      parentId: comment.parent_id ?? null,
     });
   }
 
@@ -189,10 +190,11 @@ export function useMemories() {
   /**
    * Add a comment. It is written to the database under the signed-in account;
    * nothing is kept only in the browser.
-   * @param {string} memoryId @param {string} text @param {string} [author]
+   * With `parentId`, it is a reply filed under that comment.
+   * @param {string} memoryId @param {string} text @param {string} [author] @param {string | null} [parentId]
    * @returns {Promise<{ ok: boolean, reason?: 'signin' | 'unavailable' | 'error' }>}
    */
-  const addComment = useCallback(async (memoryId, text, author) => {
+  const addComment = useCallback(async (memoryId, text, author, parentId = null) => {
     if (!user?.id) return SIGN_IN_REQUIRED;
     const target = memories.find((m) => m.id === memoryId);
     if (!target?._dbId) return { ok: false, reason: 'unavailable' };
@@ -203,6 +205,7 @@ export function useMemories() {
         memory_id: target._dbId,
         text,
         author_name: author || profile?.display_name || user.email?.split('@')[0] || 'Member',
+        ...(parentId ? { parent_id: parentId } : {}),
       })
       .select()
       .single();
@@ -215,7 +218,13 @@ export function useMemories() {
               ...m,
               comments: [
                 ...m.comments,
-                { id: data.id, text: data.text, author: data.author_name, timestamp: data.created_at },
+                {
+                  id: data.id,
+                  text: data.text,
+                  author: data.author_name,
+                  timestamp: data.created_at,
+                  parentId: data.parent_id ?? null,
+                },
               ],
             }
           : m,

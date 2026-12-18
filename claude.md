@@ -44,14 +44,14 @@ Before merge: `npm test` · `npm run verify:data` (if data changed) · `npm run 
 
 ## Routes (summary)
 
-Primary nav (desktop): Today · My Baby · My Care · Essentials · Community · Guides
-Phone tab bar: Today · Baby · Essentials · Baby book · More (`MOBILE_TABS`, `MORE_MENU`, `mobileTabFromPath` in `src/routes.js`; `src/components/MobileTabBar.jsx`). Vaccination lives on Essentials. All 36 months: `/milestones`.
+Primary nav (desktop): Today · Album · Community · My Baby · My Care · Guides. Essentials, Shopping, Travel and Vaccination sit in My Baby's menu.
+Phone tab bar: Today · Album · Community · Baby · More (`MOBILE_TABS`, `MORE_MENU`, `mobileTabFromPath` in `src/routes.js`; `src/components/MobileTabBar.jsx`). Essentials, Shopping, Travel and Vaccination light Baby; My Care and Guides are in More. All 36 months: `/milestones`.
 
 Source of truth: `src/routes.js` · Spec: `docs/information-architecture.md`
 
 Auth: `/login` and `/signup` share one email form · `/verify-email` (optional) · `/account`  
 Admin: `/admin` · `/admin/insights` · `/admin/inbox` · `/admin/users` · `/admin/promos` · `/admin/diy` · `/admin/newsletter` · `/admin/community` · `/admin/guides`  
-Community permalinks: `/community/feed/:slug` · `/community/recipes/:id` · `/community/tips/:id`  
+Community permalinks: `/community/feed/:slug` (a post's own page, `src/pages/CommunityPost.jsx`: post, comments with one level of replies, more posts) · `/community/recipes/:id` · `/community/tips/:id`. Today shows three feed posts (`home/TodayCommunity.jsx`, picked by `pickTodayPosts`); Comment and Reply anywhere open the post page at `#comments`.  
 Company: `/contact` · `/feedback`
 
 ---

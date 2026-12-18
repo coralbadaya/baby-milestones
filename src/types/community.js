@@ -8,6 +8,7 @@
  * @property {string} text
  * @property {string} author
  * @property {string} timestamp
+ * @property {string | null} [parentId] the comment this replies to
  */
 
 /**

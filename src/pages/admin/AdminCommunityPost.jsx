@@ -63,6 +63,20 @@ function rowToForm(row) {
   };
 }
 
+/** Comments in reading order: each top-level comment, then its replies, marked with whom they answer. */
+function threadedAdminComments(rows) {
+  const byTime = (a, b) => new Date(a.created_at) - new Date(b.created_at);
+  const ids = new Set(rows.map((r) => r.id));
+  const out = [];
+  for (const top of rows.filter((r) => !r.parent_id || !ids.has(r.parent_id)).sort(byTime)) {
+    out.push(top);
+    for (const reply of rows.filter((r) => r.parent_id === top.id).sort(byTime)) {
+      out.push({ ...reply, replyTo: top.author_name || 'Anonymous' });
+    }
+  }
+  return out;
+}
+
 function AdminCommunityPost() {
   const { postId } = useParams();
   const [searchParams] = useSearchParams();
@@ -233,11 +247,14 @@ function AdminCommunityPost() {
 
   const handleDeleteComment = async (commentId) => {
     if (!isAdmin) return;
-    if (!window.confirm('Delete this comment?')) return;
+    const replies = comments.filter((c) => c.parent_id === commentId).length;
+    if (!window.confirm(replies
+      ? `Delete this comment and its ${replies} ${replies === 1 ? 'reply' : 'replies'}?`
+      : 'Delete this comment?')) return;
     interact('tap', 'light');
     try {
       await deleteMemoryComment(commentId);
-      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      setComments((prev) => prev.filter((c) => c.id !== commentId && c.parent_id !== commentId));
       if (editingCommentId === commentId) cancelEditComment();
       showNotice('Comment deleted');
     } catch (err) {
@@ -438,8 +455,11 @@ function AdminCommunityPost() {
               <p className="admin-muted">No comments on this post yet.</p>
             ) : (
               <ul className="admin-comment-list admin-comment-list--full">
-                {comments.map((c) => (
-                  <li key={c.id} className="admin-comment-item admin-comment-item--full">
+                {threadedAdminComments(comments).map((c) => (
+                  <li
+                    key={c.id}
+                    className={`admin-comment-item admin-comment-item--full${c.replyTo ? ' admin-comment-item--reply' : ''}`}
+                  >
                     {editingCommentId === c.id ? (
                       <div className="admin-comment-edit">
                         <label className="admin-field">
@@ -476,6 +496,7 @@ function AdminCommunityPost() {
                       <>
                         <div className="admin-comment-item__head">
                           <strong>{c.author_name || 'Anonymous'}</strong>
+                          {c.replyTo && <span className="admin-muted">replying to {c.replyTo}</span>}
                           <span className="admin-muted">
                             {c.author_id ? 'Member account on record' : 'No account on record'}
                           </span>

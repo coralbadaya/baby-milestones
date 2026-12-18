@@ -6,7 +6,7 @@
 
 ## Top bar (desktop) and bottom bar (phone)
 
-Seven journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. On a phone the five jobs are Today · Baby · Essentials · Baby book · More.
+Seven journey links in one 56px row, plus account and Plus. A section that holds more than one page opens a square menu, and each row uses that page's name. Desktop order: Today · Album · Community · My Baby · My Care · Guides; My Baby's menu holds All milestones, Vaccination, Essentials, Shopping and Travel. On a phone the five jobs are Today · Album · Community · Baby · More.
 
 | Label | Route | Section key | Purpose |
 |-------|-------|-------------|---------|
@@ -28,7 +28,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 
 **Bar end (desktop):** Sign in / Account + **Plus** square button — not in `PRIMARY_NAV` data.
 
-**Mobile bottom bar (5 items):** Today · Baby · Essentials · Baby book · More. Vaccination is a card on Essentials, not its own tab.
+**Mobile bottom bar (5 items):** Today · Album · Community · Baby · More. Essentials, Shopping, Travel and Vaccination light Baby; My Care, Essentials, Vaccination, Guides and FAQ are in More.
 
 ### Demoted to footer
 
@@ -121,7 +121,7 @@ See [`docs/auth-membership-admin.md`](auth-membership-admin.md) for the shared c
 
 ## Mobile bottom nav
 
-Today · Baby · Essentials · Book · More. Shopping, Travel, and Vaccination light Essentials. On a phone, product screens end in one line: Privacy, the medical disclaimer, and Sources. Guides, company, legal, Plus, and the sources page keep the full footer. From 769px up, every public page keeps the full footer. Premium stays in the header and in that footer.
+Today · Album · Community · Baby · More. Essentials, Shopping, Travel, and Vaccination light Baby. On a phone, product screens end in one line: Privacy, the medical disclaimer, and Sources. Guides, company, legal, Plus, and the sources page keep the full footer. From 769px up, every public page keeps the full footer. Premium stays in the header and in that footer.
 
 ---
 
