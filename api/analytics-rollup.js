@@ -42,5 +42,8 @@ export default async function handler(req, res) {
     res.status(500).json({ error: error.message });
     return;
   }
-  res.status(200).json(data || { ok: true });
+  // Old guest carts and finished carts from the shop (book. and gifts.yarntrails.com).
+  // A missing function (migration not applied yet) must not fail the rollup.
+  const pruned = await supabase.rpc('shop_prune_carts');
+  res.status(200).json({ ...(data || { ok: true }), shopCartsPruned: pruned.error ? null : pruned.data });
 }

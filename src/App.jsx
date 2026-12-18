@@ -54,6 +54,7 @@ const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminUserDetail = lazy(() => import('./pages/admin/AdminUserDetail'));
 const AdminPromos = lazy(() => import('./pages/admin/AdminPromos'));
 const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'));
+const AdminShop = lazy(() => import('./pages/admin/AdminShop'));
 const AdminDiyImages = lazy(() => import('./pages/admin/AdminDiyImages'));
 const AdminGuides = lazy(() => import('./pages/admin/AdminGuides'));
 const AdminDiyImageEdit = lazy(() => import('./pages/admin/AdminDiyImageEdit'));
@@ -380,6 +381,7 @@ function App() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="users/:userId" element={<AdminUserDetail />} />
           <Route path="promos" element={<AdminPromos />} />
+          <Route path="shop" element={<AdminShop />} />
           <Route path="billing" element={<AdminBilling />} />
           <Route path="diy" element={<AdminDiyImages />} />
           <Route path="diy/:activityId" element={<AdminDiyImageEdit />} />
