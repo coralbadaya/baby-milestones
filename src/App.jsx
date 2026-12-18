@@ -36,6 +36,7 @@ const Vaccination = lazy(() => import('./pages/Vaccination'));
 const Travel = lazy(() => import('./pages/Travel'));
 const MomCare = lazy(() => import('./pages/MomCare'));
 const Community = lazy(() => import('./pages/Community'));
+const CommunityPost = lazy(() => import('./pages/CommunityPost'));
 const Guides = lazy(() => import('./pages/Guides'));
 const GuideArticle = lazy(() => import('./pages/GuideArticle'));
 const Faq = lazy(() => import('./pages/Faq'));
@@ -314,6 +315,7 @@ function App() {
           )}
         />
         <Route path={ROUTES.community} element={<Navigate to={ROUTES.communityTab('feed')} replace />} />
+        <Route path="/community/feed/:itemId" element={<CommunityPost />} />
         <Route
           path="/community/:tab/:itemId"
           element={(

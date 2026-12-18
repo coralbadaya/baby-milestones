@@ -8,6 +8,7 @@ import ConversionBand from '../components/ConversionBand';
 import WelcomeHero from '../components/WelcomeHero';
 import HomeJobs from '../components/HomeJobs';
 import BookPortal from '../components/BookPortal';
+import TodayCommunity from '../components/home/TodayCommunity';
 import Timeline from '../components/Timeline';
 import MonthDial from '../components/home/MonthDial';
 import Reveal from '../components/home/Reveal';
@@ -126,6 +127,8 @@ function Home({
       {isWelcomeMode && <MonthDial />}
 
       <BookPortal />
+
+      <TodayCommunity currentMonth={showPersonalized ? currentMonth : null} />
 
       {birthDate && (
         <Reveal as="section" className="td-wrap td-section td-journey">

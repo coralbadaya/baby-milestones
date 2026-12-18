@@ -78,6 +78,10 @@ The one plum card on Today — plum gradient, a gold clay button, and the title 
 
 A small 3D book (`home/OpeningBook.jsx`) opens as the card scrolls into view: the cover swings back, a page follows it, and the spread shows the project's own month stills with a line each. Stars twinkle behind the words. The book is decoration (`aria-hidden`); the words and the link are the card.
 
+### 4b. From other parents (`home/TodayCommunity.jsx`)
+
+Right after the Album, in the same order as the top bar. Three Mom Feed posts (`pickTodayPosts` in `utils/community.js`): within two months of the baby's age first, then what other parents are liking and commenting on in the last two weeks, then what is new. Each card (`community/CommunityPostTeaser.jsx`) shows type, age, title, two lines, and the newest comment. The card opens the post's page; **Comment** and **Reply** open it at `#comments` with the box ready; the heart works in place. A swipe rail on a phone, three across from 860px. Fewer than three posts: the empty place is a **Share a moment** card to `/community/create`. Hidden when the feed is empty. Shown in welcome mode too.
+
 ### 5. Continue your journey (`Timeline` carousel)
 
 - Follows the baby book card, above This week's focus.
@@ -210,6 +214,7 @@ Rules:
 
 - `src/pages/Home.jsx`
 - `src/components/WelcomeHero.jsx`, `TodayHero.jsx`, `BabyNameField.jsx`, `HomeJobs.jsx`, `TodayFocus.jsx`, `BookPortal.jsx`
+- `src/components/home/TodayCommunity.jsx`, `src/components/community/CommunityPostTeaser.jsx`, `src/styles/community-post.css`
 - `src/components/home/` — `HeroScenes.jsx`, `MonthDial.jsx`, `OpeningBook.jsx`, `TrailBand.jsx`, `TrailEnd.jsx`, `YarnTrail.jsx`, `YarnUnderline.jsx`, `YarnKnot.jsx`, `Reveal.jsx`
 - `src/hooks/useScrollScene.js`, `useTilt.js`, `useCountUp.js`, `useSectionReveal.js` · `src/utils/scrollScenes.js`
 - `src/components/BirthDatePicker.jsx`, `src/utils/birthDate.js`, `src/styles/birth-date-picker.css`

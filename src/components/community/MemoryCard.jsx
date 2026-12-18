@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { interact } from '../../utils/haptics';
 import { getMemoryTypeConfig, formatRelativeTime } from '../../utils/communityHelpers';
-import { communityItemUrl } from '../../utils/communityUrls';
+import { communityItemPath, communityItemUrl } from '../../utils/communityUrls';
 import {
   commentInfo,
   reactionActionLabel,
@@ -19,8 +19,22 @@ const REACTIONS = [
   { kind: 'support', icon: 'handshake' },
 ];
 
-function MemoryCard({ memory, highlighted, canComment, onReact, onAddComment, onShare }) {
-  const [showComments, setShowComments] = useState(false);
+/**
+ * A feed post. In the feed (`variant="list"`) its title and Comment button open
+ * the post's own page; on that page (`variant="page"`) the thread is open below it.
+ */
+function MemoryCard({
+  memory,
+  highlighted,
+  canComment,
+  onReact,
+  onAddComment,
+  onShare,
+  variant = 'list',
+  focusComment = false,
+}) {
+  const isPage = variant === 'page';
+  const postPath = communityItemPath('feed', memory.id);
   const typeCfg = getMemoryTypeConfig(memory.type);
   const commentCount = memory.comments.length;
   const shares = memory.shares || 0;
@@ -38,7 +52,7 @@ function MemoryCard({ memory, highlighted, canComment, onReact, onAddComment, on
   return (
     <article
       id={`community-memory-${memory.id}`}
-      className={`content-card memory-card card-accent-top${highlighted ? ' memory-card--permalink' : ''}`}
+      className={`content-card memory-card card-accent-top${highlighted ? ' memory-card--permalink' : ''}${isPage ? ' memory-card--page' : ''}`}
       style={{ '--cat-color': 'var(--coral-primary)' }}
     >
       <header className="memory-card-header">
@@ -52,7 +66,15 @@ function MemoryCard({ memory, highlighted, canComment, onReact, onAddComment, on
         </span>
       </header>
 
-      <h3 className="memory-card-title">{memory.title}</h3>
+      {isPage ? (
+        <h1 className="memory-card-title memory-card-title--page">{memory.title}</h1>
+      ) : (
+        <h3 className="memory-card-title">
+          <Link to={postPath} className="memory-card-title__link" onClick={() => interact('tap', 'light')}>
+            {memory.title}
+          </Link>
+        </h3>
+      )}
       <p className="memory-card-content">{memory.content}</p>
 
       {memory.tags?.length > 0 && (
@@ -83,20 +105,35 @@ function MemoryCard({ memory, highlighted, canComment, onReact, onAddComment, on
               </button>
             );
           })}
-          <button
-            type="button"
-            className="memory-action-btn memory-tip"
-            aria-expanded={showComments}
-            aria-label={`Comments — ${commentInfo(commentCount)}`}
-            data-tip={commentInfo(commentCount)}
-            onClick={() => {
-              interact('tap', 'light');
-              setShowComments((open) => !open);
-            }}
-          >
-            <Icon name="speech-bubble" size={18} />
-            <span>{commentCount > 0 ? commentCount : 'Comment'}</span>
-          </button>
+          {isPage ? (
+            <a
+              href="#comments"
+              className="memory-action-btn memory-tip"
+              aria-label={`Comments — ${commentInfo(commentCount)}`}
+              data-tip={commentInfo(commentCount)}
+              onClick={(e) => {
+                e.preventDefault();
+                interact('tap', 'light');
+                const input = document.getElementById('comments-input');
+                document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                input?.focus({ preventScroll: true });
+              }}
+            >
+              <Icon name="speech-bubble" size={18} />
+              <span>{commentCount > 0 ? commentCount : 'Comment'}</span>
+            </a>
+          ) : (
+            <Link
+              to={`${postPath}#comments`}
+              className="memory-action-btn memory-tip"
+              aria-label={`Comments — ${commentInfo(commentCount)}. Opens the post`}
+              data-tip={commentInfo(commentCount)}
+              onClick={() => interact('tap', 'light')}
+            >
+              <Icon name="speech-bubble" size={18} />
+              <span>{commentCount > 0 ? commentCount : 'Comment'}</span>
+            </Link>
+          )}
         </div>
 
         <div className="memory-share">
@@ -116,12 +153,19 @@ function MemoryCard({ memory, highlighted, canComment, onReact, onAddComment, on
         </div>
       </footer>
 
-      {showComments && (
-        <CommentSection
-          comments={memory.comments}
-          canComment={canComment}
-          onAddComment={(text) => onAddComment(memory.id, text)}
-        />
+      {isPage && (
+        <section className="memory-card-comments" aria-labelledby="comments-heading">
+          <h2 id="comments-heading" className="memory-card-comments__title">
+            {commentCount > 0 ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}` : 'Comments'}
+          </h2>
+          <CommentSection
+            sectionId="comments"
+            comments={memory.comments}
+            canComment={canComment}
+            focusInput={focusComment}
+            onAddComment={(text, parentId) => onAddComment(memory.id, text, undefined, parentId)}
+          />
+        </section>
       )}
     </article>
   );

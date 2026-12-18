@@ -17,7 +17,7 @@ Last updated: December 2026
 
 ### Journey nav (primary)
 
-Today · My Baby · Baby book · My Care · Essentials · Community · Guides (desktop top bar; Baby book links to `/baby/book`; sections with more than one page open their named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Signed in, phone and desktop:** WhatsApp and Cart buttons always in the header (`HeaderQuickActions.jsx`); WhatsApp opens a sheet with ready-made, editable messages (`utils/whatsappMessage.js`); Cart goes to the gift shop. On a phone the baby switcher then shows only the baby's picture. **Mobile bottom bar (5):** Today · Baby · Essentials · Baby book · More. Vaccination is a card on Essentials, not its own tab.
+Today · Album · Community · My Baby · My Care · Guides (desktop top bar; Essentials, Shopping, Travel and Vaccination are in My Baby's menu; Baby book links to `/baby/book`; sections with more than one page open their named pages). **Mobile top bar:** logo + Plus + account menu (`HeaderMobileActions.jsx`, `MOBILE_USER_MENU` in `routes.js`). **Signed in, phone and desktop:** WhatsApp and Cart buttons always in the header (`HeaderQuickActions.jsx`); WhatsApp opens a sheet with ready-made, editable messages (`utils/whatsappMessage.js`); Cart goes to the gift shop. On a phone the baby switcher then shows only the baby's picture. **Mobile bottom bar (5):** Today · Album · Community · Baby · More. Essentials pages light Baby; My Care, Essentials and Guides are in More.
 
 Footer-only: Progress · Sources · Premium (also header CTA)
 
@@ -162,7 +162,7 @@ Travel types: `car`, `air`, `train`, `dayOuting`, `hotel` — parsed in `assista
 
 Admin routes: `/admin`, `/admin/insights`, `/admin/inbox`, `/admin/users`, `/admin/users/:userId`, `/admin/promos`, `/admin/billing`, `/admin/diy`, `/admin/newsletter`, `/admin/community`, `/admin/community/posts/:id`
 
-Public community permalinks: `/community/feed/:slug`, `/community/recipes/:id`, `/community/tips/:id`
+Public community permalinks: `/community/feed/:slug` (`pages/CommunityPost.jsx`; teasers `components/community/CommunityPostTeaser.jsx`; Today section `components/home/TodayCommunity.jsx`; styles `styles/community-post.css`; replies use `community_memory_comments.parent_id`, one level, `threadComments()` in `utils/community.js`), `/community/recipes/:id`, `/community/tips/:id`
 
 Roles: `user` · `support` (inbox) · `admin` (full)
 

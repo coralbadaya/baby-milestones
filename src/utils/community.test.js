@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { rowToMemory, memoryStatusLabel, memoryPatchToRow } from './community';
+import {
+  rowToMemory, memoryStatusLabel, memoryPatchToRow, threadComments, babyAgeMonths, pickTodayPosts, latestComment,
+} from './community';
 
 describe('rowToMemory', () => {
   const baseRow = {
@@ -54,6 +56,7 @@ describe('rowToMemory', () => {
       text: 'Trying the frozen washcloth tonight!',
       author: 'NewMom23',
       timestamp: '2026-05-29T14:00:00.000Z',
+      parentId: null,
     });
   });
 
@@ -98,5 +101,81 @@ describe('memoryPatchToRow', () => {
     const row = memoryPatchToRow({ baby_age: '', author_name: '' });
     expect(row.baby_age).toBeNull();
     expect(row.author_name).toBeNull();
+  });
+});
+
+describe('threadComments', () => {
+  const c = (id, t, parentId = null) => ({ id, text: id, author: 'A', timestamp: `2026-12-0${t}T00:00:00Z`, parentId });
+
+  it('groups replies under their comment, oldest first', () => {
+    const threads = threadComments([c('r2', 5, 'a'), c('b', 3), c('a', 1), c('r1', 4, 'a')]);
+    expect(threads.map((t) => t.comment.id)).toEqual(['a', 'b']);
+    expect(threads[0].replies.map((r) => r.id)).toEqual(['r1', 'r2']);
+    expect(threads[1].replies).toEqual([]);
+  });
+
+  it('shows a reply whose parent is gone as its own comment', () => {
+    expect(threadComments([c('r', 2, 'missing')]).map((t) => t.comment.id)).toEqual(['r']);
+  });
+
+  it('carries parent_id from database rows', () => {
+    const memory = rowToMemory({ id: 'x', type: 'tip', title: 't', content: 'c', created_at: '2026-12-01' }, [
+      { id: 'k', text: 'hi', author_name: 'B', created_at: '2026-12-02', parent_id: 'p' },
+    ]);
+    expect(memory.comments[0].parentId).toBe('p');
+  });
+});
+
+describe('babyAgeMonths', () => {
+  it('reads the ages people type', () => {
+    expect(babyAgeMonths('6 months')).toBe(6);
+    expect(babyAgeMonths('1 year')).toBe(12);
+    expect(babyAgeMonths('1 year 3 months')).toBe(15);
+    expect(babyAgeMonths('2 weeks')).toBe(0);
+    expect(babyAgeMonths('8')).toBe(8);
+    expect(babyAgeMonths('newborn')).toBeNull();
+    expect(babyAgeMonths(undefined)).toBeNull();
+  });
+});
+
+describe('pickTodayPosts', () => {
+  const now = new Date('2026-12-18T12:00:00Z');
+  const post = (id, babyAge, daysAgo, likes = 0, comments = 0) => ({
+    id,
+    babyAge,
+    createdAt: new Date(now - daysAgo * 86400000).toISOString(),
+    reactions: { heart: likes, celebrate: 0, support: 0 },
+    comments: Array.from({ length: comments }, (_, i) => ({ id: i })),
+  });
+
+  it('puts posts near the baby\'s age first', () => {
+    const picked = pickTodayPosts(
+      [post('old-near', '6 months', 60), post('new-far', '24 months', 1, 5, 2), post('near', '5 months', 30)],
+      6,
+      { now, limit: 2 },
+    );
+    expect(picked.map((p) => p.id)).toEqual(['near', 'old-near']);
+  });
+
+  it('without an age, prefers what people are talking about, then what is new', () => {
+    const picked = pickTodayPosts(
+      [post('quiet-old', null, 40), post('busy', null, 10, 8, 4), post('fresh', null, 0)],
+      null,
+      { now },
+    );
+    expect(picked.map((p) => p.id)).toEqual(['busy', 'fresh', 'quiet-old']);
+  });
+
+  it('returns at most the limit', () => {
+    expect(pickTodayPosts([post('a', null, 1), post('b', null, 2), post('c', null, 3), post('d', null, 4)], null, { now })).toHaveLength(3);
+  });
+});
+
+describe('latestComment', () => {
+  it('is the newest comment or reply', () => {
+    expect(latestComment({ comments: [
+      { id: 1, timestamp: '2026-12-01' }, { id: 2, timestamp: '2026-12-03' }, { id: 3, timestamp: '2026-12-02' },
+    ] }).id).toBe(2);
+    expect(latestComment({ comments: [] })).toBeNull();
   });
 });
