@@ -387,14 +387,15 @@
 
 /* ---------- Jobs ---------- */
 
+/* Runs the full width of the page, above the cards. */
 .td-jobs__lead {
-  max-width: 24ch;
+  max-width: none;
   font-family: var(--font-display);
   font-size: clamp(1.6rem, 6.4vw, 2.3rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 /* Five tiles. On a phone the first runs the full width, above two pairs. */
