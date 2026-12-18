@@ -40,7 +40,7 @@ const TEST_USER = {
 const TEST_ADMIN = {
   email: process.env.SUPABASE_TEST_ADMIN_EMAIL || 'nestbean-test-admin@mailinator.com',
   password: process.env.SUPABASE_TEST_ADMIN_PASSWORD || 'NestbeanTestAdmin1!',
-  displayName: 'Test Admin',
+  displayName: 'Coral Admin',
   role: 'admin',
 };
 
