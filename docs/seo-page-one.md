@@ -139,7 +139,7 @@ https://yarntrails.com/sitemap.xml
 
 ```
 https://yarntrails.com/guides/yarntrails-vs-qeepsake
-https://yarntrails.com/guides/best-baby-album-apps-2026
+https://yarntrails.com/guides/best-baby-album-apps
 https://yarntrails.com/guides/tinybeans-vs-qeepsake
 https://yarntrails.com/guides/milestone-cards-printable
 https://yarntrails.com/tools/milestone-cards

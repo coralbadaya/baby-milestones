@@ -18,7 +18,7 @@ const fixtures = [
   { slug: 'starting-solids-guide', title: 'Starting Solids', category: 'Health & Safety' },
   { slug: 'diy-baby-activities', title: 'DIY', category: 'Baby Development' },
   { slug: 'postpartum-recovery-week-by-week', title: 'Postpartum', category: 'Mom Care' },
-  { slug: 'digital-baby-album-guide', title: 'Baby book', category: 'Baby Book' },
+  { slug: 'digital-baby-album-guide', title: 'Baby album', category: 'Baby Album' },
   { slug: 'yarntrails-vs-qeepsake', title: 'Vs Qeepsake', category: 'Compare' },
 ];
 
@@ -90,7 +90,7 @@ describe('groupGuidesByCategory', () => {
       'Mom Care',
       'Health & Safety',
       'Compare',
-      'Baby Book',
+      'Baby Album',
     ]);
   });
 });

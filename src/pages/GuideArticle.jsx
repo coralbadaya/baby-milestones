@@ -93,6 +93,29 @@ function GuideArticle() {
             {block.paragraphs?.map((p, j) => (
               <p key={j}>{guideRichText(p)}</p>
             ))}
+            {block.table && (
+              <div className="guide-table" role="region" aria-label={block.table.caption} tabIndex={0}>
+                <table>
+                  <caption>{block.table.caption}</caption>
+                  <thead>
+                    <tr>
+                      {block.table.columns.map((col) => (
+                        <th key={col} scope="col">{col}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.table.rows.map((row) => (
+                      <tr key={row[0]}>
+                        {row.map((cell, j) => (j === 0
+                          ? <th key={j} scope="row">{guideRichText(cell)}</th>
+                          : <td key={j}>{guideRichText(cell)}</td>))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             {block.list && (
               <ul>
                 {block.list.map((item, j) => (
@@ -100,6 +123,17 @@ function GuideArticle() {
                 ))}
               </ul>
             )}
+            {block.sources?.length ? (
+              <ul className="guide-sources">
+                {block.sources.map((source) => (
+                  <li key={source.href || source.to}>
+                    {(source.href || source.to).startsWith('/')
+                      ? <Link to={source.href || source.to}>{source.label}</Link>
+                      : <a href={source.href || source.to} target="_blank" rel="noopener noreferrer">{source.label}</a>}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         ))}
       </div>

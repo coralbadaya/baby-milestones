@@ -35,7 +35,12 @@
     },
     {
       "source": "/guides/best-baby-book-apps-2026",
-      "destination": "/guides/best-baby-album-apps-2026",
+      "destination": "/guides/best-baby-album-apps",
+      "permanent": true
+    },
+    {
+      "source": "/guides/best-baby-album-apps-2026",
+      "destination": "/guides/best-baby-album-apps",
       "permanent": true
     },
     {

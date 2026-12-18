@@ -48,6 +48,7 @@ export const HUB_GUIDE_SLUGS = [
   'baby-care-first-year',
   'newborn-essentials-checklist',
   'digital-baby-album-guide',
+  'best-baby-album-apps',
 ];
 
 const SLUG_TAGS = {
@@ -70,14 +71,14 @@ const SLUG_TAGS = {
   'milestone-cards-printable': ['memories', 'milestones'],
   'new-grandparent-gifts': ['memories'],
   'yarntrails-vs-qeepsake': ['compare'],
-  'best-baby-album-apps-2026': ['compare', 'memories'],
+  'best-baby-album-apps': ['compare', 'memories'],
   'tinybeans-vs-qeepsake': ['compare', 'memories'],
 };
 
 const CATEGORY_TAGS = {
   Compare: ['compare'],
   Memories: ['memories'],
-  'Baby Book': ['memories'],
+  'Baby Album': ['memories'],
   Gifts: ['memories'],
   Tools: ['memories'],
   'Mom Care': ['mom'],

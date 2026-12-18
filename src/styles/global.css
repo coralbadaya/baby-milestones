@@ -596,6 +596,74 @@ a {
   margin-bottom: var(--space-1);
 }
 
+/* Comparison tables in guides: scroll sideways on phones, first column stays put. */
+.content-page-body .guide-table {
+  margin: 0 0 var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  -webkit-overflow-scrolling: touch;
+}
+
+.content-page-body .guide-table:focus-visible {
+  outline: 2px solid var(--coral-primary);
+  outline-offset: 2px;
+}
+
+.content-page-body .guide-table table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.content-page-body .guide-table caption {
+  padding: var(--space-3) var(--space-4) 0;
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.content-page-body .guide-table th,
+.content-page-body .guide-table td {
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.content-page-body .guide-table thead th {
+  color: var(--text-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.content-page-body .guide-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 112px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.content-page-body .guide-table tbody tr:last-child th,
+.content-page-body .guide-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.content-page-body .guide-sources {
+  font-size: var(--text-sm);
+}
+
+.content-page-body .guide-sources a {
+  color: var(--coral-primary-dark);
+}
+
 /* Trust pages — legal, FAQ, contact, sources. Guide articles stay on .content-page. */
 .trust-page .page-section {
   padding-top: var(--space-6);
