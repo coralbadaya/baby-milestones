@@ -1,14 +1,14 @@
 # Yarn Trails
 
-> Yarn Trails is a website for parents in India: baby milestones month by month and an India vaccination schedule at yarntrails.com, a baby album and book studio at book.yarntrails.com, and keepsake gift boxes at gifts.yarntrails.com.
+> Yarn Trails is a website for parents in India: baby milestones month by month and an India vaccination schedule at yarntrails.com, a baby album studio at book.yarntrails.com, and keepsake gift boxes at gifts.yarntrails.com.
 
 Yarn Trails is not a knitting or yarn site. Its health content is educational, sourced from WHO, CDC, AAP and IAP, and is not medical advice.
 
 ## Yarn Trails sites
 
 - [Yarn Trails](https://yarntrails.com/): baby milestones month by month from newborn to three years, an India vaccination schedule, postpartum care, guides, and a private album
-- [Yarn Trails Album](https://book.yarntrails.com/): the baby album and book studio. Pick a design, add photos, and export a print-ready book
-- [Yarn Trails gift boxes](https://gifts.yarntrails.com/): a keepsake book, a toy, something to wear and a card, packed in one box
+- [Yarn Trails Album](https://book.yarntrails.com/): the baby album studio. Pick a design, add photos, and export a print-ready album
+- [Yarn Trails gift boxes](https://gifts.yarntrails.com/): a keepsake album, a toy, something to wear and a card, packed in one box
 
 ## Who runs it and how to reach us
 
@@ -29,7 +29,7 @@ Yarn Trails is not a knitting or yarn site. Its health content is educational, s
 - [Baby milestones month by month (newborn to 3 years)](https://yarntrails.com/milestones): Every month from newborn to three years on one page: what often shows up, as a range not a deadline, with a checklist for each month.
 - [Progress](https://yarntrails.com/progress): See milestone progress across physical and emotional development from newborn to three years.
 - [Medical Sources & Citations](https://yarntrails.com/sources): WHO, CDC, AAP, and IAP citations behind Yarn Trails. India tracker copy uses IAP/UIP as a reference, not an endorsement.
-- [Baby photo album and book, month by month](https://yarntrails.com/baby/book): Yarn Trails Album: your baby’s first year, month by month. Your photos, a story for each month, a flipbook to share with family, and a printed book when you want one.
+- [Baby photo album, month by month](https://yarntrails.com/baby/book): Yarn Trails Album: your baby’s first year, month by month. Your photos, a story for each month, a flipbook to share with family, and a printed album when you want one.
 - [Yarn Trails Plus — Album](https://yarntrails.com/premium): Plus features are open as a promo through 31 March 2027. Paid Plus in India is from ₹399/month or ₹2,499/year.
 - [Guides & Articles](https://yarntrails.com/guides): Guides on baby monthly milestones, India vaccination, starting solids, nursery rhymes, and early parenthood.
 - [Free Printable Milestone Cards](https://yarntrails.com/tools/milestone-cards): Download printable monthly milestone cards for baby photos — a free tool from Yarn Trails.

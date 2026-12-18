@@ -31,6 +31,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/cart",
+      "destination": "https://lullabook.lullabook.workers.dev/api/cart"
+    },
+    {
       "source": "/baby/book/:tab(home|stories|ideas|book|family)",
       "destination": "/baby/book/index.html"
     },

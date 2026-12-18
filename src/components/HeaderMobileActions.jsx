@@ -68,8 +68,8 @@ export default function HeaderMobileActions() {
 
   return (
     <div className="header-mobile-actions" ref={wrapRef}>
-      {!loading && user ? (
-        <HeaderQuickActions name={accountHolderName(profile, user)} className="header-quick--phone" />
+      {!loading ? (
+        <HeaderQuickActions name={user ? accountHolderName(profile, user) : ''} className="header-quick--phone" />
       ) : null}
       <Link
         to={PREMIUM_NAV.to}

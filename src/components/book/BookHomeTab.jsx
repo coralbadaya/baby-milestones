@@ -138,7 +138,7 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], photosLoa
   const albumFaq = getProductPageFaqs(ROUTES.babyBook);
 
   const tabs = [
-    { id: 'print', label: 'Print', hint: 'Book studio' },
+    { id: 'print', label: 'Print', hint: 'Album studio' },
     { id: 'months', label: 'Months', hint: `${startedCount} of 12 started` },
     { id: 'more', label: 'More pages', hint: 'Special · Family' },
   ];
@@ -207,7 +207,7 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], photosLoa
         {view === 'more' && (
           <div key="more" {...panelProps('more')}>
             <section className="book-more" aria-labelledby="book-rest-heading">
-              <h2 id="book-rest-heading" className="sr-only">More of the book</h2>
+              <h2 id="book-rest-heading" className="sr-only">More of the album</h2>
               <ul className="baby-book-doors book-more__doors">
                 {REST.map((part) => (
                   <li key={part.id}>
@@ -234,7 +234,7 @@ function BookHomeTab({ birthDate, babyName, currentMonth, photos = [], photosLoa
                         <Icon name="lock" size={22} />
                       </span>
                       <span className="baby-book-door__copy">
-                        <span className="baby-book-door__title">Sign in to keep your book</span>
+                        <span className="baby-book-door__title">Sign in to keep your album</span>
                         <span className="baby-book-door__desc">
                           Right now your photos stay in this browser. An account keeps them, and your stories, on every phone.
                         </span>

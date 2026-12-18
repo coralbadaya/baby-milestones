@@ -1891,6 +1891,183 @@ a {
   outline-offset: 2px;
 }
 
+/* The cart count: the same coral badge as on book. and gifts.yarntrails.com. */
+.header-quick__btn--cart {
+  position: relative;
+}
+
+.header-quick__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d81e5b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--white);
+  animation: header-badge-pop .32s var(--clay-spring, ease) both;
+}
+
+@keyframes header-badge-pop {
+  from { transform: scale(.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* The Yarn Trails sites, beside the logo: the same menu on all three sites. */
+.site-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: -6px;
+}
+
+.site-switch__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--mushroom);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform .4s var(--clay-spring, ease), border-color var(--motion-fast) var(--ease-out);
+}
+
+.site-switch__btn svg {
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.site-switch__btn--open svg {
+  transform: rotate(180deg);
+}
+
+.site-switch__btn:hover {
+  border-color: var(--coral-primary);
+}
+
+.site-switch__btn:active {
+  transform: scale(.92);
+}
+
+.site-switch__btn:focus-visible {
+  outline: 2px solid var(--coral-primary);
+  outline-offset: 2px;
+}
+
+.site-switch__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -8px;
+  z-index: 120;
+  width: min(330px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid var(--mushroom);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 24px 48px -16px rgba(31, 24, 54, .32);
+  transform-origin: top left;
+  animation: site-switch-in .22s var(--ease-out) both;
+}
+
+@keyframes site-switch-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.site-switch__head {
+  margin: 4px 10px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.site-switch__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.site-switch__item:hover,
+.site-switch__item.active {
+  background: #f7f2ec;
+}
+
+.site-switch__icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--lavender);
+  color: var(--coral-primary);
+}
+
+.site-switch__item--album .site-switch__icon {
+  background: #fde4ec;
+  color: #b3164a;
+}
+
+.site-switch__item--gifts .site-switch__icon {
+  background: #fdf0d8;
+  color: #9a6512;
+}
+
+.site-switch__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.site-switch__name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.site-switch__line {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-light);
+}
+
+.site-switch__here {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #1f9d55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-switch__menu,
+  .header-quick__badge {
+    animation: none;
+  }
+
+  .site-switch__btn svg {
+    transition: none;
+  }
+}
+
 /* The message sheet: ready-made openings, then the words themselves. */
 .wa-sheet__presets {
   display: flex;

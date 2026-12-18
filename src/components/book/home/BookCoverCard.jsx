@@ -27,7 +27,7 @@ function BookCoverCard({ babyName, states = [], picture = null, showFlip = true,
         to={ROUTES.babyBookTab('book')}
         fromHome
         className={`book-hardcover${picture ? ' book-hardcover--photo' : ''}`}
-        aria-label="Flip through the book"
+        aria-label="Flip through the album"
       >
         {picture && <img src={picture.src} alt="" decoding="async" />}
         <span className="book-hardcover__spine" aria-hidden="true" />

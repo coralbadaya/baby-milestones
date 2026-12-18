@@ -78,7 +78,7 @@ function FlipBookViewer({
     return (
       <div className="baby-book-album">
         <div className="baby-book-album-frame baby-book-album-frame--loading" role="status">
-          <span>Opening the book…</span>
+          <span>Opening the album…</span>
         </div>
       </div>
     );

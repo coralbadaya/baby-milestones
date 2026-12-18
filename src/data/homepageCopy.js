@@ -45,7 +45,7 @@ export const HOMEPAGE_COPY = {
       heading: 'Who is behind Yarn Trails',
       paragraphs: [
         BRAND_NAME
-        + ` was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. It is run from ${HOME_COUNTRY_NAME}, by the same team as the album and book studio at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
+        + ` was founded by ${FOUNDER_NAME}, who left a customer-facing career in banking to be a full-time mother, and built it for the mothers a few months behind. It is run from ${HOME_COUNTRY_NAME}, by the same team as the album studio at book.yarntrails.com and the gift boxes at gifts.yarntrails.com.`,
         `Write to ${CONTACT_EMAIL}, or call or WhatsApp ${CONTACT_PHONE_DISPLAY}. We aim to reply within a few business days.`,
       ],
     },
@@ -59,7 +59,7 @@ export const HOMEPAGE_COPY = {
     { to: ROUTES.guide('baby-monthly-milestones'), label: 'Baby monthly milestones' },
     { to: ROUTES.guides, label: 'Guides' },
     // Our two other sites. `href` leaves this one.
-    { href: `${ALBUM_SITE_URL}/`, label: 'Book studio' },
+    { href: `${ALBUM_SITE_URL}/`, label: 'Album studio' },
     { href: `${GIFTS_SITE_URL}/`, label: 'Gift boxes' },
     { to: ROUTES.about, label: 'About' },
     { to: ROUTES.contact, label: 'Contact' },

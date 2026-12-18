@@ -59,7 +59,7 @@ function PhotoViewer({ month, photos = [], startAt = 0, canSetCover = false, onS
       className="book-viewer"
       footer={asking ? (
         <div className="book-viewer__confirm" role="alertdialog" aria-label="Remove this photo?">
-          <p className="book-viewer__ask">Remove this photo? It leaves the book for good.</p>
+          <p className="book-viewer__ask">Remove this photo? It leaves the album for good.</p>
           <div className="book-viewer__actions">
             <button
               type="button"

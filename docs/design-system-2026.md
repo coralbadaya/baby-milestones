@@ -990,6 +990,17 @@ Before shipping any UI change:
 - **Sign-out wipes this browser's copy of the account** (children, ticks, vaccines, firsts, story choices; list in `src/utils/signOutCleanup.js`), then reloads on Today. Before this the last child's name and birth date stayed on the signed-out page. Device choices (cookie consent, install prompt, shopping range, the journey) stay. `main.jsx` clears again on the next load in case an open page wrote its copy back.
 - **First paint.** Each page's HTML carries its search copy (`#seo-prerender`). It used to show as plain unstyled text until the app's code arrived. Now `index.html` paints a soft outline of the page instead (`#boot-shell`: the logo, header pills, a blush hero block, title lines, clay cards, the phone tab bar; it pulses gently, still under reduced motion). The search copy stays in the page but invisible; the home photo still shows at once and stays the largest paint. Without scripts, or if the app has not painted after 8 seconds, the copy shows as before. The outline is hidden as soon as React sets `data-ready` on `#root`.
 
+## One header across the three Yarn Trails sites (2026-12-18)
+
+yarntrails.com, book.yarntrails.com (the Album) and gifts.yarntrails.com share one header frame, so the three read as one brand:
+
+- **Left:** the Yarn Trails mark and "Yarn Trails" (on the Album and Gifts, their name in a small tag beside it), then a round caret that opens the **site menu**: Yarn Trails, Album, Gifts, each with one line, the current one ticked (`SiteSwitcher.jsx`; the list is `src/constants/sites.js`, kept word-for-word with `YARN_TRAILS_SITES` in the studio's `src/lib/sites.ts`).
+- **Middle:** the page's own navigation or buttons.
+- **Right, on every page, for visitors and parents:** WhatsApp, then Cart with its count, then the account (`HeaderQuickActions.jsx`).
+- **WhatsApp** opens a sheet of four ready-made, editable messages (`utils/whatsappMessage.js`). Which one is picked first depends on where it was opened: on yarntrails.com the order question, on Album pages (`/baby/book…`) the Album one; on the gift shop the gift box; in the studio the Album; on checkout and order pages the order, with its number. The words are the same on all three sites.
+- **Cart** is the one cart the gift shop keeps. `vercel.json` sends `/api/cart` to the studio's Worker, so yarntrails.com reads the same `yt_cart` cookie (or the account) and shows the count (`utils/sharedCart.js`, read only). Tapping Cart opens `gifts.yarntrails.com/?cart=open`, which opens the cart drawer there.
+- On a phone the logo keeps only its mark; the baby switcher shows only the baby's picture.
+
 ## Shipped vs planned
 
 | Item | Status |

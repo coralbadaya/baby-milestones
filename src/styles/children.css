@@ -936,6 +936,15 @@
     gap: 6px;
     margin-right: 2px;
   }
+
+  /* WhatsApp and Cart are there for visitors too: the logo keeps only its mark. */
+  .header-inner:has(.header-quick--phone) .header-logo .coral-logo-text {
+    display: none;
+  }
+
+  .header-inner:has(.header-quick--phone) .header-logo {
+    flex: 0 0 auto;
+  }
 }
 
 @media (max-width: 359px) {

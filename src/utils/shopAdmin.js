@@ -54,7 +54,7 @@ export function itemLines(items) {
   if (!Array.isArray(items)) return [];
   return items.map((item) => {
     const qty = Number(item?.qty) > 1 ? `${Number(item.qty)} × ` : '';
-    return `${qty}${item?.name || (item?.kind === 'print' ? 'Printed book' : 'Gift box')}`;
+    return `${qty}${item?.name || (item?.kind === 'print' ? 'Printed album' : 'Gift box')}`;
   });
 }
 

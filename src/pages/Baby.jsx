@@ -79,7 +79,7 @@ function Baby({
         <SectionHeader
           eyebrow="Yarn Trails Plus"
           title="Your album"
-          subtitle="AI stories in your language, photo-book ideas, and a flipbook."
+          subtitle="AI stories in your language, album ideas, and a flipbook."
         />
         <div className="hub-plus-stack">
           <Link

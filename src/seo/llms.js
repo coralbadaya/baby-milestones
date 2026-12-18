@@ -50,8 +50,8 @@ export function buildLlmsTxt(entries = []) {
       '## Yarn Trails sites',
       '',
       `- [${BRAND_NAME}](${SITE_URL}/): baby milestones month by month from newborn to three years, an India vaccination schedule, postpartum care, guides, and a private album`,
-      `- [${ALBUM_NAME}](${ALBUM_SITE_URL}/): the baby album and book studio. Pick a design, add photos, and export a print-ready book`,
-      `- [${GIFTS_NAME}](${GIFTS_SITE_URL}/): a keepsake book, a toy, something to wear and a card, packed in one box`,
+      `- [${ALBUM_NAME}](${ALBUM_SITE_URL}/): the baby album studio. Pick a design, add photos, and export a print-ready album`,
+      `- [${GIFTS_NAME}](${GIFTS_SITE_URL}/): a keepsake album, a toy, something to wear and a card, packed in one box`,
     ].join('\n'),
     [
       '## Who runs it and how to reach us',

@@ -109,7 +109,7 @@ function ChildrenPanel() {
           <span className="kid-add__icon" aria-hidden="true"><Icon name="plus" size={20} /></span>
           <span className="kid-add__copy">
             <span className="kid-add__title">Add a child</span>
-            <span className="kid-add__sub">Your own, or a little one you are making a book for as a gift.</span>
+            <span className="kid-add__sub">Your own, or a little one you are making an album for as a gift.</span>
           </span>
         </button>
       ) : children.length >= MAX_CHILDREN ? (

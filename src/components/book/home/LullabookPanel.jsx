@@ -112,13 +112,13 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
   const fan = albumThumbs.length ? albumThumbs.map((src) => ({ src })) : summary.thumbs;
 
   const removeBook = async (book) => {
-    if (!window.confirm(`Delete “${book.title}”? This removes it from the book studio.`)) return;
+    if (!window.confirm(`Delete “${book.title}”? This removes it from the album studio.`)) return;
     setDeletingId(book.id);
     setError(null);
     const result = await removeLullabookBook(supabase, book);
     setDeletingId(null);
     if (!result.ok) {
-      setError('That book could not be deleted. Please try again.');
+      setError('That album could not be deleted. Please try again.');
       return;
     }
     setBooks((current) => current.filter((row) => row.id !== book.id));
@@ -145,7 +145,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
       }
       window.location.assign(result.url);
     } catch {
-      setError('Your book could not be packed for the book studio. Please try again.');
+      setError('Your album could not be packed for the album studio. Please try again.');
       setSending(false);
     }
   };
@@ -181,9 +181,9 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
           <p className="book-print__preview-label">{selected.title}</p>
         )}
         <p className="book-print__brand">{ALBUM_NAME}</p>
-        <h2 id="book-print-title" className="book-print__title">Turn this year into a printed book</h2>
+        <h2 id="book-print-title" className="book-print__title">Turn this year into a printed album</h2>
         <p className="book-print__text">
-          Our book studio is at book.yarntrails.com. Your months arrive as pages, with your photos and stories
+          Our album studio is at book.yarntrails.com. Your months arrive as pages, with your photos and stories
           already in place. Pick a design, change anything, then print or download it.
         </p>
 
@@ -231,7 +231,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
 
         {books.length > 0 && (
           <div className="book-print__books">
-            <p className="book-print__books-label">Your books</p>
+            <p className="book-print__books-label">Your albums</p>
             <ul>
               {books.map((book) => {
                 const thumb = previewUrls[book.id]?.[0];
@@ -276,7 +276,7 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             className="baby-book-btn baby-book-btn--primary book-print__go"
           >
             <Icon name="lock" size={18} />
-            Sign in to send your book
+            Sign in to send your album
           </Link>
         ) : (
           <button
@@ -287,13 +287,13 @@ function LullabookPanel({ user, authLoading, babyName, birthDate, babyProfileId,
             aria-busy={sending}
           >
             <Icon name="paper-plane" size={18} />
-            {sending ? 'Packing your book…' : books.length ? 'Create a new book' : 'Open in the book studio'}
+            {sending ? 'Packing your album…' : books.length ? 'Create a new album' : 'Open in the album studio'}
           </button>
         )}
 
         <p className="book-print__note">
           {empty
-            ? 'Add a few photos first for the best book. You can send it again whenever you like.'
+            ? 'Add a few photos first for the best album. You can send it again whenever you like.'
             : 'Sent with a private link that works once and expires in 30 minutes. Send it again whenever you add more.'}
         </p>
       </div>
