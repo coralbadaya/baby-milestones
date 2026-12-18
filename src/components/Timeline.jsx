@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import milestones from '../data/milestones';
-import { getJourneyCardImage } from '../data/journeyMonthImages';
+import { getJourneyCardImage, JOURNEY_MONTH_IMAGES, journeyStillSmall } from '../data/journeyMonthImages';
 import {
   MILESTONE_MONTH_COUNT,
   milestonePageEnd,
@@ -19,6 +19,14 @@ function getMonthProgress(month, checkedItems) {
   return allIds.length > 0 ? checked.length / allIds.length : 0;
 }
 
+/** A month still ahead: its photo, softened, so every carousel card keeps one shape. */
+function upcomingStill(month, currentMonth) {
+  if (!currentMonth || month <= currentMonth) return null;
+  const src = journeyStillSmall(month, 320);
+  if (!src) return null;
+  return { src, alt: JOURNEY_MONTH_IMAGES[month].alt, upcoming: true };
+}
+
 function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, image }) {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -29,7 +37,7 @@ function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, ima
 
   return (
     <div
-      className={`timeline-card${image ? ' timeline-card--with-image' : ''} ${month === currentMonth ? 'current' : ''} ${progress === 1 ? 'completed' : ''}`}
+      className={`timeline-card${image ? ' timeline-card--with-image' : ''}${image?.upcoming ? ' timeline-card--upcoming' : ''} ${month === currentMonth ? 'current' : ''} ${progress === 1 ? 'completed' : ''}`}
       onClick={() => onSelect(month)}
       onKeyDown={handleKeyDown}
       role="button"
@@ -42,6 +50,7 @@ function TimelineMonthCard({ month, title, currentMonth, progress, onSelect, ima
         <div className="timeline-card__image">
           <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
           <span className="month-num">{month}</span>
+          {image.upcoming && <span className="timeline-card__soon">Coming up</span>}
         </div>
       ) : (
         <div className="month-num">{month}</div>
@@ -196,7 +205,7 @@ function TimelineCarousel({
                   month: m.month,
                   currentMonth,
                   albumPhotos,
-                })}
+                }) ?? upcomingStill(m.month, currentMonth)}
               />
             </div>
           );
