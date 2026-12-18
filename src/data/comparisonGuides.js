@@ -4,8 +4,8 @@
 const comparisonGuides = [
   {
     slug: 'yarntrails-vs-qeepsake',
-    title: 'Yarn Trails vs Qeepsake: Which Baby Book App Is Right for You?',
-    description: 'Compare AI baby books, milestone tracking, and pricing — Yarn Trails vs Qeepsake for modern parents.',
+    title: 'Yarn Trails vs Qeepsake: Which Baby Album App Is Right for You?',
+    description: 'Compare AI baby albums, milestone tracking, and pricing — Yarn Trails vs Qeepsake for modern parents.',
     category: 'Compare',
     icon: 'book-open',
     readMinutes: 7,
@@ -42,8 +42,8 @@ const comparisonGuides = [
   },
   {
     slug: 'best-baby-book-apps-2026',
-    title: 'Best Baby Book Apps in 2026',
-    description: 'Our editorial roundup of the best digital baby book and milestone tracker apps — including AI baby books, photo journals, and keepsake makers.',
+    title: 'Best Baby Album Apps in 2026',
+    description: 'Our editorial roundup of the best digital baby album and milestone tracker apps — including AI baby albums, photo journals, and keepsake makers.',
     category: 'Compare',
     icon: 'star',
     readMinutes: 8,
@@ -53,7 +53,7 @@ const comparisonGuides = [
     intro: 'The category split in **2026**: prompt journals (Qeepsake), private photo sharing (Tinybeans), and AI-rendered storybooks (Yarn Trails). Here is how to pick.',
     body: [
       {
-        heading: 'Best AI baby book',
+        heading: 'Best AI baby album',
         paragraphs: ['Yarn Trails — milestone tracking free; Plus stories and a 3D flip-book are open as a promo.'],
       },
       {
@@ -85,26 +85,26 @@ const comparisonGuides = [
       },
       {
         heading: 'Qeepsake',
-        list: ['SMS/email prompts', 'Print-ready books', 'Lower annual entry price'],
+        list: ['SMS/email prompts', 'Print-ready albums', 'Lower annual entry price'],
       },
       {
         heading: 'Also consider',
-        paragraphs: ['Yarn Trails if you want an AI baby book with a free milestone tracker. Plus stories are open as a promo.'],
+        paragraphs: ['Yarn Trails if you want an AI baby album with a free milestone tracker. Plus stories are open as a promo.'],
       },
     ],
     relatedSlugs: ['yarntrails-vs-qeepsake', 'best-baby-book-apps-2026'],
   },
   {
     slug: 'digital-baby-book-guide',
-    title: 'Digital Baby Book Guide: AI, Photos, and Milestones',
-    description: 'How digital baby books work in 2026 — milestone trackers, AI stories, and print-ready keepsakes.',
-    category: 'Baby Book',
+    title: 'Digital Baby Album Guide: AI, Photos, and Milestones',
+    description: 'How digital baby albums work in 2026 — milestone trackers, AI stories, and print-ready keepsakes.',
+    category: 'Baby Album',
     icon: 'book-open',
     readMinutes: 6,
     author: 'Yarn Trails Editorial Team',
     reviewedBy: 'Pending review',
     updated: '2026-07-02',
-    intro: 'A digital baby book should preserve the recording habit for free and charge for the emotional rendering — stories, flip-books, and print.',
+    intro: 'A digital baby album should preserve the recording habit for free and charge for the emotional rendering — stories, flip-books, and print.',
     body: [
       {
         heading: 'What to look for',
@@ -121,14 +121,14 @@ const comparisonGuides = [
   {
     slug: 'new-grandparent-gifts',
     title: 'New Grandparent Gifts They Will Actually Use',
-    description: 'Thoughtful gift ideas for new grandparents — including digital baby books, viewer access, and first-year bundles.',
+    description: 'Thoughtful gift ideas for new grandparents — including digital baby albums, viewer access, and first-year bundles.',
     category: 'Gifts',
     icon: 'star',
     readMinutes: 5,
     author: 'Yarn Trails Editorial Team',
     reviewedBy: 'Pending review',
     updated: '2026-07-02',
-    intro: 'Grandparents want connection, not clutter. A gift subscription to an AI baby book with viewer seats beats another onesie set.',
+    intro: 'Grandparents want connection, not clutter. A gift subscription to an AI baby album with viewer seats beats another onesie set.',
     body: [
       {
         heading: 'Top picks',
@@ -143,21 +143,21 @@ const comparisonGuides = [
   },
   {
     slug: 'baby-memory-book-alternatives',
-    title: 'Baby Memory Book Alternatives',
-    description: 'Modern alternatives to paper baby memory books — apps, AI stories, and hybrid print options.',
-    category: 'Baby Book',
+    title: 'Baby Memory Album Alternatives',
+    description: 'Modern alternatives to paper baby memory albums — apps, AI stories, and hybrid print options.',
+    category: 'Baby Album',
     icon: 'book-open',
     readMinutes: 5,
     author: 'Yarn Trails Editorial Team',
     reviewedBy: 'Pending review',
     updated: '2026-07-02',
-    intro: 'Paper books gather dust; apps meet you at **3 a.m.** The best alternatives combine free tracking with optional print and AI narrative.',
+    intro: 'Paper albums gather dust; apps meet you at **3 a.m.** The best alternatives combine free tracking with optional print and AI narrative.',
     body: [
       {
         heading: 'Alternatives worth trying',
         list: [
           'Yarn Trails — AI flip-book + free milestones',
-          'Printed photo books from camera roll (no milestone context)',
+          'Printed photo albums from camera roll (no milestone context)',
           'Prompt journals — Qeepsake-style text capture',
         ],
       },

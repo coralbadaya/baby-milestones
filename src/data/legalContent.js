@@ -81,7 +81,7 @@ export const PAGES = {
         'Month-by-month baby milestones, play activities, and “Watch For” signs to raise with your pediatrician, from newborn to three years',
         'Postpartum recovery and self-care for the mother, not only the baby',
         'Vaccination tracking, shopping checklists, and age-aware travel notes',
-        'Guides on development, recovery, and choosing a baby book — written to answer real questions',
+        'Guides on development, recovery, and choosing a baby album — written to answer real questions',
         'A private baby album on Plus: stories and a flip-book from the photos and milestones you already keep',
       ],
     },
@@ -384,7 +384,7 @@ export const FAQS = [
   },
   {
     q: 'What kind of guides and stories does Yarn Trails publish?',
-    a: 'Editorial guides cover baby development, postpartum recovery, vaccinations, and choosing a baby book. Community feed, recipes, and tips are shared by mothers. Private AI stories in Plus are generated from your own photos and milestones — they are not public articles.',
+    a: 'Editorial guides cover baby development, postpartum recovery, vaccinations, and choosing a baby album. Community feed, recipes, and tips are shared by mothers. Private AI stories in Plus are generated from your own photos and milestones — they are not public articles.',
   },
   {
     q: 'How can I share a memory or tip?',
@@ -444,6 +444,6 @@ export const FAQS = [
   },
   {
     q: 'Is milestone tracking the same as a baby album?',
-    a: `Basic milestone tracking on My Baby is free forever. Yarn Trails Plus adds AI stories and a flip-book — see ${SITE_URL}/premium and the digital baby book guide at ${SITE_URL}/guides/digital-baby-book-guide.`,
+    a: `Basic milestone tracking on My Baby is free forever. Yarn Trails Plus adds AI stories and a flip-book — see ${SITE_URL}/premium and the digital baby album guide at ${SITE_URL}/guides/digital-baby-book-guide.`,
   },
 ];

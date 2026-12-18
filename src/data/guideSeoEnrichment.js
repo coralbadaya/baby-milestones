@@ -102,8 +102,8 @@ export const GUIDE_SEO_EXTRA = {
     productLinks: [
       { to: '/guides/nursery-rhymes-for-babies', label: 'Nursery rhymes' },
       { to: '/guides/lullabies-for-babies', label: 'Lullabies' },
-      { to: '/premium', label: 'Yarn Trails Plus — baby book' },
-      { to: '/guides/digital-baby-book-guide', label: 'Digital baby book guide' },
+      { to: '/premium', label: 'Yarn Trails Plus — baby album' },
+      { to: '/guides/digital-baby-book-guide', label: 'Digital baby album guide' },
       { to: '/tools/milestone-cards', label: 'Free milestone photo cards' },
       { to: '/community/tips', label: 'Parenting tips community' },
     ],
@@ -117,7 +117,7 @@ export const GUIDE_SEO_EXTRA = {
         a: 'From day one — even a single page during a feed or tummy time counts. Short, daily contact beats occasional long sessions.',
       },
       {
-        q: 'How is a digital baby book different from board books?',
+        q: 'How is a digital baby album different from board books?',
         a: 'Board books are for lap reading now. Yarn Trails Plus turns photos and milestones you already track into AI stories and a flip-book — optional, separate from your physical shelf.',
       },
       {
@@ -132,8 +132,8 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/guides/baby-monthly-milestones', label: 'Baby monthly milestones' },
       { to: '/guides/milestone-cards-printable', label: 'Milestone cards guide' },
       { to: '/baby#moments', label: 'Life firsts' },
-      { to: '/premium', label: 'Plus baby book & stories' },
-      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby book apps' },
+      { to: '/premium', label: 'Plus baby album & stories' },
+      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby album apps' },
       { to: '/month/6', label: 'Month 6 milestone tracker' },
     ],
     faqs: [
@@ -150,7 +150,7 @@ export const GUIDE_SEO_EXTRA = {
         a: 'A parent’s hands, a plain wrap, or a basket only with a spotter. Never leave baby unattended for a setup or stack unstable props.',
       },
       {
-        q: 'How do milestone photos connect to a baby book?',
+        q: 'How do milestone photos connect to a baby album?',
         a: 'The same monthly images can feed Yarn Trails Plus stories and your flip-book. Basic milestone tracking on My Baby stays free.',
       },
     ],
@@ -383,8 +383,8 @@ export const GUIDE_SEO_EXTRA = {
   },
   'yarntrails-vs-qeepsake': {
     productLinks: [
-      { to: '/guides/digital-baby-book-guide', label: 'Digital baby book guide' },
-      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby book apps 2026' },
+      { to: '/guides/digital-baby-book-guide', label: 'Digital baby album guide' },
+      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby album apps 2026' },
       { to: '/premium', label: 'Yarn Trails Plus' },
       { to: '/baby', label: 'My Baby — free tracker' },
     ],
@@ -411,17 +411,17 @@ export const GUIDE_SEO_EXTRA = {
     productLinks: [
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/guides/tinybeans-vs-qeepsake', label: 'Tinybeans vs Qeepsake' },
-      { to: '/guides/digital-baby-book-guide', label: 'Digital baby book guide' },
+      { to: '/guides/digital-baby-book-guide', label: 'Digital baby album guide' },
       { to: '/premium', label: 'Yarn Trails Plus' },
       { to: '/tools/milestone-cards', label: 'Free milestone photo cards' },
     ],
     faqs: [
       {
-        q: 'What is the best baby book app in 2026?',
+        q: 'What is the best baby album app in 2026?',
         a: 'The best app is the one you open. Yarn Trails is for AI stories and a flip-book on top of a free tracker. Qeepsake is for text prompts. Tinybeans is for a private family photo circle.',
       },
       {
-        q: 'Which baby book apps are free?',
+        q: 'Which baby album apps are free?',
         a: 'Yarn Trails Basic tracks milestones without a subscription. Other apps often limit photos, print, or prompts on free plans — read each current store listing; we do not invent prices or download counts.',
       },
       {
@@ -430,15 +430,15 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Where should I start on Yarn Trails?',
-        a: 'My Baby for the month, the digital baby book guide for how stories work, and Plus only if you want the book.',
+        a: 'My Baby for the month, the digital baby album guide for how stories work, and Plus only if you want the album.',
       },
     ],
   },
   'tinybeans-vs-qeepsake': {
     productLinks: [
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
-      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby book apps 2026' },
-      { to: '/guides/digital-baby-book-guide', label: 'Digital baby book guide' },
+      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby album apps 2026' },
+      { to: '/guides/digital-baby-book-guide', label: 'Digital baby album guide' },
       { to: '/premium', label: 'Yarn Trails Plus' },
     ],
     faqs: [
@@ -448,42 +448,42 @@ export const GUIDE_SEO_EXTRA = {
       },
       {
         q: 'Does Yarn Trails replace Tinybeans or Qeepsake?',
-        a: 'No. We do not claim their install numbers or print pipelines. We are a milestone tracker with an optional AI book. Families sometimes use more than one app.',
+        a: 'No. We do not claim their install numbers or print pipelines. We are a milestone tracker with an optional AI album. Families sometimes use more than one app.',
       },
       {
         q: 'Which app has more downloads?',
         a: 'We do not publish or guess store download counts. Compare the job you need this year.',
       },
       {
-        q: 'Where is the Yarn Trails baby book?',
-        a: 'Plus features are open as a promo. The digital baby book guide explains the product; the book route itself is not indexed because it is an in-app surface.',
+        q: 'Where is the Yarn Trails baby album?',
+        a: 'Plus features are open as a promo. The digital baby album guide explains the product; the album route itself is not indexed because it is an in-app surface.',
       },
     ],
   },
   'digital-baby-book-guide': {
     productLinks: [
-      { to: '/premium', label: 'Yarn Trails Plus — baby book' },
-      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby book apps 2026' },
+      { to: '/premium', label: 'Yarn Trails Plus — baby album' },
+      { to: '/guides/best-baby-book-apps-2026', label: 'Best baby album apps 2026' },
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/baby', label: 'My Baby' },
       { to: '/tools/milestone-cards', label: 'Milestone photo cards' },
     ],
     faqs: [
       {
-        q: 'What is a digital baby book?',
-        a: 'A living record of photos, milestones, and (in Yarn Trails Plus) AI stories you can flip through — not a social feed and not a paper book until you choose print.',
+        q: 'What is a digital baby album?',
+        a: 'A living record of photos, milestones, and (in Yarn Trails Plus) AI stories you can flip through — not a social feed and not a paper album until you choose print.',
       },
       {
         q: 'What is an AI baby story?',
         a: 'A narrated, illustrated page built from photos and milestones you already track. Yarn Trails keeps the tracker free. Stories are a Plus feature, and they are open as a promo right now.',
       },
       {
-        q: 'Is the Yarn Trails baby book free?',
+        q: 'Is the Yarn Trails baby album free?',
         a: 'Tracking is free. The interactive flip-book, unlimited stories, and HD memories are Plus features, and they are open as a promo on every account right now. Paid Plus stays the membership after the promo.',
       },
       {
         q: 'Why is /baby/book not in Google?',
-        a: 'The book is an in-app surface (noindex). This guide is the public page for “AI baby story” and digital baby book queries.',
+        a: 'The album is an in-app surface (noindex). This guide is the public page for “AI baby story” and digital baby album queries.',
       },
     ],
   },
@@ -492,7 +492,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/tools/milestone-cards', label: 'Free milestone card generator' },
       { to: '/guides/baby-photoshoot-ideas-at-home', label: 'Baby photoshoot ideas at home' },
       { to: '/guides/baby-monthly-milestones', label: 'Baby monthly milestones' },
-      { to: '/premium', label: 'Plus baby book' },
+      { to: '/premium', label: 'Plus baby album' },
     ],
     faqs: [
       {
@@ -504,7 +504,7 @@ export const GUIDE_SEO_EXTRA = {
         a: 'No. They are photo signs. Developmental checklists live on My Baby and the month guides.',
       },
       {
-        q: 'Can I use the cards in a baby book?',
+        q: 'Can I use the cards in a baby album?',
         a: 'Yes — photograph the card with your baby, then keep the image in Life firsts or a Plus story page.',
       },
       {

@@ -320,7 +320,7 @@ const contentGapGuides = [
       {
         heading: 'From photos to baby stories',
         paragraphs: [
-          'The same monthly baby photos feed the Yarn Trails baby book on Plus — AI stories and a flip-book built from images you already take. Track milestones on Basic for free; add Plus when you want rendered pages.',
+          'The same monthly baby photos feed the Yarn Trails baby album on Plus — AI stories and a flip-book built from images you already take. Track milestones on Basic for free; add Plus when you want rendered pages.',
         ],
       },
     ],
