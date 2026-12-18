@@ -348,3 +348,70 @@ a.memory-action-btn {
   font-weight: 700;
   color: var(--coral-primary);
 }
+
+/* Account → More: reply emails on or off. */
+.reply-emails {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.reply-emails__label {
+  margin: 0 0 2px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.reply-emails__copy .account-panel__meta {
+  margin: 0;
+}
+
+.reply-emails__switch {
+  flex: none;
+  position: relative;
+  width: 56px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--cream-dark);
+  box-shadow: var(--clay-inset);
+  transition: background .2s ease;
+}
+
+.reply-emails__switch.is-on {
+  background: var(--clay-plum);
+}
+
+.reply-emails__switch:disabled {
+  opacity: .6;
+}
+
+.reply-emails__knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(31, 24, 54, .3);
+  transition: transform .35s var(--clay-spring, ease);
+}
+
+.reply-emails__switch.is-on .reply-emails__knob {
+  transform: translateX(24px);
+}
+
+.comment-notice {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reply-emails__switch,
+  .reply-emails__knob {
+    transition: none;
+  }
+}

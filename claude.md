@@ -51,7 +51,7 @@ Source of truth: `src/routes.js` · Spec: `docs/information-architecture.md`
 
 Auth: `/login` and `/signup` share one email form · `/verify-email` (optional) · `/forgot-password` → `/reset-password` · `/account`  
 Admin: `/admin` · `/admin/insights` · `/admin/inbox` · `/admin/users` · `/admin/promos` · `/admin/diy` · `/admin/newsletter` · `/admin/community` · `/admin/guides`  
-Community permalinks: `/community/feed/:slug` (a post's own page, `src/pages/CommunityPost.jsx`: post, comments with one level of replies, more posts) · `/community/recipes/:id` · `/community/tips/:id`. Today shows three feed posts (`home/TodayCommunity.jsx`, picked by `pickTodayPosts`); Comment and Reply anywhere open the post page at `#comments`.  
+Community permalinks: `/community/feed/:slug` (a post's own page, `src/pages/CommunityPost.jsx`: post, comments with one level of replies, more posts) · `/community/recipes/:id` · `/community/tips/:id`. Today shows three feed posts (`home/TodayCommunity.jsx`, picked by `pickTodayPosts`); Comment and Reply anywhere open the post page at `#comments`. Reply emails: after a comment saves, `useMemories.addComment` calls the Supabase function `community-comment-notify`, which mails the person replied to and the post's writer through Resend (text in `supabase/functions/_shared/commentEmail.js`; choice in `community_email_prefs`, switch on Account → More, one-click off at `/newsletter/unsubscribe?type=replies&token=`; every mail logged in `community_comment_emails`, at most one per person per post per 30 minutes).  
 Company: `/contact` · `/feedback`
 
 ---

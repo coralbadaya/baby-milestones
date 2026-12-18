@@ -211,6 +211,12 @@ export function useMemories() {
       .single();
     if (error || !data) return { ok: false, reason: 'error' };
 
+    // Tell the person replied to and the post's writer by email. A mail that
+    // fails must not undo the comment, so nothing waits on it.
+    supabase.functions
+      .invoke('community-comment-notify', { body: { commentId: data.id } })
+      .catch(() => {});
+
     setMemories((prev) =>
       prev.map((m) =>
         m.id === memoryId
