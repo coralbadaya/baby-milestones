@@ -32,14 +32,15 @@ const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVI
 const TEST_USER = {
   email: process.env.SUPABASE_TEST_USER_EMAIL || 'nestbean-test-user@mailinator.com',
   password: process.env.SUPABASE_TEST_USER_PASSWORD || 'NestbeanTestUser1!',
-  displayName: 'Test User',
+  // First word is what other parents see in reply emails ("Asha replied…").
+  displayName: 'Asha (test parent)',
   role: 'user',
 };
 
 const TEST_ADMIN = {
   email: process.env.SUPABASE_TEST_ADMIN_EMAIL || 'nestbean-test-admin@mailinator.com',
   password: process.env.SUPABASE_TEST_ADMIN_PASSWORD || 'NestbeanTestAdmin1!',
-  displayName: 'Test Admin',
+  displayName: 'Coral Admin',
   role: 'admin',
 };
 
