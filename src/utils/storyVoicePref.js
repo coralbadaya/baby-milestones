@@ -47,13 +47,26 @@ export function usableStoryVoice(voice, profiles = []) {
   return ready ? voice : fallback();
 }
 
-/** "Warm", "Your voice": the name shown on the button that opens the voice sheet. */
-export function storyVoiceLabel(voice) {
-  if (voice?.kind === 'own') return 'Your voice';
+/**
+ * "Warm", "Your voice", "Nani": the name shown on the button that opens the
+ * voice sheet. A family member's recorded voice goes by their name.
+ */
+export function storyVoiceLabel(voice, profiles = []) {
+  if (voice?.kind === 'own') {
+    const profile = (profiles || []).find((item) => item.id === voice.profileId);
+    return profile?.role === 'grandparent' && profile.display_name ? profile.display_name : 'Your voice';
+  }
   return (STORY_VOICES.find((item) => item.id === voice?.id) || STORY_VOICES[0]).label;
 }
 
 /** About how long a story takes to read aloud at a bedtime pace: "1 min", "2 min". */
+/** "the Warm storyteller", "your own voice", "Nani’s voice": who reads, in a sentence. */
+export function storyVoicePhrase(label = 'Warm') {
+  if (label === 'Your voice') return 'your own voice';
+  if (STORY_VOICES.some((item) => item.label === label)) return `the ${label} storyteller`;
+  return `${label}’s voice`;
+}
+
 export function storyReadMinutes(pages = []) {
   const words = (pages || []).reduce((sum, page) => {
     const text = String(page?.text ?? '').trim();

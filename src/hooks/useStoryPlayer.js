@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createStoryPlayer, voiceKey } from '../utils/storyAudio';
+import { onRecordingChange } from '../utils/recordingHold';
 
 const IDLE = { status: 'idle', page: 0, source: null, notice: null };
 
 /**
  * Reads a story aloud and says where it is. The story starts again from the
  * first page when its words or language change; a new voice keeps the page.
- * Reading stops when the screen that asked for it goes away.
+ * Reading stops when the screen that asked for it goes away, and pauses
+ * while a microphone records.
  *
  * @param {{ texts: string[], language?: string, voice: { kind: 'studio'|'own', id?: string, profileId?: string } }} input
  */
@@ -19,7 +21,13 @@ export function useStoryPlayer({ texts, language = 'en', voice }) {
   useEffect(() => {
     const player = createStoryPlayer(setState);
     playerRef.current = player;
+    // A story being read aloud pauses when a microphone starts recording.
+    const unhold = onRecordingChange((on) => {
+      const { status } = player.state;
+      if (on && (status === 'playing' || status === 'loading')) player.pause();
+    });
     return () => {
+      unhold();
       player.destroy();
       playerRef.current = null;
     };

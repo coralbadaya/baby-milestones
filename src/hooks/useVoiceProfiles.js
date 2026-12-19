@@ -12,6 +12,19 @@ const SAMPLE_TYPES = {
   'audio/ogg': 'ogg',
 };
 
+/** The content type a recording is saved as, and its file ending. */
+export function sampleType(blobType = '') {
+  const type = String(blobType || '').split(';')[0].trim().toLowerCase();
+  const contentType = SAMPLE_TYPES[type] ? type : 'audio/webm';
+  return { contentType, ext: SAMPLE_TYPES[contentType] };
+}
+
+/** Where a family member's recording from an invite link is kept: the bucket's invite folder. */
+export function inviteSamplePath(token, profileId, blobType = '', now = Date.now()) {
+  const { contentType, ext } = sampleType(blobType);
+  return { path: `invites/${token}/${profileId}-${now}.${ext}`, contentType };
+}
+
 /** Where a parent's recording is kept: under their own folder, as the bucket's rules require. */
 export function voiceSamplePath(userId, profileId, blobType = '', now = Date.now()) {
   const type = String(blobType || '').split(';')[0].trim().toLowerCase();

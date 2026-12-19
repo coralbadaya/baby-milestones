@@ -1,154 +1,190 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useEntitlements } from '../../hooks/useEntitlements';
-import PremiumGate from '../PremiumGate';
-import { PREMIUM_FEATURES } from '../../constants/premium';
-import GrandparentInviteFlow from './GrandparentInviteFlow';
+import Icon from '../Icon';
+import { beginRecording } from '../../utils/recordingHold';
 
+const MIN_SECONDS = 30;
 const MAX_SECONDS = 60;
+const RECORD_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+const BARS = 24;
 
-function VoiceCloneRecorder({ profile, onComplete, onCreateProfile, skipGate = false }) {
-  const { isPlus } = useEntitlements();
-  const [recording, setRecording] = useState(false);
+const clock = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+/**
+ * The recorder on a family member's invite page: record, listen back, record
+ * again or send. Up to a minute; at least 30 seconds, so a voice can be made
+ * from it. `onSend(blob)` saves it and throws if it could not.
+ */
+function VoiceCloneRecorder({ onSend, disabled = false }) {
+  const [phase, setPhase] = useState('idle'); // idle | recording | recorded | sending
   const [seconds, setSeconds] = useState(0);
-  const [consent, setConsent] = useState(false);
-  const [waveHeights, setWaveHeights] = useState(Array(24).fill(4));
-  const mediaRecorderRef = useRef(null);
-  const chunksRef = useRef([]);
-  const timerRef = useRef(null);
-  const analyserRef = useRef(null);
-  const animRef = useRef(null);
-  // The length when recording stops: the stop handler was made when it began.
-  const secondsRef = useRef(0);
+  const [levels, setLevels] = useState(() => Array(BARS).fill(4));
+  const [problem, setProblem] = useState(null);
+  const [take, setTake] = useState(null); // { blob, url }
+  const rec = useRef({ recorder: null, stream: null, audioCtx: null, chunks: [], timer: 0, frame: 0, seconds: 0, keep: false, unhold: null });
 
-  const stopRecording = useCallback(() => {
-    if (mediaRecorderRef.current?.state === 'recording') {
-      mediaRecorderRef.current.stop();
-    }
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (animRef.current) cancelAnimationFrame(animRef.current);
-    setRecording(false);
+  const release = useCallback(() => {
+    const r = rec.current;
+    clearInterval(r.timer);
+    cancelAnimationFrame(r.frame);
+    r.stream?.getTracks().forEach((track) => track.stop());
+    r.audioCtx?.close().catch(() => {});
+    r.unhold?.();
+    r.unhold = null;
+    r.stream = null;
+    r.audioCtx = null;
   }, []);
 
-  const startRecording = useCallback(async () => {
-    if (!consent) return;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const audioCtx = new AudioContext();
-      const source = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      source.connect(analyser);
-      analyserRef.current = analyser;
-
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const tickWave = () => {
-        analyser.getByteFrequencyData(data);
-        const heights = Array.from({ length: 24 }, (_, i) => {
-          const v = data[i] || 0;
-          return Math.max(4, (v / 255) * 48);
-        });
-        setWaveHeights(heights);
-        animRef.current = requestAnimationFrame(tickWave);
-      };
-      tickWave();
-
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        audioCtx.close();
-        // Phones differ in what they record (Safari makes MP4, not WebM).
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
-        onComplete?.(blob, secondsRef.current);
-      };
-
-      mediaRecorderRef.current = recorder;
-      recorder.start();
-      setRecording(true);
-      setSeconds(0);
-      secondsRef.current = 0;
-
-      timerRef.current = setInterval(() => {
-        secondsRef.current = Math.min(MAX_SECONDS, secondsRef.current + 1);
-        setSeconds(secondsRef.current);
-        if (secondsRef.current >= MAX_SECONDS) stopRecording();
-      }, 1000);
-    } catch {
-      /* mic permission denied */
-    }
-  }, [consent, onComplete, stopRecording]);
+  const stop = useCallback((keep) => {
+    const r = rec.current;
+    r.keep = keep;
+    if (r.recorder?.state === 'recording') r.recorder.stop();
+    else release();
+  }, [release]);
 
   useEffect(() => () => {
-    stopRecording();
-  }, [stopRecording]);
+    rec.current.keep = false;
+    if (rec.current.recorder?.state === 'recording') rec.current.recorder.stop();
+    release();
+  }, [release]);
 
-  const content = (
+  useEffect(() => () => {
+    if (take?.url) URL.revokeObjectURL(take.url);
+  }, [take]);
+
+  const start = async () => {
+    setProblem(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setProblem('This browser cannot record. Open the link in Chrome or Safari on your phone.');
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch {
+      setProblem('The microphone is blocked. Allow it for this site in your browser’s settings, then try again.');
+      return;
+    }
+    const r = rec.current;
+    r.stream = stream;
+    // The page's own sounds stop until this recording ends.
+    r.unhold = beginRecording();
+    r.chunks = [];
+    r.seconds = 0;
+    r.keep = false;
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      audioCtx.createMediaStreamSource(stream).connect(analyser);
+      r.audioCtx = audioCtx;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const draw = () => {
+        analyser.getByteFrequencyData(data);
+        setLevels(Array.from({ length: BARS }, (_, i) => Math.max(4, ((data[i] || 0) / 255) * 48)));
+        r.frame = requestAnimationFrame(draw);
+      };
+      draw();
+    } catch {
+      /* no level meter: recording still works */
+    }
+
+    const mimeType = RECORD_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type)) || '';
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    recorder.ondataavailable = (event) => { if (event.data.size > 0) r.chunks.push(event.data); };
+    recorder.onstop = () => {
+      // Phones differ in what they record (Safari makes MP4, not WebM).
+      const blob = new Blob(r.chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
+      release();
+      setLevels(Array(BARS).fill(4));
+      if (r.keep && blob.size > 0) {
+        setTake({ blob, url: URL.createObjectURL(blob) });
+        setPhase('recorded');
+      } else {
+        setPhase('idle');
+      }
+    };
+    r.recorder = recorder;
+    recorder.start();
+    setTake(null);
+    setSeconds(0);
+    setPhase('recording');
+    r.timer = setInterval(() => {
+      r.seconds += 1;
+      setSeconds(r.seconds);
+      if (r.seconds >= MAX_SECONDS) stop(true);
+    }, 1000);
+  };
+
+  const send = async () => {
+    if (!take) return;
+    setProblem(null);
+    setPhase('sending');
+    try {
+      await onSend(take.blob);
+    } catch {
+      setProblem('Your recording could not be sent. Check your connection and press Send again.');
+      setPhase('recorded');
+    }
+  };
+
+  const enough = seconds >= MIN_SECONDS;
+  const recording = phase === 'recording';
+
+  return (
     <div className="baby-book-recorder baby-book-glass">
-      <h3 className="baby-book-section-title" style={{ fontSize: '1.15rem' }}>
-        Your voice
-      </h3>
-      <p className="baby-book-section-sub" style={{ marginBottom: '0.5rem' }}>
-        Record 60 seconds once — AI narrates every story in your voice, in your language.
-      </p>
-
-      <div className="baby-book-waveform" aria-hidden="true">
-        {waveHeights.map((h, i) => (
-          <div key={i} className="baby-book-waveform__bar" style={{ height: `${h}px` }} />
+      <div className={`baby-book-waveform${recording ? ' is-live' : ''}`} aria-hidden="true">
+        {levels.map((h, i) => (
+          <div key={i} className="baby-book-waveform__bar" style={{ height: `${recording ? h : 4}px` }} />
         ))}
       </div>
 
-      <p className="baby-book-recorder__timer">
-        {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-        {String(seconds % 60).padStart(2, '0')}
-        {' '}/ 01:00
+      <p className="baby-book-recorder__timer" role="timer" aria-live="off">
+        {clock(seconds)} / {clock(MAX_SECONDS)}
       </p>
 
-      <div className="baby-book-consent">
-        <label>
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <span>
-            I consent to voice cloning for personal story narration only.
-            Recordings are stored securely and can be deleted anytime.
-          </span>
-        </label>
-      </div>
+      {recording && !enough && (
+        <p className="baby-book-section-sub" role="status">
+          Keep going: {MIN_SECONDS - seconds} more seconds.
+        </p>
+      )}
 
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        {!recording ? (
-          <button
-            type="button"
-            className="baby-book-btn baby-book-btn--primary"
-            disabled={!consent || !profile}
-            onClick={startRecording}
-          >
-            {profile ? 'Start recording' : 'Create profile first'}
-          </button>
-        ) : (
-          <button type="button" className="baby-book-btn" onClick={stopRecording}>
-            Stop & save
+      {take && phase !== 'recording' && (
+        <audio className="baby-book-recorder__playback" controls src={take.url} preload="metadata" aria-label="Listen to your recording" />
+      )}
+
+      {problem && <p className="baby-book-studio__error" role="alert">{problem}</p>}
+
+      <div className="baby-book-recorder__actions">
+        {phase === 'idle' && (
+          <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={start} disabled={disabled}>
+            <Icon name="microphone" size={16} weight="fill" />
+            Start recording
           </button>
         )}
-        {!profile && (
-          <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={onCreateProfile}>
-            Create voice profile
-          </button>
+        {recording && (
+          <>
+            <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={() => stop(false)}>Cancel</button>
+            <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={() => stop(true)} disabled={!enough}>
+              <Icon name="stop" size={16} weight="fill" />
+              Done
+            </button>
+          </>
+        )}
+        {(phase === 'recorded' || phase === 'sending') && (
+          <>
+            <button type="button" className="baby-book-btn baby-book-btn--ghost" onClick={start} disabled={phase === 'sending'}>
+              Record again
+            </button>
+            <button type="button" className="baby-book-btn baby-book-btn--primary" onClick={send} disabled={phase === 'sending'}>
+              {phase === 'sending' ? 'Sending…' : 'Send'}
+            </button>
+          </>
         )}
       </div>
     </div>
   );
-
-  if (!isPlus && !skipGate) {
-    return (
-      <PremiumGate feature={PREMIUM_FEATURES.voiceClone}>
-        {content}
-      </PremiumGate>
-    );
-  }
-
-  return content;
 }
 
 export default VoiceCloneRecorder;
