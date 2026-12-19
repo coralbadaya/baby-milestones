@@ -190,6 +190,8 @@ The DIY image manifest (`src/data/diyImageManifest.js`), the 3D album document (
 
 Each guide topic takes one hue: default plum, milestones coral, vaccines mint, food gold, play sky, care teal (`#0E7490`), mom rose, memories lilac, compare slate. White on the accent, the dark shade on the tint, and the accent on paper all pass 4.5:1. Values live in `src/data/guideThemes.js` and are written out again in `global.css` for the guide tags and `.guide-article--theme-*`; change both together.
 
+On phones (≤640px) the Guides library is built for the thumb: the topic buttons are one sliding row of 44px pills, with the right edge faded so a cut-off pill reads as "slide for more", and the chosen topic is scrolled into view when a `?tag=` link opens the page. Guide cards put the icon beside the words and keep the summary to three lines. A guide's links to the rest of the site (`GuideQuickLinks`, `.guide-quick-links`) are pills in the topic's colour: wrapped and centred on desktop, one sliding row on phones.
+
 ### Icons and share image
 
 Favicons and app icons are the Milestone Trail drop-in set: a cream thread on a plum tile. `favicon-16.svg` uses a heavier stroke and one dot so the mark still reads at 16px. `npm run generate:brand` refreshes the share image and the cream placeholder from `public/brand/yarntrails-mark.svg`. It does not redraw the icons.

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
@@ -56,6 +56,19 @@ function Guides() {
   const { overrides } = useGuideTagOverrides();
   const currentMonth = getCurrentMonthFromBirthDate(birthDate);
   const activeTag = parseGuideTag(params.get('tag'));
+  const tabsRef = useRef(null);
+
+  // On phones the topics are one sliding row: keep the chosen one in view,
+  // e.g. when a guide's tag link opens /guides?tag=compare. Only the row
+  // scrolls, never the page.
+  useEffect(() => {
+    const row = tabsRef.current;
+    const chip = row?.querySelector('.is-active');
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const left = chip.offsetLeft - row.offsetLeft;
+    const inView = left >= row.scrollLeft && left + chip.offsetWidth <= row.scrollLeft + row.clientWidth - 40;
+    if (!inView) row.scrollLeft = Math.max(0, left - 20);
+  }, [activeTag]);
 
   const items = useMemo(
     () => listGuidesForTag(guides, activeTag, { currentMonth, overrides }),
@@ -102,7 +115,7 @@ function Guides() {
           title="Curated reading"
           subtitle="Written from WHO, CDC, AAP and IAP guidance, with the sources on every guide. Calm, never alarmist."
         />
-        <div className="guides-tag-tabs" role="tablist" aria-label="Guide topics">
+        <div ref={tabsRef} className="guides-tag-tabs" role="tablist" aria-label="Guide topics">
           {GUIDE_TAGS.map((tag) => (
             <button
               key={tag.id}
