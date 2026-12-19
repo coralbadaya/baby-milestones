@@ -122,6 +122,10 @@ Sign in and sign up share **one form** (`/login` and `/signup` render the same p
 
 Supabase settings: add `https://yarntrails.com/reset-password` to Authentication → URL Configuration → Redirect URLs (without it the link lands on the Site URL, which still works but drops `?next=`), and give Authentication → Emails → **Reset password** the same design as the sign-up email.
 
+### Change email
+
+Account → You → **Change email** (`src/components/account/ChangeEmail.jsx`). It calls `updateUser({ email })` with the way back to `/account`. Supabase ("Secure email change") emails a link to the current and to the new address ("Confirm your new email for Yarn Trails"); the change happens once both are opened. Until then `user.new_email` holds it and the page says it is waiting, with **Send the links again** (`resend` type `email_change`). The first link comes back with `#message=…proceed to confirm link sent to the other email`, read from `src/utils/initialHash.js` (captured before Supabase clears the hash) and explained on the page. Once it is done, the old address gets the "email changed" notice. The sign-in is shared, so the new email also signs in to the Yarn Trails Album.
+
 ### Flow
 
 1. Submit email + password on `/login` (or `/signup`) → `continueWithPassword`
