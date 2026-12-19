@@ -314,3 +314,42 @@ export const BILLING_PLAN_MATRIX = PLUS_SKUS.map((sku) => ({
   indiaProvider: 'razorpay',
   rowProvider: 'stripe',
 }));
+
+/**
+ * Questions on /pricing, also served to search engines with FAQ markup.
+ * Keep the answers true to how payment works today: UPI, matched by hand,
+ * 30 days for monthly and one year for the rest, counted from approval,
+ * nothing renews by itself (see supabase/migrations/20261213224000_upi_payments.sql).
+ */
+export const PRICING_FAQS = [
+  {
+    q: 'Is Yarn Trails free?',
+    a: 'Yes. Basic is free forever: milestone tracking, vaccines, guides, and a starter Album with '
+      + `${ENTITLEMENT_LIMITS.photosPerMonth} photos a month and ${ENTITLEMENT_LIMITS.storiesTotal} AI stories. No card needed.`,
+  },
+  {
+    q: 'How do I pay for Plus?',
+    a: 'In India, by UPI. Pick a plan, pay the amount shown with the note, then tap "I have paid". '
+      + 'Plus starts once we confirm the payment, usually the same day.',
+  },
+  {
+    q: 'Does Plus renew on its own?',
+    a: 'No. Monthly gives you 30 days and the yearly plans give you a year, counted from the day your payment is confirmed. '
+      + 'Nothing is taken again; you decide whether to pay again.',
+  },
+  {
+    q: 'What happens when Plus ends?',
+    a: 'Nothing you saved is deleted. The Basic limits apply again to new photos, stories and voice notes.',
+  },
+  ...(PLUS_PROMO_OPEN
+    ? [{
+      q: 'Why pay while the promo is on?',
+      a: `Every account can use Plus features free until ${PLUS_PROMO_ENDS_LABEL}. `
+        + 'Paid Plus is counted from the day it is confirmed, so a year bought now carries on after the promo ends.',
+    }]
+    : []),
+  {
+    q: 'I have an access or gift code. Where do I use it?',
+    a: 'Sign in, then enter it in the code box on the Plus card on this page.',
+  },
+];

@@ -13,7 +13,9 @@ export const ROUTES = {
   voiceInvite: (token) => `/book/voice-invite/${token}`,
   babyStory: '/baby#story',
   essentials: '/essentials',
-  premium: '/premium',
+  premium: '/pricing',
+  /** Old address of the pricing page; redirects to ROUTES.premium. */
+  premiumLegacy: '/premium',
   storyPreview: (token) => `/story/preview/${token}`,
   milestoneCardsTool: '/tools/milestone-cards',
   /** Vite `import.meta.env.DEV` only — not in production builds */
@@ -247,7 +249,7 @@ export const FOOTER_SECTIONS = [
       { to: ROUTES.sources, label: 'Sources & Citations' },
       { to: ROUTES.contact, label: 'Contact' },
       { to: ROUTES.feedback, label: 'Feedback' },
-      { to: ROUTES.premium, label: 'Premium' },
+      { to: ROUTES.premium, label: 'Pricing' },
     ],
   },
   {
@@ -326,6 +328,6 @@ export function navSectionFromPath(pathname) {
   if (pathname.startsWith('/guides')) return 'guides';
   if (pathname.startsWith('/progress')) return 'progress';
   if (pathname.startsWith('/sources')) return 'sources';
-  if (pathname.startsWith('/premium')) return 'premium';
+  if (pathname.startsWith('/pricing') || pathname.startsWith('/premium')) return 'premium';
   return '';
 }

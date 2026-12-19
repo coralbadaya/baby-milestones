@@ -203,7 +203,7 @@ export async function recordSubscribeSuccess(supabase, { userId, sku } = {}) {
     session_id: randomUUID(),
     user_id: userId || null,
     event_name: 'subscribe_success',
-    path: '/premium',
+    path: '/pricing',
     route_key: 'premium',
     props: sku ? { sku: String(sku).slice(0, 80) } : {},
   });

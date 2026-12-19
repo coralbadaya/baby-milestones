@@ -102,7 +102,7 @@ export const GUIDE_SEO_EXTRA = {
     productLinks: [
       { to: '/guides/nursery-rhymes-for-babies', label: 'Nursery rhymes' },
       { to: '/guides/lullabies-for-babies', label: 'Lullabies' },
-      { to: '/premium', label: 'Yarn Trails Plus — baby album' },
+      { to: '/pricing', label: 'Yarn Trails Plus — baby album' },
       { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
       { to: '/tools/milestone-cards', label: 'Free milestone photo cards' },
       { to: '/community/tips', label: 'Parenting tips community' },
@@ -132,7 +132,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/guides/baby-monthly-milestones', label: 'Baby monthly milestones' },
       { to: '/guides/milestone-cards-printable', label: 'Milestone cards guide' },
       { to: '/baby#moments', label: 'Life firsts' },
-      { to: '/premium', label: 'Plus baby album & stories' },
+      { to: '/pricing', label: 'Plus baby album & stories' },
       { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/month/6', label: 'Month 6 milestone tracker' },
     ],
@@ -385,7 +385,7 @@ export const GUIDE_SEO_EXTRA = {
     productLinks: [
       { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
       { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
-      { to: '/premium', label: 'Yarn Trails Plus' },
+      { to: '/pricing', label: 'Yarn Trails Plus' },
       { to: '/baby', label: 'My Baby — free tracker' },
     ],
     faqs: [
@@ -413,7 +413,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/guides/tinybeans-vs-qeepsake', label: 'Tinybeans vs Qeepsake' },
       { to: '/baby/book', label: 'Yarn Trails Album' },
-      { to: '/premium', label: 'Yarn Trails Plus' },
+      { to: '/pricing', label: 'Yarn Trails Plus' },
     ],
     faqs: [
       {
@@ -447,7 +447,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/guides/digital-baby-album-guide', label: 'Digital baby album guide' },
-      { to: '/premium', label: 'Yarn Trails Plus' },
+      { to: '/pricing', label: 'Yarn Trails Plus' },
     ],
     faqs: [
       {
@@ -470,7 +470,7 @@ export const GUIDE_SEO_EXTRA = {
   },
   'digital-baby-album-guide': {
     productLinks: [
-      { to: '/premium', label: 'Yarn Trails Plus — baby album' },
+      { to: '/pricing', label: 'Yarn Trails Plus — baby album' },
       { to: '/guides/best-baby-album-apps', label: 'Best baby album apps' },
       { to: '/guides/yarntrails-vs-qeepsake', label: 'Yarn Trails vs Qeepsake' },
       { to: '/baby', label: 'My Baby' },
@@ -500,7 +500,7 @@ export const GUIDE_SEO_EXTRA = {
       { to: '/tools/milestone-cards', label: 'Free milestone card generator' },
       { to: '/guides/baby-photoshoot-ideas-at-home', label: 'Baby photoshoot ideas at home' },
       { to: '/guides/baby-monthly-milestones', label: 'Baby monthly milestones' },
-      { to: '/premium', label: 'Plus baby album' },
+      { to: '/pricing', label: 'Plus baby album' },
     ],
     faqs: [
       {

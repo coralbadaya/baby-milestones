@@ -215,7 +215,7 @@ const comparisonGuides = [
           { href: 'https://apps.apple.com/us/app/id565951606', label: 'TimeHut on the App Store' },
           { href: 'https://babynotebookapp.com/faqs/', label: 'Baby Notebook: FAQs' },
           { href: 'https://support.google.com/photos/answer/7378942', label: 'Google Photos: where photo books are sold' },
-          { href: '/premium', label: 'Yarn Trails Plus: plans and limits' },
+          { href: '/pricing', label: 'Yarn Trails Plus: plans and limits' },
         ],
       },
     ],

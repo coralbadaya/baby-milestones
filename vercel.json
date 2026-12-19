@@ -47,6 +47,11 @@
       "source": "/guides/digital-baby-book-guide",
       "destination": "/guides/digital-baby-album-guide",
       "permanent": true
+    },
+    {
+      "source": "/premium",
+      "destination": "/pricing",
+      "permanent": true
     }
   ],
   "rewrites": [
