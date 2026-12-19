@@ -70,7 +70,7 @@ function JourneyLayer() {
         aria-label="Album journey"
       >
         <span ref={ballRef} className="journey-bar__ball" style={{ '--ball-scale': ballScale(index) }}>
-          <YarnBall tone="coral" fibre={false} shadow={false} />
+          <YarnBall tone="coral" shadow={false} />
         </span>
 
         <div className="journey-bar__copy" aria-live="polite">

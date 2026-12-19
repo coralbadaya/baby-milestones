@@ -179,7 +179,7 @@ Until 16 Dec 2026 Today had no motion beyond a 2px lift on hover, and this doc r
 
 | What moves | How | Where |
 |---|---|---|
-| The yarn thread | A strand of wool (`yarn/YarnStrand.jsx`) on a path built from where the sections sit, shown through a mask whose one long dash slides with the scroll; its tip keeps to about 62% down the screen and reaches the ball of yarn at the foot of the page | `home/YarnTrail.jsx` |
+| The yarn thread | A strand of twisted wool (`yarn/YarnStrand.jsx`; the plies are worked out from the path each time the layout changes, not on scroll) on a path built from where the sections sit, shown through a mask whose one long dash slides with the scroll; its tip keeps to about 62% down the screen and reaches the ball of yarn at the foot of the page | `home/YarnTrail.jsx` |
 | Parallax | One scroll listener and one frame loop for the page; each watched element gets `--p` (0 to 1 through the screen) and CSS does the rest | `utils/scrollScenes.js`, `hooks/useScrollScene.js` |
 | Rise in | A section fades and rises the first time it is seen; siblings follow 80ms apart | `home/Reveal.jsx` on `hooks/useSectionReveal.js` |
 | Tilt | A card marked `data-tilt` leans toward a mouse with a soft light under it; one listener for the page; mouse only | `hooks/useTilt.js` |
