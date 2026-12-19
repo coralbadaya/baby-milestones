@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { onScrollFrame } from '../utils/scrollScenes';
 import { prefersReducedMotion } from '../utils/viewTransition';
@@ -16,6 +16,9 @@ const BALLS = [
   { tone: 'mint', side: 'left', at: 1.08, rate: 0.13, size: 0.86 },
 ];
 
+/** The margins have room for the balls from this width (clay.css). */
+const WIDE = '(min-width: 1180px)';
+
 /**
  * What every page sits on: warm paper, three slow fields of colour and, on a
  * wide screen, a few balls of yarn in the margins that drift past at their
@@ -29,10 +32,22 @@ const BALLS = [
 function ClayBackdrop() {
   const ref = useRef(null);
   const calm = useLocation().pathname !== '/';
+  // The balls are photographs, so a narrow screen, which never shows them,
+  // does not get them at all.
+  const [wide, setWide] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia?.(WIDE);
+    if (!query) return undefined;
+    const fit = () => setWide(query.matches);
+    fit();
+    query.addEventListener('change', fit);
+    return () => query.removeEventListener('change', fit);
+  }, []);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || prefersReducedMotion()) return undefined;
+    if (!wide || !root || prefersReducedMotion()) return undefined;
     const balls = [...root.querySelectorAll('.clay-bg__ball')];
     return onScrollFrame((viewport) => {
       if (!balls[0]?.offsetParent && balls[0]?.offsetWidth === 0) return;
@@ -46,14 +61,14 @@ function ClayBackdrop() {
         ball.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       });
     });
-  }, []);
+  }, [wide]);
 
   return (
     <div ref={ref} className={`clay-bg${calm ? ' clay-bg--calm' : ''}`} aria-hidden="true">
       <i />
       <i />
       <i />
-      {BALLS.map((ball) => (
+      {wide && BALLS.map((ball) => (
         <span
           key={ball.tone}
           className={`clay-bg__ball clay-bg__ball--${ball.tone} clay-bg__ball--${ball.side}`}

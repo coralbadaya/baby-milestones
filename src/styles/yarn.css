@@ -23,35 +23,42 @@
   transform: translate(1.2px, 2.2px);
 }
 
-.yarn-strand__wool {
+/* Loose fibre: short hairs that stand a little way out from the strand. */
+.yarn-strand path.yarn-strand__fuzz {
   stroke: var(--yarn-wool);
-  stroke-width: var(--yarn);
-}
-
-/* The twist: fine grooves across the strand where its plies turn, and a
-   soft light along the ply nearest the light. */
-.yarn-strand path.yarn-strand__ply {
-  stroke: var(--yarn-dark);
-  stroke-width: var(--yarn);
-  stroke-dasharray: 1 2.3;
+  stroke-width: calc(var(--yarn) + 2.4px);
+  stroke-dasharray: .6 2.7 1.1 4.3 .5 3.4 .9 5.2;
   stroke-linecap: butt;
-  stroke-opacity: .42;
+  stroke-opacity: .5;
 }
 
-.yarn-strand path.yarn-strand__ply--light {
+/* The dark between the plies. The plies are drawn over it and cover all but
+   the grooves where two of them meet. */
+.yarn-strand__core {
+  stroke: var(--yarn-dark);
+  stroke-width: calc(var(--yarn) - .6px);
+}
+
+/* The plies: one short slanted stroke for each turn (twistPath). Their round
+   ends reach just past the strand's edge, which gives it a rope's outline. */
+.yarn-strand__ply {
+  stroke: var(--yarn-wool);
+  stroke-width: calc(var(--yarn) * .47);
+}
+
+/* The light on the upper side of each ply. */
+.yarn-strand__ply--light {
   stroke: var(--yarn-ply);
-  stroke-width: calc(var(--yarn) * .34);
-  stroke-dasharray: none;
-  stroke-linecap: round;
-  stroke-opacity: .55;
-  transform: translate(-.6px, -.8px);
+  stroke-width: calc(var(--yarn) * .17);
+  stroke-opacity: .7;
+  transform: translate(-.45px, -.55px);
 }
 
 .yarn-strand__shine {
   stroke: #fff;
-  stroke-opacity: .3;
+  stroke-opacity: .16;
   stroke-width: 1px;
-  transform: translate(-1px, -1.3px);
+  transform: translate(-.9px, -1.1px);
 }
 
 .yarn-ball {
