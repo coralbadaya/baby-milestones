@@ -25,13 +25,14 @@ function GuideQuickLinks({ guide }) {
   });
 
   return (
-    <nav className="month-related-links" aria-label="Related Yarn Trails pages">
-      {unique.map((item, i) => (
-        <span key={item.to}>
-          {i > 0 ? ' · ' : null}
-          <Link to={item.to}>{item.label}</Link>
-        </span>
-      ))}
+    <nav aria-label="Related Yarn Trails pages">
+      <ul className="guide-quick-links">
+        {unique.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to}>{item.label}</Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

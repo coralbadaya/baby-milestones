@@ -1068,17 +1068,40 @@ a {
 
 .guides-tag-btn {
   flex: 0 0 auto;
-  min-height: 28px;
+  min-height: 40px;
   min-width: 0;
-  padding: 3px 10px;
+  padding: 6px 16px;
   border-radius: var(--radius-full);
   border: none;
   font-family: var(--font-body), sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: 0.01em;
   cursor: pointer;
+}
+
+/* Phones: one row of topics that slides sideways, each a full thumb target.
+   The row runs to the screen edges and starts in line with the text. */
+@media (max-width: 640px) {
+  .guides-tag-tabs {
+    flex-wrap: nowrap;
+    /* Fade the right edge so a cut-off chip reads as "slide for more". */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: var(--space-2);
+    margin-inline: calc(-1 * var(--space-5));
+    padding: var(--space-1) 40px var(--space-1) var(--space-5);
+    scroll-padding-inline: var(--space-5) 40px;
+  }
+  .guides-tag-tabs::-webkit-scrollbar { display: none; }
+  .guides-tag-btn {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+  }
 }
 
 .guides-tag-btn:focus-visible,
@@ -1379,6 +1402,35 @@ a {
   color: var(--text-light);
 }
 
+/* Phones: the icon sits beside the words instead of above them and the
+   summary keeps to three lines, so a card is about two-thirds as tall and
+   the library is far less scrolling. */
+@media (max-width: 640px) {
+  .guide-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+    align-items: start;
+    padding: var(--space-4);
+  }
+  .guide-card > * { grid-column: 2; }
+  .guide-card > .guide-card-icon {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 44px;
+    height: 44px;
+  }
+  .guide-card-title { font-size: var(--text-base); }
+  .guide-card-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+}
+
 /* Guide article */
 .guide-back {
   display: inline-block;
@@ -1478,6 +1530,59 @@ a {
 
 .month-related-links a:hover {
   text-decoration: underline;
+}
+
+/* A guide's links to the rest of the site: pills you can tap, not a
+   dotted run of small words. On phones they make one sliding row. */
+.guide-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  border: 1px solid color-mix(in srgb, var(--guide-accent, var(--coral-primary)) 30%, var(--mushroom));
+  color: var(--guide-accent-dark, var(--brand-ink));
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.guide-quick-links a:hover {
+  border-color: var(--guide-accent, var(--coral-primary));
+}
+
+.guide-quick-links a:focus-visible {
+  outline: 2px solid var(--guide-accent, var(--coral-primary));
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .guide-quick-links {
+    flex-wrap: nowrap;
+    /* Fade the right edge so a cut-off chip reads as "slide for more". */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--space-5));
+    padding: var(--space-1) 40px var(--space-1) var(--space-5);
+  }
+  .guide-quick-links::-webkit-scrollbar { display: none; }
+  .guide-quick-links a { min-height: 44px; }
 }
 
 .guide-byline {
