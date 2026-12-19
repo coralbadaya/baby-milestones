@@ -3,6 +3,7 @@
  * and Family have something to open.
  *
  * Usage: npm run seed:baby-book
+ *        node scripts/seed-baby-book-demo.mjs --photos   (only the sample photos)
  * Sign in as the test parent (Test parent on /login), then reload the book.
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -41,8 +42,13 @@ const admin = createClient(url, serviceKey, {
 });
 
 const MARK = 'Sample ·';
-// A tiny JPEG so each photo has a picture without a storage upload.
-const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUTExMWFRUVFxUVFxUVFxUVFRUYFxUVFRUYHSggGBolGxUVITEhJSkrLi4uFx8zODMtNygtLisBCgoKDg0OGhAQGy0lHyUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAAgACAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAADAAIEBQYBB//EABQQAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJrT6lX/2Q==';
+// Each sample photo is the site's own still for that month, stored inline the
+// way an upload is, so every Album screen shows a real picture. (An earlier
+// hand-made "tiny JPEG" here was not a valid image and showed as broken.)
+function monthPhoto(month) {
+  const file = resolve(process.cwd(), `public/images/journey/month-${String(month).padStart(2, '0')}.jpg`);
+  return `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
+}
 
 const PHOTOS = [
   { month: 2, caption: `${MARK} Tiny hand on the blanket` },
@@ -118,7 +124,7 @@ async function replacePhotos(userId, babyId) {
     baby_profile_id: babyId,
     caption: photo.caption,
     photo_month: photo.month,
-    data_url: PHOTO,
+    data_url: monthPhoto(photo.month),
     is_hd: true,
     captured_at: new Date(Date.UTC(2026, photo.month, 10 + index, 8, 0, 0)).toISOString(),
   }));
@@ -234,8 +240,13 @@ async function main() {
   const userId = await findUserId();
   const babies = await ensureBabies(userId);
   const lines = [];
+  const photosOnly = process.argv.includes('--photos');
   for (const baby of babies) {
     const photos = await replacePhotos(userId, baby.id);
+    if (photosOnly) {
+      lines.push(`  ${baby.name || 'Your baby'} · born ${baby.birth_date} · ${photos} photos`);
+      continue;
+    }
     await replaceStory(userId, baby.id);
     await ensureLetter(userId, baby.id);
     await ensureCircle(userId, baby.id);
@@ -244,7 +255,7 @@ async function main() {
 
   console.log(`Baby book sample data is on ${email}`);
   console.log(lines.join('\n'));
-  console.log('  Each child: 1 Hindi story, 1 letter, Nani in the circle');
+  if (!photosOnly) console.log('  Each child: 1 Hindi story, 1 letter, Nani in the circle');
   console.log('Sign in with Test parent on /login, then open /baby/book/home');
 }
 
