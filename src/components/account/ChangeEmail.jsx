@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../Icon';
 import { useAuth } from '../../context/AuthContext';
 import { emailChangeErrorText, emailChangeNotice, isEmail } from '../../utils/emailChange';
-import { INITIAL_HASH } from '../../utils/initialHash';
+import { INITIAL_HASH, landingNoticeUnseen, markLandingNoticeSeen } from '../../utils/initialHash';
 
 const NOTICE_TEXT = {
   half: 'One link done. Now open the link we sent to your other address to finish.',
@@ -21,11 +21,12 @@ function ChangeEmail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [sentAgain, setSentAgain] = useState(false);
-  const [notice, setNotice] = useState(() => emailChangeNotice(INITIAL_HASH));
+  const [notice, setNotice] = useState(() => (landingNoticeUnseen() ? emailChangeNotice(INITIAL_HASH) : null));
   const pending = user?.new_email || '';
 
   // The first link leaves its note in the address; take it out so a refresh does not show it again.
   useEffect(() => {
+    if (notice) markLandingNoticeSeen();
     if (notice && /message=|error=/.test(window.location.hash)) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }

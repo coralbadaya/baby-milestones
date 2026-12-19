@@ -24,6 +24,8 @@ import { ROUTES } from '../routes';
 import { BRAND_NAME } from '../constants/brand';
 import { PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN } from '../constants/premium';
 import ChangeEmail from '../components/account/ChangeEmail';
+import { emailChangeNotice } from '../utils/emailChange';
+import { INITIAL_HASH, landingNoticeUnseen } from '../utils/initialHash';
 import { listMyUpiPayments } from '../utils/upiCheckout';
 
 const QUICK_LINKS = [
@@ -109,7 +111,8 @@ function AccountContent() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const [tab, setTab] = useState('go');
+  // Back from an email-change link: open You, where the note about it is.
+  const [tab, setTab] = useState(() => (landingNoticeUnseen() && emailChangeNotice(INITIAL_HASH) ? 'you' : 'go'));
   const [upiWaiting, setUpiWaiting] = useState(false);
   const chipLinks = QUICK_LINKS.filter((item) => item.place === 'chip');
   const gridLinks = QUICK_LINKS.filter((item) => item.place !== 'chip');
