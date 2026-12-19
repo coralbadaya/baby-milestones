@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { familyVoiceMessage, inviteGroups } from './familyVoices.js';
+import { familyMessages, familyVoiceMessage, inviteGroups } from './familyVoices.js';
 import { beginRecording, isRecording, onRecordingChange } from './recordingHold.js';
 
 describe('inviteGroups', () => {
@@ -40,5 +40,25 @@ describe('recordingHold', () => {
     expect(isRecording()).toBe(false);
     off();
     expect(seen).toEqual([true, true, true, false]);
+  });
+});
+
+describe('familyMessages', () => {
+  it('shows every family recording, newest first, with where it stands', () => {
+    const profiles = [
+      { id: 'u', role: 'grandparent', status: 'pending', display_name: 'Usha', sample_storage_path: null },
+      { id: 'n', role: 'grandparent', status: 'pending', display_name: 'Nani', language: 'hi', sample_storage_path: 'invites/t/n.webm', consent_signed_at: '2026-12-19T10:00:00Z' },
+      { id: 'd', role: 'grandparent', status: 'active', display_name: 'Dadi', sample_storage_path: 'invites/t/d.webm', clone_provider_id: 'v', consent_signed_at: '2026-12-18T10:00:00Z' },
+      { id: 'a', role: 'grandparent', status: 'active', display_name: 'Aaji', sample_storage_path: 'invites/t/a.webm', consent_signed_at: '2026-12-17T10:00:00Z' },
+      { id: 'r', role: 'grandparent', status: 'revoked', display_name: 'Gone', sample_storage_path: 'x' },
+    ];
+    const blessings = [{ id: 'b1', transcript: 'Sleep well', created_at: '2026-12-01T00:00:00Z', voice_profiles: { display_name: 'Nana' } }];
+    const list = familyMessages(profiles, blessings);
+    expect(list.map((m) => [m.name, m.state])).toEqual([
+      ['Nani', 'new'], ['Dadi', 'reads'], ['Aaji', 'approved'], ['Nana', null],
+    ]);
+    expect(list[0]).toMatchObject({ profileId: 'n', language: 'hi', storagePath: 'invites/t/n.webm' });
+    expect(list[3].text).toBe('Sleep well');
+    expect(familyMessages(null, null)).toEqual([]);
   });
 });

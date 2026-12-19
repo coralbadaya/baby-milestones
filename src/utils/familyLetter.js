@@ -61,15 +61,25 @@ export function familyMainAction({ people = 0, messages = 0, hasLetter = false }
   return null;
 }
 
-/** People who have left a message, once each, in the order their messages arrive. */
-export function familyPeople(blessings) {
+/**
+ * The family circle, once each: everyone invited to record (whether or not
+ * they have yet), then anyone else who left a message.
+ */
+export function familyPeople(blessings, profiles = []) {
   const people = [];
   const seen = new Set();
-  for (const blessing of blessings || []) {
-    const name = blessing?.voice_profiles?.display_name?.trim();
-    if (!name || seen.has(name)) continue;
+  const add = (id, rawName, waiting = false) => {
+    const name = rawName?.trim();
+    if (!name || seen.has(name)) return;
     seen.add(name);
-    people.push({ id: blessing.id, name });
+    people.push(waiting ? { id, name, waiting } : { id, name });
+  };
+  for (const profile of profiles || []) {
+    if (profile?.role !== 'grandparent' || profile.status === 'revoked') continue;
+    add(profile.id, profile.display_name, !profile.sample_storage_path);
+  }
+  for (const blessing of blessings || []) {
+    add(blessing.id, blessing?.voice_profiles?.display_name);
   }
   return people;
 }

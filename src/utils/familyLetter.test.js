@@ -103,4 +103,19 @@ describe('familyPeople', () => {
     expect(familyPeople(blessings)).toEqual([{ id: 'a', name: 'Nani' }, { id: 'c', name: 'Dada' }]);
     expect(familyPeople(null)).toEqual([]);
   });
+
+  it('includes everyone invited, marking who has not recorded yet', () => {
+    const profiles = [
+      { id: 'u', role: 'grandparent', status: 'pending', display_name: 'Usha', sample_storage_path: null },
+      { id: 'n', role: 'grandparent', status: 'pending', display_name: 'Nani', sample_storage_path: 'invites/t/n.webm' },
+      { id: 'r', role: 'grandparent', status: 'revoked', display_name: 'Gone' },
+      { id: 'p', role: 'parent', status: 'active', display_name: 'You' },
+    ];
+    const blessings = [{ id: 'b', voice_profiles: { display_name: 'Nani' } }, { id: 'c', voice_profiles: { display_name: 'Dada' } }];
+    expect(familyPeople(blessings, profiles)).toEqual([
+      { id: 'u', name: 'Usha', waiting: true },
+      { id: 'n', name: 'Nani' },
+      { id: 'c', name: 'Dada' },
+    ]);
+  });
 });

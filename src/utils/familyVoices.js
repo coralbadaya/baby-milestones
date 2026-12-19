@@ -22,3 +22,37 @@ export function familyVoiceMessage(message = '', name = 'their') {
     .replace(/Your voice/g, `${whose} voice`)
     .replace(/your voice/g, `${whose} voice`);
 }
+
+/**
+ * The voice messages to show on the Family page, newest first: every
+ * recording an invited family member sent (kept on their voice profile), and
+ * any older saved voice messages (`voice_blessings`).
+ *
+ * `state` is 'new' while the parent has not approved it, 'approved' once
+ * they have, and 'reads' once a voice has been made from it.
+ */
+export function familyMessages(profiles = [], blessings = []) {
+  const recorded = (profiles || [])
+    .filter((p) => p?.role === 'grandparent' && p.status !== 'revoked' && p.sample_storage_path)
+    .map((p) => ({
+      id: `voice:${p.id}`,
+      profileId: p.id,
+      name: p.display_name?.trim() || 'Family',
+      language: p.language || '',
+      storagePath: p.sample_storage_path,
+      text: '',
+      at: p.consent_signed_at || p.created_at || '',
+      state: p.status === 'active' ? (p.clone_provider_id ? 'reads' : 'approved') : 'new',
+    }));
+  const saved = (blessings || []).map((b) => ({
+    id: `blessing:${b.id}`,
+    profileId: b.profile_id || null,
+    name: b.voice_profiles?.display_name?.trim() || 'Family',
+    language: b.language || b.voice_profiles?.language || '',
+    storagePath: b.storage_path || '',
+    text: b.transcript || '',
+    at: b.created_at || '',
+    state: null,
+  }));
+  return [...recorded, ...saved].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
