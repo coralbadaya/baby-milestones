@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { familyMessages } from '../../utils/familyVoices';
 import { useFamilyLetter } from '../../hooks/useFamilyLetter';
 import { useVoiceProfiles } from '../../hooks/useVoiceProfiles';
 import { familyMainAction, familyPeople } from '../../utils/familyLetter';
@@ -14,16 +15,18 @@ import LetterCard from './FamilyLetter';
 import GrandparentInviteFlow from './GrandparentInviteFlow';
 
 function FamilyCircleTab({ birthDate }) {
-  const { blessings } = useVoiceProfiles();
+  const { blessings, profiles, refresh } = useVoiceProfiles();
   // One copy of the letter for the card and its sheet.
   const letter = useFamilyLetter(birthDate);
   const { region } = useBillingRegion();
   const giftPrice = formatPremiumRateLineForRegion(region || 'IN').gift;
   const [inviteOpen, setInviteOpen] = useState(false);
-  const people = familyPeople(blessings);
+  const people = familyPeople(blessings, profiles);
+  // Recordings sent from invite links, and any saved voice messages.
+  const messages = familyMessages(profiles, blessings);
   const main = familyMainAction({
     people: people.length,
-    messages: blessings.length,
+    messages: messages.length,
     hasLetter: Boolean(letter.existing),
   });
 
@@ -31,9 +34,10 @@ function FamilyCircleTab({ birthDate }) {
     <div className="family">
       <FamilyCirclePanel
         people={people}
-        blessings={blessings}
+        messages={messages}
         main={main === 'invite'}
         onInvite={() => setInviteOpen(true)}
+        onReview={() => setInviteOpen(true)}
       />
 
       <LetterCard letter={letter} main={main === 'letter'} />
@@ -74,7 +78,15 @@ function FamilyCircleTab({ birthDate }) {
       </section>
 
       {inviteOpen && (
-        <BookSheet title="Invite someone" onClose={() => setInviteOpen(false)} size="wide">
+        <BookSheet
+          title="Invite someone"
+          onClose={() => {
+            setInviteOpen(false);
+            // What was approved or invited in the sheet shows here at once.
+            refresh();
+          }}
+          size="wide"
+        >
           <GrandparentInviteFlow bare />
         </BookSheet>
       )}

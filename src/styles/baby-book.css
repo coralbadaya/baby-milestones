@@ -3113,13 +3113,51 @@ a.baby-book-door.baby-book-glass:hover {
   line-height: 1.3;
 }
 
-.family-message__from > span:last-child {
+.family-message__from > span:last-child,
+.family-message__who {
   display: grid;
 }
 
 .family-message__language {
   color: var(--book-text-muted);
   font-size: 0.8125rem;
+}
+
+.family-message__badge {
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--book-accent);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.family-message__play,
+.family-message__act {
+  width: 100%;
+  min-height: 52px;
+}
+
+.family-message__audio {
+  width: 100%;
+}
+
+.family-message__note {
+  margin: 0;
+  color: var(--book-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Invited, no recording yet: in the circle, a step back. */
+.family-circle__person--waiting .family-avatar {
+  opacity: 0.55;
+}
+
+.family-circle__status {
+  color: var(--book-text-muted);
+  font-size: 0.75rem;
 }
 
 /* The letter: an envelope beside what it is. */
