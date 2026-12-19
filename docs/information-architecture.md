@@ -36,7 +36,7 @@ Seven journey links in one 56px row, plus account and Plus. A section that holds
 |-------|-------|--------|
 | Progress | `/progress` | Secondary analytics; profile-adjacent |
 | Sources | `/sources` | Trust footnote, not primary journey |
-| Premium | `/premium` | Also header CTA + gates; footer link for discovery |
+| Pricing | `/pricing` (`/premium` redirects, 301) | Also header "Plus" CTA + gates; footer link "Pricing" |
 
 ### Deep links
 
@@ -137,7 +137,7 @@ Today · Album · Community · Baby · More. Essentials, Shopping, Travel, and V
 | `/community` | `community` |
 | `/progress` | `progress` (footer only) |
 | `/sources` | `sources` (footer only) |
-| `/premium` | `premium` (footer only) |
+| `/pricing` | `premium` (footer only) |
 
 ---
 

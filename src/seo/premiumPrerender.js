@@ -1,5 +1,5 @@
 /**
- * Crawler-visible body for /premium: the same plan comparison the page shows
+ * Crawler-visible body for /pricing: the same plan comparison the page shows
  * (PLAN_LIMIT_ROWS) and the same India prices, so what is read matches what is seen.
  */
 import { ALBUM_NAME, ALBUM_SITE_URL } from '../constants/brand.js';

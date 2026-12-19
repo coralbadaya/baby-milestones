@@ -38,7 +38,7 @@ describe('footerMode', () => {
       '/editorial-policy',
       '/medical-reviewers',
       '/sources',
-      '/premium',
+      '/pricing',
       '/privacy',
       '/terms',
       '/cookies',

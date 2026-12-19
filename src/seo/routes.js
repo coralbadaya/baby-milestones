@@ -104,10 +104,10 @@ export const INDEXABLE_STATIC_PAGES = [
   },
   {
     path: ROUTES.premium,
-    title: 'Yarn Trails Plus — Album',
+    title: 'Pricing — Basic free, Plus from ₹399',
     description: PLUS_PROMO_OPEN
-      ? `Plus features are open as a promo through ${PLUS_PROMO_ENDS_LABEL}. Paid Plus in India is from ₹399/month or ₹2,499/year.`
-      : 'Basic milestone tracking is free. Plus in India from ₹399/month or ₹2,499/year — AI stories, the flip-book, and HD memories.',
+      ? `Yarn Trails Basic is free forever. Plus is ₹399 a month or ₹2,499 a year in India, and every Plus feature is open free until ${PLUS_PROMO_ENDS_LABEL}.`
+      : 'Yarn Trails Basic is free forever. Plus is ₹399 a month or ₹2,499 a year in India: unlimited AI stories, the full flipbook, your voice and HD photos.',
     changefreq: 'monthly',
     priority: 0.7,
   },

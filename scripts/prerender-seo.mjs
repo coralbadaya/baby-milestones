@@ -18,6 +18,7 @@ import { ROUTES } from '../src/routes.js';
 import { applySeoToHtml, escapeHtml, withBingVerification } from '../src/seo/prerenderHtml.js';
 import { monthPrerenderHtml } from '../src/seo/monthPrerender.js';
 import { premiumBodyHtml } from '../src/seo/premiumPrerender.js';
+import { PRICING_FAQS } from '../src/constants/premium.js';
 import { getIndexableEntries, SPA_SHELL_PAGES } from '../src/seo/routes.js';
 import { ROBOTS_NOINDEX } from '../src/seo/metadata.js';
 import { buildCanonicalUrl } from '../src/seo/urls.js';
@@ -58,7 +59,7 @@ const PAGE_MODULES = [
   [/^\/milestones$/, 'Milestones'],
   [/^\/sources$/, 'Sources'],
   [/^\/faq$/, 'Faq'],
-  [/^\/premium$/, 'Premium'],
+  [/^\/pricing$/, 'Pricing'],
   [/^\/community\//, 'Community'],
   [/^\/(about|editorial-policy|medical-reviewers|privacy|terms|cookies|medical-disclaimer|accessibility)$/, 'StaticPage'],
   [/^\/contact$/, 'Contact'],
@@ -306,8 +307,10 @@ for (const entry of entries) {
       { name: 'Home', path: '/' },
       { name: entry.title || 'Yarn Trails', path: entry.path },
     ]));
-    // The page's own headline, then the plan comparison it shows.
-    bodyHtml = premiumBodyHtml({ heading: 'Turn milestones into their story', lead: entry.description || '' });
+    jsonLd['@graph'].push(faqSchema(PRICING_FAQS));
+    // The page's own headline, then the plan comparison and the questions it shows.
+    bodyHtml = premiumBodyHtml({ heading: 'Free to start. Plus when you want more.', lead: entry.description || '' })
+      .replace('</article>', `${faqListBodyHtml(PRICING_FAQS, 'Questions about pricing')}</article>`);
   } else if (PRODUCT_PAGE_FAQS[entry.path]) {
     const productFaq = PRODUCT_PAGE_FAQS[entry.path];
     jsonLd = pageGraph(breadcrumbSchema([

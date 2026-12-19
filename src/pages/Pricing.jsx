@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import PageSection from '../components/PageSection';
 import EditorialBand from '../components/EditorialBand';
+import ProductPageFaq from '../components/ProductPageFaq';
 import Icon from '../components/Icon';
 import { interact } from '../utils/haptics';
-import { PLANS, PLAN_LIMIT_ROWS, PLUS_PROMO_LINE, PLUS_PROMO_OPEN } from '../constants/premium';
+import {
+  PLANS, PLAN_LIMIT_ROWS, PLUS_PROMO_ENDS_LABEL, PLUS_PROMO_OPEN, PRICING_FAQS,
+} from '../constants/premium';
 import { useAuth } from '../context/AuthContext';
 import UpiPayPanel from '../components/premium/UpiPayPanel';
 import { membershipExpiry, membershipLabel } from '../utils/membership';
@@ -27,7 +30,7 @@ import { trackEvent } from '../utils/analytics';
 function PlanLimits({ tier }) {
   return (
     <div className="premium-plan__limits-block">
-      <h3 className="premium-plan__limits-heading">Limits</h3>
+      <h3 className="premium-plan__limits-heading">What you get</h3>
       <dl className="premium-plan__limits">
         {PLAN_LIMIT_ROWS.map((row) => {
           const cell = row[tier];
@@ -45,7 +48,7 @@ function PlanLimits({ tier }) {
   );
 }
 
-function Premium() {
+function Pricing() {
   usePageMeta(getStaticMeta(ROUTES.premium) || {});
 
   const {
@@ -180,11 +183,11 @@ function Premium() {
       <PageHero
         imageKey="premium"
         layout="split"
-        eyebrow="Album"
-        title="Turn milestones into their story"
+        eyebrow="Pricing"
+        title="Free to start. Plus when you want more."
         subtitle={PLUS_PROMO_OPEN
-          ? `${PLUS_PROMO_LINE} Checkout stays here if you want Plus on the membership.`
-          : 'Log photos and milestones free forever. Plus unlocks the magic — AI stories, the full flip-book, and keepsakes worth sharing.'}
+          ? `Basic is free forever. Plus adds unlimited stories, the full flipbook and your own voice — and until ${PLUS_PROMO_ENDS_LABEL} every Plus feature is free for everyone.`
+          : 'Basic is free forever. Plus adds unlimited AI stories, the full flipbook, your own voice and HD photos.'}
         size="md"
       >
         {showGuestHeroCtas && (
@@ -205,13 +208,14 @@ function Premium() {
         )}
       </PageHero>
 
-      <EditorialBand tagline="The art of early motherhood" />
+      <EditorialBand tagline="Every month kept, at a price that fits" />
 
       <PageSection surface="white" width="wide" className="page-body--with-mobile-nav">
         <section className="premium-pricing">
           {PLUS_PROMO_OPEN && (
             <p className="premium-plan__preview-banner" role="status">
-              {PLUS_PROMO_LINE} This is a promo, not a paid membership.
+              <strong>Plus is free for everyone until {PLUS_PROMO_ENDS_LABEL}.</strong>
+              {' '}No payment needed to try it. Buy a plan below to keep Plus after that.
             </p>
           )}
           {loading ? (
@@ -275,7 +279,7 @@ function Premium() {
                   <h2 className="premium-plan__name premium-plan__name--plus font-display">{plusPlan.name}</h2>
                   <div className="premium-plan__offer">
                     <p className="premium-plan__kicker premium-plan__kicker--plus">
-                      First Year Plan
+                      Best value · First year
                     </p>
                     <p className="premium-plan__price">
                       <span className="premium-plan__amount">{pricing.annual}</span>
@@ -373,7 +377,7 @@ function Premium() {
                       )}
                       <p className="premium-plan__note">
                         {PLUS_PROMO_OPEN
-                          ? `${PLUS_PROMO_LINE} Sign in to keep them on this account. `
+                          ? 'Already have an account or a code? '
                           : '7-day trial on annual only — offered after your first AI story. '}
                         <Link to={ROUTES.login}>Sign in</Link>.
                       </p>
@@ -384,22 +388,17 @@ function Premium() {
               </div>
               <p className="premium-trial-note">
                 <Icon name="sparkles" size={18} />
-                {PLUS_PROMO_OPEN
-                  ? `${PLUS_PROMO_LINE} Paid Plus is still here if you want the membership on this account.`
-                  : 'Generate one full AI story free — then unlock Plus when the moment lands.'}
+                Prices are in Indian rupees. Pay by UPI; nothing renews on its own.
               </p>
             </>
           )}
 
-          <p className="premium-back">
-            <Link to={ROUTES.home} onClick={() => interact('tap', 'light')}>
-              ← Back to Today
-            </Link>
-          </p>
         </section>
       </PageSection>
+
+      <ProductPageFaq pathname={ROUTES.premium} title="Questions about pricing" faqs={PRICING_FAQS} />
     </div>
   );
 }
 
-export default Premium;
+export default Pricing;

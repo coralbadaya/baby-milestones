@@ -27,7 +27,7 @@ import { ROUTES, footerMode, isCommunityTab } from './routes';
 // Plan item P1-1. Home and NotFound stay in the main bundle.
 const Baby = lazy(() => import('./pages/Baby'));
 const Essentials = lazy(() => import('./pages/Essentials'));
-const Premium = lazy(() => import('./pages/Premium'));
+const Pricing = lazy(() => import('./pages/Pricing'));
 const MonthDetail = lazy(() => import('./pages/MonthDetail'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Milestones = lazy(() => import('./pages/Milestones'));
@@ -275,7 +275,8 @@ function App() {
             />
           )}
         />
-        <Route path={ROUTES.premium} element={<Premium />} />
+        <Route path={ROUTES.premium} element={<Pricing />} />
+        <Route path={ROUTES.premiumLegacy} element={<Navigate to={ROUTES.premium} replace />} />
         <Route path="/book/voice-invite/:token" element={<VoiceInvite />} />
         <Route
           path="/month/:month"
