@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ROUTES } from '../../../routes';
 import { STORY_VOICES } from '../../../utils/storyPrompt';
 import { fallbackNotice, pageAudio } from '../../../utils/storyAudio';
+import { beginRecording, onRecordingChange } from '../../../utils/recordingHold';
 import Icon from '../../Icon';
 import BookSheet from '../BookSheet';
 
@@ -25,7 +26,7 @@ function VoiceRecorder({ busy, onDone, onCancel }) {
   const [consent, setConsent] = useState(false);
   const [problem, setProblem] = useState(null);
   const [levels, setLevels] = useState(() => Array(20).fill(4));
-  const rec = useRef({ recorder: null, stream: null, audioCtx: null, chunks: [], timer: 0, frame: 0, seconds: 0, keep: false });
+  const rec = useRef({ recorder: null, stream: null, audioCtx: null, chunks: [], timer: 0, frame: 0, seconds: 0, keep: false, unhold: null });
 
   const release = useCallback(() => {
     const r = rec.current;
@@ -33,6 +34,8 @@ function VoiceRecorder({ busy, onDone, onCancel }) {
     cancelAnimationFrame(r.frame);
     r.stream?.getTracks().forEach((track) => track.stop());
     r.audioCtx?.close().catch(() => {});
+    r.unhold?.();
+    r.unhold = null;
     r.stream = null;
     r.audioCtx = null;
   }, []);
@@ -66,6 +69,8 @@ function VoiceRecorder({ busy, onDone, onCancel }) {
     }
     const r = rec.current;
     r.stream = stream;
+    // The app's own sounds stop until this recording ends.
+    r.unhold = beginRecording();
     r.chunks = [];
     r.seconds = 0;
     r.keep = false;
@@ -167,7 +172,8 @@ function VoiceRecorder({ busy, onDone, onCancel }) {
  * before it is picked. Whatever happens to a recording is said in words.
  *
  * `voice` is the pick (`{ kind: 'studio', id }` or `{ kind: 'own', profileId }`);
- * `profile` is the parent's voice profile, if they have one.
+ * `profile` is the parent's voice profile, if they have one; `familyVoices`
+ * are the family members' voices the parent approved, ready to read.
  */
 function StoryVoiceSheet({
   voice,
@@ -177,6 +183,7 @@ function StoryVoiceSheet({
   signedOut = false,
   isPlus = false,
   profile = null,
+  familyVoices = [],
   onCreateProfile,
   onRecorded,
   onRetry,
@@ -196,9 +203,17 @@ function StoryVoiceSheet({
     audioRef.current = null;
   }, []);
 
+  // A voice being heard stops when recording starts.
+  useEffect(() => onRecordingChange((on) => {
+    if (!on) return;
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setHearing(null);
+  }), []);
+
   const ready = Boolean(profile?.clone_provider_id) && profile.status !== 'revoked';
   const waiting = Boolean(profile?.sample_storage_path) && !ready;
-  const ownPicked = voice?.kind === 'own' && ready;
+  const ownPicked = voice?.kind === 'own' && ready && voice.profileId === profile.id;
 
   /** Hear a line of this story in a voice, before picking it. */
   const hear = async (candidate, key) => {
@@ -299,6 +314,40 @@ function StoryVoiceSheet({
         })}
       </div>
       {hearNote && <p className="story-notice" role="status">{hearNote}</p>}
+
+      {familyVoices.length > 0 && (
+        <div className="voice-list voice-list--family" role="radiogroup" aria-label="Family voices">
+          {familyVoices.map((item) => {
+            const on = voice?.kind === 'own' && voice.profileId === item.id;
+            const key = `own:${item.id}`;
+            return (
+              <div key={item.id} className={`voice-card${on ? ' voice-card--on' : ''}`}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className="voice-card__pick"
+                  onClick={() => onVoiceChange({ kind: 'own', profileId: item.id })}
+                >
+                  <span className="voice-card__dot" aria-hidden="true" />
+                  <span className="voice-card__copy">
+                    <strong>{item.display_name}</strong>
+                    <span>Family voice</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="voice-card__hear"
+                  onClick={() => hear({ kind: 'own', profileId: item.id }, key)}
+                  aria-label={hearing === key ? `Stop ${item.display_name}’s voice` : `Hear ${item.display_name}’s voice`}
+                >
+                  <Icon name={hearing === key ? 'stop' : 'play'} size={16} weight="fill" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <section className="voice-own" aria-labelledby="voice-own-heading">
         <div className="voice-own__head">

@@ -116,9 +116,12 @@ function StoryStudio({
   const parentVoiceProfile = profiles.find((p) => p.role === 'parent') || parentProfile;
   const canGenerate = canUseFeature(PREMIUM_FEATURES.aiStory);
   const storiesRemaining = state?.stories?.remaining ?? ENTITLEMENT_LIMITS.storiesTotal;
-  // A parent's own voice reads only once it has been made; until then the storyteller does.
-  const voice = usableStoryVoice(pickedVoice, parentVoiceProfile ? [parentVoiceProfile] : []);
-  const voiceLabel = storyVoiceLabel(voice);
+  // Family members' voices the parent approved and that have been made.
+  const familyVoices = profiles.filter((p) => p.role === 'grandparent' && p.status === 'active' && p.clone_provider_id);
+  // A recorded voice reads only once it has been made; until then the storyteller does.
+  const readyVoices = [...(parentVoiceProfile ? [parentVoiceProfile] : []), ...familyVoices];
+  const voice = usableStoryVoice(pickedVoice, readyVoices);
+  const voiceLabel = storyVoiceLabel(voice, readyVoices);
   const chooseVoice = (next) => {
     setPickedVoice(next);
     writeStoryVoice(next);
@@ -484,6 +487,7 @@ function StoryStudio({
           signedOut={signedOut}
           isPlus={isPlus}
           profile={parentVoiceProfile}
+          familyVoices={familyVoices}
           onCreateProfile={handleCreateParentProfile}
           onRecorded={handleVoiceRecorded}
           onRetry={() => makeVoice(parentVoiceProfile.id)}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../routes';
 import { PAGE_TYPE_LABELS } from '../../../utils/storyGeneration';
-import { storyReadMinutes } from '../../../utils/storyVoicePref';
+import { storyReadMinutes, storyVoicePhrase } from '../../../utils/storyVoicePref';
 import Icon from '../../Icon';
 import BookLink from '../BookLink';
 
@@ -172,7 +172,7 @@ function StoryCard({
             <span className="baby-book-tile baby-book-tile--sky" aria-hidden="true"><Icon name="headphones" size={18} /></span>
             <span className="story-use__copy">
               <strong>At bedtime</strong>
-              <span>Read aloud by {voiceLabel === 'Your voice' ? 'your own voice' : `the ${voiceLabel} storyteller`}. Change the voice</span>
+              <span>Read aloud by {storyVoicePhrase(voiceLabel)}. Change the voice</span>
             </span>
             <Icon name="caret-right" size={16} className="story-use__go" />
           </button>

@@ -1,5 +1,7 @@
 /** Soothing UI sounds — see public/sounds/ and scripts/generate-sounds.mjs */
 
+import { isRecording } from './recordingHold';
+
 const SOUND_FILES = {
   tap: '/sounds/tap.wav',
   check: '/sounds/check.wav',
@@ -13,6 +15,8 @@ const SOUND_FILES = {
 const cache = {};
 
 function playFile(key, volume = 0.35) {
+  // No tap sounds while a microphone records: they would be in the recording.
+  if (isRecording()) return;
   try {
     const src = SOUND_FILES[key];
     if (!src) return;

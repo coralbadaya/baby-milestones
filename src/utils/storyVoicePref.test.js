@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readStoryVoice, storyReadMinutes, storyVoiceLabel, usableStoryVoice, writeStoryVoice } from './storyVoicePref.js';
+import { readStoryVoice, storyReadMinutes, storyVoiceLabel, storyVoicePhrase, usableStoryVoice, writeStoryVoice } from './storyVoicePref.js';
 
 function fakeStorage(start = {}) {
   const data = { ...start };
@@ -37,6 +37,15 @@ describe('the voice a parent picked', () => {
     expect(storyVoiceLabel({ kind: 'own', profileId: 'p1' })).toBe('Your voice');
     expect(storyVoiceLabel({ kind: 'studio', id: 'storybook' })).toBe('Storybook');
     expect(storyVoiceLabel(null)).toBe('Warm');
+    const nani = { id: 'g1', role: 'grandparent', display_name: 'Nani' };
+    expect(storyVoiceLabel({ kind: 'own', profileId: 'g1' }, [nani])).toBe('Nani');
+    expect(storyVoiceLabel({ kind: 'own', profileId: 'p1' }, [nani])).toBe('Your voice');
+  });
+
+  it('says who reads in a sentence', () => {
+    expect(storyVoicePhrase('Your voice')).toBe('your own voice');
+    expect(storyVoicePhrase('Warm')).toBe('the Warm storyteller');
+    expect(storyVoicePhrase('Nani')).toBe('Nani’s voice');
   });
 });
 

@@ -3,6 +3,7 @@ import Icon from '../Icon';
 import PremiumGate from '../PremiumGate';
 import { PREMIUM_FEATURES, ENTITLEMENT_LIMITS } from '../../constants/premium';
 import { interact } from '../../utils/haptics';
+import { beginRecording } from '../../utils/recordingHold';
 import useVoiceNotes from '../../hooks/useVoiceNotes';
 
 function VoiceNoteRecorder({ attachType, attachId }) {
@@ -13,8 +14,10 @@ function VoiceNoteRecorder({ attachType, attachId }) {
   const mediaRef = useRef(null);
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
+  const unholdRef = useRef(null);
 
   useEffect(() => () => {
+    unholdRef.current?.();
     if (timerRef.current) clearInterval(timerRef.current);
     mediaRef.current?.stream?.getTracks?.().forEach((t) => t.stop());
   }, []);
@@ -33,6 +36,8 @@ function VoiceNoteRecorder({ attachType, attachId }) {
       recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
+        unholdRef.current?.();
+        unholdRef.current = null;
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
         try {
           await saveNote(blob, { attachType, attachId, durationSeconds: seconds });
@@ -41,6 +46,8 @@ function VoiceNoteRecorder({ attachType, attachId }) {
         }
       };
       mediaRef.current = recorder;
+      // The app's own sounds stop until this recording ends.
+      unholdRef.current = beginRecording();
       recorder.start();
       setRecording(true);
       setSeconds(0);

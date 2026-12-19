@@ -11,6 +11,8 @@
  * muted, but it cannot fade.
  */
 
+import { isRecording, onRecordingChange } from './recordingHold';
+
 const SRC = '/sounds/journey-lullaby.mp3';
 const LEVEL = 0.18;
 const DUCKED = 0.035;
@@ -24,7 +26,8 @@ let muted = false;
 let ducked = false;
 let stopTimer = null;
 
-const target = () => (muted || !playing ? 0 : ducked ? DUCKED : LEVEL);
+// Silent while a microphone records, so the lullaby is not in the recording.
+const target = () => (muted || !playing || isRecording() ? 0 : ducked ? DUCKED : LEVEL);
 
 function ensure() {
   if (audio || typeof Audio === 'undefined') return audio;
@@ -51,7 +54,9 @@ function ensure() {
 function settle(seconds = FADE_S) {
   if (!audio) return;
   const level = target();
-  audio.muted = muted;
+  // Muted outright while recording: a phone's Safari cannot fade, and even a
+  // fade takes a moment the microphone would hear.
+  audio.muted = muted || isRecording();
   if (gain && context) {
     const now = context.currentTime;
     gain.gain.cancelScheduledValues(now);
@@ -92,6 +97,8 @@ export function duckJourneyMusic(on) {
   ducked = Boolean(on);
   if (playing) settle(on ? 0.4 : FADE_S);
 }
+
+onRecordingChange((on) => settle(on ? 0 : FADE_S));
 
 export function isJourneyMusicPlaying() {
   return playing;

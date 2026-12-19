@@ -12,6 +12,7 @@ import {
   storyPlainText,
   storyPrintHtml,
 } from '../../../utils/storyExport';
+import { storyVoicePhrase } from '../../../utils/storyVoicePref';
 import Icon from '../../Icon';
 import BookSheet from '../BookSheet';
 
@@ -201,7 +202,7 @@ function StoryShareSheet({
           title: 'Save the sound',
           sub: signedOut
             ? 'Sign in and the storyteller’s reading is yours to keep'
-            : `The ${voiceLabel === 'Your voice' ? 'reading in your voice' : `${voiceLabel} storyteller’s reading`}, as a sound file`,
+            : `Read by ${storyVoicePhrase(voiceLabel)}, as a sound file`,
           onClick: sound,
           disabled: !texts.length,
           wait: busy === 'sound',

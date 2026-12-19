@@ -1411,6 +1411,10 @@
   gap: 0.5rem;
 }
 
+.voice-list--family {
+  margin-top: 0.5rem;
+}
+
 .voice-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
